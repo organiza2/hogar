@@ -1817,3 +1817,21 @@ La primera versión de la cuarta prueba falló porque el simulador no acepta un 
 - **Observación sin explicar (hipótesis):** `admin.html` muestra PCW9BB con "2 registran" (dos UIDs con gastos), pero el relato de campo dice que allí usa la app solo el esposo. Puede que Xiomy haya registrado alguno de los 3 gastos, o que el esposo haya usado dos cuentas. Ningún cambio de hoy tocó esa tabla. Sirve para la conversación pendiente con Xiomy.
 
 ---
+## Fase 52 — Onboarding contado por hogar (T9) (Diciembre 2026)
+
+**Diagnóstico, confirmado en datos.** Se leyeron los eventos de `metricas/eventos` desde `admin.html` con la sesión admin. Los 5 `onboarding_completado` venían de dos hogares: PCW9BB (27 jul, 21:06 y 21:08) y SNBDPA (14 dic: tres eventos de las pruebas de *Reconfigurar* de la Fase 50). **GXNSCB nunca completó el onboarding.** El valor real es **1 de 3** (solo PCW9BB lo hizo con telemetría; el de SNBDPA es anterior). El *"onboarding 2/3"* del cierre del piloto también estaba inflado, porque PCW9BB contaba dos veces: corregido en `producto.md` §11.
+
+**Causa, confirmado en código.** *Reconfigurar* no es un flujo parcial, así que al guardar registraba `onboarding_completado`. El dashboard contaba eventos, no hogares.
+
+**Decisión C, ratificada por Jaime** (mismo patrón que la Fase 49):
+- **`admin.html`:** "Onboarding completo" cuenta hogares distintos.
+- **`js/presupuesto.js`:** *Reconfigurar* (`_onbData._orig`) ya no registra el evento. No se creó un evento nuevo: DA-25 limita la telemetría a 6 métricas.
+- **`sw.js`:** `v2-21` → `v2-22`.
+
+**Datos borrados en Firebase, con autorización de Jaime.** Los tres eventos de prueba de SNBDPA del 14 dic: `-P8q08FvmeumrDw5FUGK`, `-P8q6GwBamjdoYtXakO9` y `-P8q6Q1Y83jldPmljd8C`. Se borró cada uno por su clave, después de comprobar su tipo y su hogar. Quedan los dos de PCW9BB y 481 eventos en total.
+
+**Verificación.**
+- **Simulación:** un onboarding nuevo registra el evento y *Reconfigurar* no registra nada.
+- **En producción:** el dashboard muestra "Onboarding completo: 1 (33 %)" y el criterio "1 de 3".
+
+---

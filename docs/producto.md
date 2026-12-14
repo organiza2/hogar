@@ -308,7 +308,7 @@ Datos de `metricas/eventos` (479 eventos), leídos el 14 dic 2026:
 | PCW9BB | 27 jul 2026 | 3 gastos y abandono |
 | GXNSCB | 1 jul 2026 | 3 gastos y abandono |
 
-Desde la Semana 12 hay un solo usuario activo por semana. Criterios de salida al cierre: 4+ semanas de registro 1/3 · onboarding 2/3 · 2 miembros activos 0/3 · registro en la última semana 1/3. Se cierra el piloto y se reformula §9. Detalle en `docs/bitacora.md`, sesión "Cierre del piloto v2.3 y app nativa" (Diciembre 2026).
+Desde la Semana 12 hay un solo usuario activo por semana. Criterios de salida al cierre: 4+ semanas de registro 1/3 · onboarding 1/3 (se registró 2/3: PCW9BB contaba dos veces; corregido en la Fase 52) · 2 miembros activos 0/3 · registro en la última semana 1/3. Se cierra el piloto y se reformula §9. Detalle en `docs/bitacora.md`, sesión "Cierre del piloto v2.3 y app nativa" (Diciembre 2026).
 
 ---
 
