@@ -399,7 +399,9 @@
     // antes de loadHogar) y SNBDPA no lo tiene por ser anterior a la telemetria.
     const hogaresCreados      = new Set(eventos.filter(e => e.hogar && e.timestamp).map(e => e.hogar)).size;
     const miembrosUnidos      = porTipo('hogar_unido').length;
-    const onboardingCompleto  = porTipo('onboarding_completado').length;
+    // Hogares distintos con onboarding completo, no eventos: Reconfigurar también lo registraba
+    // y un mismo hogar sumaba varias veces (Fase 52 — llegó a "5 de 3 hogares").
+    const onboardingCompleto  = new Set(porTipo('onboarding_completado').filter(e => e.hogar).map(e => e.hogar)).size;
     const gastosTotal         = porTipo('gasto_registrado').length;
 
     const activos7d = porTipo('usuario_activo').filter(e => e.timestamp >= hace7d);
