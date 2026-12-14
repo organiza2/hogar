@@ -35,10 +35,6 @@
 
         "daily": {
           ".write": "auth != null && root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists()"
-        },
-
-        "hist": {
-          ".write": "auth != null && root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists()"
         }
 
       }
@@ -51,7 +47,7 @@
 
     "metricas": {
       "eventos": {
-        ".read": "auth != null",
+        ".read": "auth != null && auth.uid === 'N3bFynwCwZPsaYCH2HPMetlJXJP2'",
         ".write": "auth != null",
         "$pushId": {
           ".validate": "newData.hasChildren(['tipo','timestamp']) && newData.child('tipo').isString() && newData.child('timestamp').isNumber()"
