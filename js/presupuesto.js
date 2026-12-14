@@ -80,7 +80,9 @@ window.abrirActualizarCategorias = function() {
 // Reconfigurar presupuesto 🧹 — arranca en P1.5 y continúa P2→P5
 window.cambiarTipoHogar = function() {
   const perfil = (window.HOGAR && window.HOGAR.perfil) || {};
-  _onbData = Object.assign(_leerDActual(), {
+  const actual = _leerDActual();
+  _onbData = Object.assign({}, actual, {
+    _orig:          actual, // Reconfigurar: al guardar solo se escribe lo que cambió frente a esto
     tieneVehiculo:  perfil.tieneVehiculo  !== false,
     tieneEmpleada:  perfil.tieneEmpleada  !== false,
     tieneEducacion: perfil.tieneEducacion !== false,
@@ -581,39 +583,64 @@ function _aplicarOnbDataAD() {
   const perfil   = (window.HOGAR && window.HOGAR.perfil) || {};
   const miembros = Object.values(perfil.miembros || {}).filter(m => m.rol === 'adulto' && m.nombre);
 
-  // Ingresos
-  D.income = [];
-  if (_onbData.inc1) {
-    D.income.push({ label: miembros[0] ? 'Ingreso ' + miembros[0].nombre : 'Ingreso principal', value: _onbData.inc1, fixed: true });
-  }
-  if (_onbData.inc2) {
-    D.income.push({ label: miembros[1] ? 'Ingreso ' + miembros[1].nombre : 'Segundo ingreso', value: _onbData.inc2, fixed: true });
-  }
-  if (!D.income.length) D.income = buildIncomeFromPerfil(perfil);
-  if (!D.income.find(r => r.label === 'Otros ingresos'))
-    D.income.push({ label: 'Otros ingresos', value: 0, fixed: false });
+  // Reconfigurar trae _orig (lo precargado): solo se escribe lo que la persona cambió.
+  // Onboarding inicial (sin _orig): se escribe todo lo que tenga valor, como siempre.
+  // Antes Reconfigurar reescribía todo: Agua y Energía absorbía Gas + Internet sin quitarlos
+  // (confirmado en campo, SNBDPA dic 2026) e Ingresos se reconstruía desde cero.
+  const orig   = _onbData._orig || null;
+  const cambio = key => !orig || (_onbData[key] || 0) !== (orig[key] || 0);
 
-  // Helper para poner budget en un ítem de una categoría
+  // Ingresos
+  if (!orig) {
+    D.income = [];
+    if (_onbData.inc1) {
+      D.income.push({ label: miembros[0] ? 'Ingreso ' + miembros[0].nombre : 'Ingreso principal', value: _onbData.inc1, fixed: true });
+    }
+    if (_onbData.inc2) {
+      D.income.push({ label: miembros[1] ? 'Ingreso ' + miembros[1].nombre : 'Segundo ingreso', value: _onbData.inc2, fixed: true });
+    }
+    if (!D.income.length) D.income = buildIncomeFromPerfil(perfil);
+    if (!D.income.find(r => r.label === 'Otros ingresos'))
+      D.income.push({ label: 'Otros ingresos', value: 0, fixed: false });
+  } else {
+    // Conserva nombres y demás filas (Otros ingresos incluido): solo cambia el valor tocado.
+    // Mismas posiciones que lee _leerDActual (income[0] e income[1]).
+    if (!D.income) D.income = [];
+    const setInc = (i, val, labelDef) => {
+      if (D.income[i]) D.income[i].value = val;
+      else if (val) D.income.push({ label: labelDef, value: val, fixed: true });
+    };
+    if (cambio('inc1')) setInc(0, _onbData.inc1 || 0, 'Ingreso principal');
+    if (cambio('inc2')) setInc(1, _onbData.inc2 || 0, 'Segundo ingreso');
+  }
+
+  // Helper para poner budget en un ítem de una categoría.
+  // En Reconfigurar un 0 también se escribe: la persona borró el valor a propósito.
   const setBudget = (catName, itemLabel, val) => {
-    if (!val) return;
+    if (!val && !orig) return;
     const cat = D.categories.find(c => c.name.includes(catName));
     if (!cat) return;
     const item = cat.items.find(it => it.label === itemLabel);
-    if (item) item.budget = val;
+    if (item) item.budget = val || 0;
   };
 
-  if (_onbData.arriendo)   setBudget('Vivienda',                'Arriendo / Hipoteca',      _onbData.arriendo);
-  if (_onbData.servicios)  setBudget('Vivienda',                'Agua y Energía',            _onbData.servicios);
-  if (_onbData.transporte) setBudget('Transporte',              'Combustible',               _onbData.transporte);
-  if (_onbData.cuotaVeh)   setBudget('Transporte',              'Cuota Crédito / Leasing',   _onbData.cuotaVeh);
-  if (_onbData.mercado) {
+  if (cambio('arriendo'))   setBudget('Vivienda',   'Arriendo / Hipoteca',     _onbData.arriendo);
+  // Servicios: el total va a Agua y Energía (todo hogar la tiene); Gas e Internet a 0,
+  // porque no todos los hogares los tienen y el total ya los incluye. Se desglosa en Config.
+  if (cambio('servicios')) {
+    setBudget('Vivienda', 'Agua y Energía', _onbData.servicios);
+    if (orig) { setBudget('Vivienda', 'Gas', 0); setBudget('Vivienda', 'Internet', 0); }
+  }
+  if (cambio('transporte')) setBudget('Transporte', 'Combustible',             _onbData.transporte);
+  if (cambio('cuotaVeh'))   setBudget('Transporte', 'Cuota Crédito / Leasing', _onbData.cuotaVeh);
+  if (cambio('mercado') && (orig || _onbData.mercado)) {
     const tercio = Math.round(_onbData.mercado / 3);
     setBudget('Alimentación', 'Frutas y Verduras', tercio);
     setBudget('Alimentación', 'Aseo y Víveres',    tercio);
     setBudget('Alimentación', 'Loncheras',          tercio);
   }
-  if (_onbData.entrete)    setBudget('Entretenimiento y Salidas', 'Salidas',           _onbData.entrete);
-  if (_onbData.ahorro)     setBudget('Ahorro',                    'Ahorro Programado', _onbData.ahorro);
+  if (cambio('entrete'))    setBudget('Entretenimiento y Salidas', 'Salidas',           _onbData.entrete);
+  if (cambio('ahorro'))     setBudget('Ahorro',                    'Ahorro Programado', _onbData.ahorro);
 }
 
 // ── BANNER MIEMBRO 2 ──────────────────────────────────────────────────────────
