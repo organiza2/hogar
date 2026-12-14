@@ -33,7 +33,7 @@ async function crearHogar(uid, nombre, tipo) {
   updates[`hogares/${codigoHogar}/perfil`]          = { _init: true };
   updates[`usuarios/${uid}/codigoHogar`]            = codigoHogar;
   await db.ref().update(updates);
-  if (typeof trackEvent === 'function') trackEvent('hogar_creado');
+  if (typeof trackEvent === 'function') trackEvent('hogar_creado', codigoHogar);
   return codigoHogar;
 }
 
@@ -51,7 +51,7 @@ async function unirseHogar(uid, codigoHogar) {
   const emailMiembro  = (window.CURRENT_USER && window.CURRENT_USER.email)  || '';
   await db.ref(`hogares/${codigo}/miembros/${uid}`).set({ rol: 'miembro', nombre: nombreMiembro, email: emailMiembro });
   await db.ref(`usuarios/${uid}/codigoHogar`).set(codigo);
-  if (typeof trackEvent === 'function') trackEvent('hogar_unido');
+  if (typeof trackEvent === 'function') trackEvent('hogar_unido', codigo);
   return { ok: true, meta: snap.val() };
 }
 

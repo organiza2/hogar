@@ -1,16 +1,18 @@
 // js/telemetria.js
 // Responsabilidad: telemetría mínima del piloto v2.3 (Fase 34).
 // Depende de: config.js (db), window.UID, window.HOGAR
-// Expone: trackEvent(tipo), window.metricasPiloto()
+// Expone: trackEvent(tipo, hogarCodigo?), window.metricasPiloto()
+// hogarCodigo es opcional: hace falta cuando el evento ocurre antes de loadHogar()
+// (crear o unirse a un hogar), porque en ese momento window.HOGAR todavia es null.
 //
 // Privacidad: NUNCA registrar montos, categorías, ítems, notas, ingresos,
 // presupuestos, emails ni nombres. Solo { tipo, timestamp, hogar, uid }.
 // Si Firebase falla, la app debe seguir funcionando con normalidad.
 
-function trackEvent(tipo) {
+function trackEvent(tipo, hogarCodigo) {
   try {
     const uid = window.UID || null;
-    const hogar = (window.HOGAR && window.HOGAR.codigoHogar) || null;
+    const hogar = hogarCodigo || (window.HOGAR && window.HOGAR.codigoHogar) || null;
     db.ref('metricas/eventos').push({
       tipo,
       timestamp: Date.now(),
