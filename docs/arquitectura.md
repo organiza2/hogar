@@ -188,54 +188,7 @@ function calcPresupuestoBase(item, mesActual) {
 
 ## 8. Reglas de Seguridad Firebase
 
-> Reglas desplegadas en producción — Junio 2026. Archivo histórico en `docs/firebase-rules.json`.
-
-```json
-{
-  "rules": {
-    "usuarios": {
-      "$uid": {
-        ".read":  "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
-      }
-    },
-    "hogares": {
-      "$codigoHogar": {
-        ".read": "auth != null && root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists()",
-        "meta": {
-          ".read":  "auth != null",
-          ".write": "auth != null && (!data.exists() || root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists())"
-        },
-        "miembros": {
-          "$uid": {
-            ".read":  "auth != null && auth.uid === $uid",
-            ".write": "auth != null && auth.uid === $uid"
-          }
-        },
-        "perfil": {
-          ".write": "auth != null && (!root.child('hogares').child($codigoHogar).child('meta').exists() || root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists())"
-        },
-        "pl":    { ".write": "auth != null && root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists()" },
-        "daily": { ".write": "auth != null && root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists()" },
-        "hist":  { ".write": "auth != null && root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists()" }
-      }
-    },
-    "pl":    { ".read": "false", ".write": "false" },
-    "daily": { ".read": "false", ".write": "false" },
-    "viaje": { ".read": "false", ".write": "false" },
-    "hist":  { ".read": "false", ".write": "false" },
-    "metricas": {
-      "eventos": {
-        ".read": "auth != null",
-        ".write": "auth != null",
-        "$pushId": {
-          ".validate": "newData.hasChildren(['tipo','timestamp']) && newData.child('tipo').isString() && newData.child('timestamp').isNumber()"
-        }
-      }
-    }
-  }
-}
-```
+> **Las reglas viven en `docs/firebase-rules.json`**, copia versionada de las publicadas en la consola de Firebase. No se copian aquí: la copia que había en esta sección quedó vieja en cuanto cambiaron (Fase 51). Al cambiar reglas: comparar primero la consola con el archivo, probar en Rules Playground, publicar y luego commitear el archivo.
 
 **Lógica por nodo:**
 | Nodo | Read | Write |
@@ -245,9 +198,9 @@ function calcPresupuestoBase(item, mesActual) {
 | `hogares/$codigo/meta` | Cualquier auth (validar código al unirse) | Hogar nuevo o miembro |
 | `hogares/$codigo/miembros/$uid` | Propio uid (antes de ser miembro) | Propio uid |
 | `hogares/$codigo/perfil` | Hereda de `$codigo` | Hogar nuevo o miembro |
-| `hogares/$codigo/pl/daily/hist` | Hereda de `$codigo` | Solo miembros |
+| `hogares/$codigo/pl`, `daily` | Hereda de `$codigo` | Solo miembros |
 | `pl/daily/viaje/hist` (raíz, v1) | Bloqueado | Bloqueado |
-| `metricas/eventos` | Cualquier auth (lectura admin vía consola) | Cualquier auth (trackEvent) |
+| `metricas/eventos` | Solo el UID admin (Fase 51) | Cualquier auth (trackEvent) |
 
 ---
 
@@ -277,7 +230,7 @@ function calcPresupuestoBase(item, mesActual) {
 | DA-19 | Ahorro es indicador de primer nivel — posición fija en Resumen, antes del semáforo | ✅ Implementado |
 | DA-20 | `_soloFlags: true` en `_onbData` indica flujo parcial — nunca llama `_aplicarOnbDataAD()` ni `save()` | ✅ Implementado |
 | DA-21 | Flujos de actualización del hogar: `_soloFlags` (P1.5 — flags, desde el banner de perfil incompleto), `_soloFlags` + `_conTipo` (**Actualizar mi hogar** en Config: P1 → P1.5, guarda tipo de hogar y flags sin tocar P2–P5), `_soloMeta` (P2 — cambiar meta). Cada flag controla qué pantallas renderizan y qué botón de guardado aparece. `_soloTipo` (solo P1) se eliminó en Dic 2026 (Fase 50): dejaba sin camino para cambiar las categorías sin pasar por Reconfigurar | ✅ Implementado |
-| DA-22 | `admin.html` es el dashboard de seguimiento del piloto. Standalone, mismo repo y Firebase. Solo lectura — no escribe a Firebase. Protegido por guard de UID hardcodeado. Accesible en `organiza2.github.io/hogar/admin.html` | ✅ Implementado |
+| DA-22 | `admin.html` es el dashboard de seguimiento del piloto. Standalone, mismo repo y Firebase. Solo lectura — no escribe a Firebase. Protegido por guard de UID hardcodeado y, desde la Fase 51, por la regla `.read` de `metricas/eventos` limitada a ese UID. Accesible en `organiza2.github.io/hogar/admin.html` | ✅ Implementado |
 | DA-23 | `calcPresupuestoBase(item, mes)` chequea `months` antes que `frecuencia`. Si el ítem tiene `months[]`, es de fecha fija — aplica solo en esos meses independientemente de `frecuencia`. El presupuesto base vive en un solo nodo Firebase; los demás meses lo proyectan en memoria. | ✅ Implementado |
 | DA-24 | `loadFixed()` busca hacia atrás hasta 12 meses para encontrar el nodo con budgets configurados. El presupuesto no se propaga a los 12 meses en Firebase — vive donde fue configurado (típicamente el mes actual al hacer onboarding). | ✅ Implementado |
 | DA-25 | Telemetría del piloto: módulo aislado `telemetria.js`, función única `trackEvent(tipo, hogarCodigo?)`, nodo `metricas/eventos`. El segundo argumento es para eventos que ocurren antes de `loadHogar()` (crear o unirse a un hogar), cuando `window.HOGAR` todavía es `null` — Fase 49. Solo 6 métricas oficiales, sin datos sensibles (montos, categorías, nombres, emails). Registrada originalmente como DA-19 — renumerada en Julio 2026 por colisión. | ✅ Implementado |
@@ -300,6 +253,12 @@ function calcPresupuestoBase(item, mesActual) {
 **Impacto real:** muy bajo. Config lo configura típicamente una sola persona. Para que ocurra el conflicto ambos miembros deben estar en Config al mismo tiempo editando campos distintos.
 
 **Solución futura:** migrar `save()` a `update()` por ítem o por categoría en lugar de `set` completo del objeto.
+
+### Unirse a un hogar solo exige conocer el código
+
+`miembros/$uid` deja que cualquier usuario autenticado se agregue a sí mismo a un hogar, así que el código de 6 caracteres funciona como contraseña. Hasta la Fase 51 los códigos se podían leer en `metricas/eventos` con cualquier cuenta; eso se cerró. Lo que queda es el diseño: quien obtenga un código por otra vía puede unirse y leer el hogar.
+
+**Solución futura:** invitación aprobada por el creador del hogar. Es rediseño de producto; conviene resolverlo cuando el Planeador traiga al segundo miembro.
 
 ---
 

@@ -1780,3 +1780,40 @@ Las otras cinco llamadas a `trackEvent` (`app.js`, `daily.js`, `presupuesto.js`)
 - **T7** — renombres de identidad en `ITEM_RENAMES`.
 
 ---
+## Fase 51 — Reglas de Firebase: métricas solo para el admin (Diciembre 2026)
+
+**Contexto:** al priorizar los pendientes de Finanzas, T3 (guard de `ADMIN_UID` solo en el cliente) resultó ser un problema de seguridad y no un detalle del dashboard.
+
+**Hallazgo, confirmado en código.** Tres cosas juntas permitían que cualquier persona con cuenta de Google se uniera a un hogar ajeno:
+1. `metricas/eventos` tenía `.read: auth != null`;
+2. los eventos guardan el código del hogar (desde la Fase 49 también `hogar_creado`, lo que aumentó un poco la exposición);
+3. `miembros/$uid` deja que cada usuario se agregue a sí mismo con solo conocer el código.
+
+El riesgo práctico era bajo (pocos usuarios y nadie conocía la ruta), pero la validación con parejas de las consultorías iba a traer datos reales de terceros.
+
+**Decisión A, ratificada por Jaime:** limitar la lectura de `metricas/eventos` al UID admin. Se descartaron B (no guardar el código en los eventos: más cambios y rompe la tabla por hogar de `admin.html`) y C (invitación aprobada por el creador: rediseño de producto, queda en `arquitectura.md` §10). En el mismo cambio se cerró **T6**: se quitó la regla de escritura de `hist` dentro de cada hogar. Ningún código la usa; `hist` solo aparece en `index-v1.html`, sobre el nodo raíz, que ya estaba bloqueado.
+
+**Procedimiento.**
+- Antes de reemplazar nada se comparó la consola con `docs/firebase-rules.json`: eran idénticas campo por campo.
+- Rules Playground, con las reglas sin publicar:
+
+| Prueba | Resultado |
+|---|---|
+| Admin lee `metricas/eventos` | allowed ✅ |
+| Otro UID lee `metricas/eventos` | denied ✅ |
+| Otro UID escribe un evento | allowed ✅ |
+| Escribir en `hogares/SNBDPA/hist/x` | denied ✅ |
+
+La primera versión de la cuarta prueba falló porque el simulador no acepta un string suelto como dato (`"x"`); con `{"a":1}` corrió.
+
+**Verificación, confirmado en campo:** reglas publicadas. `admin.html` carga con la cuenta admin y un gasto real pasó el contador de 320 a 321 (S27 de 0 a 1). La regla de escritura de `metricas/eventos` no cambió, así que esa prueba vale aunque el gasto se haya registrado antes de publicar.
+
+**Documentación.** `arquitectura.md` §8 ya no copia el JSON de las reglas: había quedado vieja apenas cambiaron. Apunta a `docs/firebase-rules.json`, que es la única fuente. Se actualizaron la tabla por nodo, DA-22 y una limitación nueva en §10 (unirse solo exige conocer el código).
+
+### Pendientes nuevos
+
+- **T8** — `index-v1.html` (la app v1 completa) sigue publicada en `organiza2.github.io/hogar/index-v1.html`. Las reglas bloquean sus nodos, pero es código viejo al alcance de cualquiera. Decidir si se borra.
+- **T9** — *Reconfigurar* registra `onboarding_completado` porque no es flujo parcial. El dashboard muestra "Onboarding completo: 5 (167% de hogares)" con 3 hogares, inflado por las pruebas de la Fase 50; el criterio de salida marca ✓ en falso. Confirmado en código y en campo. Arreglo probable: no registrar el evento en *Reconfigurar* y contar hogares distintos en el dashboard, como en la Fase 49.
+- **Observación sin explicar (hipótesis):** `admin.html` muestra PCW9BB con "2 registran" (dos UIDs con gastos), pero el relato de campo dice que allí usa la app solo el esposo. Puede que Xiomy haya registrado alguno de los 3 gastos, o que el esposo haya usado dos cuentas. Ningún cambio de hoy tocó esa tabla. Sirve para la conversación pendiente con Xiomy.
+
+---
