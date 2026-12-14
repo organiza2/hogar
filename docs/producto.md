@@ -213,6 +213,16 @@ Lenguaje conversacional, no financiero. *"Lo que sí o sí hay que pagar"* en lu
 
 ## 9. ⛔ Regla de Validación
 
+> **Reformulada — Diciembre 2026.** El piloto v2.3 se cerró sin cumplir el criterio original (ver §11, "Cierre del piloto"). La regla no se elimina: cambia el canal y la forma de medir.
+>
+> - **Canal:** la validación pasa de parejas amigas a parejas que llegan a las consultorías de Saúl y Xiomy, que tienen el problema que el producto resuelve. Se les muestra una demo instalable desde la App Store (DA-29).
+> - **Medición por módulo, no "los dos miembros en todo":** en los hogares del piloto el presupuesto lo lleva una sola persona (confirmado en campo). Finanzas se valida con quien lleva las finanzas; el Planeador, con los dos miembros.
+> - **Criterios concretos de la nueva validación:** pendientes. Se definen en una sesión de diseño antes de montar la demo.
+> - **Planeador v3.0 desbloqueado para construcción**, con SNBDPA como primer hogar real, como pasó con Finanzas. Siguen pendientes los tres huecos de `docs/propuestas/planeador.md` (copy, reglas de Firebase, validación con Anny) y el diseño de notificaciones (DA-30).
+> - **Alimentación sigue bloqueada:** no se discutió en esta reformulación.
+>
+> El texto de abajo es la regla original, **histórico**.
+
 **No se desarrollará el Planeador ni la Alimentación hasta que Finanzas v2.3 haya sido validado con familias reales durante al menos 4 semanas.**
 
 El piloto con 5–10 familias debe confirmar: onboarding sin fricción, modelo de hogar correcto, presupuesto base con valor real, transparencia en pareja funcional, registro diario suficientemente rápido.
@@ -230,8 +240,8 @@ El piloto con 5–10 familias debe confirmar: onboarding sin fricción, modelo d
 | **v2.0** | Auditoría · Redefinición de visión · Documentación | ✅ |
 | **v2.1** | Login Google · Hogar · Invitación · Migración Anny1130 · Finanzas modular | ✅ |
 | **v2.2** | Presupuesto Base · Onboarding · Resumen rediseñado · Login con logo | ✅ |
-| **v2.3** | Piloto 5–10 familias · Feedback real | 🔄 En curso |
-| **v3.0** | Planeador MVP | 🔲 |
+| **v2.3** | Piloto 5–10 familias · Feedback real | ✅ Cerrado (Dic 2026) sin cumplir criterios — ver §11 |
+| **v3.0** | Planeador MVP · Notificaciones remotas · App nativa iOS (DA-29, DA-30) | 🔲 Desbloqueado |
 | **v4.0** | Alimentación | 🔲 |
 | **v5.0** | Monetización · PSE/Nequi · Planes freemium | 🔲 |
 
@@ -260,7 +270,7 @@ Detalle completo del razonamiento de cada hallazgo: `docs/bitacora.md`, sesión 
 
 ## 11. Estado del Piloto v2.3
 
-✅ Piloto activo desde Junio 2026.
+⏹ Piloto cerrado en Diciembre 2026 (Semana 27). Activo desde Junio 2026.
 
 | Item | Estado | Fase |
 |------|--------|------|
@@ -284,6 +294,20 @@ Detalle completo del razonamiento de cada hallazgo: `docs/bitacora.md`, sesión 
 2–3 hogares con actividad real contra meta de 5–10 (`docs/bitacora.md`, sesión "Revisión de `admin.html`..."). El dashboard mide "hogar" con dos criterios distintos (evento `hogar_creado` vs. cualquier evento con campo `hogar`) — la cifra de 3 es la más confiable, ver detalle en bitácora. De los 4 criterios de salida sustantivos, solo onboarding muestra progreso (2 de 3); el resto está en 0–1 de 3.
 
 **Hallazgo abierto — ningún hogar con 2 miembros activos (0 de 3).** En los tres hogares, quien no adopta es la mujer del hogar, y las tres están en iOS — correlación real pero confundida (no se sabe si los hombres del piloto están en Android, lo que separaría plataforma de rol/género). Se descartaron dos hipótesis técnicas: el banner de instalación iOS ya existe y se ejecuta antes del login (`checkPWA()`, `ui.js`); y no hay ningún mecanismo de notificaciones push implementado hoy, en ninguna plataforma, así que tampoco explica por qué quienes instalaron no vuelven. Pendiente: confirmar plataforma de los tres hombres, y preguntar directo a las tres mujeres (no a través de sus parejas) qué pasó al instalar o al dejar de usar la app.
+
+> **Resuelto en Diciembre 2026 — histórico arriba.** No era plataforma ni género: en PCW9BB y GXNSCB la app la instalaron los esposos y el presupuesto es tarea de ellos (confirmado en campo, relatado por Jaime). En SNBDPA tampoco lo lleva Anny. El criterio "hogares con 2 activos" esperaba que dos personas usaran algo que en esos hogares es tarea de una.
+
+### Cierre del piloto — Semana 27 (14 dic 2026)
+
+Datos de `metricas/eventos` (479 eventos), leídos el 14 dic 2026:
+
+| Hogar | Último evento | Uso |
+|---|---|---|
+| SNBDPA | 11 dic 2026 | Uso sostenido 26 semanas, un solo usuario registra |
+| PCW9BB | 27 jul 2026 | 3 gastos y abandono |
+| GXNSCB | 1 jul 2026 | 3 gastos y abandono |
+
+Desde la Semana 12 hay un solo usuario activo por semana. Criterios de salida al cierre: 4+ semanas de registro 1/3 · onboarding 2/3 · 2 miembros activos 0/3 · registro en la última semana 1/3. Se cierra el piloto y se reformula §9. Detalle en `docs/bitacora.md`, sesión "Cierre del piloto v2.3 y app nativa" (Diciembre 2026).
 
 ---
 

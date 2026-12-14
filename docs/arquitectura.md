@@ -36,6 +36,8 @@ Todos los módulos, pantallas, categorías, presupuestos, recordatorios y funcio
 
 **⛔ No usar:** React, Vue, Angular, npm, webpack, ni ningún build tool.
 
+> Esta prohibición rige para este repo (`organiza2/hogar`). El empaque nativo con Capacitor y las Cloud Functions usan npm, y por eso viven en un repo aparte que no modifica `hogar` (DA-29, DA-30).
+
 ---
 
 ## 2. Estructura de Archivos
@@ -282,6 +284,8 @@ function calcPresupuestoBase(item, mesActual) {
 | DA-26 | Educación depende de **si hay hijos**, no del tipo de hogar. `soltero` es el único tipo ambiguo (su subtexto en P1 describe quién opera, no quién vive) — por eso P1.5 le hace la pregunta explícita `¿Tienes hijos?` y bloquea el botón hasta responder. `pareja` y `familia` ya lo declararon en P1 y no se les pregunta. La respuesta **no se persiste**: en el flujo `_soloFlags` se infiere de `perfil.tieneEducacion === true`. | ✅ Implementado |
 | DA-27 | `admin.html` mide cada hogar **desde su propia fecha de entrada**, no desde `PILOTO_START` global. La tabla semanal recorre las semanas realmente transcurridas (tope `MAX_FILAS`) y los criterios de salida usan la última semana completa. Consecuencia: incorporar hogares nuevos no exige reiniciar el piloto. | ✅ Implementado |
 | DA-28 | **La versión visible se lee del cache, nunca se escribe a mano.** `index.html` es cache-first, así que un número hardcodeado ahí llega desactualizado al usuario desactualizado y jamás detecta nada. La etiqueta se deriva de `caches.keys()` filtrando el prefijo `organiza2-v` y ordenando **numéricamente** (un `sort()` de strings pone `v2-9` después de `v2-17`). Única fuente de verdad: `CACHE_NAME`. | ✅ Implementado |
+| DA-29 | **App nativa iOS como empaque, no como reescritura.** Un repo aparte y público empaqueta `hogar` en un commit fijo con Capacitor; la compilación corre en GitHub Actions (runner `macos-latest`), igual que la DA-41 de VaEnCamino, porque no hay Mac disponible. `hogar` sigue siendo el producto y sigue en vanilla, sin npm. Cada versión nativa se genera cuando se decide publicarla, no con cada commit. iPhone primero (los dos miembros de SNBDPA usan iPhone), distribuido por TestFlight antes de la App Store. Cuenta de Apple Developer Program como persona natural: la empresa se crea antes del primer lanzamiento público. Repo público porque GitHub Actions no cobra los minutos de macOS en repos públicos (*hipótesis*, por verificar al montarlo). | 🔲 Ratificada (Dic 2026), sin construir |
+| DA-30 | **Notificaciones: locales para recordatorios, remotas como núcleo del Planeador.** Las locales las programa el propio celular, sin servidor ni Firebase. Las remotas (un miembro crea o cambia un evento y al otro le llega el aviso) son el núcleo del Planeador v3.0, no una etapa posterior: requieren Cloud Functions (plan Blaze, vinculando la cuenta de facturación de Google Cloud ya existente y con alerta de presupuesto), FCM y una llave APNs de la cuenta de Apple. Las funciones van en el repo del empaque, no en `hogar`. Blaze se activa cuando arranque ese trabajo, no antes. Qué eventos notifican y a quién se decide en el mockup del Planeador, con la pregunta rectora. Reemplaza la línea de `docs/propuestas/planeador.md` que dejaba el push fuera de v3.0. | 🔲 Ratificada (Dic 2026), sin construir |
 
 ---
 

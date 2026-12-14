@@ -1690,3 +1690,31 @@ En los tres casos la persona que no adoptó es la mujer del hogar, y las tres es
 **Pendiente antes de cerrar este hallazgo:** confirmar sistema operativo de los tres hombres del piloto, y preguntar directamente a Anny, Xiomy y Carolina (no a través de sus parejas) qué pasó en el momento de instalar/al dejar de usar la app.
 
 ---
+## Sesión — Cierre del piloto v2.3 y app nativa (Diciembre 2026)
+
+**Origen:** se retomó el proyecto después de tres meses sin commits (último: `8032782`, 2 sep). Primero se comprobó que la copia local, el repo y el canario `CACHE_NAME` (`organiza2-v2-17`) estuvieran iguales, y después se leyó el dashboard del piloto en vivo.
+
+**Hallazgo #1 — El piloto quedó detenido en julio, confirmado en datos.** Al 14 dic (Semana 27): SNBDPA tiene 26 semanas de uso sostenido con un solo usuario. PCW9BB registró por última vez el 27 jul y GXNSCB el 1 jul, con 3 gastos cada uno. Desde la Semana 12 hay un solo usuario activo por semana. Tabla y criterios al cierre en `docs/producto.md` §11.
+
+**Hallazgo #2 — Corrección a la sesión "Revisión de `admin.html`" (Sep 2026), confirmado en datos.** Allí se anotó que GXNSCB "nunca disparó el evento `hogar_creado`". En realidad los 2 eventos `hogar_creado` existen, pero se guardan **sin el campo `hogar`**: vienen de los creadores de PCW9BB y de GXNSCB. El hogar sin ese evento es **SNBDPA**. *Hipótesis:* se creó el 11 jun, antes de que existiera la telemetría. Esto cambia cómo se arregla el conteo de `admin.html`, pendiente y sin urgencia.
+
+**Hallazgo #3 — La adopción de un solo miembro se explica por cómo cada hogar reparte las tareas, confirmado en campo (relatado por Jaime).** En PCW9BB y GXNSCB la app la instalaron los esposos, y el presupuesto es tarea de ellos. No era la plataforma (iOS) ni el género: las finanzas las lleva una sola persona por hogar. Por eso "hogares con 2 activos" no podía pasar de 0 solo con Finanzas. Esto refuerza que Organiza2 no es una app financiera: el segundo miembro, si llega, va a llegar por lo que es de los dos, como el Planeador (*hipótesis*). Antes de este dato, Jaime había atribuido el abandono a la dificultad de instalar; la evidencia de que Xiomy y Carolina sí instalaron no encajaba con esa explicación.
+
+**Hallazgo #4 — Necesidad de campo para el Planeador, confirmado en campo (SNBDPA).** Dicho por Jaime: con dos hijas (7 y 3 años) hay cada vez más tareas, eventos y citas, y varias los han tomado por sorpresa, con la revisión o la asistencia encima del momento. Es la evidencia más fuerte que ha tenido el Planeador. El badge pasivo de la propuesta original no resuelve ese caso, porque solo avisa si alguien abre la app.
+
+**Decisión C — Cerrar el piloto y reformular §9, ratificada por Jaime.** Se reformula la regla, no se elimina: la validación pasa a hacerse con parejas de las consultorías de Saúl y Xiomy, mostrando una demo instalable desde la tienda; se mide por módulo; el Planeador se desbloquea con SNBDPA como primer hogar real. Los criterios concretos de la nueva validación quedan pendientes. Detalle en `docs/producto.md` §9.
+
+**DA-29 y DA-30 — App nativa y notificaciones, ratificadas por Jaime.** Se descartó publicar la PWA como TWA solo en Android (los dos miembros de SNBDPA usan iPhone) y se descartó meter Capacitor en `hogar` (traería npm al repo). Se adoptó la DA-41 de VaEnCamino (compilar en GitHub Actions, sin Mac), que en VaEnCamino sigue sin construir: Organiza2 sería el primero en usarla de verdad. Las notificaciones remotas pasan al núcleo del Planeador porque, dicho por Jaime, son lo que da certeza de qué eventos se han ido registrando en vivo. Cuenta de Apple como persona natural: el nombre del vendedor en la tienda no le importa al usuario final. La pregunta de la empresa (contratos y datos de menores) es más fuerte para VaEnCamino y se resuelve allá antes de su primer contrato.
+
+**Exportación de datos (no es producto).** Para el presupuesto 2027 de SNBDPA se exportaron, solo con lectura desde la sesión de admin, los 371 gastos de `daily/2026` y el presupuesto base de `pl/2026/5`, a una hoja de Claude ("Gastos 2026 SNBDPA"). No se tocó la app. Observaciones: el registro diario no incluye los gastos fijos, que viven en el presupuesto base. Octubre y noviembre suman cerca de la mitad que junio a septiembre (*hipótesis*: menos registro o un mes más tranquilo). Que `pl/2026` solo tenga mayo es esperado por DA-24, no pérdida de datos.
+
+**Pendientes:**
+- Inscribirse en el Apple Developer Program como persona y verificar el estado actual de la cuenta en developer.apple.com/account.
+- Hablar con Xiomy como canal: por qué no usó la app.
+- Validación con Anny antes de construir el Planeador.
+- Definir los criterios de la nueva validación (§9).
+- Diagnóstico técnico de DA-29: confirmar que GitHub Actions no cobra macOS en repos públicos, que el contenido va empaquetado (no la URL remota) y el código de `hogar` que solo se activa dentro de Capacitor.
+- Mockup del Planeador con notificaciones: qué eventos avisan y a quién.
+- Decidir si la Parte II de `REGLAS_IA.md` necesita una línea sobre el repo del empaque. Hoy la regla de conflicto la cubre, porque las DA mandan sobre esa lista.
+
+---
