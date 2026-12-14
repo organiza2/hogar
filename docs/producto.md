@@ -170,7 +170,7 @@ El tab responde una sola pregunta: **¿cómo vamos?** Diseñado para el usuario 
 | Pantalla | Pregunta | Saltable |
 |----------|---------|---------|
 | P1 | ¿Cómo es su hogar? (Soltero/Pareja/Familia) | No |
-| P1.5 | Perfil del hogar — Vehículo, Servicio Doméstico, Educación, Seguros | Sí |
+| P1.5 | Perfil del hogar — Vehículo, Servicio Doméstico, Educación, Seguros, Mascotas (arranca apagado) | Sí |
 | P2 | ¿Cuál es su mayor reto? | Sí |
 | P3 | ¿Con cuánto cuentan este mes? | Sí |
 | P4 | Lo que sí o sí hay que pagar | Sí |
@@ -194,6 +194,7 @@ Lenguaje conversacional, no financiero. *"Lo que sí o sí hay que pagar"* en lu
 | 9 | 🎁 Regalos y Celebraciones | Variables |
 | 10 | 🐷 Ahorro | Fijo mensual |
 | 11 | 🤝 Servicio Doméstico | Fijos + variables |
+| 12 | 🐶 Mascotas | Fijos + variables — solo si el hogar la activa (DA-31) |
 
 ### Modelo de Colaboración
 

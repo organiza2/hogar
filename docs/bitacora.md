@@ -1741,3 +1741,42 @@ Las otras cinco llamadas a `trackEvent` (`app.js`, `daily.js`, `presupuesto.js`)
 **Fuera de alcance:** los criterios de salida del dashboard siguen siendo los del piloto cerrado. Se reescriben cuando se definan los criterios de la nueva validación (`docs/producto.md` §9). Siguen abiertos T2 (lectura sin límite de `metricas/eventos`) y T3 (guard de `ADMIN_UID` solo en el cliente).
 
 ---
+## Fase 50 — Mascotas, Actualizar mi hogar y Reconfigurar sin pérdida de datos (Diciembre 2026)
+
+**Contexto:** segunda parte de la opción A de la revisión de pendientes de Finanzas: Mascotas y la casilla de madre o padre soltero. Mockup en `docs/mockups/mascotas.html`.
+
+### Decisiones ratificadas por Jaime
+
+- **Mascotas como categoría opt-in (DA-31).** Seis ítems, sin campo en P5 (opción A del mockup: igual que Educación, Servicio Doméstico y Seguros). El toggle arranca apagado. Ícono 🐶; la primera versión usó 🐾, que en la prueba de campo se confundía.
+- **Madre o padre soltero: se cierra sin cambios.** El caso ya funciona por DA-26: elige *Solo* y P1.5 pregunta *¿Tienes hijos?*. Una cuarta opción en P1 sumaría una decisión para todos los hogares y solo cambiaría el nombre del caso, no lo que hace la app.
+- **Actualizar mi hogar abre P1 → P1.5 (DA-21 actualizada).** Opción A frente a una fila nueva en Config.
+- **Reconfigurar solo escribe lo que cambió (DA-32).** Opción B frente a una advertencia: una advertencia se acepta sin leer y no evita la pérdida.
+
+### Hallazgos
+
+**Actualizar mi hogar solo abría P1, confirmado en código y en campo.** `abrirActualizarHogar()` usaba `_soloTipo` (solo el tipo de hogar). La pantalla de toggles (`abrirActualizarCategorias`) solo se abría desde el banner de perfil incompleto. Para prender Mascotas, Jaime tuvo que usar *Reconfigurar*. **Error del asistente:** el mockup mostraba *Actualizar mi hogar* abriendo P1.5 porque esa pantalla lleva ese título; no se revisó qué hacía el botón de Config. Corolario 3 de la Regla de Oro aplicado al trabajo propio: un título no es un flujo.
+
+**Reconfigurar pisaba datos, confirmado en campo (SNBDPA).** Al guardar, Servicios (precargado como Agua + Gas + Internet) quedaba entero en Agua y Energía, y Gas e Internet seguían con sus valores: Agua y Energía pasó de 450.000 a 680.000 y Vivienda quedó con 230.000 de más. Se comparó contra la hoja "Gastos 2026 SNBDPA" (`pl/2026/5`). Alimentación, Transporte, Entretenimiento e Ingresos no cambiaron con esos valores, pero el código también reconstruía Ingresos desde cero (nombres y *Otros ingresos* en 0). Jaime corrigió Agua y Energía a mano en Config.
+
+**`migrateCategories` siempre reporta cambios, confirmado en código, anterior a esta fase.** `ITEM_RENAMES` tiene dos renombres de identidad (`Ropa → Ropa`, `Zapatos → Zapatos`), así que cada carga de mes reescribe el nodo completo en Firebase (`finanzas.js:215`). No se tocó para no mezclarlo con Mascotas: queda como **T7**.
+
+### Cambios
+
+| Commit | Archivo | Cambio |
+|---|---|---|
+| `1a7dbc6` | `finanzas.js`, `utils.js`, `presupuesto.js`, `daily.js` | Categoría Mascotas en los tres artefactos de DA-10, flag `tieneMascotas` con `=== true`, toggle en P1.5, filtros en Config, Análisis y los dos selectores de Hoy |
+| `fc9a4f0` | `sw.js` | Bump `v2-18` → `v2-19` |
+| — | `presupuesto.js`, `utils.js` | *Actualizar mi hogar*: `_soloFlags` + `_conTipo`, reutiliza la precarga de `abrirActualizarCategorias`; se elimina `_soloTipo`. Ícono 🐶 |
+| — | `sw.js` | Bump `v2-19` → `v2-20` |
+| — | `presupuesto.js` | `_orig` en `cambiarTipoHogar()`; `_aplicarOnbDataAD()` solo escribe lo que cambió |
+| — | `sw.js` | Bump `v2-20` → `v2-21` |
+
+**Verificación.** En entorno aislado: `defD()` y `DAILY_ITEMS` siguen iguales (12 categorías); un hogar sin el campo ve 11 y con `true` ve 12; *Reconfigurar* sin cambios deja el presupuesto idéntico; Servicios a 700.000 deja Agua y Energía en 700.000 y Gas e Internet en 0; un ingreso cambiado no toca los demás; el onboarding inicial da el mismo resultado que antes. En campo (Jaime, `build 21`): Mascotas se prende y aparece en Hoy y Config; *Actualizar mi hogar* recorre P1 → P1.5 sin tocar el presupuesto; *Reconfigurar* sin cambios deja Vivienda en 2.488.818.
+
+### Pendientes que salen de esta fase
+
+- **P4 según los toggles.** P4 ("lo que sí o sí hay que pagar") pregunta solo arriendo, servicios, transporte y cuota del vehículo: ni salario de la empleada, ni colegio, ni seguros. La pregunta de Jaime sobre si Mascotas debía ir ahí abre una más amplia: ¿P4 debería armar sus campos según lo que el hogar activó? Rediseño de onboarding, sin ratificar.
+- **"¿Cuál es tu mayor reto?" como asesoría.** Confirmado en código: `meta/reto` solo alimenta un mensaje del resumen (reto *ahorro* con ahorro en cero). Diseñarlo como asesoría queda para cuando haya evidencia de la validación con las consultorías.
+- **T7** — renombres de identidad en `ITEM_RENAMES`.
+
+---
