@@ -68,6 +68,7 @@ window.abrirActualizarCategorias = function() {
     tieneEmpleada:  perfil.tieneEmpleada  !== false,
     tieneEducacion: perfil.tieneEducacion !== false,
     tieneSeguros:   perfil.tieneSeguros   !== false,
+    tieneMascotas:  perfil.tieneMascotas  === true,
     // La respuesta de hijos no se persiste: se infiere del flag de Educación ya guardado.
     tieneHijos:     perfil.tieneEducacion === true ? true : null,
     _soloFlags:     true
@@ -84,7 +85,8 @@ window.cambiarTipoHogar = function() {
     tieneVehiculo:  perfil.tieneVehiculo  !== false,
     tieneEmpleada:  perfil.tieneEmpleada  !== false,
     tieneEducacion: perfil.tieneEducacion !== false,
-    tieneSeguros:   perfil.tieneSeguros   !== false
+    tieneSeguros:   perfil.tieneSeguros   !== false,
+    tieneMascotas:  perfil.tieneMascotas  === true
   });
   _onbStep = 15;
   _renderStep();
@@ -151,10 +153,16 @@ window.onbTipo = function(t) { _onbData.tipoHogar = t; _renderStep(); };
 
 // ── PANTALLA 1.5 — ¿Qué quieren presupuestar? ────────────────────────────────
 
+// DA-31: Mascotas es opt-in — arranca apagado. Los demás flags arrancan prendidos.
+const _FLAGS_OPT_IN = ['tieneMascotas'];
+function _flagOn(key) {
+  return _FLAGS_OPT_IN.includes(key) ? _onbData[key] === true : _onbData[key] !== false;
+}
+
 function _tpl15() {
   const d = _onbData;
   const tog = (key, icon, name, desc) => {
-    const on = _onbData[key] !== false;
+    const on = _flagOn(key);
     return `
     <div class="onb-toggle-row" onclick="onbToggle('${key}')" style="cursor:pointer;">
       <div class="onb-toggle-left">
@@ -195,6 +203,7 @@ function _tpl15() {
       ${tog('tieneEmpleada',  '🤝', 'Servicio Doméstico',   'Empleada, niñera')}
       ${eduVisible ? tog('tieneEducacion', '📚', 'Educación', 'Colegio, universidad, útiles') : ''}
       ${tog('tieneSeguros',   '🛡️', 'Seguros e Impuestos',  'SOAT, predial, pólizas')}
+      ${tog('tieneMascotas',  '🐾', 'Mascotas',             'Alimento, veterinario, vacunas')}
     </div>
     <p class="onb-toggle-hint">Vivienda, Alimentación y Ahorro siempre activos</p>
   </div>
@@ -212,9 +221,9 @@ window.onbHijos = function(v) {
 };
 
 window.onbToggle = function(key) {
-  _onbData[key] = (_onbData[key] === false) ? true : false;
+  _onbData[key] = !_flagOn(key);
   const sw = document.getElementById('sw-' + key);
-  if (sw) sw.classList.toggle('on', _onbData[key] !== false);
+  if (sw) sw.classList.toggle('on', _flagOn(key));
 };
 
 function _tpl2() {
@@ -546,12 +555,14 @@ window.guardarPresupuestoBase = async function() {
         updates['perfil/tieneEmpleada']  = _onbData.tieneEmpleada  !== false;
         updates['perfil/tieneEducacion'] = eduFlag;
         updates['perfil/tieneSeguros']   = _onbData.tieneSeguros   !== false;
+        updates['perfil/tieneMascotas']  = _onbData.tieneMascotas  === true;
         updates['perfil/perfilCompleto'] = true;
         window.HOGAR.perfil = Object.assign(window.HOGAR.perfil || {}, {
           tieneVehiculo:  _onbData.tieneVehiculo  !== false,
           tieneEmpleada:  _onbData.tieneEmpleada  !== false,
           tieneEducacion: eduFlag,
           tieneSeguros:   _onbData.tieneSeguros   !== false,
+          tieneMascotas:  _onbData.tieneMascotas  === true,
           perfilCompleto: true
         });
       }

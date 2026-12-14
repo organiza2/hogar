@@ -22,6 +22,7 @@ const ICONS = {
   'Regalos y Celebraciones':   '🎁',
   'Ahorro':                    '🐷',
   'Servicio Doméstico':        '🤝',
+  'Mascotas':                  '🐾',
   'Otros':                     '💸'
 };
 
@@ -66,6 +67,10 @@ const DAILY_ITEMS = {
   ],
   '🤝 Servicio Doméstico': [
     'Salario','Prestaciones','Intereses Cesantías','Cesantías','Prima Junio','Prima Diciembre','Otros'
+  ],
+  '🐾 Mascotas': [
+    'Alimento','Veterinario','Vacunas y desparasitación',
+    'Baño y peluquería','Guardería / Paseador','Arena y accesorios','Otros'
   ]
 };
 
@@ -340,6 +345,17 @@ function migrateCategories(data) {
         { label:'Ahorro Programado', fixed:true  },
         { label:'Fondo Emergencia',  fixed:false }
       ]
+    },
+    'Mascotas': {
+      remove: [],
+      ensure: [
+        { label:'Alimento',                  fixed:false },
+        { label:'Veterinario',               fixed:false },
+        { label:'Vacunas y desparasitación', fixed:false },
+        { label:'Baño y peluquería',         fixed:false },
+        { label:'Guardería / Paseador',      fixed:true  },
+        { label:'Arena y accesorios',        fixed:false }
+      ]
     }
   };
 
@@ -361,6 +377,15 @@ function migrateCategories(data) {
       { label:'Salidas',      value:0, budget:0, fixed:false },
       { label:'Viajes',       value:0, budget:0, fixed:false },
       { label:'Vacaciones',   value:0, budget:0, fixed:false }
+    ]},
+    // DA-31 — se agrega a todos los hogares; solo se ve con perfil.tieneMascotas === true
+    { name:'Mascotas', items:[
+      { label:'Alimento',                  value:0, budget:0, fixed:false },
+      { label:'Veterinario',               value:0, budget:0, fixed:false },
+      { label:'Vacunas y desparasitación', value:0, budget:0, fixed:false },
+      { label:'Baño y peluquería',         value:0, budget:0, fixed:false },
+      { label:'Guardería / Paseador',      value:0, budget:0, fixed:true  },
+      { label:'Arena y accesorios',        value:0, budget:0, fixed:false }
     ]}
   ];
 

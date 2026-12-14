@@ -79,6 +79,7 @@ function populateCatSel() {
     if (!flags.tieneEmpleada  && c.includes('Servicio Doméstico')) return false;
     if (!flags.tieneEducacion && c.includes('Educación'))          return false;
     if (!flags.tieneSeguros   && c.includes('Seguros'))            return false;
+    if (!flags.tieneMascotas  && c.includes('Mascotas'))           return false;
     return true;
   });
 
@@ -279,6 +280,7 @@ function populateEditCatSel(selectedCat) {
     if (!flags.tieneEmpleada  && c.includes('Servicio Doméstico')) return false;
     if (!flags.tieneEducacion && c.includes('Educación'))          return false;
     if (!flags.tieneSeguros   && c.includes('Seguros'))            return false;
+    if (!flags.tieneMascotas  && c.includes('Mascotas'))           return false;
     return true;
   });
 

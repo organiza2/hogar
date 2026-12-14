@@ -118,6 +118,14 @@ function defD() {
         { label:'Cesantías',           value:0, budget:0, fixed:true, months:[1] },
         { label:'Prima Junio',         value:0, budget:0, fixed:true, months:[5] },
         { label:'Prima Diciembre',     value:0, budget:0, fixed:true, months:[11]}
+      ]},
+      { name:'Mascotas', items:[
+        { label:'Alimento',                  value:0, budget:0, fixed:false },
+        { label:'Veterinario',               value:0, budget:0, fixed:false },
+        { label:'Vacunas y desparasitación', value:0, budget:0, fixed:false },
+        { label:'Baño y peluquería',         value:0, budget:0, fixed:false },
+        { label:'Guardería / Paseador',      value:0, budget:0, fixed:true  },
+        { label:'Arena y accesorios',        value:0, budget:0, fixed:false }
       ]}
     ]
   };
@@ -127,6 +135,7 @@ function defD() {
 // ── FLAGS DE PERFIL — DA-C3 ───────────────────────────────────────────────────
 // Lee los flags del perfil del hogar para filtrar categorías e ítems.
 // Default true para todos — hogar sin perfil completo ve todo.
+// Excepción DA-31: tieneMascotas es opt-in (=== true) — hogar sin el campo no ve Mascotas.
 
 function getPerfilFlags() {
   const p = (window.HOGAR && window.HOGAR.perfil) || {};
@@ -134,7 +143,8 @@ function getPerfilFlags() {
     tieneVehiculo:  p.tieneVehiculo  !== false,
     tieneEmpleada:  p.tieneEmpleada  !== false,
     tieneEducacion: p.tieneEducacion !== false,
-    tieneSeguros:   p.tieneSeguros   !== false
+    tieneSeguros:   p.tieneSeguros   !== false,
+    tieneMascotas:  p.tieneMascotas  === true
   };
 }
 
@@ -161,6 +171,7 @@ function filtrarCategoriasPorPerfil(categories) {
     if (!f.tieneEmpleada  && n.includes('Servicio Doméstico')) return false;
     if (!f.tieneEducacion && n.includes('Educación'))          return false;
     if (!f.tieneSeguros   && n.includes('Seguros'))            return false;
+    if (!f.tieneMascotas  && n.includes('Mascotas'))           return false;
     return true;
   }).map(c => ({
     ...c,
