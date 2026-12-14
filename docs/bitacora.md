@@ -1718,3 +1718,26 @@ En los tres casos la persona que no adoptó es la mujer del hogar, y las tres es
 - Decidir si la Parte II de `REGLAS_IA.md` necesita una línea sobre el repo del empaque. Hoy la regla de conflicto la cubre, porque las DA mandan sobre esa lista.
 
 ---
+## Fase 49 — Conteo de hogares en `admin.html` y origen de `hogar_creado` (Diciembre 2026)
+
+**Contexto:** primer trabajo de Finanzas después del cierre del piloto. El dashboard decía "Hogares creados: 2" cuando los hogares con actividad real eran 3. Era el hallazgo T1 de la revisión de pendientes.
+
+**Causa raíz, confirmado en código.** `crearHogar()` (`hogar.js:36`) llamaba a `trackEvent('hogar_creado')` antes de `loadHogar()`. En ese momento `window.HOGAR` todavía era `null`, así que el evento se guardaba con `hogar: null`. A `hogar_unido` le pasaba lo mismo en `unirseHogar()` (`hogar.js:54`). Esto corrige del todo el Hallazgo #2 de la sesión "Cierre del piloto v2.3": no se había perdido ningún evento, se guardaban sin el código del hogar cada vez. SNBDPA además no tiene `hogar_creado` porque es anterior a la telemetría.
+
+**Cómo contaba `admin.html`, confirmado en código.** "Hogares creados", el acumulado de la tabla semanal y los porcentajes de onboarding y de "2 activos" contaban eventos `hogar_creado`. La tabla de detalle (`porHogarDetalle`) contaba códigos distintos. Eran dos varas en la misma pantalla.
+
+**Decisión C, ratificada por Jaime:** corregir el conteo y también el origen, en commits separados.
+
+| Commit | Archivo | Cambio |
+|---|---|---|
+| `39ef6f2` | `admin.html` | Hogares = códigos distintos con cualquier evento, con el mismo criterio que `porHogarDetalle`. El acumulado semanal usa la primera actividad de cada hogar |
+| `730d294` | `js/telemetria.js`, `js/hogar.js` | `trackEvent(tipo, hogarCodigo?)`: el segundo argumento es opcional y tiene prioridad sobre `window.HOGAR`. `crearHogar` y `unirseHogar` pasan el código |
+| `0c0950e` | `sw.js` | Bump `v2-17` → `v2-18`, en el último commit |
+
+Las otras cinco llamadas a `trackEvent` (`app.js`, `daily.js`, `presupuesto.js`) se revisaron y no cambian: ocurren después de `loadHogar()`.
+
+**Verificación, confirmado en campo (Jaime):** el login muestra `build 18`; el dashboard cuenta 3 hogares; un hogar de prueba nuevo guarda `hogar_creado` con el campo `hogar` lleno.
+
+**Fuera de alcance:** los criterios de salida del dashboard siguen siendo los del piloto cerrado. Se reescriben cuando se definan los criterios de la nueva validación (`docs/producto.md` §9). Siguen abiertos T2 (lectura sin límite de `metricas/eventos`) y T3 (guard de `ADMIN_UID` solo en el cliente).
+
+---
