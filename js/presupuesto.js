@@ -37,14 +37,13 @@ window.cerrarOnboarding = function() {
 
 // Para abrir desde Config con los valores actuales precargados
 // Abre solo P1 — cambia tipo de hogar en meta, sin tocar flags ni presupuesto
+// Actualizar mi hogar (Config): P1 → P1.5 y guarda tipo + categorías, sin tocar P2–P5.
+// Reutiliza la precarga de abrirActualizarCategorias y arranca en P1.
 window.abrirActualizarHogar = function() {
-  _onbData = {
-    tipoHogar: (window.HOGAR && window.HOGAR.meta && (window.HOGAR.meta.tipoHogar || window.HOGAR.meta.tipo)) || 'pareja',
-    _soloTipo: true
-  };
+  window.abrirActualizarCategorias();
+  _onbData._conTipo = true;
   _onbStep = 1;
   _renderStep();
-  document.getElementById('presupuestoModal').style.display = 'flex';
 };
 
 // Abre solo P2 — cambia la meta/reto del hogar
@@ -203,7 +202,7 @@ function _tpl15() {
       ${tog('tieneEmpleada',  '🤝', 'Servicio Doméstico',   'Empleada, niñera')}
       ${eduVisible ? tog('tieneEducacion', '📚', 'Educación', 'Colegio, universidad, útiles') : ''}
       ${tog('tieneSeguros',   '🛡️', 'Seguros e Impuestos',  'SOAT, predial, pólizas')}
-      ${tog('tieneMascotas',  '🐾', 'Mascotas',             'Alimento, veterinario, vacunas')}
+      ${tog('tieneMascotas',  '🐶', 'Mascotas',             'Alimento, veterinario, vacunas')}
     </div>
     <p class="onb-toggle-hint">Vivienda, Alimentación y Ahorro siempre activos</p>
   </div>
@@ -473,7 +472,6 @@ window.mostrarCodigoInv = function() {
 window.onbNext = function() {
   _leerCampos(_onbStep);
   if (_onbStep === 1) {
-    if (_onbData._soloTipo) { guardarPresupuestoBase(); return; } // solo tipo → guardar
     _onbStep = 15; _renderStep(); return;
   }
   if (_onbStep === 15) {
@@ -520,9 +518,9 @@ function _leerCampos(step) {
 
 window.guardarPresupuestoBase = async function() {
   const soloFlags = _onbData._soloFlags === true;
-  const soloTipo  = _onbData._soloTipo  === true;
+  const conTipo   = _onbData._conTipo   === true; // Actualizar mi hogar: también guarda tipoHogar
   const soloMeta  = _onbData._soloMeta  === true;
-  const esFlujoParcial = soloFlags || soloTipo || soloMeta;
+  const esFlujoParcial = soloFlags || soloMeta;
   if (!esFlujoParcial) _aplicarOnbDataAD();
   const cH = window.HOGAR && window.HOGAR.codigoHogar;
   if (cH) {
@@ -533,8 +531,8 @@ window.guardarPresupuestoBase = async function() {
         updates['meta/presupuestoBase'] = true;
         if (_onbData.reto) updates['meta/reto'] = _onbData.reto;
       }
-      // Guardar tipoHogar: flujo completo o soloTipo
-      if ((soloTipo || !esFlujoParcial) && _onbData.tipoHogar) {
+      // Guardar tipoHogar: flujo completo, Reconfigurar o Actualizar mi hogar
+      if ((conTipo || !esFlujoParcial) && _onbData.tipoHogar) {
         updates['meta/tipoHogar'] = _onbData.tipoHogar;
         if (window.HOGAR.meta) window.HOGAR.meta.tipoHogar = _onbData.tipoHogar;
       }
@@ -543,7 +541,7 @@ window.guardarPresupuestoBase = async function() {
         updates['meta/reto'] = _onbData.reto;
       }
       // Guardar flags de perfil: soloFlags o flujo completo/reconfigurar
-      if (!soloTipo && !soloMeta) {
+      if (!soloMeta) {
         // A2: Educación solo puede ser true en hogares familia — el toggle no se renderiza
         // en otros tipos, por lo que _onbData.tieneEducacion sería undefined → !== false = true.
         // Educación disponible en familia (como siempre) y ahora también en soltero con hijos.

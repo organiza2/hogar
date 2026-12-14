@@ -22,7 +22,7 @@ const ICONS = {
   'Regalos y Celebraciones':   '🎁',
   'Ahorro':                    '🐷',
   'Servicio Doméstico':        '🤝',
-  'Mascotas':                  '🐾',
+  'Mascotas':                  '🐶',
   'Otros':                     '💸'
 };
 
@@ -68,7 +68,7 @@ const DAILY_ITEMS = {
   '🤝 Servicio Doméstico': [
     'Salario','Prestaciones','Intereses Cesantías','Cesantías','Prima Junio','Prima Diciembre','Otros'
   ],
-  '🐾 Mascotas': [
+  '🐶 Mascotas': [
     'Alimento','Veterinario','Vacunas y desparasitación',
     'Baño y peluquería','Guardería / Paseador','Arena y accesorios','Otros'
   ]
