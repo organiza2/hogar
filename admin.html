@@ -394,7 +394,10 @@
     const hace7d  = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
     // Métricas globales
-    const hogaresCreados      = porTipo('hogar_creado').length;
+    // Hogares = codigos distintos con cualquier evento (mismo criterio que porHogarDetalle).
+    // Antes contaba eventos 'hogar_creado': se guardaban con hogar:null (hogar.js disparaba
+    // antes de loadHogar) y SNBDPA no lo tiene por ser anterior a la telemetria.
+    const hogaresCreados      = new Set(eventos.filter(e => e.hogar && e.timestamp).map(e => e.hogar)).size;
     const miembrosUnidos      = porTipo('hogar_unido').length;
     const onboardingCompleto  = porTipo('onboarding_completado').length;
     const gastosTotal         = porTipo('gasto_registrado').length;
@@ -650,6 +653,13 @@
     // Antes: for (n=1; n<=PILOTO_WEEKS) - congelaba la tabla en 4 semanas y ocultaba
     // todo lo posterior sin avisar. Ahora recorre las semanas realmente transcurridas.
     const desde = Math.max(1, semanaActual - MAX_FILAS + 1);
+
+    // Primera actividad de cada hogar - base del acumulado semanal (antes: eventos 'hogar_creado').
+    const primerPorHogar = {};
+    eventos.forEach(e => {
+      if (!e.hogar || !e.timestamp) return;
+      if (!(e.hogar in primerPorHogar) || e.timestamp < primerPorHogar[e.hogar]) primerPorHogar[e.hogar] = e.timestamp;
+    });
     if (desde > 1) {
       html += `<tr><td colspan="6" style="text-align:center;color:var(--muted);font-size:12px;">
         ··· semanas 1–${desde - 1} omitidas ···</td></tr>`;
@@ -659,12 +669,10 @@
       const esCurrent = n === semanaActual;
       const esFutura  = false;
 
-      // Hogares acumulados hasta esta semana (los nuevos hogar_creado hasta fin de semana)
+      // Hogares acumulados hasta esta semana (primera actividad antes del fin de semana)
       const fin = new Date(PILOTO_START);
       fin.setDate(fin.getDate() + n * 7);
-      const hogaresHastaFin = eventos.filter(e =>
-        e.tipo === 'hogar_creado' && e.timestamp < fin.getTime()
-      ).length;
+      const hogaresHastaFin = Object.values(primerPorHogar).filter(t => t < fin.getTime()).length;
 
       let badge;
       if (esCurrent)      badge = `<span class="badge badge-active">en curso</span>`;
