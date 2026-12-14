@@ -111,9 +111,7 @@ const ITEM_RENAMES = {
   'Salario Empleada':         'Salario',
   'Salario Niñera':           'Salario',
   'Uniforme':                 'Uniformes',
-  'Parqueadero':              'Parqueaderos',
-  'Ropa':                     'Ropa',
-  'Zapatos':                  'Zapatos'
+  'Parqueadero':              'Parqueaderos'
 };
 
 const CAT_RENAMES = {
