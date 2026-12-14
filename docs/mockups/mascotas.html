@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — Mascotas en P1.5 · Organiza2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Valores copiados de css/base.css y css/presupuesto.css (dic 2026) — solo para este mockup */
+:root{
+  --color-primary:#1D9E75; --color-bg:#F5F5F5; --color-surface:#FFFFFF; --color-text:#1A1A1A;
+  --color-muted:#6B6B68; --color-border:#E0E0E0; --font:'DM Sans',sans-serif;
+  --color-text-primary:#1A1A1A; --color-text-secondary:#6B6B68;
+  --color-background-secondary:#F7F7F5; --color-border-tertiary:#E0E0E0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#ECEAE4;color:var(--color-text);min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;padding:1rem .75rem 3rem;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:none;font-family:var(--font)}
+
+/* Panel del mockup (no es parte de la app) */
+.mk{width:100%;max-width:420px;background:#fff;border:1px dashed #B4B2A9;border-radius:12px;padding:.75rem .9rem;margin-bottom:.9rem;font-size:.78rem;color:#444}
+.mk h1{font-size:.9rem;margin-bottom:.35rem}
+.mk-row{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem;align-items:center}
+.mk-row span.l{font-weight:600;margin-right:.25rem}
+.mk-btn{border:1px solid #CCC;background:#FAFAFA;border-radius:8px;padding:.3rem .55rem;font-size:.74rem;color:#333}
+.mk-btn.on{background:#1A1A1A;color:#fff;border-color:#1A1A1A}
+.mk-note{margin-top:.5rem;background:#FFF8E6;border-radius:8px;padding:.45rem .6rem;line-height:1.45}
+
+/* Modal onboarding — fiel a presupuesto.css */
+#onbInner{background:var(--color-surface);border-radius:16px;width:100%;max-width:420px;box-shadow:0 8px 32px rgba(0,0,0,.2);overflow:hidden}
+.onb-page{display:flex;flex-direction:column;min-height:440px}
+.onb-body{flex:1;padding:1.25rem 1.25rem 0;display:flex;flex-direction:column;gap:.65rem}
+.onb-foot{padding:.9rem 1.25rem 1.25rem;display:flex;gap:.6rem;justify-content:flex-end;border-top:1px solid var(--color-border);margin-top:.9rem}
+.onb-prog{padding:.75rem 1.25rem .25rem}
+.onb-prog-bar{height:4px;background:var(--color-border-tertiary);border-radius:2px}
+.onb-prog-fill{height:4px;background:#1D9E75;border-radius:2px}
+.onb-solo-header{padding:1rem 1.25rem .5rem;font-size:.85rem;font-weight:600}
+.onb-emoji{font-size:2rem;text-align:center}
+.onb-title{font-size:1.15rem;font-weight:700;text-align:center}
+.onb-sub{font-size:.85rem;color:var(--color-muted);text-align:center;line-height:1.5}
+.onb-opts{display:flex;flex-direction:column;gap:.45rem;margin-top:.25rem}
+.onb-opt{display:flex;align-items:center;gap:.7rem;padding:.65rem .9rem;border:2px solid var(--color-border);border-radius:12px;background:var(--color-surface);text-align:left}
+.onb-opt.sel{border-color:var(--color-primary);background:rgba(29,158,117,.07)}
+.oi{font-size:1.4rem}.ol{font-weight:600;font-size:.88rem;display:block;line-height:1.2}.os{font-size:.75rem;color:var(--color-muted);display:block}
+.onb-pri{background:var(--color-primary);color:#fff;border-radius:10px;padding:.65rem 1.2rem;font-weight:600;font-size:.9rem}
+.onb-pri:disabled{opacity:.4;cursor:default}
+.onb-skip{background:transparent;color:var(--color-muted);font-size:.83rem;padding:.5rem;margin-right:auto}
+.onb-toggle-group{display:flex;flex-direction:column;gap:.5rem;margin-bottom:.75rem}
+.onb-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--color-background-secondary);border-radius:10px;border:.5px solid var(--color-border-tertiary);cursor:pointer}
+.onb-toggle-row.nuevo{border:1.5px dashed #D9A400}
+.onb-toggle-left{display:flex;align-items:center;gap:10px;flex:1}
+.onb-toggle-icon{font-size:18px}
+.onb-toggle-name{font-size:14px;font-weight:500}
+.onb-toggle-desc{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+.onb-toggle-sw{width:40px;height:22px;border-radius:11px;position:relative;flex-shrink:0;transition:background .2s;background:#B4B2A9}
+.onb-toggle-sw.on{background:#1D9E75}
+.onb-toggle-sw::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s}
+.onb-toggle-sw.on::after{left:21px}
+.onb-toggle-hint{font-size:11px;color:var(--color-text-secondary);text-align:center;margin-bottom:.5rem}
+.onb-q{background:var(--color-background-secondary);border:1.5px solid var(--color-primary);border-radius:12px;padding:.75rem .9rem;margin-top:.2rem}
+.onb-q-t{display:flex;align-items:center;gap:.5rem;font-size:.86rem;font-weight:600;margin-bottom:.55rem}
+.onb-q-btns{display:flex;gap:.45rem}
+.onb-q-btns button{flex:1;border:2px solid var(--color-border);background:var(--color-surface);border-radius:10px;padding:.5rem;font-size:.85rem;font-weight:600}
+.onb-q-btns button.sel{border-color:var(--color-primary);background:rgba(29,158,117,.09);color:#0F6E56}
+.onb-fields{display:flex;flex-direction:column;gap:.65rem}
+.onb-field{display:flex;flex-direction:column;gap:.25rem}
+.onb-field label{font-size:.82rem;font-weight:600}
+.onb-field.nuevo{outline:1.5px dashed #D9A400;outline-offset:4px;border-radius:6px}
+.onb-iw{display:flex;align-items:center;border:1.5px solid var(--color-border);border-radius:10px;background:var(--color-surface)}
+.onb-pre{padding:0 .55rem;color:var(--color-muted);font-family:'DM Mono',monospace;font-size:.9rem}
+.onb-iw input{flex:1;border:none;outline:none;padding:.6rem .5rem .6rem 0;font-family:'DM Mono',monospace;font-size:.95rem;background:transparent;min-width:0}
+.onb-badge{font-size:.68rem;background:var(--color-border);color:var(--color-muted);border-radius:8px;padding:1px 5px;margin-left:.3rem;font-weight:400}
+
+/* Vista previa Hoy / Config */
+.pv{padding:1.1rem 1.25rem}
+.pv h3{font-size:.95rem;margin-bottom:.15rem}
+.pv p.s{font-size:.78rem;color:var(--color-muted);margin-bottom:.75rem}
+.pv-sel{width:100%;padding:.6rem .7rem;border:1.5px solid var(--color-border);border-radius:10px;font-family:var(--font);font-size:.9rem;background:#fff;margin-bottom:.5rem}
+.pv-cat{border:1px solid var(--color-border);border-radius:12px;overflow:hidden;margin-top:.4rem}
+.pv-cat-h{display:flex;justify-content:space-between;padding:.6rem .8rem;background:var(--color-background-secondary);font-weight:600;font-size:.86rem}
+.pv-it{display:flex;justify-content:space-between;align-items:center;padding:.5rem .8rem;border-top:1px solid #F0F0F0;font-size:.83rem}
+.pv-it .v{font-family:'DM Mono',monospace;color:var(--color-muted)}
+.tag{font-size:.65rem;border-radius:6px;padding:1px 6px;margin-left:.35rem;background:#E8F5EF;color:#0F6E56}
+.tag.var{background:#F1EFE8;color:#6B6B68}
+.vacio{font-size:.82rem;color:var(--color-muted);text-align:center;padding:1.5rem .5rem;border:1px dashed var(--color-border);border-radius:12px}
+</style>
+</head>
+<body>
+
+<div class="mk">
+  <h1>🐾 Mockup — Mascotas en el onboarding</h1>
+  <div>Pantallas reales de la app con dos cambios marcados en <b style="color:#B38600">borde amarillo punteado</b>. Lo de este recuadro no es parte de la app.</div>
+  <div class="mk-row"><span class="l">Ir a:</span>
+    <button class="mk-btn" data-go="1">P1</button>
+    <button class="mk-btn" data-go="15">P1.5</button>
+    <button class="mk-btn" data-go="5">P5</button>
+    <button class="mk-btn" data-go="hoy">Hoy</button>
+    <button class="mk-btn" data-go="cfg">Config</button>
+    <button class="mk-btn" data-go="act">Actualizar mi hogar</button>
+  </div>
+  <div class="mk-row"><span class="l">P5:</span>
+    <button class="mk-btn" data-p5="A">A · sin campo de mascotas</button>
+    <button class="mk-btn" data-p5="B">B · con campo si Mascotas está activo</button>
+  </div>
+  <div class="mk-note" id="mkNote"></div>
+</div>
+
+<div id="onbInner"></div>
+
+<script>
+const S = { paso:'1', p5:'A', tipoHogar:null, tieneHijos:null,
+  tieneVehiculo:undefined, tieneEmpleada:undefined, tieneEducacion:undefined, tieneSeguros:undefined,
+  tieneMascotas:undefined, mascotas:'' , soloFlags:false };
+
+const NOTAS = {
+  '1':  'P1 sin cambios. <b>Madre o padre soltero:</b> elige <i>Solo</i> y en P1.5 se le pregunta <i>¿Tienes hijos?</i> (DA-26). Prueba Solo → Sí: aparece Educación. Por eso <b>no se agrega una cuarta opción</b>.',
+  '15': 'Nuevo toggle 🐾 Mascotas, <b>apagado por defecto</b> (se lee con <code>=== true</code>). Los otros cuatro siguen arrancando prendidos. Prueba los tres tipos de hogar desde P1.',
+  '5':  'A: como hoy — Educación, Servicio Doméstico y Seguros tampoco tienen campo; se ajusta en Config. B: un campo extra solo si Mascotas está activo; el monto va a <i>Alimento</i>.',
+  'hoy':'Selector de categoría del tab Hoy. Mascotas aparece solo si el hogar la activó. Incluye <i>Otros</i> como todas las categorías (DA-10).',
+  'cfg':'Config → Presupuesto base. Guardería / Paseador es fijo; el resto variable. La frecuencia (ej. vacunas anual) se elige con el selector que ya existe.',
+  'act':'Hogar existente (ej. SNBDPA) entrando por <i>Actualizar mi hogar</i>: Mascotas aparece apagado porque su perfil no tiene el campo. No ve nada nuevo hasta que lo prenda.'
+};
+
+const tx = (s,p) => S.tipoHogar === 'soltero' ? s : p;
+const on = k => k === 'tieneMascotas' ? S[k] === true : S[k] !== false;
+
+function tog(key, icon, name, desc, nuevo){
+  return `<div class="onb-toggle-row${nuevo?' nuevo':''}" onclick="toggle('${key}')">
+    <div class="onb-toggle-left"><span class="onb-toggle-icon">${icon}</span>
+      <div><div class="onb-toggle-name">${name}</div><div class="onb-toggle-desc">${desc}</div></div></div>
+    <div class="onb-toggle-sw${on(key)?' on':''}"></div></div>`;
+}
+function prog(n){ return `<div class="onb-prog"><div class="onb-prog-bar"><div class="onb-prog-fill" style="width:${n/5*100}%"></div></div></div>`; }
+
+function p1(){
+  const sel = t => S.tipoHogar === t ? ' sel' : '';
+  return `<div class="onb-page"><div class="onb-body">
+    <div class="onb-emoji">🏠</div><h2 class="onb-title">¿Cómo es tu hogar?</h2>
+    <p class="onb-sub">Cuéntanos cómo está organizado tu hogar para mostrarte lo que tiene sentido para ti.</p>
+    <div class="onb-opts">
+      <button class="onb-opt${sel('soltero')}" onclick="tipo('soltero')"><span class="oi">🧍</span><span><span class="ol">Solo</span><span class="os">Manejo mis finanzas</span></span></button>
+      <button class="onb-opt${sel('pareja')}" onclick="tipo('pareja')"><span class="oi">👫</span><span><span class="ol">En pareja</span><span class="os">Sin hijos por ahora</span></span></button>
+      <button class="onb-opt${sel('familia')}" onclick="tipo('familia')"><span class="oi">👨‍👩‍👧</span><span><span class="ol">Familia</span><span class="os">Con hijos</span></span></button>
+    </div></div>
+    <div class="onb-foot"><button class="onb-skip">Cancelar</button>
+    <button class="onb-pri" onclick="go('15')" ${!S.tipoHogar?'disabled':''}>Continuar →</button></div></div>`;
+}
+
+function p15(){
+  const esSoltero = S.tipoHogar === 'soltero';
+  const eduVisible = S.tipoHogar === 'familia' || (esSoltero && S.tieneHijos === true);
+  const bloqueado = esSoltero && S.tieneHijos === null;
+  return `<div class="onb-page">
+    ${S.soloFlags ? '<div class="onb-solo-header">Actualizar mi hogar</div>' : ''}
+    <div class="onb-body">
+    <div class="onb-emoji">🏡</div>
+    <h2 class="onb-title">¿Qué ${tx('quieres','quieren')} presupuestar?</h2>
+    <p class="onb-sub">Activa solo lo que aplica a ${tx('tu hogar','su hogar')}. ${tx('Puedes','Pueden')} cambiarlo después.</p>
+    ${esSoltero ? `<div class="onb-q"><div class="onb-q-t"><span>🧒</span><span>¿Tienes hijos?</span></div>
+      <div class="onb-q-btns"><button class="${S.tieneHijos===true?'sel':''}" onclick="hijos(true)">Sí</button>
+      <button class="${S.tieneHijos===false?'sel':''}" onclick="hijos(false)">No</button></div></div>` : ''}
+    <div class="onb-toggle-group">
+      ${tog('tieneVehiculo','🚗','Vehículo','Gasolina, seguro, impuestos')}
+      ${tog('tieneEmpleada','🤝','Servicio Doméstico','Empleada, niñera')}
+      ${eduVisible ? tog('tieneEducacion','📚','Educación','Colegio, universidad, útiles') : ''}
+      ${tog('tieneSeguros','🛡️','Seguros e Impuestos','SOAT, predial, pólizas')}
+      ${tog('tieneMascotas','🐾','Mascotas','Alimento, veterinario, vacunas', true)}
+    </div>
+    <p class="onb-toggle-hint">Vivienda, Alimentación y Ahorro siempre activos</p></div>
+    <div class="onb-foot"><button class="onb-pri" onclick="go(S.soloFlags?'cfg':'5')" ${bloqueado?'disabled':''}>${S.soloFlags?'Guardar cambios':'Continuar →'}</button></div></div>`;
+}
+
+function campo(label, key, badge, nuevo){
+  return `<div class="onb-field${nuevo?' nuevo':''}"><label>${label}${badge?` <span class="onb-badge">${badge}</span>`:''}</label>
+    <div class="onb-iw"><span class="onb-pre">$</span><input type="text" inputmode="decimal" placeholder="0" value="${S[key]||''}" oninput="S['${key}']=this.value"></div></div>`;
+}
+function p5(){
+  const extra = S.p5 === 'B' && on('tieneMascotas');
+  return `<div class="onb-page">${prog(4)}<div class="onb-body">
+    <div class="onb-emoji">🎢</div><h2 class="onb-title">Lo que varía según el mes</h2>
+    <p class="onb-sub">${tx('Un estimado está bien. Lo ajustas con el tiempo.','Un estimado está bien. Lo ajustan con el tiempo.')}</p>
+    <div class="onb-fields">
+      ${campo('🧺 Mercado y loncheras','mercado')}
+      ${campo('🍿 Entretenimiento y salidas','entrete')}
+      ${extra ? campo('🐾 Mascotas','mascotas','estimado', true) : ''}
+      ${campo(`🐷 ¿Cuánto ${tx('quieres','quieren')} guardar?`,'ahorro')}
+    </div></div>
+    <div class="onb-foot"><button class="onb-skip">Saltar por ahora</button><button class="onb-pri" onclick="go('hoy')">Continuar →</button></div></div>`;
+}
+
+const MASCOTAS = [
+  ['Alimento',false],['Veterinario',false],['Vacunas y desparasitación',false],
+  ['Baño y peluquería',false],['Guardería / Paseador',true],['Arena y accesorios',false]
+];
+function hoy(){
+  const cats = ['🏠 Vivienda','🧺 Alimentación','🚗 Transporte','🍿 Entretenimiento y Salidas','👕 Vestuario','💅 Salud y Belleza','🐷 Ahorro'];
+  if (on('tieneMascotas')) cats.push('🐾 Mascotas');
+  const opts = cats.map(c=>`<option${c.includes('Mascotas')?' selected':''}>${c}</option>`).join('');
+  return `<div class="pv"><h3>✏️ Hoy — registrar gasto</h3><p class="s">Selector de categoría (lista resumida para el mockup)</p>
+    <select class="pv-sel">${opts}</select>
+    ${on('tieneMascotas')
+      ? `<select class="pv-sel">${MASCOTAS.map(m=>`<option>${m[0]}</option>`).join('')}<option>Otros</option></select>`
+      : `<div class="vacio">Mascotas está apagado — la categoría no aparece.<br>Prende el toggle en P1.5 para verla.</div>`}
+    </div>`;
+}
+function cfg(){
+  const alim = S.p5==='B' && S.mascotas ? S.mascotas : '';
+  return `<div class="pv"><h3>⚙️ Config — Presupuesto base</h3><p class="s">Categoría nueva al final del catálogo (12ª)</p>
+    ${on('tieneMascotas') ? `<div class="pv-cat"><div class="pv-cat-h"><span>🐾 Mascotas</span><span class="v" style="font-family:'DM Mono'">$${alim||0}</span></div>
+      ${MASCOTAS.map(m=>`<div class="pv-it"><span>${m[0]}<span class="tag${m[1]?'':' var'}">${m[1]?'fijo':'variable'}</span></span><span class="v">$${m[0]==='Alimento'&&alim?alim:0}</span></div>`).join('')}
+      </div>` : `<div class="vacio">Mascotas está apagado — la categoría no aparece en Config.</div>`}
+    </div>`;
+}
+
+function render(){
+  const map = {'1':p1,'15':p15,'5':p5,'hoy':hoy,'cfg':cfg,'act':p15};
+  document.getElementById('onbInner').innerHTML = map[S.paso]();
+  document.getElementById('mkNote').innerHTML = NOTAS[S.paso];
+  document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===S.paso));
+  document.querySelectorAll('[data-p5]').forEach(b=>b.classList.toggle('on', b.dataset.p5===S.p5));
+}
+function go(p){
+  if (p === 'act') { S.soloFlags = true; S.tipoHogar = S.tipoHogar || 'familia'; S.tieneMascotas = undefined; }
+  else if (p === '15' || p === '1') S.soloFlags = false;
+  if ((p === '15') && !S.tipoHogar) S.tipoHogar = 'familia';
+  S.paso = p; render(); window.scrollTo(0,0);
+}
+function tipo(t){ S.tipoHogar = t; if (t !== 'soltero') S.tieneHijos = null; render(); }
+function hijos(v){ S.tieneHijos = v; render(); }
+function toggle(k){
+  if (k === 'tieneMascotas') S[k] = S[k] === true ? false : true;
+  else S[k] = S[k] === false ? true : false;
+  render();
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+document.querySelectorAll('[data-p5]').forEach(b=>b.onclick=()=>{S.p5=b.dataset.p5; if(S.paso!=='5') S.paso='5'; render();});
+render();
+</script>
+</body>
+</html>
