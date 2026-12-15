@@ -173,7 +173,7 @@ El tab responde una sola pregunta: **¿cómo vamos?** Diseñado para el usuario 
 | P1.5 | Perfil del hogar — Vehículo, Servicio Doméstico, Educación, Seguros, Mascotas (los cinco arrancan apagados, DA-35) | No dentro del flujo |
 | P2 | ¿Cuál es su mayor reto? | Sí |
 | P3 | ¿Con cuánto cuentan este mes? | Sí |
-| P4 | Lo esencial — arriendo, servicios, mercado, transporte y, según toggles, cuota del vehículo, empleada, educación y mascota | Sí |
+| P4 | Lo esencial — arriendo, servicios, mercado y transporte (totales donde aplica) y, según toggles, empleada, educación y mascotas | Sí |
 | P5 | Lo que se puede ajustar — entretenimiento, y el ahorro en un bloque aparte | Sí |
 | Resumen | Ingresan / Se van / Les queda + insight | — |
 

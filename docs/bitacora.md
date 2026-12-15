@@ -2030,3 +2030,37 @@ Pendiente:
 - Siguiente sesión: diseño "Asesoría por reto".
 
 ---
+
+## Fase 56 — Validación de campo de v2.4 y transporte y mascotas como totales (Diciembre 2026)
+
+**Origen:** pruebas de campo de la Fase 55. Sin hogar de prueba, Jaime creó una cuenta de Google aparte (jaimeand78) y el hogar **Z62SMU** ("prueba v2.4", tipo soltero). Sus eventos de telemetría no son de un hogar real: borrarlos o marcarlos antes de medir, como en la Fase 53.
+
+**Confirmado en campo (capturas y export de `hogares/Z62SMU`).**
+- P1.5 arranca con los cinco toggles apagados; Educación no aparece para un soltero que responde *No* a *¿Tienes hijos?* (DA-35).
+- P2 muestra *Gasto más de lo que gano* a una persona y guarda `meta/reto = "sobregasto"` (DA-34).
+- `perfil` queda con los cinco flags como booleanos explícitos; los que no se prendieron, en `false`.
+- P4 pregunta según los toggles, con la línea de Seguros; P5 muestra el ahorro aparte; el resumen suma la mascota ($7.350.000). Cada monto queda en su ítem en `pl/`.
+
+**Hallazgos.**
+- **El mercado se reparte con redondeo, confirmado en campo y en código:** $500.000 quedan en tres ítems de 166.667, y Alimentación muestra $500.001. Anterior a v2.4.
+- **Al crear un hogar, el onboarding no arranca, confirmado en código y en campo:** "Entrar a Organiza2" lleva a Hoy, y al onboarding completo solo se llega desde Config → *Configurar presupuesto base*. *Hipótesis:* explica en parte por qué GXNSCB nunca lo terminó (Fase 52).
+- **El banner "✨ Nueva función disponible" abre solo P1.5 (`_soloFlags`), confirmado en código:** se escribió para los hogares anteriores a P1.5, y a un hogar nuevo le hace creer que ya configuró todo.
+- **P1.5 no tiene salida, confirmado en código y en campo:** no tiene botón de cancelar ni de volver, el modal no se cierra tocando afuera, y para un soltero el botón queda bloqueado hasta responder *¿Tienes hijos?*, que no se guarda (DA-26).
+- **El onboarding completo repite lo ya contestado, confirmado en código y en campo:** P1 vuelve a preguntar el tipo (`meta/tipo` al crear, `meta/tipoHogar` en P1) e `iniciarOnboarding()` no precarga el `perfil`, así que P1.5 sale apagado aunque ya se haya respondido.
+- **El texto para la pareja aparece en un hogar de una persona, confirmado en código y en campo:** "Comparte este código con tu pareja" al crear (`index.html`) y la invitación del resumen (`_tplResumen`, que solo mira el número de miembros).
+
+**Decisiones ratificadas por Jaime.**
+- **Transporte como total** (opción B frente a mantener gasolina y cuota separadas, que había recomendado el asistente): es más rápido de contestar, sigue el patrón de Servicios y todo hogar gasta en transporte. Con vehículo va a *Combustible*, sin vehículo a *Transporte Público*. En Reconfigurar se precarga la suma de Combustible, Transporte Público y Cuota; si cambia el total o el flag de vehículo, va completo al ítem que corresponde y los otros dos quedan en 0. Costo aceptado, el mismo de Servicios: hasta repartir en Config, un gasto registrado como *Cuota Crédito / Leasing* se compara contra un presupuesto de 0.
+- **Mascotas como total**, que queda en *Alimento* hasta repartirlo en Config, como Educación.
+- **Excepción explícita a la Regla de Mockup** para estos dos cambios, porque repiten el patrón de Servicios y Educación. El mockup aprobado (`docs/mockups/p4-lo-esencial.html`) queda como estaba.
+- **Abrir el onboarding completo al crear el hogar, sin repetir lo ya contestado:** idea de Jaime, pendiente de diseño. Resolvería a la vez el onboarding que no arranca, el banner, P1 repetida y P1.5 sin precarga.
+
+**Qué se hizo.** Un commit `fix` en `presupuesto.js` con transporte y mascotas como totales, y el bump de `CACHE_NAME` a `organiza2-v2-25`. Se probó fuera del navegador: un hogar nuevo con vehículo guarda el total en Combustible; Reconfigurar sin cambios no toca el reparto (200.000 / 0 / 2.000.000); si cambia el total, queda todo en Combustible; si se apaga el vehículo, todo pasa a Transporte Público.
+
+**Pendientes.**
+- Validar en campo: transporte y mascotas como totales, prueba 2 (Familia con Servicio Doméstico y Educación), transporte sin vehículo y Reconfigurar en SNBDPA sin cambios (con export previo y revisando que `perfil` tenga los flags explícitos).
+- Sesión de diseño con mockup: entrada al hogar (onboarding al crear, banner, salida de P1.5, P1 repetida y precarga, textos de pareja para una persona).
+- Ticket: repartir el mercado sin redondeo (el residuo al último ítem).
+- Ticket: P1.5 no menciona Transporte entre lo que siempre está activo.
+
+---
