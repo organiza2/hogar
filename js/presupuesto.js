@@ -134,13 +134,13 @@ function _tpl1() {
     <p class="onb-sub">Cuéntanos cómo está organizado tu hogar para mostrarte lo que tiene sentido para ti.</p>
     <div class="onb-opts">
       <button class="onb-opt${sel('soltero')}" onclick="onbTipo('soltero')">
-        <span class="oi">🧍</span><span class="ol">Solo</span><span class="os">Manejo mis finanzas</span>
+        <span class="oi">🧍</span><span class="ot"><span class="ol">Solo</span><span class="os">Manejo mis finanzas</span></span>
       </button>
       <button class="onb-opt${sel('pareja')}" onclick="onbTipo('pareja')">
-        <span class="oi">👫</span><span class="ol">En pareja</span><span class="os">Sin hijos por ahora</span>
+        <span class="oi">👫</span><span class="ot"><span class="ol">En pareja</span><span class="os">Sin hijos por ahora</span></span>
       </button>
       <button class="onb-opt${sel('familia')}" onclick="onbTipo('familia')">
-        <span class="oi">👨‍👩‍👧</span><span class="ol">Familia</span><span class="os">Con hijos</span>
+        <span class="oi">👨‍👩‍👧</span><span class="ot"><span class="ol">Familia</span><span class="os">Con hijos</span></span>
       </button>
     </div>
   </div>
@@ -259,7 +259,7 @@ function _tpl2() {
     <div class="onb-opts">
       ${opts.map(o => `
       <button class="onb-opt${_onbData.reto === o.id ? ' sel' : ''}" onclick="onbReto('${o.id}')">
-        <span class="oi">${o.icon}</span><span class="ol">${o.label}</span><span class="os">${o.sub}</span>
+        <span class="oi">${o.icon}</span><span class="ot"><span class="ol">${o.label}</span><span class="os">${o.sub}</span></span>
       </button>`).join('')}
     </div>
   </div>

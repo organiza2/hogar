@@ -60,6 +60,8 @@
 .oi { font-size: 1.4rem; flex-shrink: 0; }
 .ol { font-weight: 600; font-size: .88rem; color: var(--color-text); display: block; line-height: 1.2; }
 .os { font-size: .75rem; color: var(--color-muted); display: block; }
+/* Título arriba y descripción debajo, alineados en todas las tarjetas (mockup opciones-onboarding) */
+.ot { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
 .onb-badge {
   font-size: .68rem; background: var(--color-border); color: var(--color-muted);
   border-radius: 8px; padding: 1px 5px; margin-left: .3rem;
