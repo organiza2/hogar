@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — Alineación de las opciones de P1 y P2 · Organiza2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Valores copiados de css/base.css y css/presupuesto.css (dic 2026) — solo para este mockup */
+:root{
+  --color-primary:#1D9E75; --color-bg:#F5F5F5; --color-surface:#FFFFFF; --color-text:#1A1A1A;
+  --color-muted:#6B6B68; --color-border:#E0E0E0; --font:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#ECEAE4;color:var(--color-text);min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;padding:1rem .75rem 3rem;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:none;font-family:var(--font)}
+
+/* Panel del mockup (no es parte de la app) */
+.mk{width:100%;max-width:440px;background:#fff;border:1px dashed #B4B2A9;border-radius:12px;padding:.75rem .9rem;margin-bottom:.9rem;font-size:.78rem;color:#444}
+.mk h1{font-size:.9rem;margin-bottom:.35rem}
+.mk-row{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem;align-items:center}
+.mk-row span.l{font-weight:600;margin-right:.25rem;min-width:62px}
+.mk-btn{border:1px solid #CCC;background:#FAFAFA;border-radius:8px;padding:.3rem .55rem;font-size:.74rem;color:#333}
+.mk-btn.on{background:#1A1A1A;color:#fff;border-color:#1A1A1A}
+.mk-note{margin-top:.5rem;background:#FFF8E6;border-radius:8px;padding:.45rem .6rem;line-height:1.45}
+.mk-note b{font-weight:600}
+
+/* App — tarjeta del modal */
+.modal{background:#fff;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.12);overflow:hidden;transition:width .2s}
+.onb-body{padding:1.5rem 1.25rem 1rem;display:flex;flex-direction:column;gap:.6rem}
+.onb-emoji{font-size:2rem;text-align:center}
+.onb-title{font-size:1.15rem;font-weight:700;text-align:center}
+.onb-sub{font-size:.85rem;color:var(--color-muted);text-align:center;line-height:1.45}
+.onb-foot{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.25rem;border-top:1px solid var(--color-border)}
+.onb-skip{background:none;color:var(--color-muted);font-size:.85rem}
+.onb-pri{background:var(--color-primary);color:#fff;font-weight:600;font-size:.9rem;padding:.65rem 1.2rem;border-radius:10px}
+
+/* Opciones — copiado de css/presupuesto.css (versión Hoy) */
+.onb-opts{display:flex;flex-direction:column;gap:.45rem;margin-top:.25rem}
+.onb-opt{display:flex;align-items:center;gap:.7rem;padding:.65rem .9rem;border:2px solid var(--color-border);border-radius:12px;background:var(--color-surface);text-align:left}
+.onb-opt.sel{border-color:var(--color-primary);background:rgba(29,158,117,.07)}
+.oi{font-size:1.4rem;flex-shrink:0}
+.ol{font-weight:600;font-size:.88rem;color:var(--color-text);display:block;line-height:1.2}
+.os{font-size:.75rem;color:var(--color-muted);display:block}
+
+/* Opción A — título arriba, descripción debajo */
+.vA .ot{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+/* Opción B — dos columnas con ancho fijo para el título */
+.vB .ol{flex:0 0 46%}
+.vB .os{flex:1}
+.nuevo .onb-opts{outline:2px dashed #BA7517;outline-offset:4px;border-radius:12px}
+</style>
+</head>
+<body>
+
+<div class="mk">
+  <h1>Mockup — Alineación de las opciones de P1 y P2</h1>
+  <div><b>Aprobado el 15 dic 2026: opción A (apilado).</b> Sesión 15 dic 2026. Hallazgo de Jaime en campo: en P2 la descripción de cada opción arranca en un punto distinto, porque el título ocupa lo que mida su texto (confirmado en código: <code>.onb-opt</code> es una fila con <code>.ol</code> y <code>.os</code> lado a lado). Pasa también en P1.</div>
+  <div class="mk-row"><span class="l">Versión</span><span id="mkVer"></span></div>
+  <div class="mk-row"><span class="l">Pantalla</span><span id="mkPant"></span></div>
+  <div class="mk-row"><span class="l">Ancho</span><span id="mkAncho"></span></div>
+  <div class="mk-row"><span class="l">Hogar</span><span id="mkTipo"></span></div>
+  <div class="mk-note" id="mkNote"></div>
+</div>
+
+<div class="modal" id="modal"></div>
+
+<script>
+const S = { ver:'A', /* A es lo aprobado */ pant:'p2', ancho:360, tipo:'familia' };
+const solo = () => S.tipo === 'soltero';
+const tx = (a,b) => solo() ? a : b;
+
+// Mismas etiquetas que RETOS en utils.js y P1 en presupuesto.js
+const P2 = () => [
+  ['💸','No sé en qué se va el dinero','El mes acaba y no queda nada'],
+  solo() ? ['😰','Gasto más de lo que gano','Siempre falta antes de que acabe el mes']
+         : ['🤝','No nos ponemos de acuerdo','Cada uno ve el dinero diferente'],
+  ['😓',tx('Siempre llego muy justo','Siempre llegamos muy justos'),'Siempre falta un poco'],
+  ['🏦',tx('Quiero ahorrar pero no logro','Queremos ahorrar pero no logramos'),'La plata siempre se gasta primero']
+];
+const P1 = () => [
+  ['🧍','Solo','Manejo mis finanzas'],
+  ['👫','En pareja','Sin hijos por ahora'],
+  ['👨‍👩‍👧','Familia','Con hijos']
+];
+
+function opcion([i,l,d], sel){
+  const txt = S.ver === 'A'
+    ? `<span class="ot"><span class="ol">${l}</span><span class="os">${d}</span></span>`
+    : `<span class="ol">${l}</span><span class="os">${d}</span>`;
+  return `<button class="onb-opt${sel ? ' sel' : ''}"><span class="oi">${i}</span>${txt}</button>`;
+}
+
+function pantalla(){
+  const p2 = S.pant === 'p2';
+  const opts = p2 ? P2() : P1();
+  const selIdx = p2 ? 0 : (S.tipo === 'soltero' ? 0 : S.tipo === 'pareja' ? 1 : 2);
+  return `
+  <div class="onb-body ${S.ver !== 'hoy' ? 'v' + S.ver + ' nuevo' : ''}">
+    <div class="onb-emoji">${p2 ? '🤔' : '🏠'}</div>
+    <h2 class="onb-title">${p2 ? tx('¿Cuál es tu mayor reto?','¿Cuál es su mayor reto?') : '¿Cómo es tu hogar?'}</h2>
+    <p class="onb-sub">${p2 ? tx('Así podemos mostrarte lo que más importa para ti.','Así podemos mostrarte lo que más importa para ustedes.') : 'Cuéntanos cómo está organizado tu hogar para mostrarte lo que tiene sentido para ti.'}</p>
+    <div class="onb-opts">${opts.map((o,k) => opcion(o, k === selIdx)).join('')}</div>
+  </div>
+  <div class="onb-foot"><button class="onb-skip">Cancelar</button><button class="onb-pri">Continuar →</button></div>`;
+}
+
+const NOTA = {
+  hoy: 'Hoy: la descripción empieza donde termine el título, distinto en cada tarjeta. En un celular angosto los títulos de dos líneas empujan la descripción todavía más.',
+  A: '<b>Opción A (recomendada):</b> el título arriba y la descripción debajo, los dos alineados a la izquierda en todas las tarjetas. Las tarjetas quedan un poco más altas, pero se leen de arriba abajo sin saltar entre columnas. Cambia solo cómo se acomodan los textos; P1 y P2 usan la misma tarjeta, así que se arreglan juntas.',
+  B: '<b>Opción B:</b> dos columnas, con el título en un ancho fijo (46 %). Las descripciones arrancan en el mismo punto, pero en 360 px los dos textos se parten en más líneas.'
+};
+
+function btns(id, opts, cur, fn){
+  document.getElementById(id).innerHTML = opts.map(([v,l]) =>
+    `<button class="mk-btn${cur(v)?' on':''}" onclick="${fn}('${v}')">${l}</button>`).join(' ');
+}
+function render(){
+  btns('mkVer',   [['hoy','Hoy'],['A','A · apilado'],['B','B · columnas']], v => S.ver===v, 'setVer');
+  btns('mkPant',  [['p1','P1'],['p2','P2']], v => S.pant===v, 'setPant');
+  btns('mkAncho', [['360','Celular 360'],['420','420']], v => String(S.ancho)===v, 'setAncho');
+  btns('mkTipo',  [['soltero','Una persona'],['familia','Pareja/familia']], v => S.tipo===v, 'setTipo');
+  document.getElementById('mkNote').innerHTML = NOTA[S.ver];
+  const m = document.getElementById('modal');
+  m.style.width = S.ancho + 'px';
+  m.innerHTML = pantalla();
+}
+function setVer(v){ S.ver=v; render(); }
+function setPant(v){ S.pant=v; render(); }
+function setAncho(v){ S.ancho=+v; render(); }
+function setTipo(v){ S.tipo=v; render(); }
+render();
+</script>
+</body>
+</html>

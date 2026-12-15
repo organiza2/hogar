@@ -2137,3 +2137,21 @@ Pendiente:
 - Prueba 3: *Reconfigurar* en SNBDPA sin cambios.
 
 ---
+
+## Fase 60 — Opciones de P1 y P2 alineadas (Diciembre 2026)
+
+**Origen:** validación de campo de la Fase 59 en Z62SMU.
+
+**Confirmado en campo.** *Cambiar nuestro reto* sin la barra "1 de 4"; la fila "Nuestro reto" cambia al guardar sin recargar, y el siguiente ingreso trae el reto marcado (memoria actualizada, Fase 57). El aviso del reto descartado no apareció porque el reto guardado ya correspondía al tipo de hogar: correcto. Queda por ver el aviso con un desajuste real (guardar *No nos ponemos de acuerdo*, pasar a Solo y abrir *Cambiar mi reto* sin recargar).
+
+**Hallazgo.** **Las descripciones de las opciones de P2 arrancaban en un punto distinto en cada tarjeta, confirmado en campo y en código:** `.onb-opt` es una fila y el título (`.ol`) ocupa lo que mida su texto, así que la descripción (`.os`) empieza donde él termina. Pasaba también en P1. Anterior a v2.4.
+
+**Decisión ratificada por Jaime.** Opción A, con mockup (`docs/mockups/opciones-onboarding.html`, aprobado): título arriba y descripción debajo, alineados a la izquierda, frente a dos columnas con ancho fijo (B), que a 360 px partía los dos textos en dos líneas.
+
+**Qué se hizo.** Un commit `fix`: título y descripción envueltos en `.ot` (columna) en P1 y P2, y la regla en `css/presupuesto.css`. No cambia ningún texto ni comportamiento. Bump de `CACHE_NAME` a `organiza2-v2-29`.
+
+**Pendientes.**
+- Validar en campo P1 y P2 en el celular.
+- Prueba 3: *Reconfigurar* en SNBDPA sin cambios.
+
+---
