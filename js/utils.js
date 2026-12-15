@@ -163,6 +163,20 @@ function normalizeCategoryItems(cat) {
   return Object.values(byLabel);
 }
 
+// ── RETO CANÓNICO — DA-34 ─────────────────────────────────────────────────────
+// Hasta v2.3, el reto "acuerdo" guardaba dos respuestas según el tipo de hogar:
+// "No nos ponemos de acuerdo" (pareja/familia) y "Gasto más de lo que gano" (soltero).
+// El caso soltero tiene id propio ("sobregasto"). Lo ya guardado se traduce al leer,
+// sin reescribir Firebase; se corrige solo la próxima vez que el hogar guarde el reto.
+// Límite aceptado: un hogar que cambió de tipo con Reconfigurar se puede traducir mal.
+
+function retoCanonico(meta) {
+  if (!meta || !meta.reto) return (meta && meta.reto) || null;
+  const tipo = meta.tipoHogar || meta.tipo;
+  if (meta.reto === 'acuerdo' && tipo === 'soltero') return 'sobregasto';
+  return meta.reto;
+}
+
 // ── CANONICAL LABEL — DA-3 ────────────────────────────────────────────────────
 // Repara encodings corruptos. NUNCA modificar sin revisar migraciones históricas.
 

@@ -239,7 +239,7 @@ function _tpl2() {
   const opts = [
     { id:'invisible', icon:'💸', label:'No sé en qué se va el dinero', sub:'El mes acaba y no queda nada' },
     ...(!esSolo ? [{ id:'acuerdo', icon:'🤝', label:'No nos ponemos de acuerdo', sub:'Cada uno ve el dinero diferente' }] : []),
-    ...(esSolo  ? [{ id:'acuerdo', icon:'😰', label:'Gasto más de lo que gano', sub:'Siempre falta antes de que acabe el mes' }] : []),
+    ...(esSolo  ? [{ id:'sobregasto', icon:'😰', label:'Gasto más de lo que gano', sub:'Siempre falta antes de que acabe el mes' }] : []), // DA-34
     { id:'justo',     icon:'😓', label:_tx('Siempre llego muy justo','Siempre llegamos muy justos'), sub:'Siempre falta un poco' },
     { id:'ahorro',    icon:'🏦', label:_tx('Quiero ahorrar pero no logro','Queremos ahorrar pero no logramos'), sub:'La plata siempre se gasta primero' },
   ];

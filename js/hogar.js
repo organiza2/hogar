@@ -59,9 +59,11 @@ async function loadHogar(codigoHogar) {
   const snap = await db.ref(`hogares/${codigoHogar}`).once('value');
   if (!snap.exists()) throw new Error('Hogar no encontrado: ' + codigoHogar);
   const data = snap.val();
+  const meta = data.meta || {};
+  if (meta.reto) meta.reto = retoCanonico(meta); // DA-34: traducción al leer
   window.HOGAR = {
     codigoHogar,
-    meta:     data.meta     || {},
+    meta,
     perfil:   data.perfil   || {},
     miembros: data.miembros || {}
   };
