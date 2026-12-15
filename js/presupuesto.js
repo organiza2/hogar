@@ -239,14 +239,23 @@ function _tpl2() {
   const opts = retoOpciones(_onbData.tipoHogar); // catálogo único en utils.js (DA-34: sobregasto solo para una persona)
   // Un reto precargado que no es opción de este tipo de hogar (p. ej. "sobregasto" en una familia,
   // tras cambiar el tipo) se descarta: si no, "Continuar" lo guardaría sin que se vea marcado.
-  if (_onbData.reto && !opts.some(o => o.id === _onbData.reto)) _onbData.reto = null;
+  // Se guarda cuál fue para explicarlo: si no, parece que la app olvidó lo que ya se había contestado.
+  if (_onbData.reto && !opts.some(o => o.id === _onbData.reto)) {
+    _onbData._retoDescartado = _onbData.reto;
+    _onbData.reto = null;
+  }
+  const desc = _onbData._retoDescartado && RETOS[_onbData._retoDescartado];
+  const aviso = !desc ? '' : `
+    <p class="onb-insight">El reto anterior era «${desc.label[desc.para === 'uno' ? 0 : 1]}», que es ${desc.para === 'uno' ? 'para una persona' : 'para parejas y familias'}. ${_tx('Elige el que te queda ahora.','Elijan el que les queda ahora.')}</p>`;
+  // Cambiar mi reto es una sola pantalla: sin la barra "1 de 4".
   return `
 <div class="onb-page">
-  ${_prog(1)}
+  ${_onbData._soloMeta ? '' : _prog(1)}
   <div class="onb-body">
     <div class="onb-emoji">🤔</div>
     <h2 class="onb-title">${_tx('¿Cuál es tu mayor reto?','¿Cuál es su mayor reto?')}</h2>
     <p class="onb-sub">${_tx('Así podemos mostrarte lo que más importa para ti.','Así podemos mostrarte lo que más importa para ustedes.')}</p>
+    ${aviso}
     <div class="onb-opts">
       ${opts.map(o => `
       <button class="onb-opt${_onbData.reto === o.id ? ' sel' : ''}" onclick="onbReto('${o.id}')">
