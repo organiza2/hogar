@@ -367,3 +367,19 @@
 }
 .cfg-modal-row-mt { margin-top: 10px; }
 .modal-hint { font-size: 11px; color: var(--color-muted); margin-top: 8px; }
+
+/* ── P4 / P5 — Lo esencial y lo que se puede ajustar (DA-35) ── */
+.onb-sep {
+  font-size: .72rem; font-weight: 600; color: var(--color-muted);
+  text-transform: uppercase; letter-spacing: .04em; margin-top: .35rem;
+}
+.onb-ahorro-card {
+  border: 1.5px solid var(--color-primary); background: rgba(29,158,117,.06);
+  border-radius: 12px; padding: .7rem .8rem;
+  display: flex; flex-direction: column; gap: .35rem;
+}
+.onb-ahorro-card p { margin: 0; font-size: .75rem; color: var(--color-muted); line-height: 1.4; }
+.onb-fuera {
+  margin: 0; font-size: .74rem; color: var(--color-muted); line-height: 1.45;
+  border-top: 1px dashed var(--color-border); padding-top: .5rem;
+}

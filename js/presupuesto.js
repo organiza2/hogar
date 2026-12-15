@@ -63,10 +63,11 @@ window.abrirActualizarCategorias = function() {
   const perfil = (window.HOGAR && window.HOGAR.perfil) || {};
   _onbData = {
     tipoHogar:      (window.HOGAR && window.HOGAR.meta && (window.HOGAR.meta.tipoHogar || window.HOGAR.meta.tipo)) || 'pareja',
-    tieneVehiculo:  perfil.tieneVehiculo  !== false,
-    tieneEmpleada:  perfil.tieneEmpleada  !== false,
-    tieneEducacion: perfil.tieneEducacion !== false,
-    tieneSeguros:   perfil.tieneSeguros   !== false,
+    // DA-35: los cinco flags son opt-in — un hogar sin el campo ve el toggle apagado.
+    tieneVehiculo:  perfil.tieneVehiculo  === true,
+    tieneEmpleada:  perfil.tieneEmpleada  === true,
+    tieneEducacion: perfil.tieneEducacion === true,
+    tieneSeguros:   perfil.tieneSeguros   === true,
     tieneMascotas:  perfil.tieneMascotas  === true,
     // La respuesta de hijos no se persiste: se infiere del flag de Educación ya guardado.
     tieneHijos:     perfil.tieneEducacion === true ? true : null,
@@ -83,10 +84,10 @@ window.cambiarTipoHogar = function() {
   const actual = _leerDActual();
   _onbData = Object.assign({}, actual, {
     _orig:          actual, // Reconfigurar: al guardar solo se escribe lo que cambió frente a esto
-    tieneVehiculo:  perfil.tieneVehiculo  !== false,
-    tieneEmpleada:  perfil.tieneEmpleada  !== false,
-    tieneEducacion: perfil.tieneEducacion !== false,
-    tieneSeguros:   perfil.tieneSeguros   !== false,
+    tieneVehiculo:  perfil.tieneVehiculo  === true,
+    tieneEmpleada:  perfil.tieneEmpleada  === true,
+    tieneEducacion: perfil.tieneEducacion === true,
+    tieneSeguros:   perfil.tieneSeguros   === true,
     tieneMascotas:  perfil.tieneMascotas  === true
   });
   _onbStep = 15;
@@ -154,11 +155,18 @@ window.onbTipo = function(t) { _onbData.tipoHogar = t; _renderStep(); };
 
 // ── PANTALLA 1.5 — ¿Qué quieren presupuestar? ────────────────────────────────
 
-// DA-31: Mascotas es opt-in — arranca apagado. Los demás flags arrancan prendidos.
-const _FLAGS_OPT_IN = ['tieneMascotas'];
+// DA-35: los cinco flags son opt-in — arrancan apagados y cada hogar prende lo que tiene.
+// (DA-31 hizo esto primero solo con Mascotas.)
 function _flagOn(key) {
-  return _FLAGS_OPT_IN.includes(key) ? _onbData[key] === true : _onbData[key] !== false;
+  return _onbData[key] === true;
 }
+
+// Educación aplica en familia y en soltero con hijos; en pareja P1 ya dijo "sin hijos".
+function _eduAplica() {
+  return _onbData.tipoHogar === 'familia'
+      || (_onbData.tipoHogar === 'soltero' && _onbData.tieneHijos === true);
+}
+function _eduOn() { return _eduAplica() && _onbData.tieneEducacion === true; }
 
 function _tpl15() {
   const d = _onbData;
@@ -217,7 +225,6 @@ function _tpl15() {
 // Respuesta a "¿Tienes hijos?" — solo aplica al tipo soltero
 window.onbHijos = function(v) {
   _onbData.tieneHijos = v;
-  if (v === true && _onbData.tieneEducacion === undefined) _onbData.tieneEducacion = true;
   _renderStep();
 };
 
@@ -302,51 +309,43 @@ function _tpl3() {
 </div>`;
 }
 
-// ── PANTALLA 4 — Lo que sí o sí hay que pagar ─────────────────────────────────
+// ── CAMPO DE MONTO (P4, P5) ───────────────────────────────────────────────────
+
+function _campo(id, key, label, badge) {
+  return `
+      <div class="onb-field">
+        <label>${label}${badge ? ` <span class="onb-badge">${badge}</span>` : ''}</label>
+        <div class="onb-iw"><span class="onb-pre">$</span>
+          <input type="text" inputmode="decimal" id="${id}"
+            value="${_onbData[key] || ''}" placeholder="0"
+            oninput="_onbData.${key}=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
+        </div>
+      </div>`;
+}
+
+// ── PANTALLA 4 — Lo esencial (DA-35) ──────────────────────────────────────────
+// Pregunta lo universal y, según los toggles de P1.5, empleada, educación y mascota.
+// Seguros no va aquí: casi todos tienen mes fijo (DA-23).
 
 function _tpl4() {
-  const tieneVeh = _onbData.tieneVehiculo !== false;
+  const tieneVeh = _onbData.tieneVehiculo === true;
   return `
 <div class="onb-page">
   ${_prog(3)}
   <div class="onb-body">
     <div class="onb-emoji">📌</div>
-    <h2 class="onb-title">Lo que sí o sí hay que pagar</h2>
-    <p class="onb-sub">Estos gastos son fijos — aparecen todos los meses sin falta.</p>
+    <h2 class="onb-title">Lo esencial</h2>
+    <p class="onb-sub">${_tx('Lo que necesitas cada mes para que la casa funcione, aunque varíe un poco.','Lo que necesitan cada mes para que la casa funcione, aunque varíe un poco.')}</p>
     <div class="onb-fields">
-      <div class="onb-field">
-        <label>🏠 Arriendo o cuota del apartamento</label>
-        <div class="onb-iw"><span class="onb-pre">$</span>
-          <input type="text" inputmode="decimal" id="oArr"
-            value="${_onbData.arriendo || ''}" placeholder="0"
-            oninput="_onbData.arriendo=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
-        </div>
-      </div>
-      <div class="onb-field">
-        <label>💡 Servicios <span class="onb-badge">total estimado — lo desglosas en Config</span></label>
-        <div class="onb-iw"><span class="onb-pre">$</span>
-          <input type="text" inputmode="decimal" id="oSvc"
-            value="${_onbData.servicios || ''}" placeholder="0"
-            oninput="_onbData.servicios=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
-        </div>
-      </div>
-      <div class="onb-field">
-        <label>${tieneVeh ? '🚗 Gasolina mensual' : '🚌 Transporte público'} <span class="onb-badge">estimado</span></label>
-        <div class="onb-iw"><span class="onb-pre">$</span>
-          <input type="text" inputmode="decimal" id="oTrn"
-            value="${_onbData.transporte || ''}" placeholder="0"
-            oninput="_onbData.transporte=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
-        </div>
-      </div>
-      ${tieneVeh ? `
-      <div class="onb-field">
-        <label>💳 Cuota del vehículo</label>
-        <div class="onb-iw"><span class="onb-pre">$</span>
-          <input type="text" inputmode="decimal" id="oVeh"
-            value="${_onbData.cuotaVeh || ''}" placeholder="0"
-            oninput="_onbData.cuotaVeh=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
-        </div>
-      </div>` : ''}
+      ${_campo('oArr', 'arriendo',   '🏠 Arriendo o cuota del apartamento')}
+      ${_campo('oSvc', 'servicios',  '💡 Servicios', 'total estimado — lo desglosas en Config')}
+      ${_campo('oMrc', 'mercado',    '🧺 Mercado y loncheras', 'estimado')}
+      ${_campo('oTrn', 'transporte', tieneVeh ? '🚗 Gasolina mensual' : '🚌 Transporte público', 'estimado')}
+      ${tieneVeh ? _campo('oVeh', 'cuotaVeh', '💳 Cuota del vehículo') : ''}
+      ${_onbData.tieneEmpleada === true ? _campo('oEmp', 'empleada', '🤝 Salario de la empleada', 'primas y cesantías en Config') : ''}
+      ${_eduOn() ? _campo('oEdu', 'educacion', '📚 Educación', 'total mensual — lo desglosas en Config') : ''}
+      ${_onbData.tieneMascotas === true ? _campo('oMas', 'mascota', '🐶 Alimento de la mascota', 'estimado') : ''}
+      ${_onbData.tieneSeguros === true ? `<p class="onb-fuera">🛡️ Seguros e impuestos no van aquí: casi todos se pagan una vez al año (SOAT, predial). ${_tx('Los configuras','Los configuran')} en Config, cada uno en su mes.</p>` : ''}
     </div>
   </div>
   <div class="onb-foot">
@@ -356,7 +355,8 @@ function _tpl4() {
 </div>`;
 }
 
-// ── PANTALLA 5 — Lo que varía ─────────────────────────────────────────────────
+// ── PANTALLA 5 — Lo que se puede ajustar (DA-35) ──────────────────────────────
+// El ahorro va en un bloque aparte: no es lo primero que se recorta (DA-19).
 
 function _tpl5() {
   return `
@@ -364,32 +364,14 @@ function _tpl5() {
   ${_prog(4)}
   <div class="onb-body">
     <div class="onb-emoji">🎢</div>
-    <h2 class="onb-title">Lo que varía según el mes</h2>
-    <p class="onb-sub">${_tx('Un estimado está bien. Lo ajustas con el tiempo.','Un estimado está bien. Lo ajustan con el tiempo.')}</p>
+    <h2 class="onb-title">Lo que se puede ajustar</h2>
+    <p class="onb-sub">${_tx('Si un mes aprieta, aquí es donde puedes recortar.','Si un mes aprieta, aquí es donde pueden recortar.')}</p>
     <div class="onb-fields">
-      <div class="onb-field">
-        <label>🧺 Mercado y loncheras</label>
-        <div class="onb-iw"><span class="onb-pre">$</span>
-          <input type="text" inputmode="decimal" id="oMrc"
-            value="${_onbData.mercado || ''}" placeholder="0"
-            oninput="_onbData.mercado=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
-        </div>
-      </div>
-      <div class="onb-field">
-        <label>🍿 Entretenimiento y salidas</label>
-        <div class="onb-iw"><span class="onb-pre">$</span>
-          <input type="text" inputmode="decimal" id="oEnt"
-            value="${_onbData.entrete || ''}" placeholder="0"
-            oninput="_onbData.entrete=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
-        </div>
-      </div>
-      <div class="onb-field">
-        <label>🐷 ¿Cuánto ${_tx('quieres','quieren')} guardar?</label>
-        <div class="onb-iw"><span class="onb-pre">$</span>
-          <input type="text" inputmode="decimal" id="oAho"
-            value="${_onbData.ahorro || ''}" placeholder="0"
-            oninput="_onbData.ahorro=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
-        </div>
+      ${_campo('oEnt', 'entrete', '🍿 Entretenimiento y salidas')}
+      <div class="onb-sep">Y antes de todo lo demás</div>
+      <div class="onb-ahorro-card">
+        ${_campo('oAho', 'ahorro', `🐷 ¿Cuánto ${_tx('quieres','quieren')} guardar?`)}
+        <p>El ahorro no es lo que sobra: ${_tx('sepáralo','sepárenlo')} primero, aunque sea poco.</p>
       </div>
     </div>
   </div>
@@ -407,7 +389,11 @@ function _tplResumen() {
   const gastos = (_onbData.arriendo  || 0) + (_onbData.servicios || 0) +
                  (_onbData.transporte|| 0) + (_onbData.cuotaVeh  || 0) +
                  (_onbData.mercado   || 0) + (_onbData.entrete   || 0) +
-                 (_onbData.ahorro    || 0);
+                 (_onbData.ahorro    || 0) +
+                 // DA-35: solo cuentan si el toggle está activo (el valor puede venir precargado)
+                 (_onbData.tieneEmpleada === true ? (_onbData.empleada || 0) : 0) +
+                 (_eduOn()                         ? (_onbData.educacion || 0) : 0) +
+                 (_onbData.tieneMascotas === true ? (_onbData.mascota  || 0) : 0);
   const libre  = inc - gastos;
   const pct    = inc > 0 ? Math.round((gastos / inc) * 100) : 0;
 
@@ -503,14 +489,19 @@ function _leerCampos(step) {
     return el ? (parseFloat(el.value.replace(/[^0-9.]/g, '')) || 0) : 0;
   };
   if (step === 3) { _onbData.inc1 = g('oInc1'); _onbData.inc2 = g('oInc2'); }
+  // Campos de toggle (DA-35): si no se renderizaron, se conserva lo que había.
+  const gSi = (id, key) => { if (document.getElementById(id)) _onbData[key] = g(id); };
   if (step === 4) {
     _onbData.arriendo   = g('oArr');
     _onbData.servicios  = g('oSvc');
+    _onbData.mercado    = g('oMrc');
     _onbData.transporte = g('oTrn');
     _onbData.cuotaVeh   = g('oVeh');
+    gSi('oEmp', 'empleada');
+    gSi('oEdu', 'educacion');
+    gSi('oMas', 'mascota');
   }
   if (step === 5) {
-    _onbData.mercado = g('oMrc');
     _onbData.entrete = g('oEnt');
     _onbData.ahorro  = g('oAho');
   }
@@ -544,24 +535,20 @@ window.guardarPresupuestoBase = async function() {
       }
       // Guardar flags de perfil: soloFlags o flujo completo/reconfigurar
       if (!soloMeta) {
-        // A2: Educación solo puede ser true en hogares familia — el toggle no se renderiza
-        // en otros tipos, por lo que _onbData.tieneEducacion sería undefined → !== false = true.
-        // Educación disponible en familia (como siempre) y ahora también en soltero con hijos.
-        // En "pareja" sigue en false: P1 ya declaró "sin hijos por ahora".
-        const _eduAplica = (_onbData.tipoHogar === 'familia')
-                        || (_onbData.tipoHogar === 'soltero' && _onbData.tieneHijos === true);
-        const eduFlag = _eduAplica ? (_onbData.tieneEducacion !== false) : false;
-        updates['perfil/tieneVehiculo']  = _onbData.tieneVehiculo  !== false;
-        updates['perfil/tieneEmpleada']  = _onbData.tieneEmpleada  !== false;
+        // Educación solo aplica en familia y en soltero con hijos (_eduAplica); en pareja queda false.
+        // DA-35: se guardan los cinco con === true — un toggle sin tocar queda en false explícito.
+        const eduFlag = _eduOn();
+        updates['perfil/tieneVehiculo']  = _onbData.tieneVehiculo  === true;
+        updates['perfil/tieneEmpleada']  = _onbData.tieneEmpleada  === true;
         updates['perfil/tieneEducacion'] = eduFlag;
-        updates['perfil/tieneSeguros']   = _onbData.tieneSeguros   !== false;
+        updates['perfil/tieneSeguros']   = _onbData.tieneSeguros   === true;
         updates['perfil/tieneMascotas']  = _onbData.tieneMascotas  === true;
         updates['perfil/perfilCompleto'] = true;
         window.HOGAR.perfil = Object.assign(window.HOGAR.perfil || {}, {
-          tieneVehiculo:  _onbData.tieneVehiculo  !== false,
-          tieneEmpleada:  _onbData.tieneEmpleada  !== false,
+          tieneVehiculo:  _onbData.tieneVehiculo  === true,
+          tieneEmpleada:  _onbData.tieneEmpleada  === true,
           tieneEducacion: eduFlag,
-          tieneSeguros:   _onbData.tieneSeguros   !== false,
+          tieneSeguros:   _onbData.tieneSeguros   === true,
           tieneMascotas:  _onbData.tieneMascotas  === true,
           perfilCompleto: true
         });
@@ -635,7 +622,7 @@ function _aplicarOnbDataAD() {
   // Sin vehículo el valor va a Transporte Público: Combustible se oculta sin vehículo
   // (filtrarItemsPorPerfil) y el presupuesto quedaba guardado pero invisible.
   // En Reconfigurar, si cambió el flag de vehículo, el valor cambia de ítem: se escribe.
-  const conVeh   = _onbData.tieneVehiculo !== false;
+  const conVeh   = _onbData.tieneVehiculo === true;
   const itemTrn  = conVeh ? 'Combustible' : 'Transporte Público';
   if (cambio('transporte') || (orig && orig._vehOrig !== conVeh))
     setBudget('Transporte', itemTrn, _onbData.transporte);
@@ -648,6 +635,22 @@ function _aplicarOnbDataAD() {
   }
   if (cambio('entrete'))    setBudget('Entretenimiento y Salidas', 'Salidas',           _onbData.entrete);
   if (cambio('ahorro'))     setBudget('Ahorro',                    'Ahorro Programado', _onbData.ahorro);
+
+  // DA-35: campos de toggle. Con el toggle apagado no se tocan (el valor se conserva).
+  if (_onbData.tieneEmpleada === true && cambio('empleada'))
+    setBudget('Servicio Doméstico', 'Salario', _onbData.empleada);
+  // Educación es un total, como Servicios (DA-32): va completo a Colegio y, en Reconfigurar,
+  // Universidad, Jardín y Extracurriculares quedan en 0. Matrícula no entra: suele ser anual.
+  if (_eduOn() && cambio('educacion')) {
+    setBudget('Educación', 'Colegio', _onbData.educacion);
+    if (orig) {
+      setBudget('Educación', 'Universidad', 0);
+      setBudget('Educación', 'Jardín', 0);
+      setBudget('Educación', 'Actividades Extracurriculares', 0);
+    }
+  }
+  if (_onbData.tieneMascotas === true && cambio('mascota'))
+    setBudget('Mascotas', 'Alimento', _onbData.mascota);
 }
 
 // ── BANNER MIEMBRO 2 ──────────────────────────────────────────────────────────
@@ -1071,6 +1074,10 @@ function _leerDActual() {
     mercado:    g('Alimentación',            'Frutas y Verduras') + g('Alimentación','Aseo y Víveres') + g('Alimentación','Loncheras'),
     entrete:    g('Entretenimiento y Salidas','Salidas'),
     ahorro:     g('Ahorro',                  'Ahorro Programado'),
+    empleada:   g('Servicio Doméstico',      'Salario'),
+    educacion:  g('Educación','Universidad') + g('Educación','Colegio') + g('Educación','Jardín') +
+                g('Educación','Actividades Extracurriculares'),
+    mascota:    g('Mascotas',                'Alimento'),
     tipoHogar:  (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.tipoHogar) || '',
     reto:       (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.reto) || ''
   };
