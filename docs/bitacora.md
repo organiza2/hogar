@@ -2117,3 +2117,23 @@ Pendiente:
 - **El segundo miembro ve "Nuestro reto" elegido por una sola persona, confirmado en código; su efecto es hipótesis.** El reto vive en `meta` del hogar (DA-0), así que quien se une con el código ve el mismo texto, las mismas categorías y las acciones "nuestro", y puede cambiar reto y tipo (las reglas dejan escribir `meta` a cualquier miembro). No pasa por el onboarding: ve el banner *"[Nombre] configuró el presupuesto base. ¿Estás de acuerdo con estos números?"*, que pregunta por los números y no por el reto. Con *No nos ponemos de acuerdo*, la pareja encuentra un diagnóstico de la relación que no eligió, firmado a nombre de los dos. Va a la sesión de diseño de la entrada al hogar, porque el ingreso del segundo miembro es parte de esa entrada y ahí se juega que Organiza2 sea de los dos (sesión "Cierre del piloto v2.3", hallazgo #3). Caminos a evaluar con mockup: que el banner del segundo miembro muestre el reto y pregunte si lo comparte, o dejarlo así porque el reto destaca y no oculta y cualquiera lo puede cambiar.
 
 ---
+
+## Fase 59 — P2 explica el reto descartado (Diciembre 2026)
+
+**Origen:** validación de campo de la Fase 58 en Z62SMU.
+
+**Confirmado en campo.** "Mi hogar" muestra *Tipo: Familia* (leído de `tipoHogar`, Fase 57) y *Nuestro reto*; las acciones dicen "Actualizar nuestro hogar" y "Cambiar nuestro reto". En *Cambiar nuestro reto* con `sobregasto` guardado en una familia, P2 no marca ninguna opción, "Continuar" queda deshabilitado y aparece "Cancelar" (Fase 57).
+
+**Hallazgos.**
+- **P2 descartaba el reto sin decir por qué, confirmado en campo:** Jaime preguntó por qué no aparecía marcado el reto ya escogido. Desde afuera parecía que la app había olvidado la respuesta. El reto sigue en Firebase hasta que se guarde otro; si el hogar vuelve al tipo anterior, reaparece marcado (confirmado en código).
+- **"Cambiar nuestro reto" mostraba "1 de 4", confirmado en campo y en código:** `_tpl2` siempre pintaba `_prog(1)`, aunque ese flujo es una sola pantalla.
+
+**Decisiones ratificadas por Jaime.** Opción A frente a mostrar el reto viejo como quinta opción (rompe la separación de DA-34) o dejarlo igual: cuando P2 descarta un reto, una línea lo explica — *"El reto anterior era «Gasto más de lo que gano», que es para una persona. Elijan el que les queda ahora."* (o "…para parejas y familias. Elige…" en el caso inverso). Sin mockup: es una línea de texto en una pantalla existente, con el estilo de `.onb-insight`. Sin la barra de progreso en *Cambiar mi reto*.
+
+**Qué se hizo.** Un commit `fix` en `_tpl2` y bump de `CACHE_NAME` a `organiza2-v2-28`. Probado fuera del navegador: el aviso aparece en los dos sentidos, se mantiene al elegir otra opción, no aparece cuando el reto corresponde al tipo, y *Cambiar mi reto* no muestra la barra.
+
+**Pendientes.**
+- Validar en campo el aviso y la falta de barra; elegir un reto, guardar y ver que la fila de Config cambia sin recargar y que el siguiente ingreso lo trae marcado.
+- Prueba 3: *Reconfigurar* en SNBDPA sin cambios.
+
+---
