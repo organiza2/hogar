@@ -38,11 +38,14 @@ const NETWORK_ONLY_HOSTS = [
 ];
 
 // ── INSTALL — precachear el shell ─────────────────────────────────────────────
+// cache: 'reload' obliga a pedir cada archivo al servidor. Sin esto, addAll podía responderse
+// desde la caché HTTP del navegador (GitHub Pages deja ~10 min) y guardar el código viejo
+// bajo el CACHE_NAME nuevo: la app decía "build nuevo" y corría lo anterior (Fase 63).
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(SHELL))
+      .then(cache => cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
