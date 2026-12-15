@@ -632,7 +632,13 @@ function _aplicarOnbDataAD() {
     setBudget('Vivienda', 'Agua y Energía', _onbData.servicios);
     if (orig) { setBudget('Vivienda', 'Gas', 0); setBudget('Vivienda', 'Internet', 0); }
   }
-  if (cambio('transporte')) setBudget('Transporte', 'Combustible',             _onbData.transporte);
+  // Sin vehículo el valor va a Transporte Público: Combustible se oculta sin vehículo
+  // (filtrarItemsPorPerfil) y el presupuesto quedaba guardado pero invisible.
+  // En Reconfigurar, si cambió el flag de vehículo, el valor cambia de ítem: se escribe.
+  const conVeh   = _onbData.tieneVehiculo !== false;
+  const itemTrn  = conVeh ? 'Combustible' : 'Transporte Público';
+  if (cambio('transporte') || (orig && orig._vehOrig !== conVeh))
+    setBudget('Transporte', itemTrn, _onbData.transporte);
   if (cambio('cuotaVeh'))   setBudget('Transporte', 'Cuota Crédito / Leasing', _onbData.cuotaVeh);
   if (cambio('mercado') && (orig || _onbData.mercado)) {
     const tercio = Math.round(_onbData.mercado / 3);
@@ -1046,6 +1052,8 @@ async function verificarBannerMiembro2() {
 // ── LEER D ACTUAL (para reconfigurar) ─────────────────────────────────────────
 
 function _leerDActual() {
+  const perfil = (window.HOGAR && window.HOGAR.perfil) || {};
+  const conVeh = perfil.tieneVehiculo !== false;
   const g = (catName, itemLabel) => {
     if (!D || !D.categories) return 0;
     const cat  = D.categories.find(c => c.name.includes(catName));
@@ -1057,7 +1065,8 @@ function _leerDActual() {
     inc2:       (D.income && D.income[1] && D.income[1].value) || 0,
     arriendo:   g('Vivienda',                'Arriendo / Hipoteca'),
     servicios:  g('Vivienda',                'Agua y Energía') + g('Vivienda','Gas') + g('Vivienda','Internet'),
-    transporte: g('Transporte',              'Combustible'),
+    transporte: g('Transporte',              conVeh ? 'Combustible' : 'Transporte Público'),
+    _vehOrig:   conVeh, // con qué flag se leyó transporte (ver _aplicarOnbDataAD)
     cuotaVeh:   g('Transporte',              'Cuota Crédito / Leasing'),
     mercado:    g('Alimentación',            'Frutas y Verduras') + g('Alimentación','Aseo y Víveres') + g('Alimentación','Loncheras'),
     entrete:    g('Entretenimiento y Salidas','Salidas'),
