@@ -561,6 +561,8 @@ window.guardarPresupuestoBase = async function() {
   toast('✅ Guardado');
   if (typeof renderAll === 'function') renderAll();
   if (!esFlujoParcial) renderConfigPresupuesto();
+  // La tarjeta "Mi hogar" muestra el tipo: se repinta si este flujo lo pudo cambiar.
+  if ((conTipo || !esFlujoParcial) && typeof renderConfigHogar === 'function') renderConfigHogar();
 };
 
 function _aplicarOnbDataAD() {

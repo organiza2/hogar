@@ -111,7 +111,10 @@ function cfgToggle(id) {
 function renderConfigHogar() {
   const el = document.getElementById('hogarInfo');
   if (!el || !window.HOGAR) return;
-  const { nombre, tipo } = window.HOGAR.meta;
+  const { nombre } = window.HOGAR.meta;
+  // El tipo vive en dos campos: "Crear hogar" guarda meta/tipo y P1 guarda meta/tipoHogar.
+  // Manda tipoHogar, como en el resto de la app; tipo es el respaldo de hogares sin onboarding.
+  const tipo = window.HOGAR.meta.tipoHogar || window.HOGAR.meta.tipo;
   const codigo   = window.HOGAR.codigoHogar;
   const miembros = Object.entries(window.HOGAR.miembros || {});
   const tipoLabel = { soltero: 'Soltero/a', pareja: 'Pareja', familia: 'Familia' }[tipo] || tipo || '—';
