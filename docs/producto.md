@@ -324,10 +324,7 @@ Desde la Semana 12 hay un solo usuario activo por semana. Criterios de salida al
 
 ## 13. Identidad Visual
 
-- Color principal: `#1D9E75` (verde tranquilidad)
-- Tipografía: DM Sans (texto) + DM Mono (números)
-- Estilo: moderno, móvil primero, sin estética corporativa
-- Logo: `logo.png` (estilo 3D suave, crema, fondo redondeado)
+> Este documento no copia valores de diseño: un hex copiado aquí queda desactualizado en silencio el día que cambie el CSS. Color, radio y tipografía viven en `css/base.css` (`:root`). Las reglas que el CSS no puede expresar (DM Mono solo para números, el logo oficial nunca sustituido por un emoji, la Regla de Branding) viven en `.claude/skills/organiza2/SKILL.md`.
 
 ---
 

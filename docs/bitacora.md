@@ -672,6 +672,9 @@ Sesión de validación en producción y resolución de problemas específicos de
 - **Archivos:** `presupuesto.js` (~líneas 293, 386)
 
 ### Estado auditoria post-Fase 31
+
+> **Histórico.** Foto del estado al cierre de la Fase 31. Los 🔲 de esta tabla se resolvieron después: el estado vigente está en `docs/auditoria_v2_3_junio2026.md`, donde todos los hallazgos figuran ✅.
+
 | Hallazgo | Estado |
 |----------|--------|
 | A1 — Reglas Firebase | ✅ Resuelto — publicado en consola Firebase |
@@ -1896,5 +1899,29 @@ La nota sobre PCW9BB atribuía a Xiomy un posible gasto. **Xiomara es dueña de 
 ### Pendiente: retirar el código heredado
 
 Con `daily/` y `pl/` dentro del catálogo en los tres hogares, `ITEM_RENAMES`, las correcciones de codificación de `canonicalLabel` y los planes viejos de `migrateCategories` ya no traducen nada en estos datos. Se retiran en una fase propia, después de unos días de uso con los datos limpios. En esa fase entran también el nodo `viaje` de SNBDPA (5 gastos en EUR de la v1, sin regla de escritura) y T8 (`index-v1.html`).
+
+---
+## Fase 54 — T2 y limpieza de documentación (Diciembre 2026)
+
+**T2 — `admin.html` lee todos los eventos.** Medido en producción con la sesión admin: 482 eventos en 186 días (2,6 por día), 61 KB, lectura en 0,19 s. Proyección (*hipótesis*): con unos 20 hogares activos, cerca de 10.000 eventos al año, alrededor de 1,3 MB.
+
+**Decisión A, ratificada por Jaime:** no se cambia el código y se deja un umbral escrito en `arquitectura.md` §10 (más de 20.000 eventos o más de 3 s de carga). Se descartaron B (leer solo una ventana de tiempo, que rompe los acumulados del dashboard) y C (totales precalculados: demasiado rediseño para el volumen actual; queda como solución cuando se llegue al umbral).
+
+**Limpieza de documentación.**
+- La tabla "Estado auditoría post-Fase 31" de esta bitácora queda marcada como histórica y apunta a `docs/auditoria_v2_3_junio2026.md`, donde todos los hallazgos figuran ✅.
+- `producto.md` §13 ya no copia el hex ni las fuentes: apunta a `css/base.css` y a `.claude/skills/organiza2/SKILL.md`, como piden las instrucciones del proyecto.
+
+**Datos de prueba.** Jaime borra a mano el gasto de prueba de la Fase 51 (Vivienda › Arriendo / Hipoteca, $50.000, 14 dic).
+
+### Estado de Finanzas al cierre de esta sesión (Fases 49–54)
+
+Resuelto: T1, T3, T6, T7, T9, T2 (aceptado con umbral), Mascotas, *Actualizar mi hogar*, *Reconfigurar* sin pérdida de datos, caso de madre o padre soltero (cerrado sin cambios) y `daily/` de SNBDPA dentro del catálogo.
+
+Pendiente:
+- **Retirar el código heredado**, después de unos días con los datos limpios: `ITEM_RENAMES`, las correcciones de codificación de `canonicalLabel`, los planes viejos de `migrateCategories`, el nodo `viaje` de SNBDPA y T8 (`index-v1.html`).
+- **T4** — B2, `save()` con `set` completo: limitación aceptada.
+- **T5** — `_tx()` decide singular o plural solo por `tipoHogar === 'soltero'`.
+- **Backlog de diseño:** P4 según los toggles del hogar, el reto como asesoría y los candidatos de §10.5 de `producto.md`.
+- **Criterios de la nueva validación** (`producto.md` §9): el dashboard todavía mide los del piloto cerrado.
 
 ---

@@ -260,6 +260,12 @@ function calcPresupuestoBase(item, mesActual) {
 
 **Solución futura:** invitación aprobada por el creador del hogar. Es rediseño de producto; conviene resolverlo cuando el Planeador traiga al segundo miembro.
 
+### `admin.html` lee todos los eventos (T2)
+
+El dashboard trae `metricas/eventos` completo en cada carga, sin límite. Medido en Dic 2026 (Fase 54): 482 eventos en 186 días, 61 KB, 0,19 s. Se acepta así, porque los acumulados del dashboard (gastos del piloto, hogares desde su entrada, semanas de registro) necesitan todo el historial, y una ventana de tiempo los rompería.
+
+**Umbral para revisarlo:** más de 20.000 eventos, o que el dashboard tarde más de 3 segundos en cargar. **Solución entonces:** totales precalculados en Firebase en lugar de contar eventos.
+
 ---
 
 ## 11. Migración Anny1130 — v1 → v2.0
