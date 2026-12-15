@@ -170,16 +170,16 @@ El tab responde una sola pregunta: **¿cómo vamos?** Diseñado para el usuario 
 | Pantalla | Pregunta | Saltable |
 |----------|---------|---------|
 | P1 | ¿Cómo es su hogar? (Soltero/Pareja/Familia) | No |
-| P1.5 | Perfil del hogar — Vehículo, Servicio Doméstico, Educación, Seguros, Mascotas (arranca apagado) | Sí |
+| P1.5 | Perfil del hogar — Vehículo, Servicio Doméstico, Educación, Seguros, Mascotas (los cinco arrancan apagados, DA-35) | No dentro del flujo |
 | P2 | ¿Cuál es su mayor reto? | Sí |
 | P3 | ¿Con cuánto cuentan este mes? | Sí |
-| P4 | Lo que sí o sí hay que pagar | Sí |
-| P5 | Lo que varía según el mes | Sí |
+| P4 | Lo esencial — arriendo, servicios, mercado, transporte y, según toggles, cuota del vehículo, empleada, educación y mascota | Sí |
+| P5 | Lo que se puede ajustar — entretenimiento, y el ahorro en un bloque aparte | Sí |
 | Resumen | Ingresan / Se van / Les queda + insight | — |
 
-Lenguaje conversacional, no financiero. *"Lo que sí o sí hay que pagar"* en lugar de *"Gastos fijos"*.
+Lenguaje conversacional, no financiero. *"Lo esencial"* en lugar de *"Gastos fijos"*. Seguros no va en P4: una línea explica que se configura en Config, cada uno en su mes (DA-23).
 
-> **Rediseño ratificado, sin construir (DA-35, Dic 2026):** P4 pasa a "Lo esencial" y pregunta según los toggles de P1.5, que arrancan apagados; P5 pasa a "Lo que se puede ajustar" con el ahorro aparte. La tabla de arriba describe lo que hace la app hoy.
+El reto de P2 para una persona, *Gasto más de lo que gano*, tiene id propio (`sobregasto`, DA-34).
 
 ### Categorías Oficiales v2.3
 

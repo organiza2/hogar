@@ -2003,3 +2003,30 @@ Pendiente:
 - Siguiente sesión: código de DA-35 y DA-34, o la sesión de diseño "Asesoría por reto".
 
 ---
+
+## Fase 55 — P4 "Lo esencial" (DA-35) y reto `sobregasto` (DA-34) (Diciembre 2026)
+
+**Origen:** sesión de código v2.4. Arranque: canario igual en repo y copia (`organiza2-v2-23`; repo leído por rama, no por SHA, porque la API de GitHub no respondió).
+
+**Hallazgos.**
+- **P1.5 no se puede saltar dentro del flujo, confirmado en código:** `_tpl15` solo tiene el botón principal; `onbSkip` maneja el paso 15, pero ningún botón lo llama ahí. El guardado escribe los cinco flags explícitos en todo flujo salvo `_soloMeta`, pero los escribía con `!== false`: un toggle sin tocar quedaba en `true`. El hueco que nombraba DA-35 es en realidad el hogar que nunca abre el onboarding (`perfil = {_init:true}`), que ve todo porque `finanzas.js` y `daily.js` leen con `!== false`.
+- **Sin vehículo, el transporte de P4 quedaba invisible, confirmado en código:** "🚌 Transporte público" se guardaba en *Combustible*, que `filtrarItemsPorPerfil` oculta sin vehículo. Con los toggles apagados lo habría sufrido todo hogar nuevo sin carro. Commit `fix` aparte.
+- **`_leerCampos` devuelve 0 para un campo que no se renderizó, confirmado en código:** en Reconfigurar, apagar el vehículo escribe 0 en la cuota. Comportamiento anterior; no se tocó (una variable a la vez).
+- **Nadie más lee `meta.reto`, confirmado en código:** solo `cambiarMeta`, `_leerDActual` y `_tplResumen`; `admin.html` no lo lee.
+- **GXNSCB puede no tener flags en `perfil`, hipótesis:** nunca completó el onboarding (Fase 52). Con lo ratificado sigue viendo todo, como antes. Verificable en el respaldo de la Fase 53.
+
+**Decisiones ratificadas por Jaime (todas opción A).**
+- **Flags:** en `presupuesto.js` los cinco se leen y se guardan con `=== true`; `finanzas.js` y `daily.js` no cambian. Descartados: precargar encendido a un hogar sin perfil (B) y escribir `false` al crear el hogar (C). *¿Tienes hijos? Sí* ya no enciende Educación.
+- **Transporte:** sin vehículo va a *Transporte Público*; en Reconfigurar, si cambió el flag, se escribe en el ítem nuevo.
+- **Educación en Reconfigurar:** suma de Universidad, Colegio, Jardín y Extracurriculares (Matrícula no); si cambia, todo a Colegio y los otros tres en 0, como Servicios (DA-32). Con el toggle apagado, empleada, educación y mascota no se leen ni se escriben.
+- **Esencial / ajustable en el catálogo (DA-35 punto 4):** aplazado a "Asesoría por reto".
+- **DA-34:** id `sobregasto`; `retoCanonico(meta)` en `utils.js`, aplicada una vez en `loadHogar()`.
+
+**Qué se hizo.** Cuatro commits de código, en este orden: el `fix` de transporte, DA-35 (`presupuesto.js` y `css/presupuesto.css`), DA-34 (`utils.js`, `hogar.js` y P2) y el bump de `CACHE_NAME` a `organiza2-v2-24`. La lógica de `_aplicarOnbDataAD`, `_tplResumen` y `retoCanonico` se probó fuera del navegador: un hogar nuevo queda con los cinco flags en `false` explícito; el resumen suma empleada, educación y mascota; Reconfigurar conserva el salario al apagar Servicio Doméstico. **Nada de esto está confirmado en campo.**
+
+**Pendientes.**
+- Validar en campo, en un hogar de prueba: onboarding sin tocar toggles (sin Servicio Doméstico, Educación, Seguros ni Mascotas en Cómo vamos; transporte visible), onboarding con los cinco encendidos, Reconfigurar en SNBDPA sin cambios (no debe escribir nada) y P2 como soltero.
+- P1.5 sigue diciendo "Vivienda, Alimentación y Ahorro siempre activos"; no menciona Transporte. Texto fuera del mockup, sin tocar.
+- Siguiente sesión: diseño "Asesoría por reto".
+
+---
