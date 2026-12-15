@@ -214,15 +214,40 @@ Lenguaje conversacional, no financiero. *"Lo que sí o sí hay que pagar"* en lu
 
 ## 9. ⛔ Regla de Validación
 
-> **Reformulada — Diciembre 2026.** El piloto v2.3 se cerró sin cumplir el criterio original (ver §11, "Cierre del piloto"). La regla no se elimina: cambia el canal y la forma de medir.
->
-> - **Canal:** la validación pasa de parejas amigas a parejas que llegan a las consultorías de Saúl y Xiomy, que tienen el problema que el producto resuelve. Se les muestra una demo instalable desde la App Store (DA-29).
-> - **Medición por módulo, no "los dos miembros en todo":** en los hogares del piloto el presupuesto lo lleva una sola persona (confirmado en campo). Finanzas se valida con quien lleva las finanzas; el Planeador, con los dos miembros.
-> - **Criterios concretos de la nueva validación:** pendientes. Se definen en una sesión de diseño antes de montar la demo.
-> - **Planeador v3.0 desbloqueado para construcción**, con SNBDPA como primer hogar real, como pasó con Finanzas. Siguen pendientes los tres huecos de `docs/propuestas/planeador.md` (copy, reglas de Firebase, validación con Anny) y el diseño de notificaciones (DA-30).
-> - **Alimentación sigue bloqueada:** no se discutió en esta reformulación.
->
-> El texto de abajo es la regla original, **histórico**.
+> **Reformulada — Diciembre 2026, sesión "Criterios de la nueva validación y admin permanente".** Reemplaza la reformulación del cierre del piloto (su razonamiento sigue en `docs/bitacora.md`, sesión "Cierre del piloto v2.3 y app nativa"). El texto original queda abajo, marcado como histórico.
+
+**Construir y validar son decisiones distintas.**
+
+- **Construir un módulo** depende de que un hogar real lo necesite y lo vaya a usar. No requiere validación con otras familias. El Planeador se construye con SNBDPA como primer hogar (necesidad confirmada en campo en el cierre del piloto). Alimentación sigue la misma regla, después de que el Planeador esté en uso en SNBDPA: un módulo en construcción a la vez.
+- **Validar un módulo** responde si sirve a hogares que no son el nuestro. De la validación depende abrir el producto (ver "Qué desbloquea cada grupo").
+
+### Con quién se valida
+
+- **Dos grupos, medidos con los mismos criterios:** **guiado** (el hogar tiene código de asesor: consultor, psicólogo u otro) y **autónomo** (sin código). Los hogares creados por la cuenta admin son el grupo **propio** (SNBDPA y pruebas): se ven en `admin.html` pero nunca cuentan para la validación. Los hogares que entraron antes de la fecha de inicio (piloto cerrado) tampoco cuentan.
+- **Instalación:** TestFlight antes de la App Store (DA-29).
+- **Finanzas** se valida con quien lleva las finanzas del hogar (el miembro con más gastos), no con los dos miembros.
+- **Planeador** se valida con los dos miembros. Sus criterios se definen cuando SNBDPA lo haya usado.
+- **Consentimiento:** el asesor le dice a la pareja, al darle el código, que le va a contar a Organiza2 si la app les sirve.
+
+### Criterios — Finanzas
+
+| Paso | Medida | Umbral |
+|---|---|---|
+| Llegada | Hogares del grupo con onboarding completo | Mínimo 5 |
+| Activación | Onboarding completo dentro de los 7 días siguientes a crear el hogar | ≥ 70 % de los que llegan |
+| Hábito | Quien lleva las finanzas registra al menos un gasto en 6 de sus primeras 8 semanas | ≥ 60 % de los activados |
+| Valor | Guiado: el asesor reporta que la pareja organiza sus finanzas con la app (las sesiones son semanales o quincenales). Autónomo: observación, sin umbral | Guiado: al menos la mitad de los que tienen hábito |
+| Bloqueantes | Revisión manual | Ninguno abierto |
+
+**Qué desbloquea cada grupo:** el guiado, ofrecer Organiza2 a más asesores; el autónomo, la App Store pública, el enlace abierto, la captación y la monetización (v5.0).
+
+**Fecha de inicio:** el día que la primera pareja recibe la invitación de TestFlight. **Fecha límite:** inicio + 20 semanas; ese día se decide con lo que haya. Un hogar **abandonó** cuando lleva 3 semanas seguidas sin gastos.
+
+**Dónde se mira:** `admin.html`, herramienta permanente (DA-33). Estos criterios son una vista filtrada, no la página.
+
+### Regla original — histórico
+
+> Todo lo que sigue en esta sección es la regla de junio de 2026. No manda sobre nada.
 
 **No se desarrollará el Planeador ni la Alimentación hasta que Finanzas v2.3 haya sido validado con familias reales durante al menos 4 semanas.**
 
@@ -319,6 +344,8 @@ Desde la Semana 12 hay un solo usuario activo por semana. Criterios de salida al
 | 🆓 Gratuito | $0 | Finanzas básico · 1 hogar · Historial 3 meses |
 | ⭐ Premium | $15.000 COP/mes | Todos los módulos · Historial completo · Exportar PDF/Excel |
 | 👨‍👩‍👧 Familiar | $25.000 COP/mes | Todo Premium · 2+ usuarios · Coordinación tiempo real |
+
+> **Hipótesis sin ratificar (Dic 2026):** vender Organiza2 a consultores y asesores como canal o como clientes. Por eso el código de asesor (DA-33) separa las estadísticas por asesor desde el primer hogar guiado. Se decide con evidencia del grupo guiado de §9; hasta entonces no hay autorregistro de asesores ni panel para ellos.
 
 ---
 

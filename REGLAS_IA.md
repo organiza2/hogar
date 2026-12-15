@@ -35,7 +35,7 @@ El desarrollo completo — propósito, qué NO es, ADN — vive en `docs/context
 ## Invariantes
 
 - **El Hogar es la entidad principal.** Todo dato vive bajo `hogares/[codigoHogar]/`. Nunca en un nodo personal de usuario.
-- **No construir Planeador ni Alimentación** hasta cumplir los criterios de salida definidos en `docs/producto.md` §9. Ese documento manda sobre el número y la condición; aquí no se repiten para que no puedan quedar viejos.
+- **Construir un módulo y validarlo son decisiones distintas.** Un módulo se construye cuando un hogar real lo necesita; abrir el producto al público y monetizar esperan la validación con familias. Las condiciones y los criterios viven en `docs/producto.md` §9; aquí no se repiten para que no puedan quedar viejos.
 - **Tab Resumen es solo lectura.** Tab Config es solo configuración — no muestra gastos reales del mes.
 - **Stack cerrado:** HTML + CSS + JS vanilla, Firebase Realtime Database + Auth (Google), GitHub Pages, PWA. **No usar** React, Vue, Angular, npm, webpack ni ningún build tool.
 

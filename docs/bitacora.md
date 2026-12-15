@@ -1925,3 +1925,37 @@ Pendiente:
 - **Criterios de la nueva validación** (`producto.md` §9): el dashboard todavía mide los del piloto cerrado.
 
 ---
+
+## Sesión — Criterios de la nueva validación y admin permanente (Diciembre 2026)
+
+**Origen:** sesión de diseño, sin código, para definir los criterios de la nueva validación (`producto.md` §9). Arranque: canario igual en repo y copia (`organiza2-v2-23`, leído por SHA `a2ee09b`).
+
+**Hallazgos.**
+- **`admin.html` sigue anclado al piloto, confirmado en código:** `PILOTO_START = 15 jun`, `PILOTO_WEEKS = 4`, metas de "≥ 3 hogares" fijas, el criterio de "2 miembros activos" y el aviso "listo para iniciar diseño del Planeador".
+- **El dashboard del piloto juntaba dos fallas distintas, confirmado en campo:** GXNSCB falló en la activación (nunca terminó el onboarding, Fase 52) y PCW9BB en el hábito (onboarding completo, abandono a las ~6 semanas).
+- **La telemetría no mide si alguien consulta *Cómo vamos*, confirmado en código.** Se resolvió sin evento nuevo: el valor lo reporta el asesor.
+- **`metricasPiloto()` en `telemetria.js` todavía cuenta eventos y no hogares, confirmado en código.** Solo de consola; se decide en la sesión de código.
+- **El reto `acuerdo` guarda dos respuestas distintas según el tipo de hogar, confirmado en código** → DA-34.
+- **`hogares/$codigo/meta` es legible por cualquier usuario con sesión, confirmado en código** (`firebase-rules.json`). *Hipótesis:* lo necesita el flujo de unirse. Por eso el código de asesor no va en `meta`.
+- **"Crear hogar" ya pregunta dos cosas (nombre y tipo), confirmado en código** (`index.html`), y el invariante dice que ninguna pantalla pregunta dos cosas a la vez. Por eso el código de asesor va en Config. Queda abierto.
+- **SNBDPA no tiene `hogar_creado`** (Fase 49), así que el grupo *propio* se define por `meta/creadoPor`. *Hipótesis:* SNBDPA tiene ese campo con el uid de Jaime; por verificar en Firebase.
+- **TestFlight, hipótesis:** las versiones caducan a los 90 días (foro de desarrolladores de Apple) y la primera versión externa pasa por revisión. Anotado en DA-29.
+- **La Parte II de las instrucciones en claude.ai y `REGLAS_IA.md` ya divergen, confirmado en los dos textos:** la copia de claude.ai tiene secciones que el archivo no tiene (identidad visual, más lecciones, protocolo de 6 pasos). Pegar el archivo encima borraría eso. Pendiente decidir cuál manda antes de volver a pegar.
+
+**Decisiones ratificadas por Jaime.**
+- **Construir y validar son decisiones distintas** (`producto.md` §9). El Planeador se construye aunque solo lo use SNBDPA. Alimentación sigue la misma regla, después del Planeador (opción C frente a desbloquearla ya o dejarla bloqueada por la validación).
+- **Dos grupos, guiado y autónomo, con los mismos criterios.** Cada uno desbloquea lo suyo: el guiado, ofrecer la app a más asesores; el autónomo, la App Store pública y la monetización (opción A frente a "basta con uno" o "solo el guiado").
+- **Criterios de Finanzas:** mínimo 5 hogares, 70 % de activación en 7 días, 60 % de hábito (6 de 8 semanas), valor reportado por el asesor, fecha límite a las 20 semanas, "abandonó" = 3 semanas seguidas sin gastos.
+- **`admin.html` permanente con filtros y tres grupos; informe agregado para los consultores** (opción A frente a informe por pareja o cuentas para asesores) → DA-33.
+- **Código de asesor:** alta manual en el admin, sin autorregistro; la pareja lo escribe en Config (no en la creación del hogar, para no sumar preguntas al registro); cualquier miembro lo cambia y solo se guarda si existe. Primero se recomendó guardar el origen en el evento y luego en `meta`; se cambió a un nodo solo del admin cuando entraron los psicólogos como asesores → DA-33.
+- **"Cuánto tomó":** mediana de días hasta el onboarding y de semanas hasta el hábito. **Valor:** sí/no con fecha, sin nota libre. **Reto `acuerdo`:** id nuevo y traducción al leer → DA-34.
+- **Venta a consultores:** hipótesis en `producto.md` §12, sin ratificar.
+- **Invariante de `REGLAS_IA.md`:** "No construir Planeador ni Alimentación…" se reemplaza por "Construir un módulo y validarlo son decisiones distintas".
+
+**Pendientes.**
+- Mockup de `admin.html` y de la fila de Config (Regla de Mockup), antes del código.
+- Verificar `meta/creadoPor` de SNBDPA y probar en el Rules Playground la lectura de un código sin listar el nodo.
+- Decidir cuál manda entre la Parte II de claude.ai y `REGLAS_IA.md`, y sincronizar desde el repo.
+- Confirmar con Saúl y Xiomy que las parejas sabrán que el asesor reporta si la app les sirve.
+
+---
