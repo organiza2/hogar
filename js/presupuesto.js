@@ -243,6 +243,9 @@ function _tpl2() {
     { id:'justo',     icon:'😓', label:_tx('Siempre llego muy justo','Siempre llegamos muy justos'), sub:'Siempre falta un poco' },
     { id:'ahorro',    icon:'🏦', label:_tx('Quiero ahorrar pero no logro','Queremos ahorrar pero no logramos'), sub:'La plata siempre se gasta primero' },
   ];
+  // Un reto precargado que no es opción de este tipo de hogar (p. ej. "sobregasto" en una familia,
+  // tras cambiar el tipo) se descarta: si no, "Continuar" lo guardaría sin que se vea marcado.
+  if (_onbData.reto && !opts.some(o => o.id === _onbData.reto)) _onbData.reto = null;
   return `
 <div class="onb-page">
   ${_prog(1)}
@@ -552,6 +555,9 @@ window.guardarPresupuestoBase = async function() {
         });
       }
       await db.ref(`hogares/${cH}`).update(updates);
+      // La copia en memoria tiene que quedar igual a Firebase: si no, el siguiente flujo
+      // (Reconfigurar, Cambiar mi meta) precarga el reto viejo y lo vuelve a escribir.
+      if (updates['meta/reto'] && window.HOGAR.meta) window.HOGAR.meta.reto = updates['meta/reto'];
     } catch(e) { console.error('guardarPresupuestoBase:', e); }
   }
   if (!esFlujoParcial) save();
