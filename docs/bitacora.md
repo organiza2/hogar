@@ -2155,3 +2155,28 @@ Pendiente:
 - Prueba 3: *Reconfigurar* en SNBDPA sin cambios.
 
 ---
+
+## Fase 61 — Prueba 3 en SNBDPA y cierre de v2.4 en campo (Diciembre 2026)
+
+**Origen:** última prueba de campo de las Fases 55 a 60: *Reconfigurar* en SNBDPA sin cambiar nada, con `organiza2-v2-29`.
+
+**Confirmado en datos.**
+- **El respaldo de la Fase 53 contra el estado de hoy:** la única diferencia son los 44 gastos de `daily/` que limpió esa fase (categoría e ítem). Hay 372 gastos con una suma idéntica ($38.321.428), y `meta`, `perfil`, `pl/`, `miembros` y `viaje` son iguales. Ningún cambio de v2.4 tocó SNBDPA antes de la prueba.
+- **`perfil` de SNBDPA tiene los cinco flags explícitos en `true`**, así que la precarga con `=== true` (DA-35) no apaga ninguna categoría.
+
+**Confirmado en campo.**
+- *Reconfigurar* precargó lo esperado. Transporte llegó como total (1.600.000 = Combustible 400.000 + cuota 1.200.000) y Servicios como 680.000. El resumen sumó $9.480.000.
+- **El export después de guardar es idéntico al de antes**, en todos los nodos. *Reconfigurar* sin cambios no escribe nada distinto (DA-32), y el total de transporte no deshizo el reparto.
+
+**Hallazgo.** **En *Reconfigurar*, el resumen subestima el mes, confirmado en campo y en código.** `_tplResumen` suma solo los campos de P3 a P5 ($9.480.000, "50 % comprometido · 🎉 Buen margen disponible"), pero el presupuesto real de diciembre de SNBDPA es $14.188.818, cerca del 75 % de los ingresos. Deja fuera Administración, Seguros, prestaciones, Streaming, Restaurantes, etc. En un hogar nuevo no pesa porque esos ítems están en 0. Es el mismo problema que motivó DA-35, ahora en otro escenario, y ya existía antes de v2.4. *Posible camino, sin ratificar:* que en *Reconfigurar* el resumen use el total real del mes, como Config. Pasa a la sesión "Asesoría por reto".
+
+**Estado de v2.4.** DA-35 (con transporte y mascotas como totales), DA-34, la fila "Mi reto / Nuestro reto", Cancelar en P1.5, el reto en memoria y las opciones alineadas quedan confirmados en campo. El aviso del reto descartado está confirmado en código, pero todavía no se vio con un desajuste real.
+
+**Pendientes consolidados.**
+- Sesión de diseño **"Entrada al hogar"**: abrir el onboarding completo al crear el hogar sin repetir P1, precargar P1.5, el banner "Nueva función", los textos de pareja para una persona, y el reto que ve el segundo miembro (Fases 56 y 58).
+- Sesión de diseño **"Asesoría por reto"**: incluye el resumen de *Reconfigurar* y la marca esencial/ajustable del catálogo (DA-35, punto 4).
+- Tickets: repartir el mercado sin redondeo; P1.5 no menciona Transporte entre lo siempre activo. (El de la cuota en 0 al apagar el vehículo, Fase 55, ya no aplica: con transporte como total, el total pasa completo a *Transporte Público*, Fase 57.)
+- Telemetría de Z62SMU (hogar de prueba de jaimeand78): borrar o marcar sus eventos antes de medir.
+- Retiro del código heredado (Fase 53).
+
+---
