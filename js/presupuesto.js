@@ -340,11 +340,10 @@ function _tpl4() {
       ${_campo('oArr', 'arriendo',   '🏠 Arriendo o cuota del apartamento')}
       ${_campo('oSvc', 'servicios',  '💡 Servicios', 'total estimado — lo desglosas en Config')}
       ${_campo('oMrc', 'mercado',    '🧺 Mercado y loncheras', 'estimado')}
-      ${_campo('oTrn', 'transporte', tieneVeh ? '🚗 Gasolina mensual' : '🚌 Transporte público', 'estimado')}
-      ${tieneVeh ? _campo('oVeh', 'cuotaVeh', '💳 Cuota del vehículo') : ''}
+      ${_campo('oTrn', 'transporte', tieneVeh ? '🚗 Transporte' : '🚌 Transporte', 'total — gasolina, cuota, pasajes; lo desglosas en Config')}
       ${_onbData.tieneEmpleada === true ? _campo('oEmp', 'empleada', '🤝 Salario de la empleada', 'primas y cesantías en Config') : ''}
       ${_eduOn() ? _campo('oEdu', 'educacion', '📚 Educación', 'total mensual — lo desglosas en Config') : ''}
-      ${_onbData.tieneMascotas === true ? _campo('oMas', 'mascota', '🐶 Alimento de la mascota', 'estimado') : ''}
+      ${_onbData.tieneMascotas === true ? _campo('oMas', 'mascota', '🐶 Mascotas', 'total mensual — lo desglosas en Config') : ''}
       ${_onbData.tieneSeguros === true ? `<p class="onb-fuera">🛡️ Seguros e impuestos no van aquí: casi todos se pagan una vez al año (SOAT, predial). ${_tx('Los configuras','Los configuran')} en Config, cada uno en su mes.</p>` : ''}
     </div>
   </div>
@@ -387,7 +386,7 @@ function _tpl5() {
 function _tplResumen() {
   const inc    = (_onbData.inc1 || 0) + (_onbData.inc2 || 0);
   const gastos = (_onbData.arriendo  || 0) + (_onbData.servicios || 0) +
-                 (_onbData.transporte|| 0) + (_onbData.cuotaVeh  || 0) +
+                 (_onbData.transporte|| 0) +
                  (_onbData.mercado   || 0) + (_onbData.entrete   || 0) +
                  (_onbData.ahorro    || 0) +
                  // DA-35: solo cuentan si el toggle está activo (el valor puede venir precargado)
@@ -496,7 +495,6 @@ function _leerCampos(step) {
     _onbData.servicios  = g('oSvc');
     _onbData.mercado    = g('oMrc');
     _onbData.transporte = g('oTrn');
-    _onbData.cuotaVeh   = g('oVeh');
     gSi('oEmp', 'empleada');
     gSi('oEdu', 'educacion');
     gSi('oMas', 'mascota');
@@ -619,14 +617,17 @@ function _aplicarOnbDataAD() {
     setBudget('Vivienda', 'Agua y Energía', _onbData.servicios);
     if (orig) { setBudget('Vivienda', 'Gas', 0); setBudget('Vivienda', 'Internet', 0); }
   }
-  // Sin vehículo el valor va a Transporte Público: Combustible se oculta sin vehículo
-  // (filtrarItemsPorPerfil) y el presupuesto quedaba guardado pero invisible.
-  // En Reconfigurar, si cambió el flag de vehículo, el valor cambia de ítem: se escribe.
+  // Transporte es un total, como Servicios (DA-35, ajuste Fase 56): gasolina, cuota y pasajes.
+  // Con vehículo va a Combustible; sin vehículo a Transporte Público, porque Combustible se oculta
+  // sin vehículo (filtrarItemsPorPerfil). En Reconfigurar, si cambia el total o el flag de vehículo,
+  // va completo al ítem que corresponde y los otros dos quedan en 0. Se desglosa en Config.
   const conVeh   = _onbData.tieneVehiculo === true;
+  const ITEMS_TRN = ['Combustible', 'Transporte Público', 'Cuota Crédito / Leasing'];
   const itemTrn  = conVeh ? 'Combustible' : 'Transporte Público';
-  if (cambio('transporte') || (orig && orig._vehOrig !== conVeh))
+  if (cambio('transporte') || (orig && orig._vehOrig !== conVeh)) {
     setBudget('Transporte', itemTrn, _onbData.transporte);
-  if (cambio('cuotaVeh'))   setBudget('Transporte', 'Cuota Crédito / Leasing', _onbData.cuotaVeh);
+    if (orig) ITEMS_TRN.filter(l => l !== itemTrn).forEach(l => setBudget('Transporte', l, 0));
+  }
   if (cambio('mercado') && (orig || _onbData.mercado)) {
     const tercio = Math.round(_onbData.mercado / 3);
     setBudget('Alimentación', 'Frutas y Verduras', tercio);
@@ -637,6 +638,7 @@ function _aplicarOnbDataAD() {
   if (cambio('ahorro'))     setBudget('Ahorro',                    'Ahorro Programado', _onbData.ahorro);
 
   // DA-35: campos de toggle. Con el toggle apagado no se tocan (el valor se conserva).
+  // Mascotas es un total (ajuste Fase 56): va a Alimento hasta repartirlo en Config.
   if (_onbData.tieneEmpleada === true && cambio('empleada'))
     setBudget('Servicio Doméstico', 'Salario', _onbData.empleada);
   // Educación es un total, como Servicios (DA-32): va completo a Colegio y, en Reconfigurar,
@@ -1068,9 +1070,9 @@ function _leerDActual() {
     inc2:       (D.income && D.income[1] && D.income[1].value) || 0,
     arriendo:   g('Vivienda',                'Arriendo / Hipoteca'),
     servicios:  g('Vivienda',                'Agua y Energía') + g('Vivienda','Gas') + g('Vivienda','Internet'),
-    transporte: g('Transporte',              conVeh ? 'Combustible' : 'Transporte Público'),
-    _vehOrig:   conVeh, // con qué flag se leyó transporte (ver _aplicarOnbDataAD)
-    cuotaVeh:   g('Transporte',              'Cuota Crédito / Leasing'),
+    transporte: g('Transporte','Combustible') + g('Transporte','Transporte Público') +
+                g('Transporte','Cuota Crédito / Leasing'),
+    _vehOrig:   conVeh, // flag de vehículo al leer: si cambia en Reconfigurar, el total cambia de ítem
     mercado:    g('Alimentación',            'Frutas y Verduras') + g('Alimentación','Aseo y Víveres') + g('Alimentación','Loncheras'),
     entrete:    g('Entretenimiento y Salidas','Salidas'),
     ahorro:     g('Ahorro',                  'Ahorro Programado'),
