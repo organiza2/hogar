@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Entrada al hogar (v2.4)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Valores leídos de css/base.css (:root), css/login.css y css/presupuesto.css — no inventados */
+:root{
+  --color-primary:#1D9E75; --color-bg:#F5F5F5; --color-surface:#FFFFFF; --color-text:#1A1A1A;
+  --color-muted:#6B6B68; --color-border:#E0E0E0; --color-error:#D85A30; --radius:12px;
+  --shadow:0 2px 8px rgba(0,0,0,0.08); --font:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#E9E7E2;color:var(--color-text);-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:none;font-family:var(--font)}
+.mono{font-family:'DM Mono',monospace}
+
+/* ── Marco del mockup ── */
+.wrap{max-width:1100px;margin:0 auto;padding:1.25rem 1rem 3rem}
+.head h1{font-size:1.15rem;font-weight:700}
+.head p{font-size:.85rem;color:var(--color-muted);margin-top:.25rem;line-height:1.5}
+.scen{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0 1.25rem}
+.scen button{background:#fff;border:1.5px solid var(--color-border);border-radius:999px;padding:.4rem .8rem;font-size:.8rem;color:var(--color-text)}
+.scen button.on{border-color:var(--color-primary);background:rgba(29,158,117,.08);color:#0F6E56;font-weight:600}
+.stage{display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap}
+.phone{width:360px;height:720px;background:var(--color-bg);border-radius:28px;border:8px solid #1A1A1A;overflow:hidden;position:relative;flex-shrink:0;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.notes{flex:1;min-width:280px;background:#fff;border-radius:var(--radius);padding:1rem 1.1rem;box-shadow:var(--shadow);font-size:.86rem;line-height:1.55}
+.notes h2{font-size:.95rem;margin-bottom:.5rem}
+.notes .tag{display:inline-block;font-size:.7rem;font-weight:600;border-radius:6px;padding:1px 6px;margin-right:.3rem;background:#E8F5EF;color:#0F6E56}
+.notes .tag.hoy{background:#FFF8E1;color:#5a3e0a}
+.notes p{margin:.45rem 0}
+.notes .reset{margin-top:.8rem;background:none;color:var(--color-primary);font-size:.8rem;padding:0;text-decoration:underline}
+.crumbs{font-size:.72rem;color:var(--color-muted);margin-bottom:.4rem}
+
+/* ── Pantalla de hogar (login.css) ── */
+.hs{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:1rem}
+.hs.plain{background:var(--color-bg)}
+.login-card{background:var(--color-surface);border-radius:var(--radius);box-shadow:var(--shadow);width:100%;max-width:360px;overflow:hidden;display:flex;flex-direction:column}
+.login-hero{background:#FAF8F4;padding:1.5rem 1.5rem 1.1rem;display:flex;justify-content:center}
+.login-hero img{width:104px;height:104px;border-radius:20px}
+.card-in{padding:1.1rem 1.25rem 1.25rem;display:flex;flex-direction:column;gap:.7rem}
+.hogar-title{text-align:center;font-size:1.2rem}
+.hogar-sub{text-align:center;color:var(--color-muted);font-size:.9rem}
+.btn-google{display:flex;align-items:center;justify-content:center;width:100%;padding:.75rem 1rem;background:#fff;border:1.5px solid var(--color-border);border-radius:8px;font-size:.95rem;font-weight:500;color:var(--color-text)}
+.btn-hogar-primary{background:var(--color-primary);color:#fff;border:none;font-weight:600}
+.btn-hogar-primary:disabled{opacity:.4;cursor:default}
+.btn-volver{background:none;border:none;color:var(--color-muted);font-size:.9rem;padding:.4rem 0;width:100%}
+.ob-label{font-size:.85rem;font-weight:600;display:block}
+.ob-input{width:100%;padding:.7rem;border:1.5px solid var(--color-border);border-radius:8px;font-size:1rem;font-family:var(--font);outline:none}
+.ob-input:focus{border-color:var(--color-primary)}
+.ob-codigo{font-size:1.5rem;font-family:'DM Mono',monospace;letter-spacing:.2em;text-align:center;text-transform:uppercase}
+.conf-codigo-box{font-size:1.8rem;font-weight:700;font-family:'DM Mono',monospace;letter-spacing:.2em;color:var(--color-primary);background:#E8F5EF;border-radius:10px;padding:.8rem;text-align:center;cursor:pointer}
+.paso-conf-sub{color:var(--color-muted);font-size:.9rem;text-align:center}
+.paso-conf-hint{font-size:.75rem;color:var(--color-muted);text-align:center}
+.sep{border-top:1px solid var(--color-border);margin:.2rem 0}
+.siguiente-t{font-size:.95rem;font-weight:700;text-align:center}
+.nuevo{outline:2px dashed #1D9E75;outline-offset:3px;border-radius:8px}
+
+/* ── Onboarding (presupuesto.css) ── */
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:.6rem;z-index:30}
+.onbInner{background:#fff;border-radius:16px;width:100%;max-height:96%;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.onb-page{display:flex;flex-direction:column;min-height:440px}
+.onb-body{flex:1;padding:1.1rem 1.15rem 0;display:flex;flex-direction:column;gap:.6rem}
+.onb-foot{padding:.85rem 1.15rem 1.1rem;display:flex;gap:.6rem;justify-content:flex-end;border-top:1px solid var(--color-border);margin-top:.9rem}
+.onb-prog{padding:.75rem 1.15rem .25rem}
+.onb-prog-bar{height:4px;background:var(--color-border);border-radius:2px}
+.onb-prog-fill{height:4px;background:#1D9E75;border-radius:2px}
+.onb-step-n{display:block;font-size:.7rem;color:var(--color-muted);text-align:right;margin-top:4px}
+.onb-solo-header{padding:1rem 1.15rem .3rem;font-size:.85rem;font-weight:600}
+.onb-emoji{font-size:2rem;text-align:center}
+.onb-title{font-size:1.15rem;font-weight:700;text-align:center}
+.onb-sub{font-size:.85rem;color:var(--color-muted);text-align:center;line-height:1.5}
+.onb-opts{display:flex;flex-direction:column;gap:.45rem;margin-top:.25rem}
+.onb-opt{display:flex;align-items:center;gap:.7rem;padding:.6rem .85rem;border:2px solid var(--color-border);border-radius:12px;background:#fff;text-align:left;width:100%}
+.onb-opt.sel{border-color:var(--color-primary);background:rgba(29,158,117,.07)}
+.oi{font-size:1.35rem;flex-shrink:0}
+.ot{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.ol{font-weight:600;font-size:.88rem;line-height:1.2}
+.os{font-size:.75rem;color:var(--color-muted)}
+.onb-pri{background:var(--color-primary);color:#fff;border-radius:10px;padding:.65rem 1.1rem;font-weight:600;font-size:.9rem}
+.onb-pri:disabled{opacity:.4;cursor:default}
+.onb-pri.sm{padding:.42rem .85rem;font-size:.8rem}
+.onb-sec{background:transparent;color:var(--color-primary);border:2px solid var(--color-primary);border-radius:10px;padding:.55rem .95rem;font-weight:600;font-size:.84rem}
+.onb-sec.sm{padding:.36rem .75rem;font-size:.78rem}
+.onb-ghost{background:transparent;color:var(--color-muted);border:1px solid var(--color-border);border-radius:10px;padding:.5rem .85rem;font-size:.82rem}
+.onb-skip{background:transparent;color:var(--color-muted);font-size:.83rem;padding:.5rem;margin-right:auto}
+.onb-toggle-group{display:flex;flex-direction:column;gap:.45rem}
+.onb-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:.6rem .85rem;background:#FAFAF8;border-radius:10px;border:.5px solid var(--color-border);cursor:pointer}
+.onb-toggle-left{display:flex;align-items:center;gap:10px;flex:1}
+.onb-toggle-name{font-size:14px;font-weight:500}
+.onb-toggle-desc{font-size:11px;color:var(--color-muted);margin-top:1px}
+.sw{width:40px;height:22px;border-radius:11px;position:relative;flex-shrink:0;background:#B4B2A9;transition:background .2s}
+.sw.on{background:#1D9E75}
+.sw::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s}
+.sw.on::after{left:21px}
+.onb-toggle-hint{font-size:11px;color:var(--color-muted);text-align:center}
+.onb-q{background:#FAFAF8;border:1.5px solid var(--color-primary);border-radius:10px;padding:.65rem .8rem;display:flex;flex-direction:column;gap:.5rem}
+.onb-q-t{display:flex;gap:.5rem;font-size:.86rem;font-weight:600}
+.onb-q-btns{display:flex;gap:.45rem}
+.onb-q-btns button{flex:1;border:2px solid var(--color-border);background:#fff;border-radius:9px;padding:.4rem;font-size:.84rem}
+.onb-q-btns button.sel{border-color:var(--color-primary);background:rgba(29,158,117,.09);color:#0F6E56}
+.onb-res-row{display:flex;gap:.45rem}
+.onb-res-card{flex:1;background:var(--color-bg);border-radius:10px;padding:.55rem .35rem;display:flex;flex-direction:column;align-items:center;gap:.15rem}
+.onb-rl{font-size:.7rem;color:var(--color-muted)}
+.onb-rv{font-size:.86rem;font-weight:700;font-family:'DM Mono',monospace}
+.onb-rv.g{color:var(--color-primary)}
+.onb-bar-wrap{height:7px;background:var(--color-border);border-radius:4px;overflow:hidden;position:relative}
+.onb-bar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.onb-insight{font-size:.83rem;color:var(--color-muted);background:var(--color-bg);border-radius:10px;padding:.6rem .85rem;line-height:1.5}
+.onb-inv{border:2px dashed var(--color-border);border-radius:12px;padding:.85rem;display:flex;flex-direction:column;gap:.55rem}
+.onb-inv p{font-size:.875rem;font-weight:600}
+.incluido{background:#E8F5EF;border-radius:10px;padding:.6rem .75rem;display:flex;flex-direction:column;gap:.4rem}
+.inc-t{font-size:.78rem;font-weight:600;color:#0F6E56}
+.inc-chips{display:flex;flex-wrap:wrap;gap:.3rem}
+.inc-chips span{background:#fff;border-radius:999px;padding:.2rem .55rem;font-size:.74rem;color:#2C4A40}
+.scen.p15 button.on{border-color:#BA7517;background:#FFF8E1;color:#5a3e0a}
+.cfg-row{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid #F0EEEA;font-size:.83rem}
+.cfg-lbl{color:var(--color-muted);width:96px;flex-shrink:0}
+.cfg-val{flex:1;font-weight:500}
+.cfg-pen{background:none;font-size:.85rem;padding:.1rem .3rem;border-radius:6px}
+.cfg-in{flex:1;min-width:0;border:1.5px solid var(--color-primary);border-radius:8px;padding:.35rem .5rem;font-family:var(--font);font-size:.85rem;outline:none}
+.cfg-ok{background:var(--color-primary);color:#fff;border-radius:8px;width:30px;height:30px;font-size:.9rem}
+.cfg-act{display:flex;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid #F0EEEA;font-size:.85rem}
+.cfg-act span{color:var(--color-muted)}
+.igual{background:var(--color-bg);border-radius:10px;padding:.75rem .85rem;font-size:.82rem;color:var(--color-muted);line-height:1.6}
+
+/* ── App shell / Hoy ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 .85rem;height:52px;background:#fff;border-bottom:1px solid var(--color-border)}
+.app-title{font-weight:700;font-size:1.05rem;color:var(--color-primary);display:flex;align-items:center;gap:.4rem}
+.app-title img{width:24px;height:24px;border-radius:6px}
+.topbar-right{font-size:.75rem;color:var(--color-muted);display:flex;gap:.6rem;align-items:center}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--color-border);font-size:.74rem}
+.tabs span{flex:1;text-align:center;padding:.6rem 0;color:var(--color-muted)}
+.tabs span.on{color:var(--color-primary);font-weight:600;border-bottom:2px solid var(--color-primary)}
+.hoy-body{padding:.9rem;display:flex;flex-direction:column;gap:.7rem}
+.fake{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:.9rem}
+.fake .l{height:10px;background:#EEECE8;border-radius:5px;margin:.45rem 0}
+.recordatorio{background:#E8F5EF;border-bottom:2px solid var(--color-primary);padding:.75rem .9rem;display:flex;flex-direction:column;gap:.45rem}
+.rec-t{font-size:.88rem;font-weight:700;color:#0F6E56}
+.rec-b{font-size:.82rem;color:#2C4A40;line-height:1.45}
+.rec-btns{display:flex;gap:.4rem}
+.banner-m2{background:#FFF8E1;border-bottom:2px solid #BA7517;padding:.75rem .9rem;display:flex;flex-direction:column;gap:.5rem}
+.m2-txt{font-size:.85rem;color:#5a3e0a;line-height:1.45}
+.m2-row{display:flex;gap:.35rem}
+.m2-card{flex:1;background:#fff;border-radius:8px;padding:.4rem .3rem;text-align:center}
+.m2-card .k{font-size:.66rem;color:var(--color-muted);display:block}
+.m2-card .v{font-size:.8rem;font-weight:700;font-family:'DM Mono',monospace}
+.m2-reto{font-size:.78rem;color:#5a3e0a}
+.m2-q{font-size:.85rem;font-weight:600;color:#5a3e0a}
+.m2-btns{display:flex;gap:.4rem}
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#1A1A1A;color:#fff;font-size:.8rem;padding:.55rem .9rem;border-radius:10px;white-space:nowrap;z-index:50}
+@media (max-width:760px){.phone{width:100%;max-width:360px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Mockup — Entrada al hogar (v2.4)</h1>
+    <p>Todo ratificado (sesión del 15 dic 2026): D1-A con Crear en dos pantallas, D2-A, D3-C, D4-B, D5-C, P1.5 en una pantalla con Educación para todos, el nombre se edita con ✏️ en Config → Mi hogar, y Reconfigurar ya no pasa por el reto. P3, P4 y P5 no cambian y se muestran como una sola pantalla de paso. Las cifras son de ejemplo. Lo marcado con borde punteado es nuevo.</p>
+  </div>
+  <div class="scen" id="scen"></div>
+  <div class="scen p15" id="scenP15" style="display:none"></div>
+  <div class="stage">
+    <div class="phone" id="phone"></div>
+    <div class="notes" id="notes"></div>
+  </div>
+</div>
+
+<script>
+const LOGO = '../../logo.png';
+
+const ESCENARIOS = {
+  solo:      { label:'Crear · Solo',            inicio:'decision', tipo:null },
+  pareja:    { label:'Crear · En pareja',       inicio:'decision', tipo:null },
+  familia:   { label:'Crear · Familia',         inicio:'decision', tipo:null },
+  m2con:     { label:'Unirse · con presupuesto', inicio:'decision', tipo:'pareja', unirse:true, conPresupuesto:true },
+  m2sin:     { label:'Unirse · sin presupuesto', inicio:'decision', tipo:'pareja', unirse:true, conPresupuesto:false },
+  config:    { label:'Config · Mi hogar', inicio:'config', tipo:'pareja', unirse:true, conPresupuesto:true }
+};
+
+let esc = 'pareja';
+let varP15 = 'una'; // 'una' (recomendada) | 'dos' (propuesta de Jaime)
+let S = {};
+
+function reset() {
+  const e = ESCENARIOS[esc];
+  S = {
+    pantalla: e.inicio,
+    nombre: e.unirse || e.antiguo ? 'Ibarra Masso' : '',
+    tipo: e.tipo || ({ solo:'soltero', pareja:'pareja', familia:'familia' }[esc] || null),
+    tipoElegido: !!e.tipo,
+    flags: {}, hijos: null, reto: null,
+    presupuesto: !!(e.conPresupuesto || e.antiguo),
+    miembros: e.unirse ? 2 : 1,
+    banner: e.antiguo ? 'perfil' : null,
+    soloFlags: false,
+    toast: null
+  };
+  // En "Crear", el tipo lo elige la persona en la pantalla de crear
+  if (!e.unirse && !e.antiguo) { S.tipo = null; S.tipoEsperado = { solo:'soltero', pareja:'pareja', familia:'familia' }[esc]; }
+  render();
+}
+
+const uno = () => S.tipo === 'soltero';
+const tx  = (a, b) => uno() ? a : b;
+const go  = p => { S.pantalla = p; S.toast = null; render(); };
+const toast = m => { S.toast = m; render(); setTimeout(() => { if (S.toast === m) { S.toast = null; render(); } }, 2200); };
+
+const RETOS = {
+  invisible:  { icon:'💸', label:['No sé en qué se va el dinero','No sé en qué se va el dinero'], sub:'El mes acaba y no queda nada' },
+  acuerdo:    { icon:'🤝', label:['No nos ponemos de acuerdo','No nos ponemos de acuerdo'], sub:'Cada uno ve el dinero diferente', para:'varios' },
+  sobregasto: { icon:'😰', label:['Gasto más de lo que gano','Gasto más de lo que gano'], sub:'Siempre falta antes de que acabe el mes', para:'uno' },
+  justo:      { icon:'😓', label:['Siempre llego muy justo','Siempre llegamos muy justos'], sub:'Siempre falta un poco' },
+  ahorro:     { icon:'🏦', label:['Quiero ahorrar pero no logro','Queremos ahorrar pero no logramos'], sub:'La plata siempre se gasta primero' }
+};
+const TIPOS = [
+  { id:'soltero', icon:'🧍', l:'Solo', s:'Manejo mis finanzas' },
+  { id:'pareja',  icon:'👫', l:'En pareja', s:'Sin hijos por ahora' },
+  { id:'familia', icon:'👨‍👩‍👧', l:'Familia', s:'Con hijos' }
+];
+
+// ── PANTALLAS ────────────────────────────────────────────────────────────────
+
+function vDecision() {
+  return `<div class="hs"><div class="login-card">
+    <div class="login-hero nuevo"><img src="${LOGO}" alt="Organiza2"></div>
+    <div class="card-in">
+      <h2 class="hogar-title">Bienvenido</h2>
+      <p class="hogar-sub">¿Cómo quieres empezar?</p>
+      <button class="btn-google btn-hogar-primary" onclick="${ESCENARIOS[esc].unirse ? '' : "go('crear')"}">Crear mi hogar</button>
+      <button class="btn-google" onclick="${ESCENARIOS[esc].unirse ? "go('unirse')" : ''}">Tengo un código</button>
+    </div></div></div>`;
+}
+
+function vCrear() {
+  return `<div class="hs"><div class="login-card"><div class="card-in nuevo">
+    <div style="font-size:.72rem;color:var(--color-muted)">Crear hogar · 1 de 2</div>
+    <h2 style="font-size:1.15rem;text-align:center">¿Cómo es tu hogar?</h2>
+    <div class="onb-opts" style="margin:0">
+      ${TIPOS.map(t => `<button class="onb-opt${S.tipo===t.id?' sel':''}" onclick="S.tipo='${t.id}';render()">
+        <span class="oi">${t.icon}</span><span class="ot"><span class="ol">${t.l}</span><span class="os">${t.s}</span></span></button>`).join('')}
+    </div>
+    <button class="btn-google btn-hogar-primary" ${S.tipo?'':'disabled'} onclick="go('crearNombre')">Continuar →</button>
+    <button class="btn-volver" onclick="go('decision')">← Volver</button>
+  </div></div></div>`;
+}
+
+function vCrearNombre() {
+  const ok = S.nombre.trim();
+  return `<div class="hs"><div class="login-card"><div class="card-in nuevo">
+    <div style="font-size:.72rem;color:var(--color-muted)">Crear hogar · 2 de 2</div>
+    <h2 style="font-size:1.15rem;text-align:center">${tx('¿Cómo se llama tu hogar?','¿Cómo se llama su hogar?')}</h2>
+    <p class="paso-conf-sub">${tx('Así lo vas a ver en la app.','Así lo van a ver todos en la app.')}</p>
+    <input class="ob-input" placeholder="Ej: Ibarra Masso" value="${S.nombre}" oninput="S.nombre=this.value;document.getElementById('bc').disabled=!S.nombre.trim()">
+    <button id="bc" class="btn-google btn-hogar-primary" ${ok?'':'disabled'} onclick="S.editando=false;go('listo')">Crear hogar</button>
+    <button class="btn-volver" onclick="go('crear')">← Volver</button>
+  </div></div></div>`;
+}
+
+function vListo() {
+  const nombre = S.nombre.trim() || 'Ibarra Masso';
+  return `<div class="hs"><div class="login-card nuevo" style="min-height:520px;justify-content:center"><div class="card-in" style="gap:1.2rem;padding:2rem 1.4rem">
+    <div style="font-size:3.2rem;text-align:center">🎉</div>
+    <h1 style="font-size:1.6rem;line-height:1.25;text-align:center;font-weight:700">¡Tu hogar<br><span style="color:var(--color-primary)">${nombre}</span><br>está listo!</h1>
+    <button class="btn-google btn-hogar-primary" onclick="go('creado')">Continuar →</button>
+  </div></div></div>`;
+}
+
+function vCreado() {
+  const nombre = S.nombre.trim() || 'Ibarra';
+  const quien = S.tipo === 'pareja' ? 'tu pareja' : 'quien organiza el hogar contigo';
+  return `<div class="hs"><div class="login-card"><div class="card-in">
+    ${uno() ? '' : `
+    <div class="nuevo" style="display:flex;flex-direction:column;gap:.45rem">
+      <p class="paso-conf-sub">Comparte este código con ${quien}:</p>
+      <div class="conf-codigo-box" onclick="toast('📋 Código copiado: K8M4XQ')">K8M4XQ</div>
+      <p class="paso-conf-hint">Tócalo para copiarlo. También queda en ⚙️ Config.</p>
+    </div>`}
+    <div class="sep"></div>
+    <div class="nuevo" style="display:flex;flex-direction:column;gap:.5rem">
+      <p class="siguiente-t">${tx('Ahora, tu presupuesto del mes','Ahora, el presupuesto del mes')}</p>
+      <p class="paso-conf-sub">Son pocas pantallas. ${tx('Puedes saltar','Pueden saltar')} lo que todavía no ${tx('sepas','sepan')}.</p>
+      <button class="btn-google btn-hogar-primary" onclick="abrirOnb()">Armar el presupuesto →</button>
+      <button class="btn-volver" onclick="aHoySinPresupuesto()">Lo hago después</button>
+    </div>
+  </div></div></div>`;
+}
+
+function vUnirse() {
+  return `<div class="hs"><div class="login-card"><div class="card-in">
+    <h2 style="font-size:1.2rem">Unirse a un hogar</h2>
+    <label class="ob-label">Código del hogar</label>
+    <input class="ob-input ob-codigo" value="K8M4XQ" maxlength="6">
+    <button class="btn-google btn-hogar-primary" onclick="go('unido')">Unirme</button>
+    <button class="btn-volver" onclick="go('decision')">← Volver</button>
+  </div></div></div>`;
+}
+
+function vUnido() {
+  return `<div class="hs"><div class="login-card nuevo">
+    <div class="login-hero"><img src="${LOGO}" alt="Organiza2"></div>
+    <div class="card-in">
+      <h2 style="font-size:1.1rem;text-align:center">Ya eres parte de<br>«${S.nombre}»</h2>
+      <p class="paso-conf-sub">Lo creó Jaime. Desde ahora ven los mismos gastos y el mismo presupuesto.</p>
+      <button class="btn-google btn-hogar-primary" onclick="S.banner=S.presupuesto?'m2':'rec';go('hoy')">Entrar →</button>
+    </div></div></div>`;
+}
+
+function shell(inner, banner) {
+  return `<div style="position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden">
+    <div class="topbar"><span class="app-title"><img src="${LOGO}">Organiza2</span>
+      <span class="topbar-right"><span>● En línea</span><span>Salir</span></span></div>
+    ${banner || ''}
+    <div class="tabs"><span class="on">✏️ Hoy</span><span>📊 Cómo vamos</span><span>📈 Análisis</span><span>⚙️ Config</span></div>
+    <div class="hoy-body">
+      <div class="fake"><div style="font-size:.85rem;font-weight:600">Registrar un gasto</div><div class="l" style="width:70%"></div><div class="l" style="width:45%"></div><div class="l" style="width:85%"></div></div>
+      <div class="fake"><div style="font-size:.85rem;font-weight:600">Gastos de hoy</div><div class="l" style="width:60%"></div><div class="l" style="width:40%"></div></div>
+    </div>
+    ${inner || ''}
+  </div>`;
+}
+
+function bannerHtml() {
+  const e = ESCENARIOS[esc];
+  if (S.banner === 'rec') {
+    const titulo = e.unirse ? 'Jaime creó el hogar, pero aún no tienen presupuesto' : tx('Aún no tienes presupuesto','Aún no tienen presupuesto');
+    return `<div class="recordatorio nuevo">
+      <div class="rec-t">${titulo}</div>
+      <div class="rec-b">${tx('Ármalo para ver si te alcanza el mes.','Ármenlo para ver si les alcanza el mes.')} Son pocas pantallas.</div>
+      <div class="rec-btns"><button class="onb-pri sm" onclick="abrirOnb()">Armarlo ahora →</button>
+      <button class="onb-ghost" style="padding:.36rem .75rem;font-size:.78rem" onclick="S.banner=null;render()">Después</button></div>
+    </div>`;
+  }
+  if (S.banner === 'm2') {
+    return `<div class="banner-m2">
+      <div class="m2-txt"><strong>Jaime</strong> armó el presupuesto del mes.</div>
+      <div class="m2-row nuevo">
+        <div class="m2-card"><span class="k">Ingresan</span><span class="v" style="color:#1D9E75">$6.000.000</span></div>
+        <div class="m2-card"><span class="k">Se van</span><span class="v">$4.850.000</span></div>
+        <div class="m2-card"><span class="k">Les queda</span><span class="v" style="color:#1D9E75">$1.150.000</span></div>
+      </div>
+      <div class="m2-reto nuevo">Reto que eligió Jaime: «No sé en qué se va el dinero»</div>
+      <div class="m2-q">¿Estás de acuerdo con estos números?</div>
+      <div class="m2-btns"><button class="onb-pri sm" onclick="S.banner=null;toast('✅ ¡Están sincronizados!')">Se ve bien 👍</button>
+      <button class="onb-sec sm" onclick="S.banner=null;toast('💬 Ajusta los valores en Config > Presupuesto')">Tengo un ajuste</button></div>
+    </div>`;
+  }
+  if (S.banner === 'perfil') {
+    return `<div class="recordatorio nuevo" style="background:#FAFAF8;border-bottom-color:var(--color-border)">
+      <div class="rec-t" style="color:var(--color-text)">Vean solo lo que aplica a su hogar</div>
+      <div class="rec-b" style="color:var(--color-muted)">Dígannos qué quieren presupuestar y ocultamos el resto.</div>
+      <div class="rec-btns"><button class="onb-pri sm" onclick="S.soloFlags=true;abrirOnb(true)">Completar ahora →</button>
+      <button class="onb-ghost" style="padding:.36rem .75rem;font-size:.78rem" onclick="S.banner=null;render()">Después</button></div>
+    </div>`;
+  }
+  return '';
+}
+
+function vConfig() {
+  const fila = (l, v, extra) => `<div class="cfg-row"><span class="cfg-lbl">${l}</span><span class="cfg-val">${v}</span>${extra||''}</div>`;
+  const nombreFila = fila('Nombre', S.nombre, `<button class="cfg-pen nuevo" onclick="S.modalNom=true;S.nombreTmp=S.nombre;render()">✏️</button>`);
+  const inner = `<div class="hoy-body">
+    <div class="fake" style="padding:.8rem .9rem">
+      <div style="font-size:.9rem;font-weight:700;margin-bottom:.4rem">🏠 Mi hogar</div>
+      ${nombreFila}
+      ${fila('Tipo','Pareja')}
+      ${fila('Nuestro reto','No sé en qué se va el dinero')}
+      ${fila('Código','<span class="mono" style="color:var(--color-primary);letter-spacing:.1em">K8M4XQ</span>')}
+      ${fila('Miembros','Jaime · Ana')}
+    </div>
+    <div class="fake" style="padding:.2rem .9rem">
+      <div class="cfg-act nuevo" style="cursor:pointer" onclick="abrirActualizar()">Actualizar nuestro hogar <span>›</span></div>
+      <div class="cfg-act">Cambiar nuestro reto <span>›</span></div>
+      <div class="cfg-act nuevo" style="color:#D85A30;border:none;cursor:pointer" onclick="abrirReconf()">Reconfigurar presupuesto 🧹 <span>›</span></div>
+    </div></div>`;
+  return `<div style="position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden">
+    <div class="topbar"><span class="app-title"><img src="${LOGO}">Organiza2</span><span class="topbar-right"><span>● En línea</span><span>Salir</span></span></div>
+    <div class="tabs"><span>✏️ Hoy</span><span>📊 Cómo vamos</span><span>📈 Análisis</span><span class="on">⚙️ Config</span></div>
+    ${inner}
+    ${S.modal ? `<div class="modal"><div class="onbInner">${S.modal()}</div></div>` : ''}
+    ${S.modalNom ? `<div class="modal"><div class="onbInner nuevo" style="padding:1rem 1.1rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem">
+        <strong style="font-size:.95rem">Nombre del hogar</strong>
+        <button style="background:none;font-size:1rem;color:var(--color-muted)" onclick="S.modalNom=false;render()">✕</button></div>
+      <input id="inNom" class="ob-input" value="${S.nombreTmp}" onkeydown="if(event.key==='Enter')guardarNom()">
+      <div style="display:flex;justify-content:flex-end;gap:.6rem;margin-top:.9rem">
+        <button class="onb-skip" onclick="S.modalNom=false;render()">Cancelar</button>
+        <button class="onb-pri" onclick="guardarNom()">Guardar</button></div>
+    </div></div>` : ''}</div>`;
+}
+function abrirReconf() {
+  S.soloFlags = false; S.actualizar = false; S.reconf = true; S.onb = 15;
+  S.flags = { veh:true, edu:false };
+  S.modal = onbView; render();
+}
+function abrirActualizar() {
+  S.soloFlags = true; S.actualizar = true; S.reconf = false; S.onb = 1;
+  S.nombreTmp = S.nombre; S.tipoTmp = S.tipo;
+  S.flags = { veh:true, edu:false };
+  S.modal = onbView; render();
+}
+function vNombreAct() {
+  return `<div class="onb-page"><div class="onb-solo-header">Actualizar nuestro hogar</div>
+    <div class="onb-body nuevo">
+      <div class="onb-emoji">✏️</div>
+      <h2 class="onb-title">¿Cómo se llama su hogar?</h2>
+      <input class="ob-input" value="${S.nombreTmp}" oninput="S.nombreTmp=this.value;document.getElementById('bn').disabled=!this.value.trim()">
+    </div>
+    <div class="onb-foot"><button class="onb-skip" onclick="S.modal=null;render()">Cancelar</button>
+      <button id="bn" class="onb-pri" onclick="S.onb=1;render()">Continuar →</button></div></div>`;
+}
+function vP1Act() {
+  return `<div class="onb-page"><div class="onb-solo-header">Actualizar nuestro hogar</div>
+    <div class="onb-body">
+      <div class="onb-emoji">🏠</div>
+      <h2 class="onb-title">¿Cómo es su hogar?</h2>
+      <div class="onb-opts">${TIPOS.map(x => `<button class="onb-opt${S.tipoTmp===x.id?' sel':''}" onclick="S.tipoTmp='${x.id}';render()">
+        <span class="oi">${x.icon}</span><span class="ot"><span class="ol">${x.l}</span><span class="os">${x.s}</span></span></button>`).join('')}</div>
+    </div>
+    <div class="onb-foot"><button class="onb-skip" onclick="S.modal=null;render()">Cancelar</button>
+      <button class="onb-pri" onclick="S.onb=15;render()">Continuar →</button></div></div>`;
+}
+function guardarNom() {
+  const v = document.getElementById('inNom').value.trim();
+  if (!v) { toast('⚠️ Escribe un nombre para el hogar'); return; }
+  S.nombre = v; S.modalNom = false; toast('✅ Nombre actualizado');
+}
+
+function vHoy() { return shell(S.modal ? `<div class="modal"><div class="onbInner">${S.modal()}</div></div>` : '', bannerHtml()); }
+
+// ── ONBOARDING ───────────────────────────────────────────────────────────────
+
+function abrirOnb(soloFlags) {
+  S.soloFlags = !!soloFlags;
+  S.banner = soloFlags ? 'perfil' : S.banner;
+  S.onb = (varP15 === 'dos' && !soloFlags) ? 14 : 15;
+  S.ess = { viv:true, ali:true, trn:true };
+  if (!soloFlags) S.flags = { edu: S.tipo === 'familia' };
+  S.pantalla = 'hoy';
+  S.modal = onbView;
+  render();
+}
+function cerrarOnb(toHoyRec) {
+  S.modal = null;
+  if (toHoyRec && !S.presupuesto) S.banner = 'rec';
+  render();
+}
+function aHoySinPresupuesto() { S.banner = 'rec'; S.modal = null; go('hoy'); }
+
+function prog(n) { const p = Math.round(n / 4 * 100); return `<div class="onb-prog"><div class="onb-prog-bar"><div class="onb-prog-fill" style="width:${p}%"></div></div><span class="onb-step-n">${n} de 4</span></div>`; }
+
+function onbView() {
+  if (S.onb === 'n') return vNombreAct();
+  if (S.onb === 1) return vP1Act();
+  if (S.onb === 14) return vP14();
+  if (S.onb === 15) return vP15();
+  if (S.onb === 2)  return vP2();
+  if (S.onb === 3)  return vP345();
+  return vRes();
+}
+
+function vP14() {
+  // Propuesta de Jaime, primera de dos pantallas: lo esencial como toggles encendidos
+  const tog = (k, i, n, d) => `<div class="onb-toggle-row" onclick="S.ess.${k}=!S.ess.${k};render()">
+    <div class="onb-toggle-left"><span style="font-size:18px">${i}</span><div><div class="onb-toggle-name">${n}</div><div class="onb-toggle-desc">${d}</div></div></div>
+    <div class="sw${S.ess[k] ? ' on' : ''}"></div></div>`;
+  return `<div class="onb-page"><div class="onb-body nuevo">
+      <div class="onb-emoji">🏠</div>
+      <h2 class="onb-title">Lo esencial</h2>
+      <p class="onb-sub">Lo que todo hogar tiene. ${tx('Apaga','Apaguen')} lo que no aplique.</p>
+      <div class="onb-toggle-group">
+        ${tog('viv','🏠','Vivienda','Arriendo, servicios, internet')}
+        ${tog('ali','🧺','Alimentación','Mercado, loncheras')}
+        ${tog('trn','🚌','Transporte','Pasajes, gasolina')}
+      </div>
+    </div>
+    <div class="onb-foot"><button class="onb-skip" onclick="cerrarOnb(true)">Cancelar</button>
+      <button class="onb-pri" onclick="S.onb=15;render()">Continuar →</button></div></div>`;
+}
+
+function vP15() {
+  const sol = S.tipo === 'soltero', fam = S.tipo === 'familia';
+  const dos = varP15 === 'dos';
+  const eduVis = true; // ratificado: Educación para todos; Familia arranca prendida
+  const bloq = false;
+  const tog = (k, i, n, d) => `<div class="onb-toggle-row" onclick="S.flags.${k}=!S.flags.${k};render()">
+    <div class="onb-toggle-left"><span style="font-size:18px">${i}</span><div><div class="onb-toggle-name">${n}</div><div class="onb-toggle-desc">${d}</div></div></div>
+    <div class="sw${S.flags[k] ? ' on' : ''}"></div></div>`;
+  return `<div class="onb-page">
+    ${S.soloFlags ? `<div class="onb-solo-header">${tx('Actualizar mi hogar','Actualizar nuestro hogar')}</div>` : ''}
+    <div class="onb-body">
+      <div class="onb-emoji">🏡</div>
+      ${dos ? `<h2 class="onb-title nuevo">¿Qué más ${tx('tienes','tienen')}?</h2>
+      <p class="onb-sub">${tx('Activa','Activen')} solo lo que aplica. ${tx('Puedes','Pueden')} cambiarlo después.</p>`
+      : `<h2 class="onb-title">¿Qué ${tx('quieres','quieren')} presupuestar?</h2>
+      <div class="incluido nuevo"><div class="inc-t">✓ Incluido</div>
+        <div class="inc-chips"><span>🏠 Vivienda y servicios</span><span>🧺 Alimentación</span><span>🚌 Transporte</span><span>🐷 Ahorro</span></div></div>
+`}
+
+      <div class="onb-toggle-group">
+        ${tog('veh','🚗','Vehículo','Gasolina, seguro, impuestos')}
+        ${tog('emp','🤝','Servicio Doméstico','Empleada, niñera')}
+        <div class="nuevo">${tog('edu','📚','Educación','Colegio, universidad, útiles')}</div>
+        ${tog('seg','🛡️','Seguros e Impuestos','SOAT, predial, pólizas')}
+        ${tog('mas','🐶','Mascotas','Alimento, veterinario, vacunas')}
+      </div>
+    </div>
+    <div class="onb-foot">
+      <button class="onb-skip" onclick="cerrarOnb(true)">Cancelar</button>
+      <button class="onb-pri" ${bloq?'disabled':''} onclick="${S.soloFlags ? "S.banner=null;if(S.actualizar){S.tipo=S.tipoTmp}cerrarOnb();toast('✅ Guardado')" : (S.reconf ? 'S.onb=3;render()' : 'S.onb=2;render()')}">${S.soloFlags ? 'Guardar cambios' : 'Continuar →'}</button>
+    </div></div>`;
+}
+
+function vP2() {
+  const ops = Object.keys(RETOS).filter(id => !RETOS[id].para || RETOS[id].para === (uno() ? 'uno' : 'varios'));
+  return `<div class="onb-page">${prog(1)}
+    <div class="onb-body">
+      <div class="onb-emoji">🤔</div>
+      <h2 class="onb-title">${tx('¿Cuál es tu mayor reto?','¿Cuál es su mayor reto?')}</h2>
+      <p class="onb-sub">${tx('Así podemos mostrarte lo que más importa para ti.','Así podemos mostrarte lo que más importa para ustedes.')}</p>
+      <div class="onb-opts">${ops.map(id => `<button class="onb-opt${S.reto===id?' sel':''}" onclick="S.reto='${id}';render()">
+        <span class="oi">${RETOS[id].icon}</span><span class="ot"><span class="ol">${RETOS[id].label[uno()?0:1]}</span><span class="os">${RETOS[id].sub}</span></span></button>`).join('')}</div>
+    </div>
+    <div class="onb-foot"><button class="onb-skip" onclick="S.onb=3;render()">Prefiero no decir</button>
+      <button class="onb-pri" ${S.reto?'':'disabled'} onclick="S.onb=3;render()">Continuar →</button></div></div>`;
+}
+
+function vP345() {
+  return `<div class="onb-page">${prog(2)}
+    <div class="onb-body">
+      <div class="onb-emoji">💵</div>
+      <h2 class="onb-title">P3 · P4 · P5</h2>
+      <div class="igual">Estas tres pantallas <strong>no cambian</strong> en esta sesión:<br>
+        P3 ${tx('¿Con cuánto cuentas este mes?','¿Con cuánto cuentan este mes?')}<br>
+        P4 Lo esencial<br>
+        P5 Lo que se puede ajustar</div>
+    </div>
+    <div class="onb-foot"><button class="onb-skip" onclick="S.onb=99;render()">Saltar por ahora</button>
+      <button class="onb-pri" onclick="S.onb=99;render()">Ver resumen →</button></div></div>`;
+}
+
+function vRes() {
+  const inv = S.miembros < 2 && !uno();
+  const quien = S.tipo === 'pareja' ? 'a tu pareja' : 'a quien organiza el hogar contigo';
+  return `<div class="onb-page">
+    <div class="onb-body" style="padding-top:1.3rem">
+      <div class="onb-emoji">✅</div>
+      <h2 class="onb-title">Así queda el mes</h2>
+      <div class="onb-res-row">
+        <div class="onb-res-card"><span class="onb-rl">${tx('Ingresa','Ingresan')}</span><span class="onb-rv g">$6.000.000</span></div>
+        <div class="onb-res-card"><span class="onb-rl">Se van</span><span class="onb-rv">$4.850.000</span></div>
+        <div class="onb-res-card"><span class="onb-rl">${tx('Te queda','Les queda')}</span><span class="onb-rv g">$1.150.000</span></div>
+      </div>
+      <div class="onb-bar-wrap"><div class="onb-bar-fill" style="width:81%;background:#1D9E75"></div></div>
+      <span style="font-size:.72rem;color:#9b9b97;text-align:right">81% comprometido</span>
+      <p class="onb-insight">📋 Presupuesto base listo. ${tx('Registra los gastos diarios para entender en qué se va el dinero.','Registren los gastos diarios para entender en qué se va el dinero.')}</p>
+      ${inv ? `<div class="onb-inv nuevo"><p>¿Quieres invitar ${quien} para que revisen esto juntos?</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="onb-sec" onclick="toast('📋 Código copiado: K8M4XQ')">Compartir código</button>
+        <button class="onb-ghost" onclick="this.closest('.onb-inv').style.display='none'">Lo hago después</button></div></div>` : ''}
+    </div>
+    <div class="onb-foot"><button class="onb-skip" onclick="cerrarOnb(true)">Cancelar</button>
+      <button class="onb-pri" onclick="S.presupuesto=true;S.banner=null;S.modal=null;S.reconf=false;toast('✅ Guardado')">Guardar y empezar →</button></div></div>`;
+}
+
+// ── NOTAS POR PANTALLA ───────────────────────────────────────────────────────
+
+function notas() {
+  const e = ESCENARIOS[esc];
+  const p = S.modal ? 'onb' + S.onb : S.pantalla;
+  const N = {
+    decision: [`<span class="tag">Lateral</span> El logo oficial (<code>logo.png</code>) reemplaza el emoji 🏠 que hoy tiene esta pantalla (<code>index.html</code>, confirmado en código). Lo pide el Skill: el logo nunca se sustituye por un emoji. Es un cambio aparte, que se ratifica por separado.`,
+               e.unirse ? 'Toca <strong>Tengo un código</strong>.' : 'Toca <strong>Crear mi hogar</strong>.'],
+    crear: [`<span class="tag hoy">Hoy</span> Una sola pantalla con dos preguntas, nombre y tipo, y el tipo en tres radios sin descripción. GXNSCB eligió "pareja" con un nombre que empieza por "Familia" (confirmado en datos; la causa es hipótesis).`,
+            `<span class="tag">D1-A</span> Las mismas tarjetas de P1, una sola vez. El onboarding ya no repite P1.`,
+            `<span class="tag">D5-C</span> Al final se escribe <code>meta/tipoHogar</code>, no <code>meta/tipo</code>.`],
+    crearNombre: [`<span class="tag">C</span> El nombre se pregunta solo. Los tres hogares reales escribieron los apellidos de la pareja (confirmado en datos), por eso se conserva.`,
+            `<code>crearHogar</code> se ejecuta aquí, con tipo y nombre juntos: no puede quedar un hogar sin tipo.`,
+            `El ejemplo pasa de "Hogar Ibarra" a "Ibarra Masso". La confirmación dice "¡Tu hogar está listo!" con el nombre debajo, así que ya no puede salir "Hogar Hogar".`],
+    config: [`<span class="tag">Ratificado</span> ✏️ en la fila Nombre abre un modal pequeño, igual que editar un ingreso (<code>abrirModalIngreso</code>, <code>ui.js</code>). Nombre vacío no se guarda.`,
+            `<span class="tag">Ratificado</span> "Actualizar nuestro hogar" queda como hoy: tipo → categorías.`,
+            `<span class="tag">Ratificado</span> "Reconfigurar presupuesto" ya no pasa por el reto: P1.5 → P3 · P4 · P5 → Resumen. El reto se cambia solo en "Cambiar nuestro reto", y Reconfigurar no escribe <code>meta/reto</code>.`],
+    onb1: [`Igual que hoy (P1 de Actualizar), con el tipo actual marcado.`],
+    listo: [`<span class="tag">Jaime</span> Pantalla propia, grande, con el nombre dentro de la frase. Solo celebra: una acción, Continuar.`,
+            `Sin ✏️: el nombre se corrige en Config → Mi hogar, con el ✏️ de la fila Nombre.`],
+    creado: [`<span class="tag hoy">Hoy</span> "Comparte este código con tu pareja" para todos, también para Solo. "Entrar a Organiza2" lleva a Hoy, sin presupuesto y sin nada que invite a armarlo.`,
+             `<span class="tag">D3-C</span> Solo: sin código (queda en Config). En pareja: "tu pareja". Familia: "quien organiza el hogar contigo".`,
+             `<span class="tag">D1-A</span> El siguiente paso es armar el presupuesto. "Lo hago después" no deja el hogar a la deriva: Hoy muestra el recordatorio hasta que exista presupuesto.`],
+    unirse: ['Igual que hoy.'],
+    unido: [`<span class="tag hoy">Hoy</span> Al unirse se entra directo a Hoy, sin confirmar a qué hogar se entró. Como el código funciona como contraseña (arquitectura §10), ver el nombre del hogar y quién lo creó es la única señal de que es el correcto.`,
+            `<span class="tag">D4-B</span> Pantalla nueva, una sola vez. No pregunta nada.`],
+    hoy: S.banner === 'rec' ? [
+            `<span class="tag hoy">Hoy</span> Un hogar nuevo ve "✨ Nueva función disponible", que abre solo P1.5. Al guardarlo desaparece para siempre y el hogar parece configurado, pero sigue sin presupuesto. Al onboarding completo solo se llega desde Config.`,
+            `<span class="tag">D2-B</span> Mientras no hay presupuesto (<code>meta/presupuestoBase</code> en falso), <strong>cualquier miembro</strong> ve este recordatorio, y abre el onboarding completo desde P1.5 con el tipo ya puesto. "Después" lo oculta hasta la próxima apertura, como el banner de hoy.`,
+            e.unirse ? `<span class="tag">D4-B</span> El segundo miembro también puede armarlo. Por eso se guarda quién lo configuró (<code>meta/configuradoPor</code>): hoy el banner diría "Jaime configuró el presupuesto" aunque lo hubiera hecho el segundo miembro (confirmado en código, <code>verificarBannerMiembro2</code>).` : ''
+          ] : S.banner === 'm2' ? [
+            `<span class="tag hoy">Hoy</span> "Jaime configuró el presupuesto base. ¿Estás de acuerdo con estos números?", sin mostrar ningún número. El reto que eligió una persona aparece en Config como "Nuestro reto".`,
+            `<span class="tag">D4-B</span> Primero se muestra lo que se pregunta: las cifras del mes (salen del presupuesto, DA-36) y el reto con quien lo eligió. La pregunta sigue siendo una sola, sobre los números.`,
+            `El reto por persona (D4-C) queda para la sesión "Asesoría por reto".`
+          ] : S.banner === 'perfil' ? [
+            `<span class="tag">D2-B</span> Solo lo ve un hogar <strong>con</strong> presupuesto y sin perfil: el caso para el que se escribió (hogares anteriores a P1.5). El título ya no dice "Nueva función", porque no lo es.`,
+            `Abre P1.5 como hoy (<code>_soloFlags</code>). <em>Hipótesis:</em> puede que hoy no quede ningún hogar en este estado; se verifica con un export antes de decidir si el caso se conserva.`
+          ] : [ S.presupuesto ? 'Presupuesto guardado: no queda ningún banner.' : 'Recordatorio oculto hasta la próxima apertura.' ],
+    onb14: [`<span class="tag hoy">Abierto</span> Propuesta de Jaime: lo esencial como toggles encendidos, en su propia pantalla.`,
+            `Contra DA-35: lo universal "no lleva toggle". Un toggle se puede apagar, y hoy nada sabe qué hacer si alguien apaga Vivienda: P4 seguiría preguntando el arriendo y Cómo vamos mostraría la categoría. Apagarlo de verdad pide flags nuevos y otra DA.`,
+            `Si el toggle no se puede apagar, es un control que no controla nada, y esta pantalla no pregunta nada: suma una pantalla al recorrido.`],
+    onb15: varP15 === 'dos' ? [
+            `<span class="tag hoy">Abierto</span> Segunda pantalla de la propuesta de Jaime.`,
+            `Ojo con el nombre: llamar "no esenciales" a estos cinco choca con P4 "Lo esencial", que pregunta el salario de la empleada, la educación y la mascota cuando están activos (DA-35). Son "según el hogar", no "no esenciales".`
+          ] : [
+            `<span class="tag">Recomendada</span> Lo esencial se ve arriba como algo ya incluido (✓), no como toggle: se entiende que está sin preguntar nada. Debajo, la única pregunta: qué más tiene el hogar.`,
+            `Resuelve el ticket 5 (Transporte no aparecía) y reemplaza la línea gris de abajo, que casi no se ve.`,
+            `<span class="tag">D1-A</span> El onboarding arranca aquí, con el tipo de Crear hogar y los toggles que haya en <code>perfil</code>. "Cancelar" lleva a Hoy con el recordatorio.`,
+            `<span class="tag">Ratificado</span> Sin "¿Tienes hijos?". Educación aparece para los tres tipos: apagada en Solo y En pareja, <strong>prendida en Familia</strong> (cambia DA-26 y es una excepción a DA-35). Si <code>perfil</code> ya tiene el flag, manda lo guardado.`],
+    onb2: ['Sin cambios. Prueba elegir un reto para seguir.'],
+    onb3: [S.reconf ? `<span class="tag">Ratificado</span> En Reconfigurar se llega aquí directo desde P1.5, sin P2. <span class="tag hoy">Hoy</span> pasaba por "¿Cuál es su mayor reto?" (confirmado en código, <code>onbNext</code>).` : 'Sin cambios en esta sesión.'],
+    onb99: [`<span class="tag hoy">Hoy</span> "¿Quieres invitar a tu pareja…?" a todo hogar de una persona, incluido Solo (solo mira cuántos miembros hay).`,
+            `<span class="tag">D3-C</span> Solo: sin invitación. En pareja: "a tu pareja". Familia: "a quien organiza el hogar contigo". Con dos miembros, no aparece.`]
+  };
+  const lista = (N[p] || []).filter(Boolean).map(x => `<p>${x}</p>`).join('');
+  const nombres = { config:'Config · Mi hogar', decision:'Bienvenido', crear:'Crear hogar · tipo', creado:'Hogar creado', unirse:'Unirse', unido:'Te uniste',
+    hoy:'Hoy', crearNombre:'Crear hogar · nombre', listo:'Tu hogar está listo', creado:'Código y presupuesto', onb14:'P1.5a — Lo esencial (propuesta)', onbn:'Actualizar · nombre', onb1:'Actualizar · tipo', onb15: varP15==='dos' ? 'P1.5b — ¿Qué más tienen?' : 'P1.5 — ¿Qué quieren presupuestar?', onb2:'P2 — Reto', onb3:'P3 · P4 · P5', onb99:'Resumen' };
+  return `<div class="crumbs">${e.label}</div><h2>${nombres[p] || p}</h2>${lista}
+    <button class="reset" onclick="reset()">↺ Reiniciar este recorrido</button>`;
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+
+function render() {
+  document.getElementById('scen').innerHTML = Object.entries(ESCENARIOS).map(([k, v]) =>
+    `<button class="${k===esc?'on':''}" onclick="esc='${k}';reset()">${v.label}</button>`).join('');
+  document.getElementById('scenP15').innerHTML = [['una','P1.5 · una pantalla (recomendada)'],['dos','P1.5 · dos pantallas (propuesta de Jaime)']].map(([k,l]) =>
+    `<button class="${k===varP15?'on':''}" onclick="varP15='${k}';reset()">${l}</button>`).join('');
+  const V = { config:vConfig, decision:vDecision, crear:vCrear, crearNombre:vCrearNombre, listo:vListo, creado:vCreado, unirse:vUnirse, unido:vUnido, hoy:vHoy };
+  const ph = document.getElementById('phone');
+  const foco = document.activeElement && document.activeElement.classList.contains('ob-input') && S.pantalla === 'crear';
+  ph.innerHTML = (V[S.pantalla] || vHoy)() + (S.toast ? `<div class="toast">${S.toast}</div>` : '');
+  if (foco) { const i = ph.querySelector('.ob-input'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  document.getElementById('notes').innerHTML = notas();
+}
+
+reset();
+</script>
+</body>
+</html>

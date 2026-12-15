@@ -181,6 +181,8 @@ Lenguaje conversacional, no financiero. *"Lo esencial"* en lugar de *"Gastos fij
 
 El reto de P2 para una persona, *Gasto más de lo que gano*, tiene id propio (`sobregasto`, DA-34).
 
+**Rediseño ratificado, sin código (DA-37, Dic 2026):** el tipo se pregunta al crear el hogar y el onboarding arranca en P1.5; P1 queda solo en *Actualizar nuestro hogar*. P1.5 muestra lo incluido sin toggles, sin *¿Tienes hijos?*, y con Educación para todos los tipos (prendida en Familia). *Reconfigurar presupuesto* deja de pasar por P2.
+
 ### Categorías Oficiales v2.3
 
 | # | Categoría | Tipo |
@@ -203,6 +205,8 @@ El reto de P2 para una persona, *Gasto más de lo que gano*, tiene id propio (`s
 1. Quien crea el hogar configura el presupuesto base
 2. El miembro 2 ve banner: *"[Nombre] configuró el presupuesto base. ¿Estás de acuerdo?"*
 3. Opciones: *"Se ve bien 👍"* / *"Tengo un ajuste"* (redirige a Config)
+
+**Rediseño ratificado, sin código (DA-37, Dic 2026):** quien se une ve primero *Ya eres parte de «X»*; el banner muestra las cifras del mes y quién eligió el reto, y nombra a quien configuró el presupuesto (`meta/configuradoPor`), no siempre al creador.
 
 ---
 
@@ -271,7 +275,7 @@ El piloto con 5–10 familias debe confirmar: onboarding sin fricción, modelo d
 | **v2.1** | Login Google · Hogar · Invitación · Migración Anny1130 · Finanzas modular | ✅ |
 | **v2.2** | Presupuesto Base · Onboarding · Resumen rediseñado · Login con logo | ✅ |
 | **v2.3** | Piloto 5–10 familias · Feedback real | ✅ Cerrado (Dic 2026) sin cumplir criterios — ver §11 |
-| **v2.4** | Afinar Finanzas: P4 "Lo esencial" (DA-35) ✅ · reto `acuerdo` (DA-34) ✅ · cifras desde el presupuesto (DA-36) ✅ · "Mi reto / Nuestro reto" en Config ✅ · Entrada al hogar (diseño) · Asesoría por reto (§10.5, diseño) · retiro del código heredado | 🟡 En curso (`v2-31`, dic 2026) |
+| **v2.4** | Afinar Finanzas: P4 "Lo esencial" (DA-35) ✅ · reto `acuerdo` (DA-34) ✅ · cifras desde el presupuesto (DA-36) ✅ · "Mi reto / Nuestro reto" en Config ✅ · Entrada al hogar (diseño ✅ DA-37 y DA-38, código pendiente) · Asesoría por reto (§10.5, diseño) · retiro del código heredado | 🟡 En curso (`v2-31`, dic 2026) |
 | **v3.0** | Planeador MVP · Notificaciones remotas · App nativa iOS por TestFlight (DA-29, DA-30) | 🔲 Desbloqueado |
 | **v3.1** | App Android (DA-29) · prueba cerrada de Google Play | 🔲 |
 | **v3.2** | Admin permanente · código de asesor (DA-33) · validación con asesores (§9) | 🔲 Aplazado (Dic 2026) |
@@ -290,6 +294,7 @@ Ideas surgidas del piloto, no ratificadas como DA ni pasadas por Regla de Mockup
 | % de ahorro sugerido según ingreso, editable por la familia | Finanzas | Feedback piloto, Sep 2026 | Pasa al estudio "Asesoría por reto" (reto *ahorro*). Sigue pendiente que "no cumplido" no lea como reproche (DA-19) |
 | Responsable por categoría del presupuesto, definido al planear | Finanzas | Feedback piloto, Sep 2026 — reformulado desde una propuesta tipo Splitwise, descartada tal cual | Pasa al estudio "Asesoría por reto" (reto *acuerdo*). Concepto del hogar compartido con el Planeador; se asigna en Config, se guarda en el hogar y cada miembro ve lo suyo. Solo con dos miembros. Sin saldos ni deudas |
 | Enlace `.ics` por evento de agenda, opcional, hacia calendario personal | Planeador | Feedback piloto, Sep 2026 — reemplaza una idea de sync OAuth descartada por romper el stack | Se decide en el mockup del Planeador |
+| Toggles para categorías hoy universales (Vestuario, Salud y Belleza, Regalos…) en P1.5 o en *Reconfigurar* | Finanzas | Propuesta de Jaime, sesión "Diseño de la entrada al hogar" (Dic 2026), sin evidencia de campo | Segunda familia que lo pida sin que se le sugiera. Choca con DA-35 (lo universal no lleva toggle): pide flags nuevos, cambiar `filtrarCategoriasPorPerfil` y decidir qué ven los hogares existentes |
 
 **Descartado en la misma sesión, con motivo — no reabrir sin evidencia nueva:**
 - Ahorro como macro-categoría separada con % fijo forzado antes de todo lo demás — contradicho por el Excel del propio usuario que lo propuso.

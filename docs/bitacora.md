@@ -2252,3 +2252,52 @@ Pendiente:
 9. Inscripción en Apple Developer y decisión de cuenta en Google Play (sesión "Reordenamiento de la hoja de ruta").
 
 ---
+
+## Sesión — Diseño de la entrada al hogar (Diciembre 2026)
+
+**Origen:** pendiente 1 del consolidado de la Fase 64. Sesión de diseño, sin código. Canario: `CACHE_NAME` = `organiza2-v2-31` en el repo (por SHA `051f8da`) y en la copia local.
+
+**Recorrido de una persona nueva, confirmado en código.** Login → *Crear mi hogar* → nombre y tipo en la misma pantalla (*Soltero / Pareja / Familia*, sin descripción; escribe `meta/tipo` y `perfil = {_init:true}`) → *"Comparte este código con tu pareja"* para cualquier tipo → Hoy, sin presupuesto. El propietario ve *✨ Nueva función disponible*, que abre solo P1.5 y, al guardar, escribe `perfilCompleto` y no vuelve: el hogar parece configurado sin tener presupuesto (que se lea así es *hipótesis*). Al onboarding completo solo se llega desde Config → *Configurar presupuesto base*: `iniciarOnboarding` arranca con `_onbData = {}`, P1 vuelve a preguntar el tipo con otras palabras y P1.5 sale apagado aunque el banner haya guardado flags. Nada se guarda antes de *Guardar y empezar*: *Cancelar* o cerrar la app a mitad pierde todo.
+
+**Recorrido del segundo miembro, confirmado en código.** *Tengo un código* → entra directo a Hoy, sin ver a qué hogar entró. Con presupuesto, el banner pregunta *"¿Estás de acuerdo con estos números?"* sin mostrar ninguno; sin presupuesto, no ve banner y puede armarlo desde Config.
+
+**Hallazgos.**
+- **El banner del segundo miembro nombra siempre al creador, confirmado en código:** `verificarBannerMiembro2` se salta a `creadoPor` y muestra `nombreCreador`. Si el segundo miembro arma el presupuesto, lee *"Jaime configuró el presupuesto"* sobre lo que hizo él, y el creador nunca ve el banner. No visto en campo.
+- **Crear hogar pregunta dos cosas a la vez, confirmado en código.** Rompe el invariante de una pregunta por pantalla. Anterior a v2.4.
+- **"¡Hogar Hogar Ibarra creado!", confirmado en código:** el ejemplo del campo es *Hogar Ibarra* y el título antepone *Hogar*.
+- ***Reconfigurar* pasa por P2, confirmado en código** (`onbNext`: 15 → 2), duplicando *Cambiar nuestro reto*. Detectado por Jaime.
+- ***Reconfigurar* en un hogar sin onboarding pierde el tipo, confirmado en código:** `_leerDActual` lee solo `meta.tipoHogar`. El efecto en pantalla (textos en plural para Solo) es *hipótesis*.
+- **`_tpl3` busca `perfil.miembros` con rol `adulto`, que ningún flujo actual escribe, confirmado en los archivos leídos:** P3 siempre dice *Ingreso principal*. Que venga de v1 es *hipótesis*.
+- **La pantalla de bienvenida usa el emoji 🏠 en lugar de `logo.png`, confirmado en código.** Lo prohíbe la Regla de Branding (DA-15). Sin ratificar.
+- **Export de Firebase del 15 dic (solo `meta` y `perfil`), confirmado en datos:**
+  - Los tres hogares reales nombraron su hogar con los apellidos: *Ibarra Masso*, *Sinisterra Castro*, *Familia Villanueva Rodríguez*. Por eso el nombre se conserva.
+  - Ningún hogar tiene presupuesto sin perfil: el caso del banner *Nueva función* no existe.
+  - GXNSCB no tiene perfil, reto ni presupuesto, y eligió *pareja* con un nombre que empieza por *Familia* (la causa es *hipótesis*: el tipo al crear no tiene descripción).
+  - PCW9BB tiene el reto `acuerdo`, elegido por Carolina, con dos miembros: el caso real del "Nuestro reto" elegido por una persona (Fase 58).
+  - SNBDPA y PCW9BB, ambos Familia, tienen Educación activa.
+  - **Corrección a la sesión "Cierre del piloto v2.3" (hallazgo #2):** SNBDPA tiene `creadoEn` del 3 jun 2026, no del 11, y no tiene `nombreCreador`.
+  - En la raíz hay nodos `hist`, `historial` y `planeador` fuera de `hogares/`. No se abrieron.
+
+**Decisiones ratificadas por Jaime.** Detalle en DA-37 y DA-38 (`arquitectura.md`).
+- **Abrir el onboarding al crear el hogar** (opción A frente a pedir el tipo dentro del onboarding o dejar solo el banner), desde P1.5 con el tipo puesto y la precarga de `perfil`.
+- **Crear hogar en dos pantallas**, tipo y nombre (opción C). El asistente había recomendado primero quitar el nombre (B); se retiró al ver en el export que los tres hogares usan sus apellidos. Ejemplo *Ibarra Masso* para todos los tipos (Jaime: el asistente había puesto *Apartamento de Ana* para Solo sin evidencia).
+- **Pantalla *¡Tu hogar «X» está listo!*,** grande y sin otra acción que *Continuar* (Jaime; el asistente había propuesto *¡Listo! Creamos «X»* y luego un ✏️ en esa pantalla, que se retiró).
+- **Nombre editable en Config con ✏️ y un modal pequeño, como los ingresos** (Jaime, frente a una fila con edición en línea o una pantalla más en *Actualizar*).
+- **Retirar el banner *Nueva función*** (opción A, frente a B, que lo conservaba para hogares con presupuesto sin perfil: el export mostró que no hay ninguno) y poner el recordatorio *Aún no tienen presupuesto* para cualquier miembro.
+- **Textos según el tipo de hogar** (opción C): Solo sin código ni invitación; *tu pareja*; *quien organiza el hogar contigo*.
+- **Segundo miembro** (opción B, frente a dejarlo igual o un reto por persona): pantalla *Ya eres parte de «X»*, banner con cifras y autor del reto, `meta/configuradoPor`.
+- **Un solo campo `tipoHogar`** (opción C, frente a mantener `tipoHogar || tipo` o escribir los dos).
+- **P1.5 en una pantalla** con *✓ Incluido* arriba y los toggles debajo, sin texto intermedio. Jaime había propuesto lo esencial como toggles encendidos en una pantalla aparte; se descartó porque lo universal no lleva toggle (DA-35) y la pantalla no preguntaba nada. *Incluido* y no *Lo esencial*, porque el bloque incluye Ahorro, que P4 no pregunta.
+- **Sin *¿Tienes hijos?*; Educación para los tres tipos, prendida en Familia** (Jaime; el asistente había propuesto mostrarla solo para Solo y Familia). Excepción explícita a DA-35.
+- ***Reconfigurar* sin P2**: el reto se cambia solo en *Cambiar nuestro reto*.
+- **Toggles para Vestuario, Salud y otras categorías universales:** no entra en esta sesión; queda como candidato en `producto.md` §10.5.
+
+**Qué se hizo.** Solo documentación: DA-37 y DA-38 en `arquitectura.md`, con notas en DA-21, DA-26 y DA-35; `producto.md` §7, §10 y §10.5; esta entrada, y el mockup aprobado en `docs/mockups/entrada-al-hogar.html`. Sin código y sin bump de `CACHE_NAME`.
+
+**Pendientes.**
+- **Sesión de código de DA-37 y DA-38.** Orden propuesto, un commit por cambio: DA-38 (tipo) → Crear en dos pantallas y onboarding desde P1.5 → recordatorio en lugar del banner → textos por tipo → segundo miembro y `configuradoPor` → nombre en Config → *Reconfigurar* sin P2. Con esto se cierran los pendientes 1, 4 y 5 del consolidado de la Fase 64.
+- **Ratificar el logo oficial en la bienvenida** en lugar del emoji 🏠 (lo muestra el mockup).
+- **Qué son `hist`, `historial` y `planeador` en la raíz de Firebase** y si chocan con DA-0.
+- El onboarding a medias se pierde al cancelar: fuera del alcance de esta sesión; *hipótesis* sin evidencia de que importe.
+
+---
