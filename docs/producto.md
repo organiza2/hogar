@@ -275,7 +275,8 @@ El piloto con 5–10 familias debe confirmar: onboarding sin fricción, modelo d
 | **v2.1** | Login Google · Hogar · Invitación · Migración Anny1130 · Finanzas modular | ✅ |
 | **v2.2** | Presupuesto Base · Onboarding · Resumen rediseñado · Login con logo | ✅ |
 | **v2.3** | Piloto 5–10 familias · Feedback real | ✅ Cerrado (Dic 2026) sin cumplir criterios — ver §11 |
-| **v2.4** | Afinar Finanzas: P4 "Lo esencial" (DA-35) ✅ · reto `acuerdo` (DA-34) ✅ · cifras desde el presupuesto (DA-36) ✅ · "Mi reto / Nuestro reto" en Config ✅ · Entrada al hogar (diseño ✅ DA-37 y DA-38, código pendiente) · Asesoría por reto (§10.5, diseño) · retiro del código heredado | 🟡 En curso (`v2-31`, dic 2026) |
+| **v2.4** | Afinar Finanzas. **Hecho:** P4 "Lo esencial" (DA-35) · reto `sobregasto` (DA-34) · cifras desde el presupuesto (DA-36) · "Mi reto / Nuestro reto". **Falta, en este orden:** código de la Entrada al hogar (DA-37 y DA-38, 8 pasos) → diseño de la Asesoría por reto (§10.5) → retiro del código heredado | 🟡 En curso (`v2-31`, dic 2026) |
+| **En paralelo** | Inscripción en Apple Developer como persona natural · decidir cuenta personal u organización en Google Play (sesión "Reordenamiento de la hoja de ruta") | 🔲 Sin iniciar — hace falta antes de v3.0 (DA-30) |
 | **v3.0** | Planeador MVP · Notificaciones remotas · App nativa iOS por TestFlight (DA-29, DA-30) | 🔲 Desbloqueado |
 | **v3.1** | App Android (DA-29) · prueba cerrada de Google Play | 🔲 |
 | **v3.2** | Admin permanente · código de asesor (DA-33) · validación con asesores (§9) | 🔲 Aplazado (Dic 2026) |
