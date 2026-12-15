@@ -1955,7 +1955,7 @@ Pendiente:
 **Pendientes.**
 - Mockup de `admin.html` y de la fila de Config (Regla de Mockup), antes del código.
 - Verificar `meta/creadoPor` de SNBDPA y probar en el Rules Playground la lectura de un código sin listar el nodo.
-- Decidir cuál manda entre la Parte II de claude.ai y `REGLAS_IA.md`, y sincronizar desde el repo.
+- ~~Decidir cuál manda entre la Parte II de claude.ai y `REGLAS_IA.md`~~ — resuelto en la misma sesión: la copia de claude.ai era la más completa y pasó al repo como base, con el encabezado del archivo (dónde vive la Parte I) y el invariante nuevo. Desde aquí se sincroniza desde el repo.
 - Confirmar con Saúl y Xiomy que las parejas sabrán que el asesor reporta si la app les sirve.
 
 ---
