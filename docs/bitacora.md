@@ -2064,3 +2064,31 @@ Pendiente:
 - Ticket: P1.5 no menciona Transporte entre lo que siempre está activo.
 
 ---
+
+## Fase 57 — Prueba 2 en campo, tipo de hogar, reto en memoria y Cancelar (Diciembre 2026)
+
+**Origen:** continuación de las pruebas de campo en Z62SMU (Fase 56), ya con `organiza2-v2-25`.
+
+**Confirmado en campo (capturas y exports de `hogares/Z62SMU`).**
+- **Prueba 2:** con *Actualizar mi hogar* → Familia y los cinco toggles, *Reconfigurar* precarga los toggles desde `perfil`, P4 muestra salario, Educación y "🐶 Mascotas", y al guardar quedan *Servicio Doméstico/Salario* = 1.500.000 y *Educación/Colegio* = 900.000 (Universidad, Jardín y Extracurriculares en 0).
+- **Transporte como total:** P4 precarga 2.200.000 (Combustible + cuota). Al apagar Vehículo, todo pasa a *Transporte Público* y Combustible y la cuota quedan en 0.
+- **P2 de una familia** no ofrece *Gasto más de lo que gano*.
+
+**Hallazgos.**
+- **Config mostraba "Soltero/a" en un hogar que ya era Familia, confirmado en datos y en código:** el tipo vive en dos campos (`meta/tipo` al crear, `meta/tipoHogar` en P1) y `renderConfigHogar` (`ui.js`) solo leía `tipo`. El export mostró `tipo: "soltero"` y `tipoHogar: "familia"`. Además, la tarjeta no se repintaba al guardar. Colisión de vocabulario anterior a v2.4.
+- **El reto guardado volvía a su valor anterior, confirmado en campo y en código:** `guardarPresupuestoBase` escribe `meta/reto` en Firebase, pero no en `window.HOGAR.meta`. En el segundo *Reconfigurar* se precargó `sobregasto`; P2 de una familia no tiene esa opción, se mostró sin nada marcado, "Continuar" siguió habilitado y se volvió a guardar `sobregasto` sobre el `ahorro` elegido antes. Anterior a v2.4; afecta también a *Cambiar mi meta*.
+- **En *Cambiar mi meta*, "Prefiero no decir" guardaba sin cambiar nada y no había forma de cancelar, confirmado en código.**
+
+**Decisiones ratificadas por Jaime.**
+- **Tipo de hogar en Config:** leer `tipoHogar || tipo`, como el resto de la app, y repintar la tarjeta al guardar (opción A frente a escribir también `meta/tipo` o unificar con migración).
+- **Reto:** actualizar la copia en memoria al guardar, y que P2 descarte un reto precargado que no es opción de ese tipo de hogar, para obligar a elegir (opción A frente a pedir recargar). Mitiga el límite de DA-34.
+- **Cancelar ya, donde hace falta** (Jaime cambió la recomendación del asistente, que era esperar a la sesión de diseño): "Cancelar" en P1.5 en todos los flujos, y en *Cambiar mi meta* en lugar de "Prefiero no decir". P2 a P5 del onboarding siguen igual: "Saltar" lleva al resumen, que sí tiene "Cancelar".
+
+**Qué se hizo.** Tres commits `fix` (tipo en Config, reto, Cancelar), documentación y bump de `CACHE_NAME` a `organiza2-v2-26`. Se probó fuera del navegador: P2 de una familia descarta `sobregasto` y deshabilita "Continuar"; tras guardar `ahorro`, la memoria queda en `ahorro` y el siguiente *Reconfigurar* lo precarga; P1.5 y *Cambiar mi meta* muestran "Cancelar".
+
+**Pendientes.**
+- Validar en campo los tres `fix` en Z62SMU.
+- Prueba 3: *Reconfigurar* en SNBDPA sin cambios, con export previo y `perfil` revisado.
+- Sigue la sesión de diseño de la entrada al hogar (Fase 56), ahora sin el punto de Cancelar en P1.5.
+
+---
