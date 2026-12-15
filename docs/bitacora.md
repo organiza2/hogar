@@ -1769,10 +1769,10 @@ Las otras cinco llamadas a `trackEvent` (`app.js`, `daily.js`, `presupuesto.js`)
 |---|---|---|
 | `1a7dbc6` | `finanzas.js`, `utils.js`, `presupuesto.js`, `daily.js` | Categoría Mascotas en los tres artefactos de DA-10, flag `tieneMascotas` con `=== true`, toggle en P1.5, filtros en Config, Análisis y los dos selectores de Hoy |
 | `fc9a4f0` | `sw.js` | Bump `v2-18` → `v2-19` |
-| — | `presupuesto.js`, `utils.js` | *Actualizar mi hogar*: `_soloFlags` + `_conTipo`, reutiliza la precarga de `abrirActualizarCategorias`; se elimina `_soloTipo`. Ícono 🐶 |
-| — | `sw.js` | Bump `v2-19` → `v2-20` |
-| — | `presupuesto.js` | `_orig` en `cambiarTipoHogar()`; `_aplicarOnbDataAD()` solo escribe lo que cambió |
-| — | `sw.js` | Bump `v2-20` → `v2-21` |
+| `43fb7c6` | `presupuesto.js`, `utils.js` | *Actualizar mi hogar*: `_soloFlags` + `_conTipo`, reutiliza la precarga de `abrirActualizarCategorias`; se elimina `_soloTipo`. Ícono 🐶 |
+| `4b906e9` | `sw.js` | Bump `v2-19` → `v2-20` |
+| `216dd44` | `presupuesto.js` | `_orig` en `cambiarTipoHogar()`; `_aplicarOnbDataAD()` solo escribe lo que cambió |
+| `40bf435` | `sw.js` | Bump `v2-20` → `v2-21` |
 
 **Verificación.** En entorno aislado: `defD()` y `DAILY_ITEMS` siguen iguales (12 categorías); un hogar sin el campo ve 11 y con `true` ve 12; *Reconfigurar* sin cambios deja el presupuesto idéntico; Servicios a 700.000 deja Agua y Energía en 700.000 y Gas e Internet en 0; un ingreso cambiado no toca los demás; el onboarding inicial da el mismo resultado que antes. En campo (Jaime, `build 21`): Mascotas se prende y aparece en Hoy y Config; *Actualizar mi hogar* recorre P1 → P1.5 sin tocar el presupuesto; *Reconfigurar* sin cambios deja Vivienda en 2.488.818.
 
