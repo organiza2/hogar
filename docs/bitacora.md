@@ -2180,3 +2180,27 @@ Pendiente:
 - Retiro del código heredado (Fase 53).
 
 ---
+
+## Fase 62 — El resumen calcula desde el presupuesto (DA-36) (Diciembre 2026)
+
+**Origen:** hallazgo de la Fase 61. Jaime: *"Todas las cifras deben salir del presupuesto, no del onboarding, que es algo ligero y rápido pero no tiene todo el detalle."*
+
+**Hallazgo.** **El resumen del onboarding era el único lugar que calculaba totales desde los campos del onboarding, confirmado en código.** "Se van" sumaba P3 a P5, "Ingresan" solo los dos ingresos de P3, y de ahí salían el % y el mensaje. Cómo vamos y Config ya calculaban desde `D`.
+
+**Decisiones ratificadas por Jaime.**
+- **Principio → DA-36:** toda cifra que la app muestra sale del presupuesto.
+- **Opción A** frente a cambiar solo *Reconfigurar* (B, dos cálculos para la misma pantalla) o esperar a "Asesoría por reto" (C): el resumen calcula sobre una copia del presupuesto con los cambios aplicados, usando la misma función que al guardar.
+- **Línea aclaratoria** cuando el total real difiere de lo escrito: *"Incluye todo su presupuesto, no solo lo de estas pantallas."* Sin mockup: las cifras no cambian de forma ni de lugar.
+
+**Ticket resuelto en el camino.** El redondeo del mercado (Fase 56) habría hecho aparecer la línea en un hogar nuevo ($7.350.001 contra $7.350.000 escritos). Commit `fix` aparte, antes de DA-36: el residuo va al último ítem.
+
+**Qué se hizo.**
+- `fix`: mercado sin redondeo (500.000 → 166.667 + 166.667 + 166.666).
+- `feat` DA-36: `_aplicarOnbDataAD(T)` escribe sobre `D` o sobre una copia; `_totalesResumen()`; `filtrarCategoriasPorPerfil` y `filtrarItemsPorPerfil` aceptan flags opcionales (`finanzas.js`, sin cambio para los demás llamadores).
+- Bump de `CACHE_NAME` a `organiza2-v2-30`.
+
+**Probado fuera del navegador con el export real de SNBDPA:** *Reconfigurar* sin cambios muestra Ingresan $19.000.000 y Se van $14.188.818 (igual que el Total mes de Config), con la línea aclaratoria, y no modifica `D`; apagando Servicio Doméstico el total baja a $6.988.818. Un hogar nuevo muestra exactamente lo escrito y sin línea. Las pruebas anteriores siguen pasando: guardar sin cambios deja `D` idéntico, transporte total y sin vehículo, reto descartado.
+
+**Pendientes.** Validar en campo: *Reconfigurar* en SNBDPA (cancelar en el resumen, sin guardar) y onboarding nuevo en Z62SMU. Quitar de los pendientes de la Fase 61 el ticket del mercado y el hallazgo del resumen.
+
+---
