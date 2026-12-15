@@ -1983,3 +1983,23 @@ Pendiente:
 - Código de DA-35, verificando que el cambio de valores iniciales no afecta a hogares existentes.
 
 ---
+
+## Sesión — Reordenamiento de la hoja de ruta (Diciembre 2026)
+
+**Origen:** al listar lo pendiente, Jaime propuso aplazar el admin permanente y el código de asesor y concentrarse en afinar la app, los retos, el Planeador y las tiendas.
+
+**Hallazgos.**
+- **Publicar en las tiendas choca con §9, confirmado en el documento:** desde la sesión de criterios, abrir la App Store al público depende de la validación del grupo autónomo.
+- **El Planeador necesita la app nativa, confirmado en DA-30:** las notificaciones remotas son su núcleo y requieren la llave APNs de Apple. La app nativa no puede ir después del Planeador.
+- **Google Play exige una prueba cerrada para cuentas personales nuevas** (documentación de Google): 12 testers durante 14 días seguidos antes de producción. Las cuentas de organización no la exigen, pero necesitan D-U-N-S.
+
+**Decisiones ratificadas por Jaime.**
+- **Orden:** inscripción en Apple Developer (y Google Play) en paralelo → v2.4 afinar Finanzas (DA-35, DA-34, código heredado, Asesoría por reto) → v3.0 Planeador con app iOS y notificaciones → v3.1 Android → v3.2 admin permanente, código de asesor y validación con asesores.
+- **Tiendas:** por ahora solo por canales de prueba, TestFlight y prueba cerrada (opción A frente a reformular §9 ya o publicar de forma pública). Si la publicación pública se separa de la validación se decide al terminar el Planeador.
+- **DA-33 aplazada a v3.2.** Si una pareja de asesor entra antes, se anota a mano de quién viene, para marcarlo cuando exista el código.
+
+**Pendientes.**
+- Inscripción en Apple Developer como persona natural, y decidir cuenta personal u organización en Google Play.
+- Siguiente sesión: código de DA-35 y DA-34, o la sesión de diseño "Asesoría por reto".
+
+---

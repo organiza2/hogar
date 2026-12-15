@@ -218,6 +218,8 @@ Lenguaje conversacional, no financiero. *"Lo que sí o sí hay que pagar"* en lu
 
 > **Reformulada — Diciembre 2026, sesión "Criterios de la nueva validación y admin permanente".** Reemplaza la reformulación del cierre del piloto (su razonamiento sigue en `docs/bitacora.md`, sesión "Cierre del piloto v2.3 y app nativa"). El texto original queda abajo, marcado como histórico.
 
+> **Calendario — 15 dic 2026:** la validación con asesores y DA-33 pasan a v3.2. Hasta entonces la app se usa por los canales de prueba de cada tienda (TestFlight y prueba cerrada de Google Play), que no es abrir al público. Si la publicación pública se separa de la validación (dejando que esta solo frene la monetización y el canal de asesores) se decide al terminar el Planeador.
+
 **Construir y validar son decisiones distintas.**
 
 - **Construir un módulo** depende de que un hogar real lo necesite y lo vaya a usar. No requiere validación con otras familias. El Planeador se construye con SNBDPA como primer hogar (necesidad confirmada en campo en el cierre del piloto). Alimentación sigue la misma regla, después de que el Planeador esté en uso en SNBDPA: un módulo en construcción a la vez.
@@ -269,7 +271,10 @@ El piloto con 5–10 familias debe confirmar: onboarding sin fricción, modelo d
 | **v2.1** | Login Google · Hogar · Invitación · Migración Anny1130 · Finanzas modular | ✅ |
 | **v2.2** | Presupuesto Base · Onboarding · Resumen rediseñado · Login con logo | ✅ |
 | **v2.3** | Piloto 5–10 familias · Feedback real | ✅ Cerrado (Dic 2026) sin cumplir criterios — ver §11 |
-| **v3.0** | Planeador MVP · Notificaciones remotas · App nativa iOS (DA-29, DA-30) | 🔲 Desbloqueado |
+| **v2.4** | Afinar Finanzas: P4 "Lo esencial" (DA-35) · reto `acuerdo` (DA-34) · retiro del código heredado · Asesoría por reto (§10.5) | 🔲 Siguiente |
+| **v3.0** | Planeador MVP · Notificaciones remotas · App nativa iOS por TestFlight (DA-29, DA-30) | 🔲 Desbloqueado |
+| **v3.1** | App Android (DA-29) · prueba cerrada de Google Play | 🔲 |
+| **v3.2** | Admin permanente · código de asesor (DA-33) · validación con asesores (§9) | 🔲 Aplazado (Dic 2026) |
 | **v4.0** | Alimentación | 🔲 |
 | **v5.0** | Monetización · PSE/Nequi · Planes freemium | 🔲 |
 
