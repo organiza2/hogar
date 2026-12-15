@@ -2224,3 +2224,31 @@ Pendiente:
 - Evaluar si la lección entra en `REGLAS_IA.md` ("Lecciones que han costado tiempo") reemplazando la más débil, o si basta con la de la Fase 48.
 
 ---
+
+## Fase 64 — Cierre de la sesión v2.4 y pendientes (Diciembre 2026)
+
+**Confirmado en campo.**
+- **Mercado sin redondeo (Fase 62):** en Z62SMU, 500.000 queda en Alimentación como $500.000 exactos.
+- **Service Worker (Fase 63):** con `organiza2-v2-31`, el iPhone de Jaime muestra en *Reconfigurar* de SNBDPA Se van $14.188.818, 75 % y la línea de DA-36. Con `v2-30` seguía mostrando el cálculo viejo después de dos aperturas. Que `{cache: 'reload'}` resolvió el caso queda confirmado en campo; que la causa fuera la caché HTTP de GitHub Pages sigue como *hipótesis respaldada en campo* (no se pudieron leer los encabezados).
+- **DA-34, DA-35 y DA-36** pasan a "Implementado y validado en campo" en `arquitectura.md`. La fila v2.4 de `producto.md` §10 queda "En curso", con lo hecho y lo que falta.
+
+**Estado de v2.4 (`v2-23` → `v2-31`, Fases 55 a 64).** Hecho y validado en campo: P4 "Lo esencial" con toggles apagados y transporte, educación y mascotas como totales; reto `sobregasto`; cifras del resumen desde el presupuesto; "Mi reto / Nuestro reto" y acciones mi/nuestro; tipo de hogar leído de `tipoHogar`; reto actualizado en memoria; Cancelar en P1.5 y en *Cambiar mi reto*; opciones de P1 y P2 alineadas; transporte sin vehículo; mercado sin redondeo; Service Worker que precachea desde el servidor. Confirmado solo en código: el aviso del reto descartado (falta verlo con un desajuste real).
+
+**Pendientes consolidados** (reemplaza las listas de las Fases 55 a 63).
+
+*Sesiones de diseño (sin código hasta ratificar, con mockup):*
+1. **Entrada al hogar.** Abrir el onboarding completo al crear el hogar (idea de Jaime) sin repetir P1 (`meta/tipo` contra `meta/tipoHogar`) y precargando P1.5; qué hacer con el banner "✨ Nueva función disponible", que hoy abre solo P1.5; textos de pareja en un hogar de una persona ("Comparte este código con tu pareja" al crear, invitación en el resumen); qué ve el segundo miembro: el banner pregunta por los números y no por el reto, y "Nuestro reto" lo eligió una persona (Fase 58). *Hipótesis:* explica en parte por qué GXNSCB nunca terminó el onboarding.
+2. **Asesoría por reto** (`producto.md` §10.5). Definir *justos* y *gasto más de lo que gano*; revisar antes qué hace `analisis.js` al cierre del mes; marca esencial/ajustable por categoría en el catálogo (DA-35, punto 4); responsable por categoría; % de ahorro sugerido.
+
+*Código y tickets:*
+3. **Retiro del código heredado** (Fase 53): `ITEM_RENAMES`, correcciones de codificación de `canonicalLabel`, planes viejos de `migrateCategories`, nodo `viaje` de SNBDPA y T8 (`index-v1.html`).
+4. **Unificar `meta/tipo` y `meta/tipoHogar`**: hoy se lee `tipoHogar || tipo` en todas partes; decidir si se migra a un solo campo. Se trata en la sesión de Entrada al hogar.
+5. P1.5 dice "Vivienda, Alimentación y Ahorro siempre activos" y no menciona Transporte.
+6. Ver en campo el aviso del reto descartado: guardar *No nos ponemos de acuerdo*, pasar a Solo y abrir *Cambiar mi reto* sin recargar.
+
+*Operación y documentación:*
+7. **Telemetría de Z62SMU** (hogar de prueba de jaimeand78): borrar o marcar sus eventos antes de medir; en v3.2, sumar ese UID al grupo *propio* (DA-33).
+8. **¿La lección del Service Worker entra en `REGLAS_IA.md`?** "Lecciones que han costado tiempo" tiene techo de ocho entradas; decidir si reemplaza a la más débil o si basta con la de la Fase 48, que es de la misma clase. Pendiente de ratificar por Jaime.
+9. Inscripción en Apple Developer y decisión de cuenta en Google Play (sesión "Reordenamiento de la hoja de ruta").
+
+---
