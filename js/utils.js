@@ -177,6 +177,38 @@ function retoCanonico(meta) {
   return meta.reto;
 }
 
+// ── CATÁLOGO DE RETOS ─────────────────────────────────────────────────────────
+// Única fuente de los retos de P2 (presupuesto.js) y de la fila "Mi/Nuestro reto" de Config (ui.js).
+// label: [singular, plural] según el tipo de hogar. para: 'uno' (soltero), 'varios' (pareja/familia)
+// o ausente (todos). El orden del objeto es el orden en pantalla.
+
+const RETOS = {
+  invisible:  { icon:'💸', label:['No sé en qué se va el dinero', 'No sé en qué se va el dinero'],
+                sub:'El mes acaba y no queda nada' },
+  acuerdo:    { icon:'🤝', label:['No nos ponemos de acuerdo', 'No nos ponemos de acuerdo'],
+                sub:'Cada uno ve el dinero diferente', para:'varios' },
+  sobregasto: { icon:'😰', label:['Gasto más de lo que gano', 'Gasto más de lo que gano'],
+                sub:'Siempre falta antes de que acabe el mes', para:'uno' },
+  justo:      { icon:'😓', label:['Siempre llego muy justo', 'Siempre llegamos muy justos'],
+                sub:'Siempre falta un poco' },
+  ahorro:     { icon:'🏦', label:['Quiero ahorrar pero no logro', 'Queremos ahorrar pero no logramos'],
+                sub:'La plata siempre se gasta primero' }
+};
+
+// Opciones de P2 para un tipo de hogar: [{ id, icon, label, sub }]
+function retoOpciones(tipoHogar) {
+  const uno = tipoHogar === 'soltero';
+  return Object.keys(RETOS)
+    .filter(id => !RETOS[id].para || RETOS[id].para === (uno ? 'uno' : 'varios'))
+    .map(id => ({ id, icon: RETOS[id].icon, label: RETOS[id].label[uno ? 0 : 1], sub: RETOS[id].sub }));
+}
+
+// Texto de un reto guardado, sin ícono (Config). null si no hay reto o no se reconoce.
+function retoTexto(id, tipoHogar) {
+  const r = id && RETOS[id];
+  return r ? r.label[tipoHogar === 'soltero' ? 0 : 1] : null;
+}
+
 // ── CANONICAL LABEL — DA-3 ────────────────────────────────────────────────────
 // Repara encodings corruptos. NUNCA modificar sin revisar migraciones históricas.
 

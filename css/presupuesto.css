@@ -383,3 +383,9 @@
   margin: 0; font-size: .74rem; color: var(--color-muted); line-height: 1.45;
   border-top: 1px dashed var(--color-border); padding-top: .5rem;
 }
+
+/* ── Config: fila Mi/Nuestro reto (mockup mi-hogar-reto) ── */
+.cfg-info-row.cfg-reto { align-items: flex-start; gap: 1rem; }
+.cfg-info-row.cfg-reto .cfg-info-lbl { flex-shrink: 0; }
+.cfg-info-row.cfg-reto .cfg-info-val { text-align: right; line-height: 1.35; }
+.cfg-info-val.cfg-vacio { font-weight: 400; color: var(--color-muted); }

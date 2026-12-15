@@ -194,7 +194,7 @@ function _tpl15() {
   const bloqueado   = esSoltero && hijos === null;
   return `
 <div class="onb-page">
-  ${esSolo ? `<div class="onb-solo-header">Actualizar mi hogar</div>` : ''}
+  ${esSolo ? `<div class="onb-solo-header">${_tx('Actualizar mi hogar','Actualizar nuestro hogar')}</div>` : ''}
   <div class="onb-body">
     <div class="onb-emoji">🏡</div>
     <h2 class="onb-title">¿Qué ${_tx('quieres','quieren')} presupuestar?</h2>
@@ -236,14 +236,7 @@ window.onbToggle = function(key) {
 };
 
 function _tpl2() {
-  const esSolo = _onbData.tipoHogar === 'soltero';
-  const opts = [
-    { id:'invisible', icon:'💸', label:'No sé en qué se va el dinero', sub:'El mes acaba y no queda nada' },
-    ...(!esSolo ? [{ id:'acuerdo', icon:'🤝', label:'No nos ponemos de acuerdo', sub:'Cada uno ve el dinero diferente' }] : []),
-    ...(esSolo  ? [{ id:'sobregasto', icon:'😰', label:'Gasto más de lo que gano', sub:'Siempre falta antes de que acabe el mes' }] : []), // DA-34
-    { id:'justo',     icon:'😓', label:_tx('Siempre llego muy justo','Siempre llegamos muy justos'), sub:'Siempre falta un poco' },
-    { id:'ahorro',    icon:'🏦', label:_tx('Quiero ahorrar pero no logro','Queremos ahorrar pero no logramos'), sub:'La plata siempre se gasta primero' },
-  ];
+  const opts = retoOpciones(_onbData.tipoHogar); // catálogo único en utils.js (DA-34: sobregasto solo para una persona)
   // Un reto precargado que no es opción de este tipo de hogar (p. ej. "sobregasto" en una familia,
   // tras cambiar el tipo) se descarta: si no, "Continuar" lo guardaría sin que se vea marcado.
   if (_onbData.reto && !opts.some(o => o.id === _onbData.reto)) _onbData.reto = null;
@@ -571,8 +564,9 @@ window.guardarPresupuestoBase = async function() {
   toast('✅ Guardado');
   if (typeof renderAll === 'function') renderAll();
   if (!esFlujoParcial) renderConfigPresupuesto();
-  // La tarjeta "Mi hogar" muestra el tipo: se repinta si este flujo lo pudo cambiar.
-  if ((conTipo || !esFlujoParcial) && typeof renderConfigHogar === 'function') renderConfigHogar();
+  // "Mi hogar" muestra tipo y reto, y las acciones dicen mi/nuestro según el tipo: se repintan siempre.
+  if (typeof renderConfigHogar         === 'function') renderConfigHogar();
+  if (typeof renderConfigHogarAcciones === 'function') renderConfigHogarAcciones();
 };
 
 function _aplicarOnbDataAD() {

@@ -118,6 +118,8 @@ function renderConfigHogar() {
   const codigo   = window.HOGAR.codigoHogar;
   const miembros = Object.entries(window.HOGAR.miembros || {});
   const tipoLabel = { soltero: 'Soltero/a', pareja: 'Pareja', familia: 'Familia' }[tipo] || tipo || '—';
+  const uno       = tipo === 'soltero';
+  const retoTxt   = retoTexto(window.HOGAR.meta.reto, tipo); // solo texto, sin ícono (mockup mi-hogar-reto)
 
   const chips = miembros.map(([uid, m]) => {
     const esCurrent = uid === window.UID;
@@ -137,6 +139,11 @@ function renderConfigHogar() {
     <div class="cfg-info-row">
       <span class="cfg-info-lbl">Tipo</span>
       <span class="cfg-info-val">${tipoLabel}</span>
+    </div>
+    <div class="cfg-info-row cfg-reto">
+      <span class="cfg-info-lbl">${uno ? 'Mi reto' : 'Nuestro reto'}</span>
+      ${retoTxt ? `<span class="cfg-info-val">${retoTxt}</span>`
+                : `<span class="cfg-info-val cfg-vacio">Sin elegir</span>`}
     </div>
     <div class="cfg-info-row">
       <span class="cfg-info-lbl">Código</span>
@@ -241,13 +248,15 @@ function renderIngresosConfig() {
 function renderConfigHogarAcciones() {
   const el = document.getElementById('hogarAcciones');
   if (!el) return;
+  const meta = (window.HOGAR && window.HOGAR.meta) || {};
+  const uno  = (meta.tipoHogar || meta.tipo) === 'soltero'; // mi / nuestro, como _tx() del onboarding
   el.innerHTML = `
     <div class="cfg-action-row" onclick="abrirActualizarHogar()">
-      <span class="cfg-action-row-lbl">Actualizar mi hogar</span>
+      <span class="cfg-action-row-lbl">${uno ? 'Actualizar mi hogar' : 'Actualizar nuestro hogar'}</span>
       <span class="cfg-action-row-arr">›</span>
     </div>
     <div class="cfg-action-row" onclick="cambiarMeta()">
-      <span class="cfg-action-row-lbl">Cambiar mi meta</span>
+      <span class="cfg-action-row-lbl">${uno ? 'Cambiar mi reto' : 'Cambiar nuestro reto'}</span>
       <span class="cfg-action-row-arr">›</span>
     </div>
     <div class="cfg-action-row danger" onclick="cambiarTipoHogar()">
