@@ -217,6 +217,7 @@ function _tpl15() {
     <p class="onb-toggle-hint">Vivienda, Alimentación y Ahorro siempre activos</p>
   </div>
   <div class="onb-foot">
+    <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
     <button class="onb-pri" onclick="onbNext()" ${bloqueado ? 'disabled' : ''}>${esSolo ? 'Guardar cambios' : 'Continuar →'}</button>
   </div>
 </div>`;
@@ -261,7 +262,10 @@ function _tpl2() {
     </div>
   </div>
   <div class="onb-foot">
-    <button class="onb-skip" onclick="onbSkip()">Prefiero no decir</button>
+    ${_onbData._soloMeta
+      // Cambiar mi meta: solo existe P2, y "Prefiero no decir" guardaba sin cambiar nada.
+      ? `<button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>`
+      : `<button class="onb-skip" onclick="onbSkip()">Prefiero no decir</button>`}
     <button class="onb-pri" onclick="onbNext()" ${!_onbData.reto ? 'disabled' : ''}>Continuar →</button>
   </div>
 </div>`;
