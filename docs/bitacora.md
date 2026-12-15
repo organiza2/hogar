@@ -2092,3 +2092,27 @@ Pendiente:
 - Sigue la sesión de diseño de la entrada al hogar (Fase 56), ahora sin el punto de Cancelar en P1.5.
 
 ---
+
+## Fase 58 — "Mi reto / Nuestro reto" en Config (Diciembre 2026)
+
+**Origen:** pregunta de Jaime al revisar "Mi hogar": dónde debería verse el reto elegido.
+
+**Hallazgos.**
+- **Config tenía "Cambiar mi meta" sin mostrar cuál era, confirmado en código** (`ui.js`): la persona cambiaba algo que no veía.
+- **Colisión de vocabulario, confirmado en código:** P2 pregunta "¿Cuál es su mayor reto?" y Config decía "meta". Es la única aparición de "meta" en la interfaz.
+- **Las etiquetas de los retos vivían solo dentro de `_tpl2`, confirmado en código:** mostrarlas en Config las habría duplicado.
+
+**Decisiones ratificadas por Jaime.**
+- **Dónde:** una fila en "Mi hogar", debajo de Tipo, solo de lectura (DA-16). El reto como lente de Cómo vamos queda para la sesión "Asesoría por reto": mostrarlo ahí antes de que cambie algo sería un recordatorio del problema sin ayuda.
+- **Nombre:** "reto" en toda la interfaz. **Mi reto / Nuestro reto** según el tipo de hogar, idea de Jaime (el asistente había propuesto "Mayor reto"), con el mismo criterio que `_tx()` del onboarding. La acción pasa a **Cambiar mi reto / Cambiar nuestro reto**.
+- **Solo texto, sin el emoji de P2** (Jaime). Sin reto: *Sin elegir*, en gris.
+- **"Actualizar mi hogar" pasa a "Actualizar nuestro hogar"** en pareja y familia (opción A), para que toda la sección use el mismo criterio. También el encabezado de P1.5 en ese flujo.
+- Mockup aprobado: `docs/mockups/mi-hogar-reto.html`.
+
+**Qué se hizo.** Un commit `feat`: catálogo único `RETOS` en `utils.js` con `retoOpciones(tipoHogar)` (P2) y `retoTexto(id, tipoHogar)` (Config); la fila en `renderConfigHogar`; las acciones mi/nuestro en `renderConfigHogarAcciones`, y las dos tarjetas se repintan al guardar cualquier flujo del onboarding. Se probó fuera del navegador que P2 sale idéntico a antes para los tres tipos y cuatro estados del reto, y que Config muestra "Mi reto" o "Nuestro reto" con el texto en singular o plural. Bump de `CACHE_NAME` a `organiza2-v2-27`.
+
+**Pendientes.**
+- Validar en campo en Z62SMU: la fila y las acciones; cambiar el reto con *Cambiar nuestro reto* y ver que la fila se actualiza sin recargar.
+- Un hogar que cambió de tipo puede mostrar un reto de otro tipo (p. ej. *Gasto más de lo que gano* en una familia) hasta que vuelva a pasar por P2, que lo descarta (Fase 57).
+
+---

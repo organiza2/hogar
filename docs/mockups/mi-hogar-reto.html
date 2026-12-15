@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — "Mi hogar" muestra el reto · Organiza2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Valores copiados de css/base.css y css/presupuesto.css (dic 2026) — solo para este mockup */
+:root{
+  --color-primary:#1D9E75; --color-bg:#F5F5F5; --color-surface:#FFFFFF; --color-text:#1A1A1A;
+  --color-muted:#6B6B68; --color-border:#E0E0E0; --font:'DM Sans',sans-serif;
+  --color-text-primary:#1A1A1A; --color-text-secondary:#6B6B68; --color-border-tertiary:#E0E0E0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#ECEAE4;color:var(--color-text);min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;padding:1rem .75rem 3rem;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:none;font-family:var(--font)}
+
+/* Panel del mockup (no es parte de la app) */
+.mk{width:100%;max-width:420px;background:#fff;border:1px dashed #B4B2A9;border-radius:12px;padding:.75rem .9rem;margin-bottom:.9rem;font-size:.78rem;color:#444}
+.mk h1{font-size:.9rem;margin-bottom:.35rem}
+.mk-row{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem;align-items:center}
+.mk-row span.l{font-weight:600;margin-right:.25rem;min-width:62px}
+.mk-btn{border:1px solid #CCC;background:#FAFAFA;border-radius:8px;padding:.3rem .55rem;font-size:.74rem;color:#333}
+.mk-btn.on{background:#1A1A1A;color:#fff;border-color:#1A1A1A}
+.mk-note{margin-top:.5rem;background:#FFF8E6;border-radius:8px;padding:.45rem .6rem;line-height:1.45}
+.mk-note b{font-weight:600}
+
+/* App — copiado de css/presupuesto.css */
+.app{width:100%;max-width:420px}
+.cfg-sec{border:.5px solid var(--color-border);border-radius:12px;overflow:hidden;margin-bottom:.5rem;background:var(--color-surface)}
+.cfg-sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;background:var(--color-surface)}
+.cfg-sec-title{font-size:.875rem;font-weight:600;color:var(--color-text)}
+.cfg-chev{font-size:.75rem;color:var(--color-muted)}
+.cfg-sec-body{border-top:.5px solid var(--color-border);padding:.75rem 1rem;display:flex;flex-direction:column;gap:.5rem}
+.cfg-info-row{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;padding:.5rem 0;border-bottom:.5px solid var(--color-border-tertiary)}
+.cfg-info-row:last-of-type{border-bottom:none}
+.cfg-info-lbl{color:var(--color-muted)}
+.cfg-info-val{font-weight:600;color:var(--color-text)}
+.cfg-code{font-family:'DM Mono',monospace;color:var(--color-primary);letter-spacing:.08em}
+.cfg-members-row{display:flex;gap:.4rem;flex-wrap:wrap}
+.cfg-member-chip{display:flex;align-items:center;gap:.35rem;padding:.25rem .55rem;background:var(--color-bg);border-radius:20px;font-size:.78rem;color:var(--color-muted);border:.5px solid var(--color-border)}
+.cfg-avatar{width:20px;height:20px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:600;color:#085041}
+.cfg-action-row{display:flex;align-items:center;justify-content:space-between;padding:.75rem 0;border-bottom:.5px solid var(--color-border-tertiary)}
+.cfg-action-row:last-child{border-bottom:none}
+.cfg-action-row-lbl{font-size:14px;color:var(--color-text-primary)}
+.cfg-action-row.danger .cfg-action-row-lbl{color:#993C1D}
+.cfg-action-row-arr{font-size:16px;color:var(--color-text-secondary)}
+
+/* Propuesta — lo único nuevo */
+.cfg-info-row.reto{align-items:flex-start;gap:1rem}
+.cfg-info-row.reto .cfg-info-lbl{flex-shrink:0}
+.cfg-info-row.reto .cfg-info-val{text-align:right;line-height:1.35}
+.cfg-info-val.vacio{font-weight:400;color:var(--color-muted)}
+.nuevo{outline:2px dashed #BA7517;outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+
+<div class="mk">
+  <h1>Mockup — "Mi hogar" muestra el reto</h1>
+  <div><b>Aprobado el 15 dic 2026</b>: Mi reto / Nuestro reto, solo texto (sin emoji), y "Actualizar mi/nuestro hogar" según el tipo. Sesión 15 dic 2026. Config tiene "Cambiar mi meta" pero no dice cuál es: la persona cambia algo que no ve. Propuesta: una fila <b>Mi reto / Nuestro reto</b> en "Mi hogar" y la acción renombrada, con la misma palabra que P2 y en singular o plural según el tipo de hogar (idea de Jaime).</div>
+  <div class="mk-row"><span class="l">Versión</span><span id="mkVer"></span></div>
+  <div class="mk-row"><span class="l">Hogar</span><span id="mkTipo"></span></div>
+  <div class="mk-row"><span class="l">Reto</span><span id="mkReto"></span></div>
+  <div class="mk-row"><span class="l">Hogar ›</span><span id="mkHog"></span></div>
+  <div class="mk-note" id="mkNote"></div>
+</div>
+
+<div class="app" id="app"></div>
+
+<script>
+const S = { ver:'propuesta', tipo:'familia', reto:'ahorro', hog:'tipo' }; // hog:'tipo' es lo aprobado
+const solo = () => S.tipo === 'soltero';
+const tx = (a,b) => solo() ? a : b;
+
+// Las mismas etiquetas e íconos de P2 (_tpl2 en presupuesto.js)
+const RETOS = {
+  invisible:  { icon:'💸', label:() => 'No sé en qué se va el dinero' },
+  acuerdo:    { icon:'🤝', label:() => 'No nos ponemos de acuerdo' },
+  sobregasto: { icon:'😰', label:() => 'Gasto más de lo que gano' },
+  justo:      { icon:'😓', label:() => tx('Siempre llego muy justo','Siempre llegamos muy justos') },
+  ahorro:     { icon:'🏦', label:() => tx('Quiero ahorrar pero no logro','Queremos ahorrar pero no logramos') }
+};
+const opcionesReto = () => solo()
+  ? ['invisible','sobregasto','justo','ahorro','ninguno']
+  : ['invisible','acuerdo','justo','ahorro','ninguno'];
+
+const TIPOS = { soltero:'Soltero/a', pareja:'Pareja', familia:'Familia' };
+// Singular o plural según el tipo de hogar, como _tx() en el onboarding
+const filaReto  = () => tx('Mi reto', 'Nuestro reto');
+const accReto   = () => tx('Cambiar mi reto', 'Cambiar nuestro reto');
+const accHogar  = () => S.hog === 'tipo' ? tx('Actualizar mi hogar', 'Actualizar nuestro hogar') : 'Actualizar mi hogar';
+
+function hogar(){
+  const prop = S.ver === 'propuesta';
+  const r = RETOS[S.reto];
+  const fila = !prop ? '' : `
+      <div class="cfg-info-row reto nuevo">
+        <span class="cfg-info-lbl">${filaReto()}</span>
+        ${r ? `<span class="cfg-info-val">${r.label()}</span>`
+            : `<span class="cfg-info-val vacio">Sin elegir</span>`}
+      </div>`;
+  return `
+  <div class="cfg-sec">
+    <div class="cfg-sec-hdr"><span class="cfg-sec-title">🏠 Mi hogar</span><span class="cfg-chev">▾</span></div>
+    <div class="cfg-sec-body">
+      <div class="cfg-info-row"><span class="cfg-info-lbl">Nombre</span><span class="cfg-info-val">Ibarra Masso</span></div>
+      <div class="cfg-info-row"><span class="cfg-info-lbl">Tipo</span><span class="cfg-info-val">${TIPOS[S.tipo]}</span></div>
+      ${fila}
+      <div class="cfg-info-row"><span class="cfg-info-lbl">Código</span><span class="cfg-info-val cfg-code">SNBDPA</span></div>
+      <div class="cfg-info-row" style="align-items:flex-start"><span class="cfg-info-lbl">Miembros</span>
+        <div class="cfg-members-row">
+          <div class="cfg-member-chip"><div class="cfg-avatar">J</div><span>Jaime</span></div>
+          ${solo() ? '' : `<div class="cfg-member-chip"><div class="cfg-avatar">P</div><span>Pareja</span></div>`}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cfg-sec">
+    <div class="cfg-sec-hdr"><span class="cfg-sec-title">🔄 Configuración del hogar</span><span class="cfg-chev">▾</span></div>
+    <div class="cfg-sec-body">
+      <div class="cfg-action-row"><span class="cfg-action-row-lbl ${prop && S.hog==='tipo' && !solo() ? 'nuevo' : ''}">${prop ? accHogar() : 'Actualizar mi hogar'}</span><span class="cfg-action-row-arr">›</span></div>
+      <div class="cfg-action-row"><span class="cfg-action-row-lbl ${prop ? 'nuevo' : ''}">${prop ? accReto() : 'Cambiar mi meta'}</span><span class="cfg-action-row-arr">›</span></div>
+      <div class="cfg-action-row danger"><span class="cfg-action-row-lbl">Reconfigurar presupuesto 🧹</span><span class="cfg-action-row-arr">›</span></div>
+    </div>
+  </div>`;
+}
+
+const NOTA = {
+  hoy: 'Hoy (confirmado en código, ui.js): "Mi hogar" no muestra el reto y la acción dice <b>meta</b>, mientras P2 pregunta "¿Cuál es su <b>mayor reto</b>?". Dos nombres para lo mismo.',
+  propuesta: '<b>Para decidir:</b> (1) La fila va debajo de Tipo: las dos son elecciones del onboarding. Dice <b>Mi reto</b> para una persona y <b>Nuestro reto</b> para pareja o familia. (2) El valor repite el texto de P2, sin ícono, con el mismo singular o plural; si es largo, baja a dos líneas alineado a la derecha. (3) Sin reto ("Prefiero no decir"): <i>Sin elegir</i>, en gris. (4) La acción: <b>Cambiar mi reto</b> / <b>Cambiar nuestro reto</b>. (5) Con eso, "Actualizar mi hogar" quedaría como la única en singular para una pareja: ¿pasa a <b>Actualizar nuestro hogar</b> (botón "Hogar ›" del panel)? (6) Solo lectura: la fila no se toca; se cambia con la acción, como Tipo con "Actualizar mi hogar" (DA-16). Al implementar, las etiquetas salen de un solo catálogo que comparten P2 y Config, no copiadas.'
+};
+
+function btns(id, opts, cur, fn){
+  document.getElementById(id).innerHTML = opts.map(([v,l]) =>
+    `<button class="mk-btn${cur(v)?' on':''}" onclick="${fn}('${v}')">${l}</button>`).join(' ');
+}
+function render(){
+  if (!opcionesReto().includes(S.reto)) S.reto = 'invisible';
+  btns('mkVer',  [['hoy','Hoy'],['propuesta','Propuesta']], v => S.ver===v, 'setVer');
+  btns('mkTipo', [['soltero','Una persona'],['pareja','Pareja'],['familia','Familia']], v => S.tipo===v, 'setTipo');
+  btns('mkReto', opcionesReto().map(k => [k, k==='ninguno' ? 'Sin elegir' : RETOS[k].icon]), v => S.reto===v, 'setReto');
+  btns('mkHog',  [['tipo','mi / nuestro hogar'],['mi','siempre "mi hogar"']], v => S.hog===v, 'setHog');
+  document.getElementById('mkNote').innerHTML = NOTA[S.ver];
+  document.getElementById('app').innerHTML = hogar();
+}
+function setVer(v){ S.ver=v; render(); }
+function setTipo(v){ S.tipo=v; render(); }
+function setReto(v){ S.reto=v; render(); }
+function setHog(v){ S.hog=v; render(); }
+render();
+</script>
+</body>
+</html>
