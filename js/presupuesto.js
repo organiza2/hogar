@@ -644,10 +644,11 @@ function _aplicarOnbDataAD() {
     if (orig) ITEMS_TRN.filter(l => l !== itemTrn).forEach(l => setBudget('Transporte', l, 0));
   }
   if (cambio('mercado') && (orig || _onbData.mercado)) {
-    const tercio = Math.round(_onbData.mercado / 3);
+    // El residuo va al último ítem: la suma da exactamente lo escrito (antes 500.000 → 500.001).
+    const tercio = Math.round((_onbData.mercado || 0) / 3);
     setBudget('Alimentación', 'Frutas y Verduras', tercio);
     setBudget('Alimentación', 'Aseo y Víveres',    tercio);
-    setBudget('Alimentación', 'Loncheras',          tercio);
+    setBudget('Alimentación', 'Loncheras',          (_onbData.mercado || 0) - 2 * tercio);
   }
   if (cambio('entrete'))    setBudget('Entretenimiento y Salidas', 'Salidas',           _onbData.entrete);
   if (cambio('ahorro'))     setBudget('Ahorro',                    'Ahorro Programado', _onbData.ahorro);
