@@ -2204,3 +2204,23 @@ Pendiente:
 **Pendientes.** Validar en campo: *Reconfigurar* en SNBDPA (cancelar en el resumen, sin guardar) y onboarding nuevo en Z62SMU. Quitar de los pendientes de la Fase 61 el ticket del mercado y el hallazgo del resumen.
 
 ---
+
+## Fase 63 — DA-36 en campo y Service Worker que guardaba código viejo (Diciembre 2026)
+
+**Origen:** validación de campo de la Fase 62 con `organiza2-v2-30`.
+
+**Confirmado en campo (PC, ventana de incógnito).** *Reconfigurar* en SNBDPA muestra Ingresan $19.000.000, Se van **$14.188.818** (igual al Total mes de Config), 75 % comprometido y la línea *"Incluye todo su presupuesto, no solo lo de estas pantallas"* (DA-36).
+
+**Hallazgo.** **El iPhone de Jaime seguía con el resumen viejo después de cerrar y abrir la app dos veces.** Mostraba $9.480.000 sin la línea, que es exactamente el cálculo de `v2-29`, mientras el repo tenía `v2-30` (confirmado por SHA) y el PC mostraba lo nuevo.
+- *Confirmado en código:* `sw.js` precacheaba el shell con `cache.addAll(SHELL)`, una petición normal que el navegador puede responder desde su caché HTTP.
+- *Hipótesis* (comportamiento documentado de GitHub Pages, no verificado desde aquí): Pages deja los archivos ~10 minutos en la caché HTTP (`max-age=600`). La prueba con `v2-29` fue a las 13:24 y el push de `v2-30` cerca de las 13:30, así que el SW nuevo pudo instalarse dentro de esa ventana y guardar el `presupuesto.js` viejo bajo `organiza2-v2-30`. La app decía "build 30" y corría código viejo, y cerrar y abrir no lo arregla hasta el siguiente bump.
+- Es la misma clase de falla que la lección de la Fase 48: un mecanismo de actualización que reporta "al día" sin estarlo. Afectaría a cualquier familia que abra la app en los minutos siguientes a un push, sin aviso.
+
+**Decisión ratificada por Jaime.** Opción A frente a solo hacer otro bump y esperar más de 10 minutos (B, que no corrige la causa): el install pide cada archivo con `new Request(url, { cache: 'reload' })`, y bump a `organiza2-v2-31`. **Excepción explícita a la Regla de Service Worker**, que no exige bump cuando solo cambia `sw.js`: aquí hace falta un `CACHE_NAME` nuevo para que los teléfonos con `v2-30` contaminado vuelvan a descargar todo.
+
+**Pendientes.**
+- Validar en el iPhone: tras dos aperturas, *Reconfigurar* en SNBDPA debe mostrar $14.188.818 (cancelar sin guardar). Si lo hace, la hipótesis queda confirmada en campo.
+- Validar en Z62SMU: mercado 500.000 → Alimentación exacta en $500.000 (Fase 62).
+- Evaluar si la lección entra en `REGLAS_IA.md` ("Lecciones que han costado tiempo") reemplazando la más débil, o si basta con la de la Fase 48.
+
+---
