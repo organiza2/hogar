@@ -1959,3 +1959,27 @@ Pendiente:
 - Confirmar con Saúl y Xiomy que las parejas sabrán que el asesor reporta si la app les sirve.
 
 ---
+
+## Sesión — Backlog de Finanzas: P4 "Lo esencial" y asesoría por reto (Diciembre 2026)
+
+**Origen:** revisión del backlog de Finanzas (`producto.md` §10.5, más P4 según los toggles y el reto como asesoría) para ratificar qué se construye y qué espera.
+
+**Hallazgos.**
+- **P4 mezcla dos ideas, confirmado en código:** el título dice "Lo que sí o sí hay que pagar" (esencial) y el subtítulo "Estos gastos son fijos" (fijo). El mercado, esencial pero variable, está en P5.
+- **P4 no pregunta los gastos de los toggles activos, confirmado en código:** empleada, colegio y mascota no entran al resumen del onboarding, que puede mostrar "🎉 Buen margen disponible" a un hogar que no alcanza. En el mockup, un hogar con empleada y colegio pasa de +$1.550.000 a −$850.000.
+- **Empleada, Educación, Seguros y Vehículo arrancan encendidos en P1.5, confirmado en código** (se leen con `!== false`). Solo Mascotas arranca apagado (DA-31).
+- **`meta/reto` solo se usa en la pantalla final del onboarding, confirmado en código** (`_tplResumen`, reto *ahorro* con ahorro en cero). La sesión de cierre del piloto lo llamó "mensaje del resumen"; es el resumen del onboarding, no la tab Resumen.
+- **El catálogo ya marca cada ítem como fijo o variable** (`fixed`, `finanzas.js`), confirmado en código. Esencial es otro eje.
+
+**Decisiones ratificadas por Jaime.**
+- **P4 "Lo esencial" según los toggles (DA-35).** Los cinco toggles arrancan apagados; lo universal no lleva toggle (se descartó la propuesta de agregar toggles para vivienda, alimentación y transporte: todos los hogares los tienen, y Vehículo da más información que Transporte). El mercado pasa a P4. Educación es un total, como Servicios, y queda en *Colegio* hasta repartirlo en Config (descartados tres campos separados). Seguros queda fuera de P4. P5 queda con un solo gasto ajustable y el ahorro aparte (opción A frente a fusionar con P4, que preguntaría dos cosas a la vez, o agregar otro gasto). Actualiza DA-31. Mockup aprobado: `docs/mockups/p4-lo-esencial.html`.
+- **Esencial / No esencial sin checkbox:** sale de la pantalla donde se pregunta cada gasto. Se ratificó sin la segunda familia que pedía §10.5, como excepción explícita.
+- **El reto como eje de la asesoría** (estudio en `producto.md` §10.5). Idea de Jaime: el % de ahorro sugerido sale del reto *ahorro* y el responsable del reto *acuerdo*. Para *justos*, Jaime propuso presupuestar y registrar para ver a fin de mes en qué se va el dinero; se separó de *No sé en qué se va*: uno mira el mes en curso y el otro ajusta el siguiente. Principio: el reto destaca, no oculta.
+- **Responsable por categoría:** se asigna en Config, se guarda en el hogar (DA-0) y cada miembro ve "lo que te toca pagar". Solo con dos miembros. Concepto compartido con el Planeador y posible conexión con los recordatorios de DA-30 (*hipótesis*).
+- **`.ics`:** se decide en el mockup del Planeador.
+
+**Pendientes.**
+- Sesión de diseño "Asesoría por reto": definir los retos *justos* y *gasto más de lo que gano*, y revisar antes qué hace hoy `analisis.js` al cierre del mes.
+- Código de DA-35, verificando que el cambio de valores iniciales no afecta a hogares existentes.
+
+---

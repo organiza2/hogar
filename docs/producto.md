@@ -179,6 +179,8 @@ El tab responde una sola pregunta: **¿cómo vamos?** Diseñado para el usuario 
 
 Lenguaje conversacional, no financiero. *"Lo que sí o sí hay que pagar"* en lugar de *"Gastos fijos"*.
 
+> **Rediseño ratificado, sin construir (DA-35, Dic 2026):** P4 pasa a "Lo esencial" y pregunta según los toggles de P1.5, que arrancan apagados; P5 pasa a "Lo que se puede ajustar" con el ahorro aparte. La tabla de arriba describe lo que hace la app hoy.
+
 ### Categorías Oficiales v2.3
 
 | # | Categoría | Tipo |
@@ -279,10 +281,10 @@ Ideas surgidas del piloto, no ratificadas como DA ni pasadas por Regla de Mockup
 
 | Candidato | Módulo | Origen | Condición para avanzar |
 |---|---|---|---|
-| Checkbox Esencial/No esencial por ítem, agrupado en Cómo Vamos | Finanzas | Feedback piloto, Sep 2026 — ya respaldado por P4/P5 sin conectar | Segunda familia lo pide |
-| % de ahorro sugerido según ingreso, editable por la familia | Finanzas | Feedback piloto, Sep 2026 | Resolver en mockup que "no cumplido" no lea como reproche (ver DA-19) |
-| Responsable por ítem/categoría del presupuesto, definido al planear | Finanzas | Feedback piloto, Sep 2026 — reformulado desde una propuesta tipo Splitwise, descartada tal cual | Segunda familia lo pide; definir granularidad (categoría vs. ítem) |
-| Enlace `.ics` por evento de agenda, opcional, hacia calendario personal | Planeador | Feedback piloto, Sep 2026 — reemplaza una idea de sync OAuth descartada por romper el stack | Bloqueado por §9 hasta que Planeador entre en construcción |
+| ~~Checkbox Esencial/No esencial por ítem~~ | Finanzas | Feedback piloto, Sep 2026 | **Ratificado Dic 2026 sin checkbox:** sale de P4/P5 (DA-35). Se ratificó sin la segunda familia, como excepción explícita. Su presentación en Cómo Vamos va al estudio "Asesoría por reto" |
+| % de ahorro sugerido según ingreso, editable por la familia | Finanzas | Feedback piloto, Sep 2026 | Pasa al estudio "Asesoría por reto" (reto *ahorro*). Sigue pendiente que "no cumplido" no lea como reproche (DA-19) |
+| Responsable por categoría del presupuesto, definido al planear | Finanzas | Feedback piloto, Sep 2026 — reformulado desde una propuesta tipo Splitwise, descartada tal cual | Pasa al estudio "Asesoría por reto" (reto *acuerdo*). Concepto del hogar compartido con el Planeador; se asigna en Config, se guarda en el hogar y cada miembro ve lo suyo. Solo con dos miembros. Sin saldos ni deudas |
+| Enlace `.ics` por evento de agenda, opcional, hacia calendario personal | Planeador | Feedback piloto, Sep 2026 — reemplaza una idea de sync OAuth descartada por romper el stack | Se decide en el mockup del Planeador |
 
 **Descartado en la misma sesión, con motivo — no reabrir sin evidencia nueva:**
 - Ahorro como macro-categoría separada con % fijo forzado antes de todo lo demás — contradicho por el Excel del propio usuario que lo propuso.
@@ -291,6 +293,18 @@ Ideas surgidas del piloto, no ratificadas como DA ni pasadas por Regla de Mockup
 - Deuda por transacción entre personas estilo Splitwise (saldo cruzado, porcentajes) — Splitwise está catalogado en §3 como competidor de "Bloque B — Finanzas compartidas", con la debilidad *"organizan dinero, no organizan el hogar"*. Construirla tal cual replica esa debilidad.
 
 Detalle completo del razonamiento de cada hallazgo: `docs/bitacora.md`, sesión "Feedback de piloto: presupuesto por tipo, ahorro sugerido, responsable por ítem y agenda .ics" (Septiembre 2026).
+
+### Estudio pendiente — Asesoría por reto (ratificado Dic 2026)
+
+El reto de P2 se convierte en el eje de la asesoría. **Principio: el reto decide qué se destaca, no qué existe.** Ningún hogar pierde una función por haber elegido otro reto. Es una sesión de diseño aparte, antes de cualquier código.
+
+| Reto | Lo que la app ofrece primero |
+|---|---|
+| No sé en qué se va el dinero | Cómo Vamos agrupado en esencial y ajustable, durante el mes |
+| Siempre llegamos justos | Cierre de mes: planeado contra real por categoría y qué ajustar para el próximo, con una propuesta concreta. Verificar antes qué hace hoy `analisis.js` |
+| No nos ponemos de acuerdo (pareja) | Responsable por categoría |
+| Queremos ahorrar | Meta de ahorro sugerida en %, según lo que esa familia puede ahorrar |
+| Gasto más de lo que gano (una persona, DA-34) | Por definir |
 
 ---
 

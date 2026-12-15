@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — P4 "Lo esencial" y P5 según los toggles · Organiza2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Valores copiados de css/base.css y css/presupuesto.css (dic 2026) — solo para este mockup */
+:root{
+  --color-primary:#1D9E75; --color-bg:#F5F5F5; --color-surface:#FFFFFF; --color-text:#1A1A1A;
+  --color-muted:#6B6B68; --color-border:#E0E0E0; --font:'DM Sans',sans-serif;
+  --color-text-primary:#1A1A1A; --color-text-secondary:#6B6B68;
+  --color-background-secondary:#F7F7F5; --color-border-tertiary:#E0E0E0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#ECEAE4;color:var(--color-text);min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;padding:1rem .75rem 3rem;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:none;font-family:var(--font)}
+
+/* Panel del mockup (no es parte de la app) */
+.mk{width:100%;max-width:420px;background:#fff;border:1px dashed #B4B2A9;border-radius:12px;padding:.75rem .9rem;margin-bottom:.9rem;font-size:.78rem;color:#444}
+.mk h1{font-size:.9rem;margin-bottom:.35rem}
+.mk-row{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem;align-items:center}
+.mk-row span.l{font-weight:600;margin-right:.25rem;min-width:62px}
+.mk-btn{border:1px solid #CCC;background:#FAFAFA;border-radius:8px;padding:.3rem .55rem;font-size:.74rem;color:#333}
+.mk-btn.on{background:#1A1A1A;color:#fff;border-color:#1A1A1A}
+.mk-note{margin-top:.5rem;background:#FFF8E6;border-radius:8px;padding:.45rem .6rem;line-height:1.45}
+.mk-note b{font-weight:600}
+
+/* Modal onboarding — fiel a presupuesto.css */
+#onbInner{background:var(--color-surface);border-radius:16px;width:100%;max-width:420px;box-shadow:0 8px 32px rgba(0,0,0,.2);overflow:hidden}
+.onb-page{display:flex;flex-direction:column;min-height:440px}
+.onb-body{flex:1;padding:1.25rem 1.25rem 0;display:flex;flex-direction:column;gap:.65rem}
+.onb-foot{padding:.9rem 1.25rem 1.25rem;display:flex;gap:.6rem;justify-content:flex-end;border-top:1px solid var(--color-border);margin-top:.9rem}
+.onb-prog{padding:.75rem 1.25rem .25rem}
+.onb-prog-bar{height:4px;background:var(--color-border-tertiary);border-radius:2px}
+.onb-prog-fill{height:4px;background:#1D9E75;border-radius:2px}
+.onb-emoji{font-size:2rem;text-align:center}
+.onb-title{font-size:1.15rem;font-weight:700;text-align:center}
+.onb-sub{font-size:.85rem;color:var(--color-muted);text-align:center;line-height:1.5}
+.onb-badge{display:inline-block;font-size:.66rem;font-weight:500;color:var(--color-muted);background:var(--color-background-secondary);border:1px solid var(--color-border);border-radius:6px;padding:0 .35rem;margin-left:.25rem;vertical-align:middle}
+.onb-fields{display:flex;flex-direction:column;gap:.65rem}
+.onb-field{display:flex;flex-direction:column;gap:.25rem}
+.onb-field label{font-size:.82rem;font-weight:600}
+.onb-iw{display:flex;align-items:center;border:1.5px solid var(--color-border);border-radius:10px;background:var(--color-surface);overflow:hidden}
+.onb-iw:focus-within{border-color:var(--color-primary)}
+.onb-pre{padding:0 .55rem;color:var(--color-muted);font-family:'DM Mono',monospace;font-size:.9rem}
+.onb-iw input{flex:1;border:none;outline:none;padding:.6rem .55rem .6rem 0;font-family:'DM Mono',monospace;font-size:.95rem;background:transparent;color:var(--color-text)}
+.onb-pri{background:var(--color-primary);color:#fff;border-radius:10px;padding:.65rem 1.2rem;font-weight:600;font-size:.9rem}
+.onb-skip{background:transparent;color:var(--color-muted);font-size:.83rem;padding:.5rem;margin-right:auto}
+.onb-res-row{display:flex;gap:.45rem}
+.onb-res-card{flex:1;display:flex;flex-direction:column;gap:.2rem;align-items:center;background:var(--color-background-secondary);border-radius:10px;padding:.6rem .3rem}
+.onb-rl{font-size:.7rem;color:var(--color-muted);text-align:center}
+.onb-rv{font-size:.9rem;font-weight:700;font-family:'DM Mono',monospace}
+.onb-rv.g{color:var(--color-primary)}.onb-rv.r{color:#D85A30}
+.onb-bar-wrap{height:7px;background:var(--color-border);border-radius:4px;overflow:hidden;position:relative}
+.onb-bar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.onb-insight{font-size:.82rem;line-height:1.5;background:var(--color-background-secondary);border-radius:10px;padding:.6rem .75rem}
+
+/* Solo propuesta: marcas de lo nuevo y bloque de ahorro */
+.nuevo .onb-iw{border-style:dashed;border-color:#D9A400}
+.nuevo label::after{content:'nuevo';font-size:.6rem;font-weight:600;color:#9A7400;background:#FFF3C4;border-radius:5px;padding:0 .3rem;margin-left:.35rem;vertical-align:middle}
+.sep{font-size:.72rem;font-weight:600;color:var(--color-muted);text-transform:uppercase;letter-spacing:.04em;margin-top:.35rem}
+.ahorro-card{border:1.5px solid var(--color-primary);background:rgba(29,158,117,.06);border-radius:12px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.35rem}
+.ahorro-card p{font-size:.75rem;color:var(--color-muted);line-height:1.4}
+.fuera{font-size:.74rem;color:var(--color-muted);line-height:1.45;border-top:1px dashed var(--color-border);padding-top:.5rem}
+</style>
+</head>
+<body>
+
+<div class="mk">
+  <h1>Mockup — P4 "Lo esencial" y P5 según los toggles</h1>
+  <div>Sesión 15 dic 2026. Ratificado: P4 pasa a ser "Lo esencial" (incluye mercado) y muestra un campo por cada toggle activo. Aprobado el 15 dic 2026.</div>
+  <div class="mk-row"><span class="l">Versión</span><span id="mkVer"></span></div>
+  <div class="mk-row"><span class="l">Pantalla</span><span id="mkPant"></span></div>
+  <div class="mk-row"><span class="l">Hogar</span><span id="mkTipo"></span></div>
+  <div class="mk-row"><span class="l">Toggles</span><span id="mkTog"></span></div>
+  <div class="mk-row"><span class="l">Datos</span>
+    <button class="mk-btn" onclick="ejemplo()">Llenar ejemplo</button>
+    <button class="mk-btn" onclick="vaciar()">Vaciar</button></div>
+  <div class="mk-note" id="mkNote"></div>
+</div>
+
+<div id="onbInner"></div>
+
+<script>
+const S = {
+  ver:'propuesta', pant:'p4', tipo:'pareja',
+  tieneVehiculo:false, tieneEmpleada:false, tieneEducacion:false, tieneSeguros:false, tieneMascotas:false,
+  inc1:0, inc2:0, arriendo:0, servicios:0, transporte:0, cuotaVeh:0, mercado:0, entrete:0, ahorro:0,
+  empleada:0, educacion:0, mascota:0
+};
+const solo = () => S.tipo === 'soltero';
+const tx = (a,b) => solo() ? a : b;
+const fmt = n => (n<0?'-':'') + '$' + Math.abs(Math.round(n)).toLocaleString('es-CO');
+const prog = n => `<div class="onb-prog"><div class="onb-prog-bar"><div class="onb-prog-fill" style="width:${n/5*100}%"></div></div></div>`;
+const foot = (txt, next) => `<div class="onb-foot"><button class="onb-skip">Saltar por ahora</button><button class="onb-pri" onclick="go('${next}')">${txt}</button></div>`;
+
+function campo(label, key, badge, nuevo){
+  return `<div class="onb-field${nuevo && S.ver==='propuesta' ? ' nuevo' : ''}">
+    <label>${label}${badge ? ` <span class="onb-badge">${badge}</span>` : ''}</label>
+    <div class="onb-iw"><span class="onb-pre">$</span>
+      <input type="text" inputmode="decimal" value="${S[key] || ''}" placeholder="0"
+        oninput="S['${key}']=parseFloat(this.value.replace(/[^0-9]/g,''))||0"/></div></div>`;
+}
+
+/* ── P4 ── */
+function p4(){
+  const veh = S.tieneVehiculo;
+  if (S.ver === 'hoy') return `<div class="onb-page">${prog(3)}<div class="onb-body">
+    <div class="onb-emoji">📌</div>
+    <h2 class="onb-title">Lo que sí o sí hay que pagar</h2>
+    <p class="onb-sub">Estos gastos son fijos — aparecen todos los meses sin falta.</p>
+    <div class="onb-fields">
+      ${campo('🏠 Arriendo o cuota del apartamento','arriendo')}
+      ${campo('💡 Servicios','servicios','total estimado — lo desglosas en Config')}
+      ${campo(veh ? '🚗 Gasolina mensual' : '🚌 Transporte público','transporte','estimado')}
+      ${veh ? campo('💳 Cuota del vehículo','cuotaVeh') : ''}
+    </div></div>${foot('Continuar →','p5')}</div>`;
+
+  return `<div class="onb-page">${prog(3)}<div class="onb-body">
+    <div class="onb-emoji">📌</div>
+    <h2 class="onb-title">Lo esencial</h2>
+    <p class="onb-sub">${tx('Lo que necesitas cada mes para que la casa funcione, aunque varíe un poco.','Lo que necesitan cada mes para que la casa funcione, aunque varíe un poco.')}</p>
+    <div class="onb-fields">
+      ${campo('🏠 Arriendo o cuota del apartamento','arriendo')}
+      ${campo('💡 Servicios','servicios','total estimado — lo desglosas en Config')}
+      ${campo('🧺 Mercado y loncheras','mercado','estimado', true)}
+      ${campo(veh ? '🚗 Gasolina mensual' : '🚌 Transporte público','transporte','estimado')}
+      ${veh ? campo('💳 Cuota del vehículo','cuotaVeh') : ''}
+      ${S.tieneEmpleada  ? campo('🤝 Salario de la empleada','empleada','primas y cesantías en Config', true) : ''}
+      ${S.tieneEducacion ? campo('📚 Educación','educacion','total mensual — lo desglosas en Config', true) : ''}
+      ${S.tieneMascotas  ? campo('🐶 Alimento de la mascota','mascota','estimado', true) : ''}
+      ${S.tieneSeguros ? `<p class="fuera">🛡️ Seguros e impuestos no van aquí: casi todos se pagan una vez al año (SOAT, predial). ${tx('Los configuras','Los configuran')} en Config, cada uno en su mes.</p>` : ''}
+    </div></div>${foot('Continuar →','p5')}</div>`;
+}
+
+/* ── P5 ── */
+function p5(){
+  if (S.ver === 'hoy') return `<div class="onb-page">${prog(4)}<div class="onb-body">
+    <div class="onb-emoji">🎢</div>
+    <h2 class="onb-title">Lo que varía según el mes</h2>
+    <p class="onb-sub">${tx('Un estimado está bien. Lo ajustas con el tiempo.','Un estimado está bien. Lo ajustan con el tiempo.')}</p>
+    <div class="onb-fields">
+      ${campo('🧺 Mercado y loncheras','mercado')}
+      ${campo('🍿 Entretenimiento y salidas','entrete')}
+      ${campo(`🐷 ¿Cuánto ${tx('quieres','quieren')} guardar?`,'ahorro')}
+    </div></div>${foot('Ver resumen →','res')}</div>`;
+
+  return `<div class="onb-page">${prog(4)}<div class="onb-body">
+    <div class="onb-emoji">🎢</div>
+    <h2 class="onb-title">Lo que se puede ajustar</h2>
+    <p class="onb-sub">${tx('Si un mes aprieta, aquí es donde puedes recortar.','Si un mes aprieta, aquí es donde pueden recortar.')}</p>
+    <div class="onb-fields">
+      ${campo('🍿 Entretenimiento y salidas','entrete')}
+      <div class="sep">Y antes de todo lo demás</div>
+      <div class="ahorro-card">
+        ${campo(`🐷 ¿Cuánto ${tx('quieres','quieren')} guardar?`,'ahorro')}
+        <p>El ahorro no es lo que sobra: ${tx('sepáralo','sepárenlo')} primero, aunque sea poco.</p>
+      </div>
+    </div></div>${foot('Ver resumen →','res')}</div>`;
+}
+
+/* ── Resumen ── */
+function res(){
+  const inc = S.inc1 + S.inc2;
+  const base = S.arriendo + S.servicios + S.transporte + (S.tieneVehiculo ? S.cuotaVeh : 0) + S.mercado + S.entrete + S.ahorro;
+  const extra = S.ver === 'propuesta'
+    ? (S.tieneEmpleada ? S.empleada : 0) + (S.tieneEducacion ? S.educacion : 0) + (S.tieneMascotas ? S.mascota : 0)
+    : 0;
+  const gastos = base + extra, libre = inc - gastos;
+  const pct = inc > 0 ? Math.round(gastos / inc * 100) : 0;
+  let insight = '';
+  if (inc > 0){
+    if (pct > 100) insight = `⚠️ Los gastos planeados superan los ingresos. ${tx('Ajusta algún valor antes de guardar.','Ajusten algún valor antes de guardar.')}`;
+    else if (pct > 90) insight = `📊 ${tx('Estás muy ajustado.','Están muy ajustados.')} Cualquier gasto extra puede desequilibrar el mes.`;
+    else if (libre > inc * 0.2) insight = `🎉 Buen margen disponible. ${tx('Registra los gastos diarios para ver la foto completa.','Registren los gastos diarios para ver la foto completa.')}`;
+    else insight = `📋 Presupuesto base listo. ${tx('Registra los gastos diarios para entender en qué se va el dinero.','Registren los gastos diarios para entender en qué se va el dinero.')}`;
+  }
+  return `<div class="onb-page"><div class="onb-body" style="padding-top:1.5rem">
+    <div class="onb-emoji">✅</div>
+    <h2 class="onb-title">Así queda el mes</h2>
+    ${inc > 0 ? `
+    <div class="onb-res-row">
+      <div class="onb-res-card"><span class="onb-rl">${tx('Ingresa','Ingresan')}</span><span class="onb-rv g">${fmt(inc)}</span></div>
+      <div class="onb-res-card"><span class="onb-rl">Se van</span><span class="onb-rv">${fmt(gastos)}</span></div>
+      <div class="onb-res-card"><span class="onb-rl">${tx('Te queda','Les queda')}</span><span class="onb-rv ${libre>=0?'g':'r'}">${fmt(libre)}</span></div>
+    </div>
+    <div class="onb-bar-wrap"><div class="onb-bar-fill" style="width:${Math.min(pct,100)}%;background:${pct>100?'#D85A30':pct>85?'#BA7517':'#1D9E75'}"></div></div>
+    <span style="font-size:.72rem;color:#9b9b97;display:block;text-align:right;margin-top:.2rem">${pct}% comprometido</span>
+    <p class="onb-insight">${insight}</p>` : `<p class="onb-sub">Sin ingresos todavía: usa "Llenar ejemplo" en el panel de arriba.</p>`}
+  </div>
+  <div class="onb-foot"><button class="onb-skip" onclick="go('p5')">← Volver</button><button class="onb-pri">Guardar y empezar →</button></div></div>`;
+}
+
+/* ── Panel ── */
+function btns(id, opts, cur, fn){
+  document.getElementById(id).innerHTML = opts.map(([v,l]) =>
+    `<button class="mk-btn${cur(v)?' on':''}" onclick="${fn}('${v}')">${l}</button>`).join(' ');
+}
+const NOTAS = {
+  p4: {
+    hoy: 'Hoy (confirmado en código, presupuesto.js): el título dice "sí o sí" (esencial) y el subtítulo dice "fijos". El mercado está en P5. Empleada, colegio y mascota no se preguntan aunque el toggle esté activo.',
+    propuesta: '<b>Para decidir:</b> (1) Seguros fuera de P4, con una línea que explica por qué: son anuales y tienen mes fijo (DA-23). (2) Ratificado: Educación es un total, como Servicios; queda en Colegio hasta que se reparta en Config. (3) Ratificado: los cinco toggles de P1.5 arrancan <b>apagados</b> (hoy solo Mascotas). Cada hogar prende lo que tiene y P4 pregunta solo eso. (4) Contradice DA-31, que dejó Mascotas sin campo en P4/P5 "como Educación, Servicio Doméstico y Seguros".'
+  },
+  p5: {
+    hoy: 'Hoy: P5 mezcla mercado (esencial), entretenimiento (ajustable) y ahorro.',
+    propuesta: '<b>Para decidir:</b> con el mercado en P4, a P5 le queda un solo campo ajustable. El ahorro va en un bloque propio y no dentro de "Lo que se puede ajustar", para no decir que es lo primero que se recorta (DA-19).'
+  },
+  res: {
+    hoy: 'Con "Llenar ejemplo": el hogar paga empleada y colegio, pero P4 no los preguntó. La app dice 🎉 "Buen margen disponible".',
+    propuesta: 'Con "Llenar ejemplo", el mismo hogar: al sumar empleada y colegio, el mes no alcanza y la app lo dice antes de guardar. El cálculo del resumen no cambia, solo recibe los campos nuevos.'
+  }
+};
+function render(){
+  btns('mkVer', [['hoy','Hoy'],['propuesta','Propuesta']], v => S.ver===v, 'ver');
+  btns('mkPant', [['p4','P4'],['p5','P5'],['res','Resumen']], v => S.pant===v, 'go');
+  btns('mkTipo', [['pareja','Pareja/familia'],['soltero','Una persona']], v => S.tipo===v, 'tipo');
+  btns('mkTog', [['tieneVehiculo','🚗'],['tieneEmpleada','🤝'],['tieneEducacion','📚'],['tieneSeguros','🛡️'],['tieneMascotas','🐶']], v => S[v], 'tog');
+  document.getElementById('mkNote').innerHTML = NOTAS[S.pant][S.ver];
+  document.getElementById('onbInner').innerHTML = S.pant==='p4' ? p4() : S.pant==='p5' ? p5() : res();
+}
+function ver(v){ S.ver=v; render(); }
+function go(p){ S.pant=p; render(); }
+function tipo(t){ S.tipo=t; if (t==='soltero') S.inc2=0; render(); }
+function tog(k){ S[k]=!S[k]; render(); }
+function ejemplo(){
+  Object.assign(S, { inc1:3800000, inc2:2200000, arriendo:1800000, servicios:450000, transporte:400000, cuotaVeh:0,
+    mercado:1200000, entrete:300000, ahorro:300000, empleada:1500000, educacion:900000, mascota:180000,
+    tieneVehiculo:true, tieneEmpleada:true, tieneEducacion:true });
+  if (solo()) S.inc2 = 0;
+  render();
+}
+function vaciar(){
+  ['inc1','inc2','arriendo','servicios','transporte','cuotaVeh','mercado','entrete','ahorro','empleada','educacion','mascota'].forEach(k=>S[k]=0);
+  render();
+}
+render();
+</script>
+</body>
+</html>
