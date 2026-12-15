@@ -392,9 +392,30 @@ function _tpl5() {
 
 // ── RESUMEN ───────────────────────────────────────────────────────────────────
 
+// DA-36: las cifras del resumen salen del presupuesto, no de los campos del onboarding.
+// Se aplica lo del onboarding a una copia de D (misma función que al guardar), se filtra con los
+// toggles de P1.5 y se suma con calcPresupuestoBase del mes actual, igual que Cómo vamos.
+function _totalesResumen() {
+  const copia = JSON.parse(JSON.stringify((D && D.categories) ? D : defD()));
+  _aplicarOnbDataAD(copia);
+  const flags = {
+    tieneVehiculo:  _onbData.tieneVehiculo  === true,
+    tieneEmpleada:  _onbData.tieneEmpleada  === true,
+    tieneEducacion: _eduOn(),
+    tieneSeguros:   _onbData.tieneSeguros   === true,
+    tieneMascotas:  _onbData.tieneMascotas  === true
+  };
+  const cats = filtrarCategoriasPorPerfil(copia.categories || [], flags);
+  return {
+    inc:    (copia.income || []).reduce((s, r) => s + (r.value || 0), 0),
+    gastos: cats.reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, curM), 0), 0)
+  };
+}
+
 function _tplResumen() {
-  const inc    = (_onbData.inc1 || 0) + (_onbData.inc2 || 0);
-  const gastos = (_onbData.arriendo  || 0) + (_onbData.servicios || 0) +
+  const { inc, gastos } = _totalesResumen();
+  // Lo escrito en estas pantallas: si difiere del total real, una línea lo aclara.
+  const sumaOnb = (_onbData.arriendo  || 0) + (_onbData.servicios || 0) +
                  (_onbData.transporte|| 0) +
                  (_onbData.mercado   || 0) + (_onbData.entrete   || 0) +
                  (_onbData.ahorro    || 0) +
@@ -402,6 +423,8 @@ function _tplResumen() {
                  (_onbData.tieneEmpleada === true ? (_onbData.empleada || 0) : 0) +
                  (_eduOn()                         ? (_onbData.educacion || 0) : 0) +
                  (_onbData.tieneMascotas === true ? (_onbData.mascota  || 0) : 0);
+  const incOnb = (_onbData.inc1 || 0) + (_onbData.inc2 || 0);
+  const incluyeMas = gastos !== sumaOnb || inc !== incOnb;
   const libre  = inc - gastos;
   const pct    = inc > 0 ? Math.round((gastos / inc) * 100) : 0;
 
@@ -440,6 +463,7 @@ function _tplResumen() {
       <div class="onb-bar-fill" style="width:${Math.min(pct,100)}%;background:${pct>100?'#D85A30':pct>85?'#BA7517':'#1D9E75'};"></div>
     </div>
     <span style="font-size:.72rem;color:#9b9b97;display:block;text-align:right;margin-top:.2rem;">${pct}% comprometido</span>` : ''}
+    ${incluyeMas ? `<p class="onb-res-nota">${_tx('Incluye todo tu presupuesto, no solo lo de estas pantallas.','Incluye todo su presupuesto, no solo lo de estas pantallas.')}</p>` : ''}
     ${insight ? `<p class="onb-insight">${insight}</p>` : ''}
     ` : `<p class="onb-sub">Saltaron los números — pueden configurarlos desde ⚙️ Config en cualquier momento.</p>`}
     ${invHtml}
@@ -578,8 +602,13 @@ window.guardarPresupuestoBase = async function() {
   if (typeof renderConfigHogarAcciones === 'function') renderConfigHogarAcciones();
 };
 
-function _aplicarOnbDataAD() {
-  if (!D || !D.categories) D = defD();
+// T: presupuesto sobre el que se escribe. Sin argumento es D (guardar); el resumen pasa una copia
+// para calcular sus cifras con la misma lógica, sin tocar D (DA-36).
+function _aplicarOnbDataAD(T) {
+  if (!T) {
+    if (!D || !D.categories) D = defD();
+    T = D;
+  }
 
   const perfil   = (window.HOGAR && window.HOGAR.perfil) || {};
   const miembros = Object.values(perfil.miembros || {}).filter(m => m.rol === 'adulto' && m.nombre);
@@ -593,23 +622,23 @@ function _aplicarOnbDataAD() {
 
   // Ingresos
   if (!orig) {
-    D.income = [];
+    T.income = [];
     if (_onbData.inc1) {
-      D.income.push({ label: miembros[0] ? 'Ingreso ' + miembros[0].nombre : 'Ingreso principal', value: _onbData.inc1, fixed: true });
+      T.income.push({ label: miembros[0] ? 'Ingreso ' + miembros[0].nombre : 'Ingreso principal', value: _onbData.inc1, fixed: true });
     }
     if (_onbData.inc2) {
-      D.income.push({ label: miembros[1] ? 'Ingreso ' + miembros[1].nombre : 'Segundo ingreso', value: _onbData.inc2, fixed: true });
+      T.income.push({ label: miembros[1] ? 'Ingreso ' + miembros[1].nombre : 'Segundo ingreso', value: _onbData.inc2, fixed: true });
     }
-    if (!D.income.length) D.income = buildIncomeFromPerfil(perfil);
-    if (!D.income.find(r => r.label === 'Otros ingresos'))
-      D.income.push({ label: 'Otros ingresos', value: 0, fixed: false });
+    if (!T.income.length) T.income = buildIncomeFromPerfil(perfil);
+    if (!T.income.find(r => r.label === 'Otros ingresos'))
+      T.income.push({ label: 'Otros ingresos', value: 0, fixed: false });
   } else {
     // Conserva nombres y demás filas (Otros ingresos incluido): solo cambia el valor tocado.
     // Mismas posiciones que lee _leerDActual (income[0] e income[1]).
-    if (!D.income) D.income = [];
+    if (!T.income) T.income = [];
     const setInc = (i, val, labelDef) => {
-      if (D.income[i]) D.income[i].value = val;
-      else if (val) D.income.push({ label: labelDef, value: val, fixed: true });
+      if (T.income[i]) T.income[i].value = val;
+      else if (val) T.income.push({ label: labelDef, value: val, fixed: true });
     };
     if (cambio('inc1')) setInc(0, _onbData.inc1 || 0, 'Ingreso principal');
     if (cambio('inc2')) setInc(1, _onbData.inc2 || 0, 'Segundo ingreso');
@@ -619,7 +648,7 @@ function _aplicarOnbDataAD() {
   // En Reconfigurar un 0 también se escribe: la persona borró el valor a propósito.
   const setBudget = (catName, itemLabel, val) => {
     if (!val && !orig) return;
-    const cat = D.categories.find(c => c.name.includes(catName));
+    const cat = T.categories.find(c => c.name.includes(catName));
     if (!cat) return;
     const item = cat.items.find(it => it.label === itemLabel);
     if (item) item.budget = val || 0;

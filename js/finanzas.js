@@ -148,9 +148,10 @@ function getPerfilFlags() {
   };
 }
 
-// Filtra ítems de una categoría según los flags del perfil
-function filtrarItemsPorPerfil(catName, items) {
-  const f = getPerfilFlags();
+// Filtra ítems de una categoría según los flags del perfil.
+// flags opcional: el resumen del onboarding pasa los de P1.5, que aún no están guardados (DA-36).
+function filtrarItemsPorPerfil(catName, items, flags) {
+  const f = flags || getPerfilFlags();
   return items.filter(item => {
     const l = item.label || '';
     // Ítems de vehículo — solo si tieneVehiculo
@@ -164,8 +165,8 @@ function filtrarItemsPorPerfil(catName, items) {
 }
 
 // Filtra las categorías completas según los flags del perfil
-function filtrarCategoriasPorPerfil(categories) {
-  const f = getPerfilFlags();
+function filtrarCategoriasPorPerfil(categories, flags) {
+  const f = flags || getPerfilFlags();
   return categories.filter(c => {
     const n = c.name || '';
     if (!f.tieneEmpleada  && n.includes('Servicio Doméstico')) return false;
@@ -175,7 +176,7 @@ function filtrarCategoriasPorPerfil(categories) {
     return true;
   }).map(c => ({
     ...c,
-    items: filtrarItemsPorPerfil(c.name, c.items || [])
+    items: filtrarItemsPorPerfil(c.name, c.items || [], f)
   }));
 }
 

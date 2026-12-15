@@ -391,3 +391,6 @@
 .cfg-info-row.cfg-reto .cfg-info-lbl { flex-shrink: 0; }
 .cfg-info-row.cfg-reto .cfg-info-val { text-align: right; line-height: 1.35; }
 .cfg-info-val.cfg-vacio { font-weight: 400; color: var(--color-muted); }
+
+/* ── Resumen: nota cuando el total real incluye más que lo escrito (DA-36) ── */
+.onb-res-nota { margin: .1rem 0 0; font-size: .74rem; color: var(--color-muted); text-align: right; }
