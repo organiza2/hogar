@@ -1814,7 +1814,7 @@ La primera versión de la cuarta prueba falló porque el simulador no acepta un 
 
 - **T8** — `index-v1.html` (la app v1 completa) sigue publicada en `organiza2.github.io/hogar/index-v1.html`. Las reglas bloquean sus nodos, pero es código viejo al alcance de cualquiera. Decidir si se borra.
 - **T9** — *Reconfigurar* registra `onboarding_completado` porque no es flujo parcial. El dashboard muestra "Onboarding completo: 5 (167% de hogares)" con 3 hogares, inflado por las pruebas de la Fase 50; el criterio de salida marca ✓ en falso. Confirmado en código y en campo. Arreglo probable: no registrar el evento en *Reconfigurar* y contar hogares distintos en el dashboard, como en la Fase 49.
-- **Observación sin explicar (hipótesis):** `admin.html` muestra PCW9BB con "2 registran" (dos UIDs con gastos), pero el relato de campo dice que allí usa la app solo el esposo. Puede que Xiomy haya registrado alguno de los 3 gastos, o que el esposo haya usado dos cuentas. Ningún cambio de hoy tocó esa tabla. Sirve para la conversación pendiente con Xiomy.
+- **Observación sin explicar (hipótesis) — resuelta en la Fase 53:** `admin.html` muestra PCW9BB con "2 registran" (dos UIDs con gastos), pero el relato de campo dice que allí usa la app solo el esposo. Puede que Xiomy haya registrado alguno de los 3 gastos, o que el esposo haya usado dos cuentas. Ningún cambio de hoy tocó esa tabla. Sirve para la conversación pendiente con Xiomy.
 
 ---
 ## Fase 52 — Onboarding contado por hogar (T9) (Diciembre 2026)
@@ -1833,5 +1833,68 @@ La primera versión de la cuarta prueba falló porque el simulador no acepta un 
 **Verificación.**
 - **Simulación:** un onboarding nuevo registra el evento y *Reconfigurar* no registra nada.
 - **En producción:** el dashboard muestra "Onboarding completo: 1 (33 %)" y el criterio "1 de 3".
+
+---
+## Fase 53 — T7 y limpieza de los gastos de SNBDPA (Diciembre 2026)
+
+### T7 — renombres de identidad en `ITEM_RENAMES`
+
+**Causa, confirmado en código.** `'Ropa': 'Ropa'` y `'Zapatos': 'Zapatos'` no cambiaban nada en ninguno de sus tres usos (`canonicalLabel`, `normalizeCategoryItems` y `migrateCategories`). Lo único que hacían era que `migrateCategories` siempre reportara `changed: true`. Como `subMonth()` escucha el mes y lo reescribe completo con `set` cuando hay cambios, cada carga y cada guardado en Config provocaban una segunda escritura completa. Con dos miembros, cada cambio de uno hacía que el teléfono del otro reescribiera el mes entero, lo que agrava B2.
+
+**Decisión A, ratificada por Jaime:** borrar las dos entradas. Se descartó B (dejarlas y filtrar los renombres de identidad en `migrateCategories`), porque agregaba código para un error que solo existía por esas dos líneas. Commits: `utils.js` y bump `v2-22` → `v2-23`.
+
+**Verificación.**
+- *En entorno aislado:* un mes al día ya no reporta cambios. Los cambios reales se siguen detectando: Mascotas faltante y el renombre `Gasolina` → `Combustible`.
+- *En producción, con la sesión de Jaime en el navegador integrado:* `migrateCategories(D).changed === false` sobre SNBDPA, diciembre de 2026 (12 categorías, Mascotas incluida).
+
+### Inventario de nombres guardados
+
+**Pregunta de Jaime:** si los datos eran de prueba, ¿valía la pena mantener el traductor (`ITEM_RENAMES`) o convenía rehacer la lista desde cero? La respuesta separó dos cosas. El catálogo (`defD()` y `DAILY_ITEMS`) ya es la lista final. El traductor existe para datos guardados con nombres viejos. Además, SNBDPA no es de prueba: son 26 semanas de uso real. **`pl/` se migra, pero `daily/` nunca se reescribe:** se traduce al leer (DA-3).
+
+**Respaldo.** Jaime exportó desde la consola `hogares/SNBDPA`, `hogares/PCW9BB` y `hogares/GXNSCB`. Los archivos quedan fuera del repo porque tienen correos de los miembros.
+
+**Resultado, confirmado en datos.**
+
+| Hogar | Gastos | Fuera del catálogo |
+|---|---|---|
+| SNBDPA | 372 (Jaime 366, Anny 6) | 44 |
+| PCW9BB | 3 (Carolina 1, Luis 2) | 0 |
+| GXNSCB | 3 (Xiomara 3) | 0 |
+
+Los presupuestos (`pl/2026/5` y `pl/2026/11`) ya estaban 100 % dentro del catálogo. El nodo `pl/2026/11` es diciembre, porque los meses se cuentan desde 0. Por DA-24, el presupuesto base ahora vive en diciembre, no en mayo. La hoja "Gastos 2026 SNBDPA" quedó como foto de mayo.
+
+Los 44 gastos fuera del catálogo eran:
+- 32 de mayo y principios de junio, con la categoría sin emoji y sin ítem (solo nota);
+- 8 con la categoría vieja `🍿 Entretenimiento` o `🎬 Entretenimiento`;
+- 3 con `Aseo y víveres` en minúscula;
+- 1 con `Salario empleada`.
+
+### Limpieza de `daily/` en SNBDPA
+
+**Ratificado por Jaime**, con las propuestas de reubicación por nota. Las que más pesan:
+- Fisioterapia y Psicólogo → Cita Médica.
+- Mercado y Carnes → Aseo y Víveres.
+- Panadería y Arepas → Alimentación › Otros.
+- *Saco* pasa de Salud y Belleza a Vestuario › Ropa.
+- *Bombas* pasa de Salud y Belleza a Regalos y Celebraciones › Celebraciones.
+- *Claude* y *ChatGPT* van a Streaming, como se registran desde julio.
+
+El plan completo (ruta, valores antes y después) quedó en el script de la sesión.
+
+**Procedimiento.** Desde la app, con la sesión de Jaime, se recorrieron los 44 gastos por su clave. Antes de escribir, cada uno se comparó contra el respaldo (categoría, ítem, nota y monto); si no coincidía, no se tocaba. Solo se cambiaron `category` e `item`. Además se quitó `catClean` en los dos registros de 🎬, porque ningún código lo usa.
+
+**Resultado, confirmado en datos.**
+- 44 escritos, 0 saltados.
+- Relectura completa: 372 registros, **0 fuera del catálogo**, 0 con `catClean`.
+- La suma de montos ($38.321.428) es idéntica a la del respaldo: no cambió ningún valor.
+- Efecto en Análisis: los totales históricos de mayo y junio se reparten distinto. Por ejemplo, Salud y Belleza de mayo baja por Saco y Bombas.
+
+### Corrección a la Fase 51
+
+La nota sobre PCW9BB atribuía a Xiomy un posible gasto. **Xiomara es dueña de GXNSCB, no de PCW9BB.** En PCW9BB registran Carolina (1 gasto, 20 jun) y Luis (2, 26 y 27 jul), así que el "2 registran" del dashboard es correcto. Error del asistente al mezclar hogares.
+
+### Pendiente: retirar el código heredado
+
+Con `daily/` y `pl/` dentro del catálogo en los tres hogares, `ITEM_RENAMES`, las correcciones de codificación de `canonicalLabel` y los planes viejos de `migrateCategories` ya no traducen nada en estos datos. Se retiran en una fase propia, después de unos días de uso con los datos limpios. En esa fase entran también el nodo `viaje` de SNBDPA (5 gastos en EUR de la v1, sin regla de escritura) y T8 (`index-v1.html`).
 
 ---
