@@ -353,6 +353,17 @@
 /* fix: toggle sw como div en lugar de button */
 .onb-toggle-sw { pointer-events: none; }
 
+/* ── DA-39: toggle que abre su monto (mockup onboarding-montos) ── */
+.onb-toggle-row.con-monto { flex-direction: column; align-items: stretch; gap: .5rem; }
+.onb-toggle-head { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+.onb-toggle-monto { padding: 0 0 .1rem 0; }
+.onb-toggle-monto .onb-field label { font-size: .75rem; }
+.onb-nota { font-size: .75rem; color: var(--color-muted); line-height: 1.4; }
+.onb-carro { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .8rem; color: var(--color-text); }
+.onb-carro-opts { display: flex; gap: .3rem; }
+.onb-carro-opts button { background: #fff; border: 1.5px solid var(--color-border); border-radius: 999px; padding: .25rem .8rem; font-size: .78rem; }
+.onb-carro-opts button.sel { border-color: var(--color-primary); background: rgba(29,158,117,.08); color: #0F6E56; font-weight: 600; }
+
 /* ── Botones de acción en Mi hogar ────────────────────────────────────────── */
 .cfg-hogar-actions { display: flex; flex-direction: column; gap: .5rem; margin-top: .875rem; padding-top: .875rem; border-top: 0.5px solid var(--color-border-tertiary); }
 .cfg-action-btn { display: flex; align-items: center; gap: 10px; padding: .75rem 1rem; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); cursor: pointer; width: 100%; text-align: left; }

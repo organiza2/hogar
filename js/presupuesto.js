@@ -1,5 +1,5 @@
 // js/presupuesto.js
-// Responsabilidad: onboarding Presupuesto Base (5 pantallas + resumen)
+// Responsabilidad: onboarding Presupuesto Base (6 pantallas + resumen, DA-39)
 //                  y sección Presupuesto en tab Config.
 // Depende de: config.js (db), utils.js, firebase-paths.js, finanzas.js (D, curM, defD, save, recalc)
 // NUEVO en Etapa E (v2.2)
@@ -18,26 +18,29 @@ function _tx(singular, plural) {
 
 // ── PUNTOS DE ENTRADA ─────────────────────────────────────────────────────────
 
-// Tipo y flags del hogar tal como están guardados. DA-35: los cinco flags son opt-in —
-// un hogar sin el campo ve el toggle apagado. Excepción (DA-37): Educación sin flag guardado
-// queda en null y P1.5 la resuelve según el tipo (prendida en Familia), ver _tpl15.
+// Tipo y flags del hogar para el onboarding completo. DA-39: todo lo opcional arranca apagado —
+// los diez flags se precargan con === true, así que un hogar sin el campo ve el toggle apagado.
+// Ya no hay excepción de Educación en Familia (reemplaza la de DA-37).
 function _precargaHogar() {
   const perfil = (window.HOGAR && window.HOGAR.perfil) || {};
-  return {
-    tipoHogar:      (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.tipoHogar) || 'pareja',
-    tieneVehiculo:  perfil.tieneVehiculo  === true,
-    tieneEmpleada:  perfil.tieneEmpleada  === true,
-    tieneEducacion: typeof perfil.tieneEducacion === 'boolean' ? perfil.tieneEducacion : null,
-    tieneSeguros:   perfil.tieneSeguros   === true,
-    tieneMascotas:  perfil.tieneMascotas  === true
-  };
+  const d = { tipoHogar: (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.tipoHogar) || 'pareja' };
+  _FLAGS_PERFIL.forEach(k => { d[k] = perfil[k] === true; });
+  return d;
 }
 
-// Onboarding completo (DA-37): arranca en P1.5 con el tipo de Crear hogar y los flags de perfil;
-// P1 no se repite. Lo abren "Armar el presupuesto" y Config → "Configurar presupuesto base".
+// Los cinco flags de DA-39 como el hogar los ve hoy (getPerfilFlags: sin el campo = visible).
+// Actualizar y Reconfigurar precargan así para que guardar sin tocarlos no oculte nada.
+function _flagsVisibles() {
+  const f = getPerfilFlags(), d = {};
+  _FLAGS_DA39.forEach(k => { d[k] = f[k]; });
+  return d;
+}
+
+// Onboarding completo (DA-39): arranca en el reto con el tipo de Crear hogar; P1 no se repite.
+// Lo abren "Armar el presupuesto", el recordatorio y Config → "Configurar presupuesto base".
 function iniciarOnboarding() {
   _onbData = _precargaHogar();
-  _onbStep = 15;
+  _onbStep = 2;
   _renderStep();
   document.getElementById('presupuestoModal').style.display = 'flex';
 }
@@ -49,7 +52,7 @@ window.cerrarOnboarding = function() {
 // Actualizar mi hogar (Config): P1 → P1.5 y guarda tipo + categorías, sin tocar P2–P5.
 // Arranca en P1 sin pintar P1.5 antes: Educación se resuelve con el tipo que quede en P1 (DA-37).
 window.abrirActualizarHogar = function() {
-  _onbData = Object.assign(_precargaHogar(), { _soloFlags: true, _conTipo: true });
+  _onbData = Object.assign(_precargaHogar(), _flagsVisibles(), { _soloFlags: true, _conTipo: true });
   _onbStep = 1;
   _renderStep();
   document.getElementById('presupuestoModal').style.display = 'flex';
@@ -79,7 +82,7 @@ window.cambiarTipoHogar = function() {
     tieneEducacion: perfil.tieneEducacion === true,
     tieneSeguros:   perfil.tieneSeguros   === true,
     tieneMascotas:  perfil.tieneMascotas  === true
-  });
+  }, _flagsVisibles());
   _onbStep = 15;
   _renderStep();
   document.getElementById('presupuestoModal').style.display = 'flex';
@@ -97,18 +100,22 @@ function _renderStep() {
     case 3:  inner.innerHTML = _tpl3(); break;
     case 4:  inner.innerHTML = _tpl4(); break;
     case 5:  inner.innerHTML = _tpl5(); break;
+    case 41: inner.innerHTML = _tplEsencial(); break; // DA-39
+    case 42: inner.innerHTML = _tplMas(); break;
+    case 43: inner.innerHTML = _tplAhorro(); break;
+    case 44: inner.innerHTML = _tplAjustar(); break;
     default: inner.innerHTML = _tplResumen(); break;
   }
 }
 
 // ── BARRA DE PROGRESO ─────────────────────────────────────────────────────────
 
-// step va de 1 a 4 en el onboarding completo (P2 = 1 … P5 = 4). Reconfigurar no pasa por P2,
-// así que su barra va de 1 a 3 (P3 = 1 … P5 = 3), DA-37.
+// Onboarding completo (DA-39): reto = 1, ingresos = 2, lo esencial = 3 … lo que se puede ajustar = 6.
+// Reconfigurar no pasa por el reto, así que su barra va de 1 a 3 (P3 = 1 … P5 = 3), DA-37.
 function _prog(step) {
   const reconf = !!_onbData._orig;
   const n      = reconf ? step - 1 : step;
-  const total  = reconf ? 3 : 4;
+  const total  = reconf ? 3 : 6;
   const pct = Math.round((n / total) * 100);
   return `<div class="onb-prog"><div class="onb-prog-bar"><div class="onb-prog-fill" style="width:${pct}%"></div></div><span class="onb-step-n">${n} de ${total}</span></div>`;
 }
@@ -155,6 +162,8 @@ function _flagOn(key) {
 function _flagsOnb() {
   const f = {};
   _FLAGS_PERFIL.forEach(k => { f[k] = _flagOn(k); });
+  // DA-39: el vehículo se pregunta dentro de Transporte; sin Transporte no hay vehículo.
+  f.tieneVehiculo = f.tieneVehiculo && f.tieneTransporte;
   return f;
 }
 
@@ -365,6 +374,132 @@ function _tpl5() {
 </div>`;
 }
 
+// ── DA-39 — ONBOARDING DIRECTO A LOS MONTOS ───────────────────────────────────
+// Cuatro grupos por qué tan fijo es el gasto. Mockup aprobado: docs/mockups/onboarding-montos.html.
+
+// Pantalla 4: lo que unos hogares pagan y otros no. Pantalla 6: lo que se recorta si un mes aprieta.
+// Cada toggle, al prenderse, abre su monto ahí mismo. Seguros no lleva monto (DA-23).
+const _COMPROMISOS = [
+  { flag:'tieneTransporte', key:'transporte', icon:'🚌', name:'Transporte',          desc:'Pasajes, gasolina, apps',          campo:'Total al mes',   badge:'todo junto — lo desglosas en Config', vehiculo:true },
+  { flag:'tieneEmpleada',   key:'empleada',   icon:'🤝', name:'Servicio Doméstico',  desc:'Empleada, niñera',                 campo:'Salario al mes', badge:'primas y cesantías en Config' },
+  { flag:'tieneEducacion',  key:'educacion',  icon:'📚', name:'Educación',           desc:'Colegio, universidad, útiles',     campo:'Total al mes',   badge:'lo desglosas en Config' },
+  { flag:'tieneSalud',      key:'salud',      icon:'💊', name:'Salud y belleza',     desc:'Droguería, citas, gimnasio, peluquería', campo:'Total al mes', badge:'lo desglosas en Config' },
+  { flag:'tieneSeguros',                      icon:'🛡️', name:'Seguros e Impuestos', desc:'SOAT, predial, pólizas',           nota:true },
+  { flag:'tieneMascotas',   key:'mascota',    icon:'🐶', name:'Mascotas',            desc:'Alimento, veterinario, vacunas',   campo:'Total al mes',   badge:'lo desglosas en Config' }
+];
+const _AJUSTABLES = [
+  { flag:'tieneEntretenimiento', key:'entrete',   icon:'🍿', name:'Entretenimiento y salidas', desc:'Restaurantes, streaming, cine', campo:'Total al mes' },
+  { flag:'tieneRegalos',         key:'regalos',   icon:'🎁', name:'Regalos y celebraciones',  desc:'Cumpleaños, fechas especiales', campo:'Total al mes' },
+  { flag:'tieneVestuario',       key:'vestuario', icon:'👕', name:'Vestuario',                 desc:'Ropa, zapatos, uniformes',      campo:'Total al mes' }
+];
+
+function _filaToggle(o) {
+  const on = _flagOn(o.flag);
+  let cuerpo = '';
+  if (on && o.nota) {
+    cuerpo = `<div class="onb-nota">🛡️ Casi todos se pagan una vez al año. ${_tx('Los configuras','Los configuran')} en Config, cada uno en su mes.</div>`;
+  } else if (on) {
+    cuerpo = `<div class="onb-toggle-monto">${_campo('o_' + o.key, o.key, o.campo, o.badge)}</div>`;
+    if (o.vehiculo) {
+      const v = _onbData.tieneVehiculo;
+      cuerpo += `
+      <div class="onb-carro"><span>${_tx('¿Tienes carro o moto?','¿Tienen carro o moto?')}</span>
+        <div class="onb-carro-opts">
+          <button class="${v === true ? 'sel' : ''}" onclick="onbCarro(true)">Sí</button>
+          <button class="${v === false ? 'sel' : ''}" onclick="onbCarro(false)">No</button>
+        </div>
+      </div>`;
+    }
+  }
+  return `
+      <div class="onb-toggle-row con-monto">
+        <div class="onb-toggle-head" onclick="onbToggleMonto('${o.flag}')">
+          <div class="onb-toggle-left"><span class="onb-toggle-icon">${o.icon}</span>
+            <div><div class="onb-toggle-name">${o.name}</div><div class="onb-toggle-desc">${o.desc}</div></div></div>
+          <div class="onb-toggle-sw${on ? ' on' : ''}"></div>
+        </div>${cuerpo}
+      </div>`;
+}
+
+// Prender o apagar repinta: el monto se abre o se cierra. Lo escrito ya está en _onbData (oninput).
+window.onbToggleMonto = function(flag) {
+  _onbData[flag] = !_flagOn(flag);
+  _renderStep();
+};
+// ¿Carro o moto? sin contestar cuenta como No (=== true, como DA-35); con Transporte apagado
+// tieneVehiculo se guarda en false (_flagsOnb).
+window.onbCarro = function(v) { _onbData.tieneVehiculo = v; _renderStep(); };
+
+function _pie(pri) {
+  return `
+  <div class="onb-foot">
+    <button class="onb-skip" onclick="onbSkip()">Saltar por ahora</button>
+    <button class="onb-pri" onclick="onbNext()">${pri || 'Continuar →'}</button>
+  </div>`;
+}
+
+function _tplEsencial() {
+  return `
+<div class="onb-page">
+  ${_prog(3)}
+  <div class="onb-body">
+    <div class="onb-emoji">📌</div>
+    <h2 class="onb-title">Lo esencial</h2>
+    <p class="onb-sub">${_tx('Lo que toda casa necesita para funcionar. ¿Cuánto te cuesta cada mes?','Lo que toda casa necesita para funcionar. ¿Cuánto les cuesta cada mes?')}</p>
+    <div class="onb-fields">
+      ${_campo('oArr', 'arriendo',  '🏠 Vivienda',     'arriendo o cuota, administración')}
+      ${_campo('oSvc', 'servicios', '💡 Servicios',    'agua, luz, gas, internet, celular')}
+      ${_campo('oMrc', 'mercado',   '🧺 Alimentación', 'mercado y loncheras')}
+    </div>
+  </div>${_pie()}
+</div>`;
+}
+
+function _tplMas() {
+  return `
+<div class="onb-page">
+  ${_prog(4)}
+  <div class="onb-body">
+    <div class="onb-emoji">🧩</div>
+    <h2 class="onb-title">${_tx('¿Qué más pagas cada mes?','¿Qué más pagan cada mes?')}</h2>
+    <p class="onb-sub">${_tx('Prende lo que tengas y escribe cuánto. Lo que no aplique, déjalo apagado.','Prendan lo que tengan y escriban cuánto. Lo que no aplique, déjenlo apagado.')}</p>
+    <div class="onb-toggle-group">${_COMPROMISOS.map(_filaToggle).join('')}</div>
+  </div>${_pie()}
+</div>`;
+}
+
+// El ahorro en pantalla propia, antes de lo que se recorta: págate primero (DA-19).
+function _tplAhorro() {
+  return `
+<div class="onb-page">
+  ${_prog(5)}
+  <div class="onb-body">
+    <div class="onb-emoji">🐷</div>
+    <h2 class="onb-title">${_tx('Primero, lo tuyo','Primero, lo de ustedes')}</h2>
+    <p class="onb-sub">${_tx('¿Cuánto quieres guardar cada mes?','¿Cuánto quieren guardar cada mes?')}</p>
+    <div class="onb-fields">
+      <div class="onb-ahorro-card">
+        ${_campo('oAho', 'ahorro', '🐷 Ahorro del mes')}
+        <p>El ahorro no es lo que sobra: ${_tx('sepáralo','sepárenlo')} primero, aunque sea poco.</p>
+      </div>
+    </div>
+  </div>${_pie()}
+</div>`;
+}
+
+function _tplAjustar() {
+  return `
+<div class="onb-page">
+  ${_prog(6)}
+  <div class="onb-body">
+    <div class="onb-emoji">🎢</div>
+    <h2 class="onb-title">Lo que se puede ajustar</h2>
+    <p class="onb-sub">${_tx('Si un mes aprieta, aquí es donde puedes recortar. Prende lo que uses.','Si un mes aprieta, aquí es donde pueden recortar. Prendan lo que usen.')}</p>
+    <div class="onb-toggle-group">${_AJUSTABLES.map(_filaToggle).join('')}</div>
+  </div>${_pie('Ver resumen →')}
+</div>`;
+}
+
 // ── RESUMEN ───────────────────────────────────────────────────────────────────
 
 // DA-36: las cifras del resumen salen del presupuesto, no de los campos del onboarding.
@@ -468,6 +603,16 @@ window.mostrarCodigoInv = function() {
 
 // ── NAVEGACIÓN ────────────────────────────────────────────────────────────────
 
+// Siguiente pantalla después de la actual (Siguiente y Saltar avanzan igual desde P2 en adelante).
+// Onboarding completo (DA-39): P2 → P3 → 41 → 42 → 43 → 44 → resumen.
+// Reconfigurar sigue P3 → P4 → P5 → resumen hasta que pase a DA-39.
+function _siguiente() {
+  if (_onbStep === 3)  return _onbData._orig ? 4 : 41;
+  if (_onbStep === 44) return 99;
+  if (_onbStep >= 41)  return _onbStep + 1;
+  return _onbStep >= 5 ? 99 : _onbStep + 1;
+}
+
 window.onbNext = function() {
   _leerCampos(_onbStep);
   if (_onbStep === 1) {
@@ -478,8 +623,7 @@ window.onbNext = function() {
     _onbStep = _onbData._orig ? 3 : 2; _renderStep(); return; // Reconfigurar salta P2 (DA-37)
   }
   if (_onbStep === 2 && _onbData._soloMeta) { guardarPresupuestoBase(); return; }
-  _onbStep++;
-  if (_onbStep > 5) _onbStep = 99;
+  _onbStep = _siguiente();
   _renderStep();
 };
 
@@ -489,8 +633,7 @@ window.onbSkip = function() {
     _onbStep = _onbData._orig ? 3 : 2; _renderStep(); return; // Reconfigurar salta P2 (DA-37)
   }
   if (_onbStep === 2 && _onbData._soloMeta) { guardarPresupuestoBase(); return; }
-  _onbStep++;
-  if (_onbStep > 5) _onbStep = 99;
+  _onbStep = _siguiente();
   _renderStep();
 };
 
@@ -553,23 +696,12 @@ window.guardarPresupuestoBase = async function() {
       if (updates['meta/reto']) updates['meta/retoPor'] = yo;
       // Guardar flags de perfil: soloFlags o flujo completo/reconfigurar
       if (!soloMeta) {
-        // DA-35: se guardan los cinco con === true — un toggle sin tocar queda en false explícito.
-        // Educación aplica a los tres tipos de hogar (DA-37).
-        const eduFlag = _flagOn('tieneEducacion');
-        updates['perfil/tieneVehiculo']  = _onbData.tieneVehiculo  === true;
-        updates['perfil/tieneEmpleada']  = _onbData.tieneEmpleada  === true;
-        updates['perfil/tieneEducacion'] = eduFlag;
-        updates['perfil/tieneSeguros']   = _onbData.tieneSeguros   === true;
-        updates['perfil/tieneMascotas']  = _onbData.tieneMascotas  === true;
+        // DA-35 y DA-39: se guardan los diez como true o false explícito — un toggle sin tocar queda
+        // en false. Los flujos que no preguntan los cinco de DA-39 los precargan como el hogar los ve.
+        const flags = _flagsOnb();
+        Object.keys(flags).forEach(k => { updates['perfil/' + k] = flags[k]; });
         updates['perfil/perfilCompleto'] = true;
-        window.HOGAR.perfil = Object.assign(window.HOGAR.perfil || {}, {
-          tieneVehiculo:  _onbData.tieneVehiculo  === true,
-          tieneEmpleada:  _onbData.tieneEmpleada  === true,
-          tieneEducacion: eduFlag,
-          tieneSeguros:   _onbData.tieneSeguros   === true,
-          tieneMascotas:  _onbData.tieneMascotas  === true,
-          perfilCompleto: true
-        });
+        window.HOGAR.perfil = Object.assign(window.HOGAR.perfil || {}, flags, { perfilCompleto: true });
       }
       await db.ref(`hogares/${cH}`).update(updates);
       // La copia en memoria tiene que quedar igual a Firebase: si no, el siguiente flujo
