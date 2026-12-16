@@ -67,7 +67,8 @@ window.cambiarMeta = function() {
   document.getElementById('presupuestoModal').style.display = 'flex';
 };
 
-// Reconfigurar presupuesto 🧹 — arranca en P1.5 y continúa P2→P5
+// Reconfigurar presupuesto 🧹 — P1.5 → P3 → P4 → P5 → Resumen. Sin P2 (DA-37): el reto se cambia
+// solo en "Cambiar nuestro reto", y Reconfigurar no escribe meta/reto. Se reconoce por _orig.
 window.cambiarTipoHogar = function() {
   const perfil = (window.HOGAR && window.HOGAR.perfil) || {};
   const actual = _leerDActual();
@@ -102,9 +103,14 @@ function _renderStep() {
 
 // ── BARRA DE PROGRESO ─────────────────────────────────────────────────────────
 
+// step va de 1 a 4 en el onboarding completo (P2 = 1 … P5 = 4). Reconfigurar no pasa por P2,
+// así que su barra va de 1 a 3 (P3 = 1 … P5 = 3), DA-37.
 function _prog(step) {
-  const pct = Math.round((step / 4) * 100);
-  return `<div class="onb-prog"><div class="onb-prog-bar"><div class="onb-prog-fill" style="width:${pct}%"></div></div><span class="onb-step-n">${step} de 4</span></div>`;
+  const reconf = !!_onbData._orig;
+  const n      = reconf ? step - 1 : step;
+  const total  = reconf ? 3 : 4;
+  const pct = Math.round((n / total) * 100);
+  return `<div class="onb-prog"><div class="onb-prog-bar"><div class="onb-prog-fill" style="width:${pct}%"></div></div><span class="onb-step-n">${n} de ${total}</span></div>`;
 }
 
 // ── PANTALLA 1 — ¿Cómo es su hogar? ──────────────────────────────────────────
@@ -460,7 +466,7 @@ window.onbNext = function() {
   }
   if (_onbStep === 15) {
     if (_onbData._soloFlags) { guardarPresupuestoBase(); return; }
-    _onbStep = 2; _renderStep(); return;
+    _onbStep = _onbData._orig ? 3 : 2; _renderStep(); return; // Reconfigurar salta P2 (DA-37)
   }
   if (_onbStep === 2 && _onbData._soloMeta) { guardarPresupuestoBase(); return; }
   _onbStep++;
@@ -471,7 +477,7 @@ window.onbNext = function() {
 window.onbSkip = function() {
   if (_onbStep === 15) {
     if (_onbData._soloFlags) { guardarPresupuestoBase(); return; }
-    _onbStep = 2; _renderStep(); return;
+    _onbStep = _onbData._orig ? 3 : 2; _renderStep(); return; // Reconfigurar salta P2 (DA-37)
   }
   if (_onbStep === 2 && _onbData._soloMeta) { guardarPresupuestoBase(); return; }
   _onbStep++;
@@ -522,7 +528,8 @@ window.guardarPresupuestoBase = async function() {
       if (!esFlujoParcial) {
         updates['meta/presupuestoBase'] = true;
         updates['meta/configuradoPor']  = yo;
-        if (_onbData.reto) updates['meta/reto'] = _onbData.reto;
+        // Reconfigurar (_orig) no escribe el reto: no lo pregunta (DA-37)
+        if (_onbData.reto && !_onbData._orig) updates['meta/reto'] = _onbData.reto;
       }
       // Guardar tipoHogar: flujo completo, Reconfigurar o Actualizar mi hogar
       if ((conTipo || !esFlujoParcial) && _onbData.tipoHogar) {
