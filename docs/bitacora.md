@@ -2364,11 +2364,10 @@ Pendiente:
 - Apagado = la categoría no aparece en la app, como DA-35; cinco flags nuevos.
 - Vehículo se pregunta dentro de Transporte.
 - **Todo lo opcional arranca apagado**, incluida Educación en Familia. El asistente recomendó Transporte prendido para no inflar el resumen; Jaime eligió todo apagado: lo esencial garantiza el ingreso y el cálculo, y lo demás se configura después con tranquilidad. *"Más intuitiva, es la palabra."*
-- Supuestos del asistente, sin respuesta explícita: *Actualizar nuestro hogar* solo con toggles; *Reconfigurar* desde Ingresos, sin reto.
+- *Actualizar nuestro hogar* solo con toggles; *Reconfigurar* desde Ingresos, sin reto. Propuestos por el asistente como supuestos y aceptados por Jaime al cierre.
+- **Flags nuevos en hogares existentes:** sin el campo = visible (propuesta del asistente, aceptada por Jaime). Distinta a la regla de DA-35 a propósito.
 
 **Pendientes.**
-- **Antes del código de DA-39:** decidir la regla de los cinco flags nuevos para hogares existentes. Propuesta: sin el campo = visible. Si no, SNBDPA, PCW9BB y Z62SMU perderían Transporte, Salud, Entretenimiento, Regalos y Vestuario.
-- Ratificar o corregir los dos supuestos de Config.
 - Ajustar textos del onboarding nuevo al implementarlo (Jaime: *"tendríamos que ir ajustando textos"*).
 - Ver en el teléfono las cifras del resumen con `v2-33`, y el resto de la validación de la entrada al hogar (unirse con otra cuenta, banner, ✏️ del nombre, *Reconfigurar*).
 - Siguen abiertos los de la Fase 65 (`perfilCompleto`, `acuerdoPresupuesto`, telemetría de hogares de prueba, logo en *Bienvenido*).

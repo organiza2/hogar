@@ -613,7 +613,7 @@ const NOTAS = {
     <p><span class="tag">nuevo</span> <b>Transporte</b> y <b>Salud</b> son toggles. Hoy siempre aparecían.</p>
     <p><b>Transporte</b> pregunta adentro <em>¿Tienen carro o moto?</em>: reemplaza el toggle Vehículo y decide si en Hoy aparecen Combustible, Peajes, Parqueaderos, Mantenimiento y Cuota (<code>tieneVehiculo</code>).</p>
     <p><b>Seguros</b> sigue con la nota, sin monto: casi todo se paga una vez al año (DA-23).</p>
-    <p><b>Educación</b>: en Familia arranca prendida (DA-37). Prende el toggle de Educación en Familia para verlo; el mockup arranca todo apagado.</p>`,
+    <p><b>Educación</b> también arranca apagada en Familia: deja de valer la excepción de DA-37.</p>`,
   ahorro:`<h2>5 · El ahorro</h2><span class="tag">cambia</span> Pantalla propia, antes de lo que se puede ajustar: <em>págate primero</em> (DA-19).
     <p><span class="tag hoy">hoy</span> Era la tarjeta de abajo en P5, junto a Entretenimiento.</p>`,
   ajustar:`<h2>6 · Lo que se puede ajustar</h2><span class="tag">cambia</span> Lo que se recorta si un mes aprieta. Toggles apagados que abren su monto.
@@ -625,9 +625,9 @@ const GENERAL = `<h3>Decidido (16 dic)</h3><ul>
   <li>Apagado = la categoría no aparece en Hoy, Cómo vamos ni Config, como los flags de DA-35. Cinco flags nuevos: Transporte, Salud, Entretenimiento, Regalos, Vestuario.</li>
   <li>Vehículo se pregunta dentro de Transporte.</li>
   <li>Los toggles nuevos arrancan apagados.</li>
-  <li><em>Actualizar nuestro hogar</em>: solo toggles, sin montos. <em>Reconfigurar</em>: Ingresos → … → Resumen, sin reto. <span class="tag hoy">supuesto</span></li></ul>
-  <h3><span class="tag abierta">abierta</span> Hogares que ya existen</h3>
-  <p>Con DA-35, un hogar sin el campo ve la categoría apagada. Si los cinco flags nuevos siguen esa regla, a SNBDPA, PCW9BB y Z62SMU se les ocultarían Transporte, Salud, Entretenimiento, Regalos y Vestuario, que hoy usan. Hace falta otra regla para los flags nuevos: sin el campo = visible.</p>`;
+  <li><em>Actualizar nuestro hogar</em>: solo toggles, sin montos. <em>Reconfigurar</em>: Ingresos → … → Resumen, sin reto.</li>
+  <li>Todo lo opcional arranca apagado, también Educación en Familia.</li>
+  <li>Hogares que ya existen: para los cinco flags nuevos, sin el campo = visible, para que no pierdan categorías que hoy usan.</li></ul>`;
 function ir(n) {
   const max = pasos().length - 1;
   if (n < 0 && S.paso === max) return;           // Cancelar en el resumen: nada en el mockup
