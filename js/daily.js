@@ -74,14 +74,7 @@ function populateCatSel() {
   const prevCat = catSel.value;
 
   // Filtrar categorías según flags del perfil del hogar
-  const flags = (typeof getPerfilFlags === 'function') ? getPerfilFlags() : {};
-  const cats = Object.keys(DAILY_ITEMS).filter(c => {
-    if (!flags.tieneEmpleada  && c.includes('Servicio Doméstico')) return false;
-    if (!flags.tieneEducacion && c.includes('Educación'))          return false;
-    if (!flags.tieneSeguros   && c.includes('Seguros'))            return false;
-    if (!flags.tieneMascotas  && c.includes('Mascotas'))           return false;
-    return true;
-  });
+  const cats = Object.keys(DAILY_ITEMS).filter(c => categoriaVisible(c)); // regla única, finanzas.js
 
   catSel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
   if (prevCat && cats.includes(prevCat)) catSel.value = prevCat;
@@ -275,14 +268,7 @@ function populateEditCatSel(selectedCat) {
   const catSel = document.getElementById('deCat');
   if (!catSel) return;
 
-  const flags = (typeof getPerfilFlags === 'function') ? getPerfilFlags() : {};
-  const cats = Object.keys(DAILY_ITEMS).filter(c => {
-    if (!flags.tieneEmpleada  && c.includes('Servicio Doméstico')) return false;
-    if (!flags.tieneEducacion && c.includes('Educación'))          return false;
-    if (!flags.tieneSeguros   && c.includes('Seguros'))            return false;
-    if (!flags.tieneMascotas  && c.includes('Mascotas'))           return false;
-    return true;
-  });
+  const cats = Object.keys(DAILY_ITEMS).filter(c => categoriaVisible(c)); // regla única, finanzas.js
 
   // Si la categoría guardada ya no está en el catálogo activo, igual se muestra
   // para no perder el dato (caso de registros antiguos o flags cambiados)

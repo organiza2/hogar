@@ -164,17 +164,23 @@ function filtrarItemsPorPerfil(catName, items, flags) {
   });
 }
 
+// ¿La categoría aplica al perfil del hogar? Regla única de visibilidad: la usan Config, Cómo vamos,
+// Análisis (vía filtrarCategoriasPorPerfil) y los selectores de Hoy (daily.js). nombre puede traer
+// el emoji de DAILY_ITEMS. flags opcional: el resumen del onboarding pasa los que aún no están guardados.
+function categoriaVisible(nombre, flags) {
+  const f = flags || getPerfilFlags();
+  const n = nombre || '';
+  if (!f.tieneEmpleada  && n.includes('Servicio Doméstico')) return false;
+  if (!f.tieneEducacion && n.includes('Educación'))          return false;
+  if (!f.tieneSeguros   && n.includes('Seguros'))            return false;
+  if (!f.tieneMascotas  && n.includes('Mascotas'))           return false;
+  return true;
+}
+
 // Filtra las categorías completas según los flags del perfil
 function filtrarCategoriasPorPerfil(categories, flags) {
   const f = flags || getPerfilFlags();
-  return categories.filter(c => {
-    const n = c.name || '';
-    if (!f.tieneEmpleada  && n.includes('Servicio Doméstico')) return false;
-    if (!f.tieneEducacion && n.includes('Educación'))          return false;
-    if (!f.tieneSeguros   && n.includes('Seguros'))            return false;
-    if (!f.tieneMascotas  && n.includes('Mascotas'))           return false;
-    return true;
-  }).map(c => ({
+  return categories.filter(c => categoriaVisible(c.name, f)).map(c => ({
     ...c,
     items: filtrarItemsPorPerfil(c.name, c.items || [], f)
   }));
