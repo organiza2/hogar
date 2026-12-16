@@ -180,11 +180,11 @@ async function renderTendencia() {
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:.75rem;">
     <div style="background:var(--color-bg);border-radius:10px;padding:.6rem .75rem;border:0.5px solid var(--color-border);">
       <div style="font-size:11px;color:var(--color-muted);margin-bottom:2px;">Promedio 5 meses</div>
-      <div style="font-size:14px;font-weight:600;font-family:'DM Mono',monospace;color:var(--color-text);">${promedio > 0 ? fmt(promedio) : '—'}</div>
+      <div style="font-size:14px;font-weight:500;font-family:'DM Mono',monospace;color:var(--color-text);">${promedio > 0 ? fmt(promedio) : '—'}</div>
     </div>
     <div style="background:var(--color-bg);border-radius:10px;padding:.6rem .75rem;border:0.5px solid var(--color-border);">
       <div style="font-size:11px;color:var(--color-muted);margin-bottom:2px;">Este mes</div>
-      <div style="font-size:14px;font-weight:600;font-family:'DM Mono',monospace;color:${delta <= 0 ? '#0F6E56' : '#993C1D'};">${actual.exp > 0 ? fmt(actual.exp) : '—'}</div>
+      <div style="font-size:14px;font-weight:500;font-family:'DM Mono',monospace;color:${delta <= 0 ? '#0F6E56' : '#993C1D'};">${actual.exp > 0 ? fmt(actual.exp) : '—'}</div>
       ${deltaHtml}
     </div>
   </div>`;

@@ -60,7 +60,7 @@ body { padding-bottom: 80px; }
 .card { background: #fff; border-radius: 12px; padding: .85rem 1rem; }
 .cl { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em;
   color: var(--color-muted); margin-bottom: .3rem; font-weight: 500; }
-.cv { font-size: 1.2rem; font-weight: 700; font-family: 'DM Mono', monospace; }
+.cv { font-size: 1.2rem; font-weight: 500; font-family: 'DM Mono', monospace; }
 .g  { color: #0F6E56; } .r { color: #993C1D; } .am { color: #854F0B; } .gr { color: var(--color-muted); }
 .card-blue  { background: #EEF4FF; } .card-blue  .cl { color: #1E40AF; } .card-blue  .cv { color: #1E3A8A; }
 .card-green { background: #E1F5EE; } .card-green .cl { color: #085041; }
@@ -79,7 +79,7 @@ body { padding-bottom: 80px; }
 .sec-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
 .sec-title { font-size: .75rem; font-weight: 600; text-transform: uppercase;
   letter-spacing: .05em; color: var(--color-muted); }
-.sec-val { font-size: .85rem; font-weight: 700; font-family: 'DM Mono', monospace; }
+.sec-val { font-size: .85rem; font-weight: 500; font-family: 'DM Mono', monospace; }
 
 /* ── ROWS INGRESO / GASTO ────────────────────────────────────────────────────── */
 
@@ -182,7 +182,7 @@ body { padding-bottom: 80px; }
 .ditem-cat  { font-size: .7rem; color: var(--color-muted); }
 .ditem-note { font-size: .85rem; font-weight: 500; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; }
-.ditem-amt  { font-size: .95rem; font-weight: 700; font-family: 'DM Mono', monospace; }
+.ditem-amt  { font-size: .95rem; font-weight: 500; font-family: 'DM Mono', monospace; }
 .ditem-del  { background: none; border: none; color: #ddd; font-size: .85rem;
   cursor: pointer; padding: .2rem .3rem; border-radius: 4px; }
 .ditem-del:hover { color: var(--color-error); }
@@ -204,7 +204,7 @@ body { padding-bottom: 80px; }
 .sem-row:last-child { border-bottom: none; }
 .sem-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .sem-cat { flex: 1; font-size: .9rem; }
-.sem-val { font-size: .85rem; font-family: 'DM Mono', monospace; font-weight: 600; }
+.sem-val { font-size: .85rem; font-family: 'DM Mono', monospace; font-weight: 500; }
 .sem-pct { font-size: .75rem; color: var(--color-muted); min-width: 40px; text-align: right; }
 
 /* Tendencia */
@@ -214,13 +214,13 @@ body { padding-bottom: 80px; }
 .ten-mes { min-width: 60px; color: var(--color-muted); }
 .ten-bar-wrap { flex: 1; height: 10px; background: #f0ede8; border-radius: 99px; overflow: hidden; }
 .ten-bar { height: 100%; border-radius: 99px; background: var(--color-primary); }
-.ten-val { min-width: 80px; text-align: right; font-family: 'DM Mono', monospace; font-weight: 600; }
+.ten-val { min-width: 80px; text-align: right; font-family: 'DM Mono', monospace; font-weight: 500; }
 
 /* Hormiga */
 .hor-item { display: flex; justify-content: space-between; align-items: center;
   padding: .5rem 0; border-bottom: 1px solid #f5f3ee; font-size: .85rem; }
 .hor-item:last-child { border-bottom: none; }
-.hor-val { font-family: 'DM Mono', monospace; font-weight: 600; }
+.hor-val { font-family: 'DM Mono', monospace; font-weight: 500; }
 
 /* ── CONFIGURACIÓN ───────────────────────────────────────────────────────────── */
 
@@ -254,7 +254,7 @@ body { padding-bottom: 80px; }
   font-family: var(--font); }
 
 /* ── RESUMEN — disponible grande ─────────────────────────────────────────────── */
-.r-disp-val { font-size:2.2rem; font-weight:700; font-family:'DM Mono',monospace; margin:0; }
+.r-disp-val { font-size:2.2rem; font-weight:500; font-family:'DM Mono',monospace; margin:0; }
 .r-disp-val.g { color:#0F6E56; }
 .r-disp-val.r { color:#993C1D; }
 
@@ -273,7 +273,7 @@ body { padding-bottom: 80px; }
 
 /* ── TAB CÓMO VAMOS ── */
 .r-sec-header  { text-align: center; padding: 1.25rem 1rem 1rem; }
-#rDisp         { font-size: 2.2rem; font-weight: 700; font-family: 'DM Mono', monospace; margin: 0; }
+#rDisp         { font-size: 2.2rem; font-weight: 500; font-family: 'DM Mono', monospace; margin: 0; }
 .r-disp-label  { font-size: .8rem; color: var(--color-muted); margin: 4px 0 0; }
 #rProgreso     { margin-bottom: .75rem; }
 #rAhorro       { background: #E1F5EE; border: 0.5px solid #9FE1CB; border-radius: 12px; margin-bottom: .75rem; }
