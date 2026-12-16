@@ -70,20 +70,18 @@ window.cambiarMeta = function() {
   document.getElementById('presupuestoModal').style.display = 'flex';
 };
 
-// Reconfigurar presupuesto 🧹 — P1.5 → P3 → P4 → P5 → Resumen. Sin P2 (DA-37): el reto se cambia
-// solo en "Cambiar nuestro reto", y Reconfigurar no escribe meta/reto. Se reconoce por _orig.
+// Reconfigurar presupuesto 🧹 (DA-39) — Ingresos → Lo esencial → ¿Qué más? → Ahorro → Lo que se
+// puede ajustar → Resumen. Sin reto (DA-37): se cambia solo en "Cambiar nuestro reto", y Reconfigurar
+// no escribe meta/reto. Se reconoce por _orig.
+// Los diez toggles arrancan como el hogar los ve hoy (getPerfilFlags), igual que lee _leerDActual:
+// antes los cinco de DA-35 se precargaban con === true y el vehículo con !== false, y en un hogar
+// sin el campo el total de transporte cambiaba de ítem sin que nadie lo tocara.
 window.cambiarTipoHogar = function() {
-  const perfil = (window.HOGAR && window.HOGAR.perfil) || {};
   const actual = _leerDActual();
-  _onbData = Object.assign({}, actual, {
-    _orig:          actual, // Reconfigurar: al guardar solo se escribe lo que cambió frente a esto
-    tieneVehiculo:  perfil.tieneVehiculo  === true,
-    tieneEmpleada:  perfil.tieneEmpleada  === true,
-    tieneEducacion: perfil.tieneEducacion === true,
-    tieneSeguros:   perfil.tieneSeguros   === true,
-    tieneMascotas:  perfil.tieneMascotas  === true
-  }, _flagsVisibles());
-  _onbStep = 15;
+  const flags  = getPerfilFlags();
+  _onbData = Object.assign({}, actual, { _orig: actual }); // al guardar solo se escribe lo que cambió
+  _FLAGS_PERFIL.forEach(k => { _onbData[k] = flags[k]; });
+  _onbStep = 3;
   _renderStep();
   document.getElementById('presupuestoModal').style.display = 'flex';
 };
@@ -111,11 +109,11 @@ function _renderStep() {
 // ── BARRA DE PROGRESO ─────────────────────────────────────────────────────────
 
 // Onboarding completo (DA-39): reto = 1, ingresos = 2, lo esencial = 3 … lo que se puede ajustar = 6.
-// Reconfigurar no pasa por el reto, así que su barra va de 1 a 3 (P3 = 1 … P5 = 3), DA-37.
+// Reconfigurar no pasa por el reto (DA-37), así que su barra va de 1 a 5 (ingresos = 1).
 function _prog(step) {
   const reconf = !!_onbData._orig;
   const n      = reconf ? step - 1 : step;
-  const total  = reconf ? 3 : 6;
+  const total  = reconf ? 5 : 6;
   const pct = Math.round((n / total) * 100);
   return `<div class="onb-prog"><div class="onb-prog-bar"><div class="onb-prog-fill" style="width:${pct}%"></div></div><span class="onb-step-n">${n} de ${total}</span></div>`;
 }
@@ -604,10 +602,9 @@ window.mostrarCodigoInv = function() {
 // ── NAVEGACIÓN ────────────────────────────────────────────────────────────────
 
 // Siguiente pantalla después de la actual (Siguiente y Saltar avanzan igual desde P2 en adelante).
-// Onboarding completo (DA-39): P2 → P3 → 41 → 42 → 43 → 44 → resumen.
-// Reconfigurar sigue P3 → P4 → P5 → resumen hasta que pase a DA-39.
+// DA-39: P2 → P3 → 41 → 42 → 43 → 44 → resumen. Reconfigurar entra en P3.
 function _siguiente() {
-  if (_onbStep === 3)  return _onbData._orig ? 4 : 41;
+  if (_onbStep === 3)  return 41;
   if (_onbStep === 44) return 99;
   if (_onbStep >= 41)  return _onbStep + 1;
   return _onbStep >= 5 ? 99 : _onbStep + 1;
