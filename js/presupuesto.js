@@ -353,21 +353,26 @@ function _tpl5() {
 // DA-36: las cifras del resumen salen del presupuesto, no de los campos del onboarding.
 // Se aplica lo del onboarding a una copia de D (misma función que al guardar), se filtra con los
 // toggles de P1.5 y se suma con calcPresupuestoBase del mes actual, igual que Cómo vamos.
+// Ingresos y gastos del mes actual de un presupuesto, como Cómo vamos (DA-36). flags opcional:
+// sin flags filtra con el perfil guardado. Lo usan el resumen del onboarding y el banner del segundo miembro.
+function _totalesPresupuesto(pres, flags) {
+  const cats = filtrarCategoriasPorPerfil((pres && pres.categories) || [], flags);
+  return {
+    inc:    ((pres && pres.income) || []).reduce((s, r) => s + (r.value || 0), 0),
+    gastos: cats.reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, curM), 0), 0)
+  };
+}
+
 function _totalesResumen() {
   const copia = JSON.parse(JSON.stringify((D && D.categories) ? D : defD()));
   _aplicarOnbDataAD(copia);
-  const flags = {
+  return _totalesPresupuesto(copia, {
     tieneVehiculo:  _onbData.tieneVehiculo  === true,
     tieneEmpleada:  _onbData.tieneEmpleada  === true,
     tieneEducacion: _flagOn('tieneEducacion'),
     tieneSeguros:   _onbData.tieneSeguros   === true,
     tieneMascotas:  _onbData.tieneMascotas  === true
-  };
-  const cats = filtrarCategoriasPorPerfil(copia.categories || [], flags);
-  return {
-    inc:    (copia.income || []).reduce((s, r) => s + (r.value || 0), 0),
-    gastos: cats.reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, curM), 0), 0)
-  };
+  });
 }
 
 function _tplResumen() {
@@ -509,9 +514,14 @@ window.guardarPresupuestoBase = async function() {
   if (cH) {
     try {
       const updates = {};
+      // Quién guarda: el banner del segundo miembro nombra a esta persona (DA-37)
+      const yo = { uid: window.UID,
+                   nombre: (window.HOGAR.miembros && window.HOGAR.miembros[window.UID] && window.HOGAR.miembros[window.UID].nombre)
+                           || (window.CURRENT_USER && window.CURRENT_USER.nombre) || '' };
       // Flujo completo o Reconfigurar presupuesto
       if (!esFlujoParcial) {
         updates['meta/presupuestoBase'] = true;
+        updates['meta/configuradoPor']  = yo;
         if (_onbData.reto) updates['meta/reto'] = _onbData.reto;
       }
       // Guardar tipoHogar: flujo completo, Reconfigurar o Actualizar mi hogar
@@ -523,6 +533,8 @@ window.guardarPresupuestoBase = async function() {
       if (soloMeta && _onbData.reto) {
         updates['meta/reto'] = _onbData.reto;
       }
+      // Quién eligió el reto, cada vez que se guarda (Jaime, sesión v2.4: opción B)
+      if (updates['meta/reto']) updates['meta/retoPor'] = yo;
       // Guardar flags de perfil: soloFlags o flujo completo/reconfigurar
       if (!soloMeta) {
         // DA-35: se guardan los cinco con === true — un toggle sin tocar queda en false explícito.
@@ -548,6 +560,8 @@ window.guardarPresupuestoBase = async function() {
       // (Reconfigurar, Cambiar mi meta) precarga el reto viejo y lo vuelve a escribir.
       if (updates['meta/reto'] && window.HOGAR.meta) window.HOGAR.meta.reto = updates['meta/reto'];
       if (updates['meta/presupuestoBase'] && window.HOGAR.meta) window.HOGAR.meta.presupuestoBase = true;
+      if (updates['meta/configuradoPor'] && window.HOGAR.meta) window.HOGAR.meta.configuradoPor = yo;
+      if (updates['meta/retoPor'] && window.HOGAR.meta) window.HOGAR.meta.retoPor = yo;
     } catch(e) { console.error('guardarPresupuestoBase:', e); }
   }
   if (!esFlujoParcial) save();
@@ -691,15 +705,39 @@ function verificarRecordatorioPresupuesto() {
 }
 
 // ── BANNER MIEMBRO 2 ──────────────────────────────────────────────────────────
+// DA-37: lo ve todo miembro distinto de quien configuró el presupuesto. Muestra las cifras del mes
+// (desde D, como DA-36) y el reto con quien lo eligió, y pregunta una sola cosa: los números.
+// verificarBannerMiembro2 decide si aplica; renderBannerMiembro2 pinta, y lo llama también
+// renderAll() (finanzas.js), porque D puede llegar después.
 
-function renderBannerMiembro2(nombreCreador) {
+let _bannerM2 = null; // { autor, reto, retoYo, retoAutor, tipoHogar } mientras el banner aplica
+
+function _esc(t) {
+  return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+function renderBannerMiembro2() {
   const banner = document.getElementById('bannerMiembro2');
   if (!banner) return;
+  if (!_bannerM2) { banner.style.display = 'none'; return; }
+  if (!D || !D.income) return; // sin presupuesto cargado todavía: renderAll lo vuelve a llamar
+  const { inc, gastos } = _totalesPresupuesto(D);
+  const libre = inc - gastos;
+  const b = _bannerM2;
+  const retoTxt = b.reto ? retoTexto(b.reto, b.tipoHogar) : null;
+  const retoLinea = !retoTxt ? '' : b.retoYo ? `Reto que elegiste: «${retoTxt}»`
+    : b.retoAutor ? `Reto que eligió ${_esc(b.retoAutor)}: «${retoTxt}»`
+    : `Reto del hogar: «${retoTxt}»`; // reto anterior a meta/retoPor: no se adivina quién lo eligió
   banner.innerHTML = `
   <div class="banner-m2">
-    <div class="banner-m2-txt">
-      <strong>${nombreCreador}</strong> configuró el presupuesto base. ¿Estás de acuerdo con estos números?
+    <div class="banner-m2-txt"><strong>${_esc(b.autor)}</strong> armó el presupuesto del mes.</div>
+    <div class="m2-row">
+      <div class="m2-card"><span class="m2-k">Ingresan</span><span class="m2-v g">${fmt(inc)}</span></div>
+      <div class="m2-card"><span class="m2-k">Se van</span><span class="m2-v">${fmt(gastos)}</span></div>
+      <div class="m2-card"><span class="m2-k">Les queda</span><span class="m2-v ${libre >= 0 ? 'g' : 'r'}">${fmt(libre)}</span></div>
     </div>
+    ${retoLinea ? `<div class="m2-reto">${retoLinea}</div>` : ''}
+    <div class="m2-q">¿Estás de acuerdo con estos números?</div>
     <div class="banner-m2-btns">
       <button class="onb-pri sm" onclick="bannerAcuerdo()">Se ve bien 👍</button>
       <button class="onb-sec sm" onclick="bannerAjuste()">Tengo un ajuste</button>
@@ -715,11 +753,13 @@ window.bannerAcuerdo = async function() {
     try { await db.ref(`hogares/${cH}/miembros/${uid}/acuerdoPresupuesto`).set(true); }
     catch(e) { console.error(e); }
   }
+  _bannerM2 = null;
   document.getElementById('bannerMiembro2').style.display = 'none';
   toast('✅ ¡Están sincronizados!');
 };
 
 window.bannerAjuste = function() {
+  _bannerM2 = null;
   document.getElementById('bannerMiembro2').style.display = 'none';
   if (typeof go === 'function') go('c');
   toast('💬 Ajusta los valores en Config > Presupuesto');
@@ -1080,12 +1120,25 @@ async function verificarBannerMiembro2() {
     const snapMeta = await db.ref(`hogares/${cH}/meta`).once('value');
     const meta     = snapMeta.val() || {};
     if (!meta.presupuestoBase) return;
-    if (meta.creadoPor === uid) return;
+    // Quien configuró el presupuesto (DA-37). Hogares anteriores a meta/configuradoPor: el creador.
+    const conf     = meta.configuradoPor || {};
+    const autorUid = conf.uid || meta.creadoPor;
+    if (autorUid === uid) return;
     const snapMbr = await db.ref(`hogares/${cH}/miembros/${uid}`).once('value');
     const mbr     = snapMbr.val() || {};
     if (mbr.acuerdoPresupuesto) return;
-    const nombreCreador = meta.nombreCreador || 'Tu pareja';
-    renderBannerMiembro2(nombreCreador);
+    const miembros = (window.HOGAR && window.HOGAR.miembros) || {};
+    const nombreDe = u => u && miembros[u] && miembros[u].nombre;
+    meta.tipoHogar = meta.tipoHogar || meta.tipo; // DA-38, como loadHogar
+    const retoPor  = meta.retoPor || {};
+    _bannerM2 = {
+      autor:     conf.nombre || nombreDe(autorUid) || meta.nombreCreador || 'Tu pareja',
+      reto:      meta.reto ? retoCanonico(meta) : null,
+      retoYo:    retoPor.uid === uid,
+      retoAutor: retoPor.uid ? (retoPor.nombre || nombreDe(retoPor.uid) || null) : null,
+      tipoHogar: meta.tipoHogar
+    };
+    renderBannerMiembro2();
   } catch(e) { console.error('verificarBannerMiembro2:', e); }
 }
 

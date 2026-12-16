@@ -152,10 +152,18 @@
 #bannerMiembro2 { display: none; }
 .banner-m2 {
   background: #FFF8E1; border-bottom: 2px solid #BA7517;
-  padding: .7rem 1rem; display: flex; align-items: center;
-  gap: .7rem; flex-wrap: wrap;
+  padding: .75rem .9rem; display: flex; flex-direction: column; gap: .5rem;
 }
-.banner-m2-txt { flex: 1; font-size: .85rem; color: #5a3e0a; min-width: 180px; }
+.banner-m2-txt { font-size: .85rem; color: #5a3e0a; line-height: 1.45; }
+/* Cifras del mes en el banner (DA-37, calculadas como DA-36) */
+.m2-row  { display: flex; gap: .35rem; }
+.m2-card { flex: 1; background: #fff; border-radius: 8px; padding: .4rem .3rem; text-align: center; }
+.m2-k    { font-size: .66rem; color: var(--color-muted); display: block; }
+.m2-v    { font-size: .8rem; font-weight: 700; font-family: 'DM Mono', monospace; }
+.m2-v.g  { color: #1D9E75; }
+.m2-v.r  { color: #D85A30; }
+.m2-reto { font-size: .78rem; color: #5a3e0a; }
+.m2-q    { font-size: .85rem; font-weight: 600; color: #5a3e0a; }
 .banner-m2-btns { display: flex; gap: .4rem; }
 
 /* ── TAB HOY — hint nota obligatoria ── */

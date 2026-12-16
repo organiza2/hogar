@@ -92,7 +92,7 @@ function ocultarOnboarding() {
 }
 
 function mostrarPaso(id) {
-  ['paso-decision', 'paso-crear', 'paso-crear-nombre', 'paso-unirse', 'paso-listo', 'paso-confirmacion'].forEach(p => {
+  ['paso-decision', 'paso-crear', 'paso-crear-nombre', 'paso-unirse', 'paso-unido', 'paso-listo', 'paso-confirmacion'].forEach(p => {
     const el = document.getElementById(p);
     if (el) el.style.display = (p === id) ? (el.classList.contains('hogar-paso') ? 'flex' : 'block') : 'none';
   });
@@ -179,15 +179,27 @@ window.onbSubmitUnirse = async function() {
   btn.disabled = true; btn.textContent = 'Verificando...';
   try {
     await unirseHogar(window.UID, codigo);
-    await loadHogar(codigo);
-    ocultarOnboarding();
-    if (typeof onHogarReady === 'function') onHogarReady();
+    const hogar = await loadHogar(codigo);
+    // DA-37: antes de entrar, a qué hogar entró y quién lo creó (el código funciona como contraseña)
+    const meta    = hogar.meta || {};
+    const creador = meta.creadoPor && meta.creadoPor !== window.UID &&
+                    ((hogar.miembros[meta.creadoPor] && hogar.miembros[meta.creadoPor].nombre) || meta.nombreCreador);
+    document.getElementById('unido-nombre').textContent = meta.nombre || codigo;
+    document.getElementById('unido-sub').textContent =
+      `${creador ? `Lo creó ${creador}. ` : ''}Desde ahora ven los mismos gastos y el mismo presupuesto.`;
+    mostrarPaso('paso-unido');
   } catch(e) {
     hogarError('ob-error-unirse', e.message || 'Error al unirse. Intenta de nuevo.');
     console.error(e);
   } finally {
     btn.disabled = false; btn.textContent = 'Unirme';
   }
+};
+
+// "Entrar →" después de unirse: el hogar ya quedó cargado en onbSubmitUnirse
+window.onbEntrarUnido = function() {
+  ocultarOnboarding();
+  if (typeof onHogarReady === 'function') onHogarReady();
 };
 
 // Carga el hogar recién creado y entra a la app. true si quedó listo.

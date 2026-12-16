@@ -336,6 +336,8 @@ function renderAll() {
   recalc();
   if (curTab === 'd' && typeof populateCatSel === 'function') populateCatSel();
   if (curTab === 'm' && typeof renderResumen   === 'function') renderResumen();
+  // Las cifras del banner del segundo miembro salen de D (DA-36, DA-37)
+  if (typeof renderBannerMiembro2 === 'function') renderBannerMiembro2();
 }
 
 // ── RENDER RESUMEN — tab 📊 ───────────────────────────────────────────────────

@@ -97,6 +97,15 @@
         <button id="btn-unirse-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitUnirse()">Unirme</button>
         <button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button>
       </div>
+      <!-- DA-37: quien se une ve a qué hogar entró, una sola vez -->
+      <div id="paso-unido" style="display:none;">
+        <div class="login-hero"><img src="./logo.png" alt="Organiza2"/></div>
+        <div class="hogar-paso paso-conf">
+          <h2 class="hogar-title">Ya eres parte de<br>«<span id="unido-nombre"></span>»</h2>
+          <p id="unido-sub" class="paso-conf-sub"></p>
+          <button class="btn-google btn-hogar-primary" onclick="onbEntrarUnido()">Entrar →</button>
+        </div>
+      </div>
       <div id="paso-listo" class="hogar-paso paso-listo" style="display:none;">
         <div class="paso-conf-emoji">🎉</div>
         <h1 class="paso-listo-title">¡Tu hogar<br><span id="listo-nombre"></span><br>está listo!</h1>
