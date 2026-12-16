@@ -143,8 +143,19 @@ window.onbTipo = function(t) { _onbData.tipoHogar = t; _renderStep(); };
 
 // DA-35: los cinco flags son opt-in — arrancan apagados y cada hogar prende lo que tiene.
 // (DA-31 hizo esto primero solo con Mascotas.)
+// DA-39: cinco flags más. Sin valor cuentan como prendidos, como en getPerfilFlags (finanzas.js);
+// los flujos que los preguntan los precargan siempre como true o false explícito.
+const _FLAGS_DA39 = ['tieneTransporte', 'tieneSalud', 'tieneEntretenimiento', 'tieneRegalos', 'tieneVestuario'];
+const _FLAGS_PERFIL = ['tieneVehiculo', 'tieneEmpleada', 'tieneEducacion', 'tieneSeguros', 'tieneMascotas'].concat(_FLAGS_DA39);
 function _flagOn(key) {
-  return _onbData[key] === true;
+  return _FLAGS_DA39.includes(key) ? _onbData[key] !== false : _onbData[key] === true;
+}
+
+// Los diez flags tal como están en _onbData, para filtrar el resumen (DA-36) y guardar.
+function _flagsOnb() {
+  const f = {};
+  _FLAGS_PERFIL.forEach(k => { f[k] = _flagOn(k); });
+  return f;
 }
 
 function _tpl15() {
@@ -372,26 +383,24 @@ function _totalesPresupuesto(pres, flags) {
 function _totalesResumen() {
   const copia = JSON.parse(JSON.stringify((D && D.categories) ? D : defD()));
   _aplicarOnbDataAD(copia);
-  return _totalesPresupuesto(copia, {
-    tieneVehiculo:  _onbData.tieneVehiculo  === true,
-    tieneEmpleada:  _onbData.tieneEmpleada  === true,
-    tieneEducacion: _flagOn('tieneEducacion'),
-    tieneSeguros:   _onbData.tieneSeguros   === true,
-    tieneMascotas:  _onbData.tieneMascotas  === true
-  });
+  return _totalesPresupuesto(copia, _flagsOnb());
 }
 
 function _tplResumen() {
   const { inc, gastos } = _totalesResumen();
   // Lo escrito en estas pantallas: si difiere del total real, una línea lo aclara.
+  // DA-35 y DA-39: los montos de toggle solo cuentan si el toggle está prendido (el valor puede venir precargado).
+  const si = (flag, key) => _flagOn(flag) ? (_onbData[key] || 0) : 0;
   const sumaOnb = (_onbData.arriendo  || 0) + (_onbData.servicios || 0) +
-                 (_onbData.transporte|| 0) +
-                 (_onbData.mercado   || 0) + (_onbData.entrete   || 0) +
-                 (_onbData.ahorro    || 0) +
-                 // DA-35: solo cuentan si el toggle está activo (el valor puede venir precargado)
-                 (_onbData.tieneEmpleada === true ? (_onbData.empleada || 0) : 0) +
-                 (_flagOn('tieneEducacion')         ? (_onbData.educacion || 0) : 0) +
-                 (_onbData.tieneMascotas === true ? (_onbData.mascota  || 0) : 0);
+                 (_onbData.mercado   || 0) + (_onbData.ahorro    || 0) +
+                 si('tieneTransporte',      'transporte') +
+                 si('tieneEmpleada',        'empleada') +
+                 si('tieneEducacion',       'educacion') +
+                 si('tieneSalud',           'salud') +
+                 si('tieneMascotas',        'mascota') +
+                 si('tieneEntretenimiento', 'entrete') +
+                 si('tieneRegalos',         'regalos') +
+                 si('tieneVestuario',       'vestuario');
   const incOnb = (_onbData.inc1 || 0) + (_onbData.inc2 || 0);
   const incluyeMas = gastos !== sumaOnb || inc !== incOnb;
   const libre  = inc - gastos;
@@ -650,7 +659,8 @@ function _aplicarOnbDataAD(T) {
   const conVeh   = _onbData.tieneVehiculo === true;
   const ITEMS_TRN = ['Combustible', 'Transporte Público', 'Cuota Crédito / Leasing'];
   const itemTrn  = conVeh ? 'Combustible' : 'Transporte Público';
-  if (cambio('transporte') || (orig && orig._vehOrig !== conVeh)) {
+  // DA-39: Transporte es un toggle; apagado no se toca (el valor se conserva).
+  if (_flagOn('tieneTransporte') && (cambio('transporte') || (orig && orig._vehOrig !== conVeh))) {
     setBudget('Transporte', itemTrn, _onbData.transporte);
     if (orig) ITEMS_TRN.filter(l => l !== itemTrn).forEach(l => setBudget('Transporte', l, 0));
   }
@@ -661,7 +671,9 @@ function _aplicarOnbDataAD(T) {
     setBudget('Alimentación', 'Aseo y Víveres',    tercio);
     setBudget('Alimentación', 'Loncheras',          (_onbData.mercado || 0) - 2 * tercio);
   }
-  if (cambio('entrete'))    setBudget('Entretenimiento y Salidas', 'Salidas',           _onbData.entrete);
+  // DA-39: Entretenimiento es un toggle. El total va a Salidas, como antes; no se reparte.
+  if (_flagOn('tieneEntretenimiento') && cambio('entrete'))
+    setBudget('Entretenimiento y Salidas', 'Salidas', _onbData.entrete);
   if (cambio('ahorro'))     setBudget('Ahorro',                    'Ahorro Programado', _onbData.ahorro);
 
   // DA-35: campos de toggle. Con el toggle apagado no se tocan (el valor se conserva).
@@ -680,6 +692,18 @@ function _aplicarOnbDataAD(T) {
   }
   if (_onbData.tieneMascotas === true && cambio('mascota'))
     setBudget('Mascotas', 'Alimento', _onbData.mascota);
+
+  // DA-39: Salud, Regalos y Vestuario son totales, como Educación: van completos a un ítem y, en
+  // Reconfigurar, los demás que _leerDActual suma quedan en 0. Se desglosan en Config.
+  // Salud no toca Gimnasio, Peluquería ni Servicios Estéticos: no entran en el total.
+  const total = (flag, key, cat, item, otros) => {
+    if (!_flagOn(flag) || !cambio(key)) return;
+    setBudget(cat, item, _onbData[key]);
+    if (orig) otros.forEach(l => setBudget(cat, l, 0));
+  };
+  total('tieneSalud',     'salud',     'Salud',     'Droguería', ['Medicina Prepagada', 'Cita Médica', 'Cita Pediátrica']);
+  total('tieneRegalos',   'regalos',   'Regalos',   'Regalos',   ['Celebraciones']);
+  total('tieneVestuario', 'vestuario', 'Vestuario', 'Ropa',      ['Zapatos', 'Uniformes']);
 }
 
 // ── RECORDATORIO "AÚN NO TIENEN PRESUPUESTO" (DA-37) ──────────────────────────
@@ -1171,6 +1195,11 @@ function _leerDActual() {
     educacion:  g('Educación','Universidad') + g('Educación','Colegio') + g('Educación','Jardín') +
                 g('Educación','Actividades Extracurriculares'),
     mascota:    g('Mascotas',                'Alimento'),
+    // DA-39: mismos ítems que _aplicarOnbDataAD reparte
+    salud:      g('Salud','Medicina Prepagada') + g('Salud','Droguería') + g('Salud','Cita Médica') +
+                g('Salud','Cita Pediátrica'),
+    regalos:    g('Regalos','Regalos') + g('Regalos','Celebraciones'),
+    vestuario:  g('Vestuario','Ropa') + g('Vestuario','Zapatos') + g('Vestuario','Uniformes'),
     tipoHogar:  (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.tipoHogar) || '',
     reto:       (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.reto) || ''
   };
