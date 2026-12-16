@@ -136,6 +136,8 @@ function defD() {
 // Lee los flags del perfil del hogar para filtrar categorías e ítems.
 // Default true para todos — hogar sin perfil completo ve todo.
 // Excepción DA-31: tieneMascotas es opt-in (=== true) — hogar sin el campo no ve Mascotas.
+// DA-39: cinco flags más, leídos con !== false — sin el campo = visible, para que los hogares
+// existentes no pierdan categorías que usan; la categoría se oculta solo cuando alguien la apaga.
 
 function getPerfilFlags() {
   const p = (window.HOGAR && window.HOGAR.perfil) || {};
@@ -144,7 +146,12 @@ function getPerfilFlags() {
     tieneEmpleada:  p.tieneEmpleada  !== false,
     tieneEducacion: p.tieneEducacion !== false,
     tieneSeguros:   p.tieneSeguros   !== false,
-    tieneMascotas:  p.tieneMascotas  === true
+    tieneMascotas:  p.tieneMascotas  === true,
+    tieneTransporte:      p.tieneTransporte      !== false,
+    tieneSalud:           p.tieneSalud           !== false,
+    tieneEntretenimiento: p.tieneEntretenimiento !== false,
+    tieneRegalos:         p.tieneRegalos         !== false,
+    tieneVestuario:       p.tieneVestuario       !== false
   };
 }
 
@@ -174,6 +181,13 @@ function categoriaVisible(nombre, flags) {
   if (!f.tieneEducacion && n.includes('Educación'))          return false;
   if (!f.tieneSeguros   && n.includes('Seguros'))            return false;
   if (!f.tieneMascotas  && n.includes('Mascotas'))           return false;
+  // DA-39: solo un false explícito oculta — un objeto flags sin la clave (p. ej. el que arma el
+  // resumen del onboarding) también deja la categoría visible. Salud oculta toda «Salud y Belleza».
+  if (f.tieneTransporte      === false && n.includes('Transporte'))      return false;
+  if (f.tieneSalud           === false && n.includes('Salud'))           return false;
+  if (f.tieneEntretenimiento === false && n.includes('Entretenimiento')) return false;
+  if (f.tieneRegalos         === false && n.includes('Regalos'))         return false;
+  if (f.tieneVestuario       === false && n.includes('Vestuario'))       return false;
   return true;
 }
 
