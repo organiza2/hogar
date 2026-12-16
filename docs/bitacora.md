@@ -2331,7 +2331,7 @@ Pendiente:
 
 **Pendientes.**
 - **Validar en campo con `v2-32`:** crear un hogar de cada tipo, *Lo hago después* y recordatorio, unirse con otra cuenta (pantalla y banner), ✏️ del nombre, *Reconfigurar* sin reto.
-- **Antes de que lo vean los hogares reales:** confirmar en el export que SNBDPA, PCW9BB y Z62SMU tienen `meta/presupuestoBase: true`. El recordatorio depende solo de ese campo (DA-37) y solo lo escribe el onboarding completo; sin él, un hogar con presupuesto vería *Aún no tienen presupuesto* (*hipótesis*).
+- ~~Confirmar que SNBDPA, PCW9BB y Z62SMU tienen `meta/presupuestoBase: true`~~ **Cerrado, confirmado en datos** (consola de Firebase, 15 dic): los tres lo tienen, así que ninguno ve el recordatorio por error. En la misma revisión: SNBDPA no tiene `nombreCreador`; ninguno de los tres tiene `retoPor`, así que el banner muestra *Reto del hogar*; Z62SMU ya tiene `configuradoPor`, escrito por `v2-32` (que fuera desde *Reconfigurar* es *hipótesis*: no tiene `retoPor`).
 - **`acuerdoPresupuesto` no se reinicia** cuando otro miembro vuelve a configurar el presupuesto, así que el banner no reaparece. DA-37 no lo pide; *hipótesis* sin evidencia de que importe.
 - **El recordatorio del segundo miembro nombra al creador solo desde `meta/nombreCreador`**; la pantalla *Ya eres parte* y el banner usan también `miembros`. En hogares sin `nombreCreador` (SNBDPA) el recordatorio sale sin nombre. Menor.
 - **Decidir si se deja de escribir `perfil/perfilCompleto`.**
