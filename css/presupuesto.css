@@ -326,18 +326,12 @@
 .onb-toggle-sw.on { background: #1D9E75; }
 .onb-toggle-sw::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: white; top: 3px; left: 3px; transition: left .2s; }
 .onb-toggle-sw.on::after { left: 21px; }
-.onb-toggle-hint { font-size: 11px; color: var(--color-text-secondary); text-align: center; margin-bottom: .5rem; }
 
-/* ── PREGUNTA CONDICIONAL (P1.5 — ¿tienes hijos?) ── */
-.onb-q { background: var(--color-background-secondary); border: 1.5px solid var(--color-primary);
-  border-radius: 12px; padding: .75rem .9rem; margin-top: .2rem; }
-.onb-q-t { display: flex; align-items: center; gap: .5rem; font-size: .86rem; font-weight: 600;
-  color: var(--color-text-primary); margin-bottom: .55rem; }
-.onb-q-btns { display: flex; gap: .45rem; }
-.onb-q-btns button { flex: 1; border: 2px solid var(--color-border); background: var(--color-surface);
-  border-radius: 10px; padding: .5rem; font-family: var(--font); font-size: .85rem; font-weight: 600;
-  cursor: pointer; color: var(--color-text-primary); transition: border-color .15s, background .15s; }
-.onb-q-btns button.sel { border-color: var(--color-primary); background: rgba(29,158,117,.09); color: #0F6E56; }
+/* ── P1.5: lo que todo hogar tiene, sin toggle (DA-37) ── */
+.onb-incluido { background: #E8F5EF; border-radius: 10px; padding: .6rem .75rem; display: flex; flex-direction: column; gap: .4rem; }
+.onb-inc-t { font-size: .78rem; font-weight: 600; color: #0F6E56; }
+.onb-inc-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.onb-inc-chips span { background: #fff; border-radius: 999px; padding: .2rem .55rem; font-size: .74rem; color: #2C4A40; }
 
 /* fix: toggle sw como div en lugar de button */
 .onb-toggle-sw { pointer-events: none; }

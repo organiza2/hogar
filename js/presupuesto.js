@@ -25,18 +25,17 @@ window.abrirCompletarPerfil = function() {
 };
 
 // Tipo y flags del hogar tal como están guardados. DA-35: los cinco flags son opt-in —
-// un hogar sin el campo ve el toggle apagado. La respuesta de hijos no se persiste:
-// se infiere del flag de Educación ya guardado.
+// un hogar sin el campo ve el toggle apagado. Excepción (DA-37): Educación sin flag guardado
+// queda en null y P1.5 la resuelve según el tipo (prendida en Familia), ver _tpl15.
 function _precargaHogar() {
   const perfil = (window.HOGAR && window.HOGAR.perfil) || {};
   return {
     tipoHogar:      (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.tipoHogar) || 'pareja',
     tieneVehiculo:  perfil.tieneVehiculo  === true,
     tieneEmpleada:  perfil.tieneEmpleada  === true,
-    tieneEducacion: perfil.tieneEducacion === true,
+    tieneEducacion: typeof perfil.tieneEducacion === 'boolean' ? perfil.tieneEducacion : null,
     tieneSeguros:   perfil.tieneSeguros   === true,
-    tieneMascotas:  perfil.tieneMascotas  === true,
-    tieneHijos:     perfil.tieneEducacion === true ? true : null
+    tieneMascotas:  perfil.tieneMascotas  === true
   };
 }
 
@@ -53,15 +52,13 @@ window.cerrarOnboarding = function() {
   document.getElementById('presupuestoModal').style.display = 'none';
 };
 
-// Para abrir desde Config con los valores actuales precargados
-// Abre solo P1 — cambia tipo de hogar en meta, sin tocar flags ni presupuesto
 // Actualizar mi hogar (Config): P1 → P1.5 y guarda tipo + categorías, sin tocar P2–P5.
-// Reutiliza la precarga de abrirActualizarCategorias y arranca en P1.
+// Arranca en P1 sin pintar P1.5 antes: Educación se resuelve con el tipo que quede en P1 (DA-37).
 window.abrirActualizarHogar = function() {
-  window.abrirActualizarCategorias();
-  _onbData._conTipo = true;
+  _onbData = Object.assign(_precargaHogar(), { _soloFlags: true, _conTipo: true });
   _onbStep = 1;
   _renderStep();
+  document.getElementById('presupuestoModal').style.display = 'flex';
 };
 
 // Abre solo P2 — cambia la meta/reto del hogar
@@ -162,13 +159,6 @@ function _flagOn(key) {
   return _onbData[key] === true;
 }
 
-// Educación aplica en familia y en soltero con hijos; en pareja P1 ya dijo "sin hijos".
-function _eduAplica() {
-  return _onbData.tipoHogar === 'familia'
-      || (_onbData.tipoHogar === 'soltero' && _onbData.tieneHijos === true);
-}
-function _eduOn() { return _eduAplica() && _onbData.tieneEducacion === true; }
-
 function _tpl15() {
   const d = _onbData;
   const tog = (key, icon, name, desc) => {
@@ -185,50 +175,35 @@ function _tpl15() {
       <div class="onb-toggle-sw${on ? ' on' : ''}" id="sw-${key}"></div>
     </div>`;
   };
-  const esFamilia   = d.tipoHogar === 'familia';
   const esSolo      = d._soloFlags;
-  // "soltero" es el único tipo cuyo subtexto en P1 no aclara si hay hijos
-  // ("Manejo mis finanzas" describe quién opera, no quién vive). Se pregunta explícitamente.
-  const esSoltero   = d.tipoHogar === 'soltero';
-  const hijos       = d.tieneHijos;              // true | false | null (sin responder)
-  const eduVisible  = esFamilia || (esSoltero && hijos === true);
-  const bloqueado   = esSoltero && hijos === null;
+  // DA-37: Educación para los tres tipos de hogar, sin "¿Tienes hijos?". Sin flag guardado,
+  // arranca prendida en Familia y apagada en Solo y En pareja; si perfil lo tiene, manda lo guardado.
+  // Se resuelve aquí y no al precargar: en "Actualizar nuestro hogar" el tipo puede cambiar en P1.
+  if (d.tieneEducacion !== true && d.tieneEducacion !== false) d.tieneEducacion = d.tipoHogar === 'familia';
   return `
 <div class="onb-page">
   ${esSolo ? `<div class="onb-solo-header">${_tx('Actualizar mi hogar','Actualizar nuestro hogar')}</div>` : ''}
   <div class="onb-body">
     <div class="onb-emoji">🏡</div>
     <h2 class="onb-title">¿Qué ${_tx('quieres','quieren')} presupuestar?</h2>
-    <p class="onb-sub">Activa solo lo que aplica a ${_tx('tu hogar','su hogar')}. ${_tx('Puedes','Pueden')} cambiarlo después.</p>
-    ${esSoltero ? `
-    <div class="onb-q">
-      <div class="onb-q-t"><span>🧒</span><span>¿Tienes hijos?</span></div>
-      <div class="onb-q-btns">
-        <button class="${hijos === true  ? 'sel' : ''}" onclick="onbHijos(true)">Sí</button>
-        <button class="${hijos === false ? 'sel' : ''}" onclick="onbHijos(false)">No</button>
-      </div>
-    </div>` : ''}
+    <div class="onb-incluido">
+      <div class="onb-inc-t">✓ Incluido</div>
+      <div class="onb-inc-chips"><span>🏠 Vivienda y servicios</span><span>🧺 Alimentación</span><span>🚌 Transporte</span><span>🐷 Ahorro</span></div>
+    </div>
     <div class="onb-toggle-group">
       ${tog('tieneVehiculo',  '🚗', 'Vehículo',             'Gasolina, seguro, impuestos')}
       ${tog('tieneEmpleada',  '🤝', 'Servicio Doméstico',   'Empleada, niñera')}
-      ${eduVisible ? tog('tieneEducacion', '📚', 'Educación', 'Colegio, universidad, útiles') : ''}
+      ${tog('tieneEducacion', '📚', 'Educación',            'Colegio, universidad, útiles')}
       ${tog('tieneSeguros',   '🛡️', 'Seguros e Impuestos',  'SOAT, predial, pólizas')}
       ${tog('tieneMascotas',  '🐶', 'Mascotas',             'Alimento, veterinario, vacunas')}
     </div>
-    <p class="onb-toggle-hint">Vivienda, Alimentación y Ahorro siempre activos</p>
   </div>
   <div class="onb-foot">
     <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
-    <button class="onb-pri" onclick="onbNext()" ${bloqueado ? 'disabled' : ''}>${esSolo ? 'Guardar cambios' : 'Continuar →'}</button>
+    <button class="onb-pri" onclick="onbNext()">${esSolo ? 'Guardar cambios' : 'Continuar →'}</button>
   </div>
 </div>`;
 }
-
-// Respuesta a "¿Tienes hijos?" — solo aplica al tipo soltero
-window.onbHijos = function(v) {
-  _onbData.tieneHijos = v;
-  _renderStep();
-};
 
 window.onbToggle = function(key) {
   _onbData[key] = !_flagOn(key);
@@ -352,7 +327,7 @@ function _tpl4() {
       ${_campo('oMrc', 'mercado',    '🧺 Mercado y loncheras', 'estimado')}
       ${_campo('oTrn', 'transporte', tieneVeh ? '🚗 Transporte' : '🚌 Transporte', 'total — gasolina, cuota, pasajes; lo desglosas en Config')}
       ${_onbData.tieneEmpleada === true ? _campo('oEmp', 'empleada', '🤝 Salario de la empleada', 'primas y cesantías en Config') : ''}
-      ${_eduOn() ? _campo('oEdu', 'educacion', '📚 Educación', 'total mensual — lo desglosas en Config') : ''}
+      ${_flagOn('tieneEducacion') ? _campo('oEdu', 'educacion', '📚 Educación', 'total mensual — lo desglosas en Config') : ''}
       ${_onbData.tieneMascotas === true ? _campo('oMas', 'mascota', '🐶 Mascotas', 'total mensual — lo desglosas en Config') : ''}
       ${_onbData.tieneSeguros === true ? `<p class="onb-fuera">🛡️ Seguros e impuestos no van aquí: casi todos se pagan una vez al año (SOAT, predial). ${_tx('Los configuras','Los configuran')} en Config, cada uno en su mes.</p>` : ''}
     </div>
@@ -402,7 +377,7 @@ function _totalesResumen() {
   const flags = {
     tieneVehiculo:  _onbData.tieneVehiculo  === true,
     tieneEmpleada:  _onbData.tieneEmpleada  === true,
-    tieneEducacion: _eduOn(),
+    tieneEducacion: _flagOn('tieneEducacion'),
     tieneSeguros:   _onbData.tieneSeguros   === true,
     tieneMascotas:  _onbData.tieneMascotas  === true
   };
@@ -422,7 +397,7 @@ function _tplResumen() {
                  (_onbData.ahorro    || 0) +
                  // DA-35: solo cuentan si el toggle está activo (el valor puede venir precargado)
                  (_onbData.tieneEmpleada === true ? (_onbData.empleada || 0) : 0) +
-                 (_eduOn()                         ? (_onbData.educacion || 0) : 0) +
+                 (_flagOn('tieneEducacion')         ? (_onbData.educacion || 0) : 0) +
                  (_onbData.tieneMascotas === true ? (_onbData.mascota  || 0) : 0);
   const incOnb = (_onbData.inc1 || 0) + (_onbData.inc2 || 0);
   const incluyeMas = gastos !== sumaOnb || inc !== incOnb;
@@ -567,9 +542,9 @@ window.guardarPresupuestoBase = async function() {
       }
       // Guardar flags de perfil: soloFlags o flujo completo/reconfigurar
       if (!soloMeta) {
-        // Educación solo aplica en familia y en soltero con hijos (_eduAplica); en pareja queda false.
         // DA-35: se guardan los cinco con === true — un toggle sin tocar queda en false explícito.
-        const eduFlag = _eduOn();
+        // Educación aplica a los tres tipos de hogar (DA-37).
+        const eduFlag = _flagOn('tieneEducacion');
         updates['perfil/tieneVehiculo']  = _onbData.tieneVehiculo  === true;
         updates['perfil/tieneEmpleada']  = _onbData.tieneEmpleada  === true;
         updates['perfil/tieneEducacion'] = eduFlag;
@@ -689,7 +664,7 @@ function _aplicarOnbDataAD(T) {
     setBudget('Servicio Doméstico', 'Salario', _onbData.empleada);
   // Educación es un total, como Servicios (DA-32): va completo a Colegio y, en Reconfigurar,
   // Universidad, Jardín y Extracurriculares quedan en 0. Matrícula no entra: suele ser anual.
-  if (_eduOn() && cambio('educacion')) {
+  if (_flagOn('tieneEducacion') && cambio('educacion')) {
     setBudget('Educación', 'Colegio', _onbData.educacion);
     if (orig) {
       setBudget('Educación', 'Universidad', 0);
