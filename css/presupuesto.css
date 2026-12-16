@@ -117,14 +117,15 @@
 .onb-skip:hover { color: var(--color-text); }
 
 /* ── RESUMEN ── */
-.onb-res-row { display: flex; gap: .45rem; }
+.onb-res-row { display: flex; gap: .45rem; container-type: inline-size; }
 .onb-res-card {
-  flex: 1; background: var(--color-bg); border-radius: 10px;
+  flex: 1; min-width: 0; background: var(--color-bg); border-radius: 10px;
   padding: .55rem .4rem; display: flex; flex-direction: column;
   align-items: center; gap: .15rem;
 }
 .onb-rl { font-size: .7rem; color: var(--color-muted); text-align: center; }
-.onb-rv { font-size: .9rem; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--color-text); }
+/* La cifra se achica con el ancho de la fila (cqw) para que $10.000.000 quepa en tres tarjetas */
+.onb-rv { font-size: min(.9rem, calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--color-text); }
 .onb-rv.g { color: var(--color-primary); }
 .onb-rv.r { color: #D85A30; }
 
@@ -156,10 +157,10 @@
 }
 .banner-m2-txt { font-size: .85rem; color: #5a3e0a; line-height: 1.45; }
 /* Cifras del mes en el banner (DA-37, calculadas como DA-36) */
-.m2-row  { display: flex; gap: .35rem; }
-.m2-card { flex: 1; background: #fff; border-radius: 8px; padding: .4rem .3rem; text-align: center; }
+.m2-row  { display: flex; gap: .35rem; container-type: inline-size; }
+.m2-card { flex: 1; min-width: 0; background: #fff; border-radius: 8px; padding: .4rem .3rem; text-align: center; }
 .m2-k    { font-size: .66rem; color: var(--color-muted); display: block; }
-.m2-v    { font-size: .8rem; font-weight: 700; font-family: 'DM Mono', monospace; }
+.m2-v    { font-size: min(.8rem, calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 700; font-family: 'DM Mono', monospace; }
 .m2-v.g  { color: #1D9E75; }
 .m2-v.r  { color: #D85A30; }
 .m2-reto { font-size: .78rem; color: #5a3e0a; }
