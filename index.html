@@ -103,10 +103,12 @@
         <button class="btn-google btn-hogar-primary" onclick="mostrarPaso('paso-confirmacion')">Continuar →</button>
       </div>
       <div id="paso-confirmacion" class="hogar-paso paso-conf" style="display:none;">
-        <p class="paso-conf-sub">Comparte este código con tu pareja:</p>
-        <div id="conf-codigo" onclick="onbCopiarCodigo()" class="conf-codigo-box"></div>
-        <p class="paso-conf-hint">Toca el código para copiarlo</p>
-        <div class="hogar-sep"></div>
+        <div id="conf-compartir">
+          <p id="conf-compartir-txt" class="paso-conf-sub"></p>
+          <div id="conf-codigo" onclick="onbCopiarCodigo()" class="conf-codigo-box"></div>
+          <p class="paso-conf-hint">Tócalo para copiarlo. También queda en ⚙️ Config.</p>
+          <div class="hogar-sep"></div>
+        </div>
         <p id="conf-siguiente" class="hogar-siguiente"></p>
         <p id="conf-siguiente-sub" class="paso-conf-sub"></p>
         <button id="btn-armar" class="btn-google btn-hogar-primary" onclick="onbArmarPresupuesto()">Armar el presupuesto →</button>

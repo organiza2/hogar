@@ -187,6 +187,13 @@ const TIPOS_HOGAR = [
   { id:'familia', icon:'👨‍👩‍👧', label:'Familia',   sub:'Con hijos' }
 ];
 
+// Con quién se comparte el código del hogar, según el tipo (DA-37). null en Solo:
+// un hogar de una persona no ve código ni invitación (el código sigue en Config).
+function conQuienSeComparte(tipoHogar) {
+  if (tipoHogar === 'soltero') return null;
+  return tipoHogar === 'pareja' ? 'tu pareja' : 'quien organiza el hogar contigo';
+}
+
 // ── CATÁLOGO DE RETOS ─────────────────────────────────────────────────────────
 // Única fuente de los retos de P2 (presupuesto.js) y de la fila "Mi/Nuestro reto" de Config (ui.js).
 // label: [singular, plural] según el tipo de hogar. para: 'uno' (soltero), 'varios' (pareja/familia)

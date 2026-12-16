@@ -395,11 +395,12 @@ function _tplResumen() {
     else insight = `📋 Presupuesto base listo. ${_tx('Registra los gastos diarios para entender en qué se va el dinero.','Registren los gastos diarios para entender en qué se va el dinero.')}`;
   }
 
-  // Mostrar invitación solo si hay un miembro
+  // Invitación solo si hay un miembro y el hogar no es de una persona (DA-37)
   const miembros = Object.keys((window.HOGAR && window.HOGAR.miembros) || {}).length;
-  const invHtml  = miembros < 2 ? `
+  const quien    = conQuienSeComparte(_onbData.tipoHogar);
+  const invHtml  = miembros < 2 && quien ? `
   <div class="onb-inv">
-    <p>¿Quieres invitar a tu pareja para que revise esto juntos?</p>
+    <p>¿Quieres invitar a ${quien} para que revisen esto juntos?</p>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
       <button class="onb-sec" onclick="mostrarCodigoInv()">Compartir código</button>
       <button class="onb-ghost" onclick="this.closest('.onb-inv').style.display='none'">Lo hago después</button>

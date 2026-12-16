@@ -3,7 +3,7 @@
 // Depende de: config.js (db), auth.js (window.UID)
 // Expone: getCodigoHogar(), crearHogar(), unirseHogar(), loadHogar(),
 //         mostrarOnboarding(), ocultarOnboarding(), mostrarPaso()
-// Depende también de: utils.js (TIPOS_HOGAR), presupuesto.js (iniciarOnboarding)
+// Depende también de: utils.js (TIPOS_HOGAR, conQuienSeComparte), presupuesto.js (iniciarOnboarding)
 
 // Variable global del hogar activo — la usan todos los módulos posteriores
 window.HOGAR = null; // { codigoHogar, meta, perfil, miembros }
@@ -152,6 +152,10 @@ window.onbSubmitCrear = async function() {
     const codigo = await crearHogar(window.UID, nombre, _tipoNuevo);
     document.getElementById('listo-nombre').textContent       = nombre;
     document.getElementById('conf-codigo').textContent        = codigo;
+    // DA-37: Solo no ve código (queda en Config); pareja y familia, con quién compartirlo
+    const quien = conQuienSeComparte(_tipoNuevo);
+    document.getElementById('conf-compartir').style.display   = quien ? 'block' : 'none';
+    document.getElementById('conf-compartir-txt').textContent = quien ? `Comparte este código con ${quien}:` : '';
     document.getElementById('conf-siguiente').textContent     = _txNuevo('Ahora, tu presupuesto del mes', 'Ahora, el presupuesto del mes');
     document.getElementById('conf-siguiente-sub').textContent =
       `Son pocas pantallas. ${_txNuevo('Puedes', 'Pueden')} saltar lo que todavía no ${_txNuevo('sepas', 'sepan')}.`;
