@@ -112,9 +112,9 @@ function renderConfigHogar() {
   const el = document.getElementById('hogarInfo');
   if (!el || !window.HOGAR) return;
   const { nombre } = window.HOGAR.meta;
-  // El tipo vive en dos campos: "Crear hogar" guarda meta/tipo y P1 guarda meta/tipoHogar.
-  // Manda tipoHogar, como en el resto de la app; tipo es el respaldo de hogares sin onboarding.
-  const tipo = window.HOGAR.meta.tipoHogar || window.HOGAR.meta.tipo;
+  // DA-38: el tipo vive solo en meta/tipoHogar; loadHogar normaliza los hogares con meta/tipo
+  // (antes "Crear hogar" escribía meta/tipo y P1 meta/tipoHogar).
+  const tipo = window.HOGAR.meta.tipoHogar;
   const codigo   = window.HOGAR.codigoHogar;
   const miembros = Object.entries(window.HOGAR.miembros || {});
   const tipoLabel = { soltero: 'Soltero/a', pareja: 'Pareja', familia: 'Familia' }[tipo] || tipo || '—';
@@ -249,7 +249,7 @@ function renderConfigHogarAcciones() {
   const el = document.getElementById('hogarAcciones');
   if (!el) return;
   const meta = (window.HOGAR && window.HOGAR.meta) || {};
-  const uno  = (meta.tipoHogar || meta.tipo) === 'soltero'; // mi / nuestro, como _tx() del onboarding
+  const uno  = meta.tipoHogar === 'soltero'; // mi / nuestro, como _tx() del onboarding
   el.innerHTML = `
     <div class="cfg-action-row" onclick="abrirActualizarHogar()">
       <span class="cfg-action-row-lbl">${uno ? 'Actualizar mi hogar' : 'Actualizar nuestro hogar'}</span>

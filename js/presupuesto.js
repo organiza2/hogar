@@ -49,7 +49,7 @@ window.abrirActualizarHogar = function() {
 // Abre solo P2 — cambia la meta/reto del hogar
 window.cambiarMeta = function() {
   _onbData = {
-    tipoHogar: (window.HOGAR && window.HOGAR.meta && (window.HOGAR.meta.tipoHogar || window.HOGAR.meta.tipo)) || 'pareja',
+    tipoHogar: (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.tipoHogar) || 'pareja',
     reto:      (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.reto) || null,
     _soloMeta: true
   };
@@ -62,7 +62,7 @@ window.cambiarMeta = function() {
 window.abrirActualizarCategorias = function() {
   const perfil = (window.HOGAR && window.HOGAR.perfil) || {};
   _onbData = {
-    tipoHogar:      (window.HOGAR && window.HOGAR.meta && (window.HOGAR.meta.tipoHogar || window.HOGAR.meta.tipo)) || 'pareja',
+    tipoHogar:      (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.tipoHogar) || 'pareja',
     // DA-35: los cinco flags son opt-in — un hogar sin el campo ve el toggle apagado.
     tieneVehiculo:  perfil.tieneVehiculo  === true,
     tieneEmpleada:  perfil.tieneEmpleada  === true,

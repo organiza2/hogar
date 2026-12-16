@@ -28,7 +28,7 @@ async function crearHogar(uid, nombre, tipo) {
   const updates = {};
   const nombreCreador = (window.CURRENT_USER && window.CURRENT_USER.nombre) || 'Propietario';
   const emailCreador  = (window.CURRENT_USER && window.CURRENT_USER.email)  || '';
-  updates[`hogares/${codigoHogar}/meta`]            = { nombre: nombre.trim(), tipo, creadoPor: uid, nombreCreador, creadoEn: Date.now() };
+  updates[`hogares/${codigoHogar}/meta`]            = { nombre: nombre.trim(), tipoHogar: tipo, creadoPor: uid, nombreCreador, creadoEn: Date.now() };
   updates[`hogares/${codigoHogar}/miembros/${uid}`] = { rol: 'propietario', nombre: nombreCreador, email: emailCreador };
   updates[`hogares/${codigoHogar}/perfil`]          = { _init: true };
   updates[`usuarios/${uid}/codigoHogar`]            = codigoHogar;
@@ -60,6 +60,7 @@ async function loadHogar(codigoHogar) {
   if (!snap.exists()) throw new Error('Hogar no encontrado: ' + codigoHogar);
   const data = snap.val();
   const meta = data.meta || {};
+  meta.tipoHogar = meta.tipoHogar || meta.tipo; // DA-38: un solo campo, normalizado al leer
   if (meta.reto) meta.reto = retoCanonico(meta); // DA-34: traducción al leer
   window.HOGAR = {
     codigoHogar,

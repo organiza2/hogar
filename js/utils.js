@@ -172,7 +172,7 @@ function normalizeCategoryItems(cat) {
 
 function retoCanonico(meta) {
   if (!meta || !meta.reto) return (meta && meta.reto) || null;
-  const tipo = meta.tipoHogar || meta.tipo;
+  const tipo = meta.tipoHogar; // DA-38: loadHogar ya normalizó meta.tipo
   if (meta.reto === 'acuerdo' && tipo === 'soltero') return 'sobregasto';
   return meta.reto;
 }
