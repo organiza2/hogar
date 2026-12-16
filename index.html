@@ -340,6 +340,24 @@
     </div>
   </div>
 
+  <!-- Modal nombre del hogar (DA-37) -->
+  <div id="cfgNombreModal" class="modal-overlay" style="display:none;">
+    <div class="cfg-modal-inner">
+      <div class="cfg-modal-hdr">
+        <span class="cfg-modal-title">Nombre del hogar</span>
+        <button class="cfg-modal-close" onclick="cerrarModalNombre()">✕</button>
+      </div>
+      <div class="cfg-modal-body">
+        <input type="text" id="cfgNombreInput" class="modal-text-input" placeholder="Ej: Ibarra Masso"
+          onkeydown="if(event.key==='Enter') guardarModalNombre()" />
+      </div>
+      <div class="cfg-modal-foot">
+        <button class="onb-skip" onclick="cerrarModalNombre()">Cancelar</button>
+        <button class="btn-primary" onclick="guardarModalNombre()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal agregar ingreso adicional -->
   <div id="cfgIngExtraModal" class="modal-overlay" style="display:none;">
     <div class="cfg-modal-inner">

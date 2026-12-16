@@ -177,6 +177,13 @@ function retoCanonico(meta) {
   return meta.reto;
 }
 
+// ── ESCAPE HTML ───────────────────────────────────────────────────────────────
+// Para textos que escribe una persona (nombre del hogar, nombres de miembros) dentro de innerHTML.
+
+function escHtml(t) {
+  return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
 // ── CATÁLOGO DE TIPOS DE HOGAR ────────────────────────────────────────────────
 // Única fuente de las tarjetas de tipo: Crear hogar (hogar.js) y P1 de Actualizar (presupuesto.js).
 // El orden del arreglo es el orden en pantalla.

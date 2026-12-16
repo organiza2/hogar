@@ -134,7 +134,10 @@ function renderConfigHogar() {
   el.innerHTML = `
     <div class="cfg-info-row">
       <span class="cfg-info-lbl">Nombre</span>
-      <span class="cfg-info-val">${nombre || '—'}</span>
+      <span class="cfg-info-right">
+        <span class="cfg-info-val">${escHtml(nombre) || '—'}</span>
+        <button class="cfg-edit-btn" onclick="abrirModalNombre()" aria-label="Editar nombre del hogar">✏️</button>
+      </span>
     </div>
     <div class="cfg-info-row">
       <span class="cfg-info-lbl">Tipo</span>
@@ -156,6 +159,39 @@ function renderConfigHogar() {
     </div>` : ''}
     `;
 }
+
+// ── MODAL NOMBRE DEL HOGAR (DA-37) ────────────────────────────────────────────
+// Mismo patrón que el modal de ingresos (abrirModalIngreso). Un nombre vacío no se guarda.
+
+window.abrirModalNombre = function() {
+  const modal = document.getElementById('cfgNombreModal');
+  const input = document.getElementById('cfgNombreInput');
+  if (!modal || !input || !window.HOGAR) return;
+  input.value = window.HOGAR.meta.nombre || '';
+  modal.style.display = 'flex';
+  input.focus();
+};
+
+window.cerrarModalNombre = function() {
+  const modal = document.getElementById('cfgNombreModal');
+  if (modal) modal.style.display = 'none';
+};
+
+window.guardarModalNombre = function() {
+  const nombre = (document.getElementById('cfgNombreInput').value || '').trim();
+  if (!nombre) { toast('⚠️ Escribe un nombre para el hogar'); return; }
+  const meta = window.HOGAR && window.HOGAR.meta;
+  if (!meta) return;
+  if (nombre !== meta.nombre) {
+    // Sin await: sin conexión la promesa no resuelve hasta reconectar, y Firebase la envía entonces.
+    db.ref(`hogares/${window.HOGAR.codigoHogar}/meta/nombre`).set(nombre)
+      .catch(e => { console.error('guardarModalNombre:', e); toast('❌ No se pudo guardar el nombre. Intenta de nuevo.'); });
+    meta.nombre = nombre;
+    renderConfigHogar();
+    toast('✅ Nombre actualizado');
+  }
+  window.cerrarModalNombre();
+};
 
 function renderIngresosConfig() {
   const el = document.getElementById('ingresosConfig');

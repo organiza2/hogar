@@ -200,6 +200,7 @@
 .cfg-info-row:last-of-type { border-bottom: none; }
 .cfg-info-lbl { color: var(--color-muted); }
 .cfg-info-val { font-weight: 600; color: var(--color-text); }
+.cfg-info-right { display: flex; align-items: center; gap: .5rem; } /* valor + ✏️ (Nombre, DA-37) */
 .cfg-code { font-family: 'DM Mono', monospace; color: var(--color-primary); letter-spacing: .08em; }
 .cfg-members-row { display: flex; gap: .4rem; flex-wrap: wrap; }
 .cfg-member-chip {

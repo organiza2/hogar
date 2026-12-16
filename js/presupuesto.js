@@ -712,10 +712,6 @@ function verificarRecordatorioPresupuesto() {
 
 let _bannerM2 = null; // { autor, reto, retoYo, retoAutor, tipoHogar } mientras el banner aplica
 
-function _esc(t) {
-  return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-}
-
 function renderBannerMiembro2() {
   const banner = document.getElementById('bannerMiembro2');
   if (!banner) return;
@@ -726,11 +722,11 @@ function renderBannerMiembro2() {
   const b = _bannerM2;
   const retoTxt = b.reto ? retoTexto(b.reto, b.tipoHogar) : null;
   const retoLinea = !retoTxt ? '' : b.retoYo ? `Reto que elegiste: «${retoTxt}»`
-    : b.retoAutor ? `Reto que eligió ${_esc(b.retoAutor)}: «${retoTxt}»`
+    : b.retoAutor ? `Reto que eligió ${escHtml(b.retoAutor)}: «${retoTxt}»`
     : `Reto del hogar: «${retoTxt}»`; // reto anterior a meta/retoPor: no se adivina quién lo eligió
   banner.innerHTML = `
   <div class="banner-m2">
-    <div class="banner-m2-txt"><strong>${_esc(b.autor)}</strong> armó el presupuesto del mes.</div>
+    <div class="banner-m2-txt"><strong>${escHtml(b.autor)}</strong> armó el presupuesto del mes.</div>
     <div class="m2-row">
       <div class="m2-card"><span class="m2-k">Ingresan</span><span class="m2-v g">${fmt(inc)}</span></div>
       <div class="m2-card"><span class="m2-k">Se van</span><span class="m2-v">${fmt(gastos)}</span></div>
