@@ -18,12 +18,6 @@ function _tx(singular, plural) {
 
 // ── PUNTOS DE ENTRADA ─────────────────────────────────────────────────────────
 
-// Abre el onboarding directo en P1.5 para hogares existentes sin perfilCompleto
-window.abrirCompletarPerfil = function() {
-  document.getElementById('bannerPerfilCompleto').style.display = 'none';
-  window.abrirActualizarCategorias();
-};
-
 // Tipo y flags del hogar tal como están guardados. DA-35: los cinco flags son opt-in —
 // un hogar sin el campo ve el toggle apagado. Excepción (DA-37): Educación sin flag guardado
 // queda en null y P1.5 la resuelve según el tipo (prendida en Familia), ver _tpl15.
@@ -73,14 +67,6 @@ window.cambiarMeta = function() {
   document.getElementById('presupuestoModal').style.display = 'flex';
 };
 
-// Abre P1.5 con flags actuales precargados — solo actualiza categorías (usado por banner)
-window.abrirActualizarCategorias = function() {
-  _onbData = Object.assign(_precargaHogar(), { _soloFlags: true });
-  _onbStep = 15;
-  _renderStep();
-  document.getElementById('presupuestoModal').style.display = 'flex';
-};
-
 // Reconfigurar presupuesto 🧹 — arranca en P1.5 y continúa P2→P5
 window.cambiarTipoHogar = function() {
   const perfil = (window.HOGAR && window.HOGAR.perfil) || {};
@@ -97,10 +83,6 @@ window.cambiarTipoHogar = function() {
   _renderStep();
   document.getElementById('presupuestoModal').style.display = 'flex';
 };
-
-function abrirConfigPresupuesto() {
-  window.abrirActualizarCategorias();
-}
 
 // ── RENDER PASO ───────────────────────────────────────────────────────────────
 
@@ -564,6 +546,7 @@ window.guardarPresupuestoBase = async function() {
       // La copia en memoria tiene que quedar igual a Firebase: si no, el siguiente flujo
       // (Reconfigurar, Cambiar mi meta) precarga el reto viejo y lo vuelve a escribir.
       if (updates['meta/reto'] && window.HOGAR.meta) window.HOGAR.meta.reto = updates['meta/reto'];
+      if (updates['meta/presupuestoBase'] && window.HOGAR.meta) window.HOGAR.meta.presupuestoBase = true;
     } catch(e) { console.error('guardarPresupuestoBase:', e); }
   }
   if (!esFlujoParcial) save();
@@ -576,6 +559,7 @@ window.guardarPresupuestoBase = async function() {
   // "Mi hogar" muestra tipo y reto, y las acciones dicen mi/nuestro según el tipo: se repintan siempre.
   if (typeof renderConfigHogar         === 'function') renderConfigHogar();
   if (typeof renderConfigHogarAcciones === 'function') renderConfigHogarAcciones();
+  verificarRecordatorioPresupuesto();
 };
 
 // T: presupuesto sobre el que se escribe. Sin argumento es D (guardar); el resumen pasa una copia
@@ -674,6 +658,35 @@ function _aplicarOnbDataAD(T) {
   }
   if (_onbData.tieneMascotas === true && cambio('mascota'))
     setBudget('Mascotas', 'Alimento', _onbData.mascota);
+}
+
+// ── RECORDATORIO "AÚN NO TIENEN PRESUPUESTO" (DA-37) ──────────────────────────
+// Reemplaza el banner "✨ Nueva función disponible". Lo ve cualquier miembro mientras falte
+// meta/presupuestoBase; abre el onboarding en P1.5. "Después" lo oculta hasta la próxima apertura.
+// Llamado desde app.js en onHogarReady() y al guardar el presupuesto.
+
+function verificarRecordatorioPresupuesto() {
+  const el   = document.getElementById('recordatorioPresupuesto');
+  const meta = window.HOGAR && window.HOGAR.meta;
+  if (!el || !meta) return;
+  if (meta.presupuestoBase) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const uno = meta.tipoHogar === 'soltero';
+  const t   = (a, b) => uno ? a : b;
+  el.innerHTML = `
+  <div class="rec-pres">
+    <div class="rec-pres-t"></div>
+    <div class="rec-pres-b">${t('Ármalo para ver si te alcanza el mes.', 'Ármenlo para ver si les alcanza el mes.')} Son pocas pantallas.</div>
+    <div class="rec-pres-btns">
+      <button class="onb-pri sm" onclick="iniciarOnboarding()">Armarlo ahora →</button>
+      <button class="onb-ghost sm" onclick="document.getElementById('recordatorioPresupuesto').style.display='none'">Después</button>
+    </div>
+  </div>`;
+  // Quien se unió lee quién creó el hogar; el nombre va como texto, no como HTML.
+  const creador = meta.creadoPor && meta.creadoPor !== window.UID && meta.nombreCreador;
+  el.querySelector('.rec-pres-t').textContent = creador
+    ? `${meta.nombreCreador} creó el hogar, pero aún no tienen presupuesto`
+    : t('Aún no tienes presupuesto', 'Aún no tienen presupuesto');
+  el.style.display = 'block';
 }
 
 // ── BANNER MIEMBRO 2 ──────────────────────────────────────────────────────────

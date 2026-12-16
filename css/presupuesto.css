@@ -141,6 +141,13 @@
 }
 .onb-inv p { margin: 0; font-size: .875rem; font-weight: 600; color: var(--color-text); }
 
+/* ── RECORDATORIO "AÚN NO TIENEN PRESUPUESTO" (DA-37) ── */
+.rec-pres { background: #E8F5EF; border-bottom: 2px solid var(--color-primary); padding: .75rem .9rem; display: flex; flex-direction: column; gap: .45rem; }
+.rec-pres-t { font-size: .88rem; font-weight: 700; color: #0F6E56; }
+.rec-pres-b { font-size: .82rem; color: #2C4A40; line-height: 1.45; }
+.rec-pres-btns { display: flex; gap: .4rem; }
+.onb-ghost.sm { padding: .36rem .75rem; font-size: .78rem; }
+
 /* ── BANNER MIEMBRO 2 ── */
 #bannerMiembro2 { display: none; }
 .banner-m2 {
