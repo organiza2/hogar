@@ -107,7 +107,6 @@
   font-size: 1.5rem; font-family: monospace; letter-spacing: .2em;
   text-align: center; text-transform: uppercase;
 }
-.ob-radio { display: flex; align-items: center; gap: .6rem; font-size: .95rem; cursor: pointer; }
 .ob-error { color: var(--color-error); font-size: .85rem; margin-bottom: .5rem; }
 .conf-codigo-box {
   font-size: 2rem; font-weight: 700; font-family: monospace;
@@ -133,14 +132,22 @@
 .hogar-title           { text-align: center; font-size: 1.2rem; }
 .hogar-sub             { text-align: center; color: var(--color-muted); font-size: .9rem; }
 .hogar-btns            { display: flex; flex-direction: column; gap: .6rem; margin-top: .5rem; }
-.hogar-radio-group     { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1rem; }
 .hogar-step-title      { font-size: 1.2rem; margin-bottom: 1rem; }
 .btn-hogar-primary     { background: var(--color-primary); color: #fff; border: none; font-weight: 600; width: 100%; }
+.btn-hogar-primary:disabled { opacity: .4; cursor: default; }
 .paso-conf             { text-align: center; }
 .paso-conf-emoji       { font-size: 2.5rem; margin-bottom: .5rem; }
-.paso-conf-title       { font-size: 1.1rem; }
 .paso-conf-sub         { color: var(--color-muted); font-size: .9rem; margin: .5rem 0; }
 .paso-conf-hint        { font-size: .75rem; color: var(--color-muted); margin-bottom: .75rem; }
+
+/* ── Crear hogar en dos pantallas y "Tu hogar está listo" (DA-37) ── */
+.hogar-paso            { padding: 1.25rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: .6rem; }
+.hogar-paso-n          { font-size: .72rem; color: var(--color-muted); }
+.paso-listo            { min-height: 420px; justify-content: center; gap: 1.2rem; text-align: center; }
+.paso-listo-title      { font-size: 1.6rem; line-height: 1.25; font-weight: 700; margin: 0; }
+.paso-listo-title span { color: var(--color-primary); }
+.hogar-sep             { border-top: 1px solid var(--color-border); margin: .5rem 0; }
+.hogar-siguiente       { font-size: .95rem; font-weight: 700; text-align: center; margin: 0; }
 
 /* ── VERSIÓN Y AVISO DE ACTUALIZACIÓN (Fase 48) ── */
 .login-version {

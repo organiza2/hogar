@@ -24,9 +24,27 @@ window.abrirCompletarPerfil = function() {
   window.abrirActualizarCategorias();
 };
 
+// Tipo y flags del hogar tal como están guardados. DA-35: los cinco flags son opt-in —
+// un hogar sin el campo ve el toggle apagado. La respuesta de hijos no se persiste:
+// se infiere del flag de Educación ya guardado.
+function _precargaHogar() {
+  const perfil = (window.HOGAR && window.HOGAR.perfil) || {};
+  return {
+    tipoHogar:      (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.tipoHogar) || 'pareja',
+    tieneVehiculo:  perfil.tieneVehiculo  === true,
+    tieneEmpleada:  perfil.tieneEmpleada  === true,
+    tieneEducacion: perfil.tieneEducacion === true,
+    tieneSeguros:   perfil.tieneSeguros   === true,
+    tieneMascotas:  perfil.tieneMascotas  === true,
+    tieneHijos:     perfil.tieneEducacion === true ? true : null
+  };
+}
+
+// Onboarding completo (DA-37): arranca en P1.5 con el tipo de Crear hogar y los flags de perfil;
+// P1 no se repite. Lo abren "Armar el presupuesto" y Config → "Configurar presupuesto base".
 function iniciarOnboarding() {
-  _onbStep = 1;
-  _onbData = {};
+  _onbData = _precargaHogar();
+  _onbStep = 15;
   _renderStep();
   document.getElementById('presupuestoModal').style.display = 'flex';
 }
@@ -60,19 +78,7 @@ window.cambiarMeta = function() {
 
 // Abre P1.5 con flags actuales precargados — solo actualiza categorías (usado por banner)
 window.abrirActualizarCategorias = function() {
-  const perfil = (window.HOGAR && window.HOGAR.perfil) || {};
-  _onbData = {
-    tipoHogar:      (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.tipoHogar) || 'pareja',
-    // DA-35: los cinco flags son opt-in — un hogar sin el campo ve el toggle apagado.
-    tieneVehiculo:  perfil.tieneVehiculo  === true,
-    tieneEmpleada:  perfil.tieneEmpleada  === true,
-    tieneEducacion: perfil.tieneEducacion === true,
-    tieneSeguros:   perfil.tieneSeguros   === true,
-    tieneMascotas:  perfil.tieneMascotas  === true,
-    // La respuesta de hijos no se persiste: se infiere del flag de Educación ya guardado.
-    tieneHijos:     perfil.tieneEducacion === true ? true : null,
-    _soloFlags:     true
-  };
+  _onbData = Object.assign(_precargaHogar(), { _soloFlags: true });
   _onbStep = 15;
   _renderStep();
   document.getElementById('presupuestoModal').style.display = 'flex';
@@ -133,15 +139,10 @@ function _tpl1() {
     <h2 class="onb-title">¿Cómo es tu hogar?</h2>
     <p class="onb-sub">Cuéntanos cómo está organizado tu hogar para mostrarte lo que tiene sentido para ti.</p>
     <div class="onb-opts">
-      <button class="onb-opt${sel('soltero')}" onclick="onbTipo('soltero')">
-        <span class="oi">🧍</span><span class="ot"><span class="ol">Solo</span><span class="os">Manejo mis finanzas</span></span>
-      </button>
-      <button class="onb-opt${sel('pareja')}" onclick="onbTipo('pareja')">
-        <span class="oi">👫</span><span class="ot"><span class="ol">En pareja</span><span class="os">Sin hijos por ahora</span></span>
-      </button>
-      <button class="onb-opt${sel('familia')}" onclick="onbTipo('familia')">
-        <span class="oi">👨‍👩‍👧</span><span class="ot"><span class="ol">Familia</span><span class="os">Con hijos</span></span>
-      </button>
+      ${TIPOS_HOGAR.map(t => `
+      <button class="onb-opt${sel(t.id)}" onclick="onbTipo('${t.id}')">
+        <span class="oi">${t.icon}</span><span class="ot"><span class="ol">${t.label}</span><span class="os">${t.sub}</span></span>
+      </button>`).join('')}
     </div>
   </div>
   <div class="onb-foot">

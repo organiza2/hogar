@@ -3,6 +3,7 @@
 // Depende de: config.js (db), auth.js (window.UID)
 // Expone: getCodigoHogar(), crearHogar(), unirseHogar(), loadHogar(),
 //         mostrarOnboarding(), ocultarOnboarding(), mostrarPaso()
+// Depende también de: utils.js (TIPOS_HOGAR), presupuesto.js (iniciarOnboarding)
 
 // Variable global del hogar activo — la usan todos los módulos posteriores
 window.HOGAR = null; // { codigoHogar, meta, perfil, miembros }
@@ -73,6 +74,14 @@ async function loadHogar(codigoHogar) {
 
 // ── UI DE ONBOARDING ──────────────────────────────────────────────────────────
 
+// Tipo elegido en "Crear hogar · 1 de 2". crearHogar corre al final de la segunda pantalla,
+// con tipo y nombre juntos: no puede quedar un hogar sin tipo (DA-37).
+let _tipoNuevo = null;
+let _creandoHogar = false; // evita dos hogares si se toca Enter mientras se crea
+
+// Singular / plural según el tipo elegido, como _tx() del onboarding
+function _txNuevo(uno, varios) { return _tipoNuevo === 'soltero' ? uno : varios; }
+
 function mostrarOnboarding() {
   document.getElementById('hogarScreen').style.display = 'flex';
   mostrarPaso('paso-decision');
@@ -83,9 +92,9 @@ function ocultarOnboarding() {
 }
 
 function mostrarPaso(id) {
-  ['paso-decision', 'paso-crear', 'paso-unirse', 'paso-confirmacion'].forEach(p => {
+  ['paso-decision', 'paso-crear', 'paso-crear-nombre', 'paso-unirse', 'paso-listo', 'paso-confirmacion'].forEach(p => {
     const el = document.getElementById(p);
-    if (el) el.style.display = (p === id) ? 'block' : 'none';
+    if (el) el.style.display = (p === id) ? (el.classList.contains('hogar-paso') ? 'flex' : 'block') : 'none';
   });
 }
 
@@ -96,30 +105,64 @@ function hogarError(id, msg) {
   el.style.display = msg ? 'block' : 'none';
 }
 
+// Tarjetas de tipo: las mismas de P1 (catálogo TIPOS_HOGAR en utils.js)
+function _renderTiposCrear() {
+  const el = document.getElementById('ob-tipos');
+  if (!el) return;
+  el.innerHTML = TIPOS_HOGAR.map(t => `
+    <button class="onb-opt${_tipoNuevo === t.id ? ' sel' : ''}" onclick="onbElegirTipo('${t.id}')">
+      <span class="oi">${t.icon}</span><span class="ot"><span class="ol">${t.label}</span><span class="os">${t.sub}</span></span>
+    </button>`).join('');
+  document.getElementById('btn-crear-tipo').disabled = !_tipoNuevo;
+}
+
 // ── HANDLERS (llamados desde onclick en el HTML) ──────────────────────────────
 
-window.onbCrear    = function() { mostrarPaso('paso-crear');  document.getElementById('ob-nombre').focus(); };
+window.onbCrear    = function() { mostrarPaso('paso-crear'); _renderTiposCrear(); };
 window.onbUnirse   = function() { mostrarPaso('paso-unirse'); document.getElementById('ob-codigo').focus(); };
 window.mostrarPaso = mostrarPaso;
 
-window.onbSubmitCrear = async function() {
-  const nombre = document.getElementById('ob-nombre').value.trim();
-  const tipo   = document.querySelector('input[name="ob-tipo"]:checked')?.value;
-  const btn    = document.getElementById('btn-crear-hogar');
-  if (!nombre) { hogarError('ob-error-crear', 'Ingresa un nombre para tu hogar.'); return; }
-  if (!tipo)   { hogarError('ob-error-crear', 'Selecciona el tipo de hogar.'); return; }
+window.onbElegirTipo = function(t) { _tipoNuevo = t; _renderTiposCrear(); };
+
+window.onbTipoContinuar = function() {
+  if (!_tipoNuevo) return;
+  document.getElementById('ob-nombre-titulo').textContent = _txNuevo('¿Cómo se llama tu hogar?', '¿Cómo se llama su hogar?');
+  document.getElementById('ob-nombre-sub').textContent    = _txNuevo('Así lo vas a ver en la app.', 'Así lo van a ver todos en la app.');
   hogarError('ob-error-crear', '');
+  mostrarPaso('paso-crear-nombre');
+  window.onbNombreInput();
+  document.getElementById('ob-nombre').focus();
+};
+
+window.onbNombreInput = function() {
+  if (_creandoHogar) return;
+  document.getElementById('btn-crear-hogar').disabled = !document.getElementById('ob-nombre').value.trim();
+};
+
+window.onbSubmitCrear = async function() {
+  if (_creandoHogar) return;
+  const nombre = document.getElementById('ob-nombre').value.trim();
+  const btn    = document.getElementById('btn-crear-hogar');
+  if (!nombre)     { hogarError('ob-error-crear', 'Ingresa un nombre para tu hogar.'); return; }
+  if (!_tipoNuevo) { mostrarPaso('paso-crear'); _renderTiposCrear(); return; }
+  hogarError('ob-error-crear', '');
+  _creandoHogar = true;
   btn.disabled = true; btn.textContent = 'Creando...';
   try {
-    const codigo = await crearHogar(window.UID, nombre, tipo);
-    document.getElementById('conf-nombre').textContent = nombre;
-    document.getElementById('conf-codigo').textContent = codigo;
-    mostrarPaso('paso-confirmacion');
+    const codigo = await crearHogar(window.UID, nombre, _tipoNuevo);
+    document.getElementById('listo-nombre').textContent       = nombre;
+    document.getElementById('conf-codigo').textContent        = codigo;
+    document.getElementById('conf-siguiente').textContent     = _txNuevo('Ahora, tu presupuesto del mes', 'Ahora, el presupuesto del mes');
+    document.getElementById('conf-siguiente-sub').textContent =
+      `Son pocas pantallas. ${_txNuevo('Puedes', 'Pueden')} saltar lo que todavía no ${_txNuevo('sepas', 'sepan')}.`;
+    mostrarPaso('paso-listo');
   } catch(e) {
     hogarError('ob-error-crear', 'Error al crear el hogar. Intenta de nuevo.');
     console.error(e);
   } finally {
-    btn.disabled = false; btn.textContent = 'Crear hogar';
+    _creandoHogar = false;
+    btn.textContent = 'Crear hogar';
+    window.onbNombreInput();
   }
 };
 
@@ -143,16 +186,27 @@ window.onbSubmitUnirse = async function() {
   }
 };
 
-window.onbConfirmado = async function() {
+// Carga el hogar recién creado y entra a la app. true si quedó listo.
+async function _entrarAlHogarNuevo() {
   const codigo = document.getElementById('conf-codigo').textContent;
   try {
     await loadHogar(codigo);
     ocultarOnboarding();
     if (typeof onHogarReady === 'function') onHogarReady();
+    return true;
   } catch(e) {
     console.error(e);
     alert('Error al cargar el hogar. Recarga la página.');
+    return false;
   }
+}
+
+// "Lo hago después": entra a Hoy sin presupuesto
+window.onbConfirmado = async function() { await _entrarAlHogarNuevo(); };
+
+// "Armar el presupuesto →": entra y abre el onboarding en P1.5 con el tipo ya puesto (DA-37)
+window.onbArmarPresupuesto = async function() {
+  if (await _entrarAlHogarNuevo() && typeof iniciarOnboarding === 'function') iniciarOnboarding();
 };
 
 window.onbCopiarCodigo = function() {

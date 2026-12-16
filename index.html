@@ -71,19 +71,22 @@
           <button class="btn-google" onclick="onbUnirse()">Tengo un código</button>
         </div>
       </div>
-      <div id="paso-crear" style="display:none;">
-        <h2 class="hogar-step-title">Crear hogar</h2>
-        <label class="ob-label">Nombre del hogar</label>
-        <input id="ob-nombre" type="text" placeholder="Ej: Hogar Ibarra" class="ob-input" onkeydown="if(event.key==='Enter') onbSubmitCrear()"/>
-        <label class="ob-label">Tipo de hogar</label>
-        <div class="hogar-radio-group">
-          <label class="ob-radio"><input type="radio" name="ob-tipo" value="soltero"> Soltero</label>
-          <label class="ob-radio"><input type="radio" name="ob-tipo" value="pareja"> Pareja</label>
-          <label class="ob-radio"><input type="radio" name="ob-tipo" value="familia"> Familia</label>
-        </div>
-        <p id="ob-error-crear" class="ob-error" style="display:none;"></p>
-        <button id="btn-crear-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitCrear()">Crear hogar</button>
+      <!-- DA-37: crear hogar en dos pantallas, una pregunta cada una -->
+      <div id="paso-crear" class="hogar-paso" style="display:none;">
+        <div class="hogar-paso-n">Crear hogar · 1 de 2</div>
+        <h2 class="hogar-title">¿Cómo es tu hogar?</h2>
+        <div id="ob-tipos" class="onb-opts"></div>
+        <button id="btn-crear-tipo" class="btn-google btn-hogar-primary" onclick="onbTipoContinuar()" disabled>Continuar →</button>
         <button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button>
+      </div>
+      <div id="paso-crear-nombre" class="hogar-paso" style="display:none;">
+        <div class="hogar-paso-n">Crear hogar · 2 de 2</div>
+        <h2 id="ob-nombre-titulo" class="hogar-title"></h2>
+        <p id="ob-nombre-sub" class="hogar-sub"></p>
+        <input id="ob-nombre" type="text" placeholder="Ej: Ibarra Masso" class="ob-input" oninput="onbNombreInput()" onkeydown="if(event.key==='Enter') onbSubmitCrear()"/>
+        <p id="ob-error-crear" class="ob-error" style="display:none;"></p>
+        <button id="btn-crear-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitCrear()" disabled>Crear hogar</button>
+        <button onclick="mostrarPaso('paso-crear')" class="btn-volver">← Volver</button>
       </div>
       <div id="paso-unirse" style="display:none;">
         <h2 class="hogar-step-title">Unirse a un hogar</h2>
@@ -94,13 +97,20 @@
         <button id="btn-unirse-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitUnirse()">Unirme</button>
         <button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button>
       </div>
-      <div id="paso-confirmacion" class="paso-conf" style="display:none;">
+      <div id="paso-listo" class="hogar-paso paso-listo" style="display:none;">
         <div class="paso-conf-emoji">🎉</div>
-        <h2 class="paso-conf-title">¡Hogar <span id="conf-nombre"></span> creado!</h2>
+        <h1 class="paso-listo-title">¡Tu hogar<br><span id="listo-nombre"></span><br>está listo!</h1>
+        <button class="btn-google btn-hogar-primary" onclick="mostrarPaso('paso-confirmacion')">Continuar →</button>
+      </div>
+      <div id="paso-confirmacion" class="hogar-paso paso-conf" style="display:none;">
         <p class="paso-conf-sub">Comparte este código con tu pareja:</p>
         <div id="conf-codigo" onclick="onbCopiarCodigo()" class="conf-codigo-box"></div>
         <p class="paso-conf-hint">Toca el código para copiarlo</p>
-        <button class="btn-google btn-hogar-primary" onclick="onbConfirmado()">Entrar a Organiza2 →</button>
+        <div class="hogar-sep"></div>
+        <p id="conf-siguiente" class="hogar-siguiente"></p>
+        <p id="conf-siguiente-sub" class="paso-conf-sub"></p>
+        <button id="btn-armar" class="btn-google btn-hogar-primary" onclick="onbArmarPresupuesto()">Armar el presupuesto →</button>
+        <button id="btn-despues" class="btn-volver" onclick="onbConfirmado()">Lo hago después</button>
       </div>
     </div>
   </div>

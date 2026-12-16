@@ -177,6 +177,16 @@ function retoCanonico(meta) {
   return meta.reto;
 }
 
+// ── CATÁLOGO DE TIPOS DE HOGAR ────────────────────────────────────────────────
+// Única fuente de las tarjetas de tipo: Crear hogar (hogar.js) y P1 de Actualizar (presupuesto.js).
+// El orden del arreglo es el orden en pantalla.
+
+const TIPOS_HOGAR = [
+  { id:'soltero', icon:'🧍',       label:'Solo',      sub:'Manejo mis finanzas' },
+  { id:'pareja',  icon:'👫',       label:'En pareja', sub:'Sin hijos por ahora' },
+  { id:'familia', icon:'👨‍👩‍👧', label:'Familia',   sub:'Con hijos' }
+];
+
 // ── CATÁLOGO DE RETOS ─────────────────────────────────────────────────────────
 // Única fuente de los retos de P2 (presupuesto.js) y de la fila "Mi/Nuestro reto" de Config (ui.js).
 // label: [singular, plural] según el tipo de hogar. para: 'uno' (soltero), 'varios' (pareja/familia)
