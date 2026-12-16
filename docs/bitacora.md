@@ -2301,3 +2301,42 @@ Pendiente:
 - El onboarding a medias se pierde al cancelar: fuera del alcance de esta sesión; *hipótesis* sin evidencia de que importe.
 
 ---
+
+## Fase 65 — Entrada al hogar en código (DA-37 y DA-38) (Diciembre 2026)
+
+**Origen:** pendiente de la sesión "Diseño de la entrada al hogar". Sesión de código, sin rediseño. Canario al arrancar: `CACHE_NAME` = `organiza2-v2-31` en el repo (por SHA `74c1e70`) y en la copia local; el commit de docs de la sesión anterior (`4d5a06e`) estaba en el repo.
+
+**Commits** (uno por paso, en el orden ratificado):
+1. `92e8c3c` — DA-38: `loadHogar` normaliza `meta.tipoHogar = meta.tipoHogar || meta.tipo`, `crearHogar` escribe solo `tipoHogar` y los cinco lectores dejan `|| meta.tipo`. Las reglas de Firebase no validan los campos de `meta` y `admin.html` no lee el tipo (confirmado en código).
+2. `7156053` — *Crear hogar* en dos pantallas (tipo con las tarjetas de P1, nombre con *Ibarra Masso*), *¡Tu hogar «X» está listo!*, pantalla del código con *Armar el presupuesto →* / *Lo hago después*, y onboarding desde P1.5 con tipo y flags precargados, también desde *Configurar presupuesto base*. Catálogo único `TIPOS_HOGAR` y precarga única `_precargaHogar`.
+3. `2b6f091` — P1.5 con *✓ Incluido*, sin *¿Tienes hijos?*, Educación para los tres tipos y prendida en Familia sin flag guardado.
+4. `ea1e1bb` — Recordatorio *Aún no tienen presupuesto* en lugar de *✨ Nueva función disponible*.
+5. `fcbb6d4` — Código e invitación según el tipo (`conQuienSeComparte`); Solo sin código ni invitación.
+6. `ebf57f1` — Segundo miembro: *Ya eres parte de «X»*, banner con cifras (`_totalesPresupuesto`, como DA-36) y autor del reto, `meta/configuradoPor` y `meta/retoPor`.
+7. `81f09e8` — ✏️ en la fila Nombre de Config con un modal pequeño; `escHtml` en `utils.js`.
+8. `42c4c9c` — *Reconfigurar* sin P2, sin escribir `meta/reto`, barra *1 de 3*.
+9. `1642eee` — bump a `organiza2-v2-32`.
+
+**Decisiones de la sesión.**
+- **`meta/retoPor` (Jaime, opción B)** frente a nombrar a `configuradoPor` (A) o mostrar el reto sin autor (C). DA-37 solo definía `configuradoPor`, pero el reto también se cambia en *Cambiar nuestro reto*, así que A podía nombrar a la persona equivocada. Retos anteriores al campo se muestran como *Reto del hogar*, sin adivinar el autor (caso PCW9BB). Registrado en DA-37.
+- **Desvíos menores del mockup, tomados por el asistente:** Solo oculta también el separador de la pantalla del código; P1.5 pierde el subtítulo (*Activa solo lo que aplica…*), como en el mockup. Pendientes de ver en campo.
+
+**Hallazgos.**
+- **Enter dos veces en *Crear hogar* podía crear dos hogares, confirmado en código** (el botón se deshabilitaba, Enter no). Se corrigió con una marca de "creando". Anterior a v2.4.
+- **`.ob-radio` estaba duplicado en `login.css` y `finanzas.css`, confirmado en código.** Se borró de los dos al retirar los radios.
+- ***Actualizar nuestro hogar* pintaba P1.5 un instante antes de P1, confirmado en código** (paso 2). Con el paso 3 el valor por defecto de Educación se habría calculado con el tipo anterior; `abrirActualizarHogar` arma ahora su propia precarga.
+- **`perfil/perfilCompleto` queda sin lector, confirmado en código:** lo leía solo el banner retirado; `guardarPresupuestoBase` lo sigue escribiendo.
+
+**Evidencia.** Cada paso se probó en un navegador sin conexión con Firebase simulado (recorridos de crear por los tres tipos, unirse con y sin presupuesto, banner con y sin `configuradoPor`/`retoPor`, nombre con HTML, modal del nombre, *Reconfigurar*). Es evidencia de código, no de campo. El código en `main` (`1642eee`) es idéntico al probado.
+
+**Pendientes.**
+- **Validar en campo con `v2-32`:** crear un hogar de cada tipo, *Lo hago después* y recordatorio, unirse con otra cuenta (pantalla y banner), ✏️ del nombre, *Reconfigurar* sin reto.
+- **Antes de que lo vean los hogares reales:** confirmar en el export que SNBDPA, PCW9BB y Z62SMU tienen `meta/presupuestoBase: true`. El recordatorio depende solo de ese campo (DA-37) y solo lo escribe el onboarding completo; sin él, un hogar con presupuesto vería *Aún no tienen presupuesto* (*hipótesis*).
+- **`acuerdoPresupuesto` no se reinicia** cuando otro miembro vuelve a configurar el presupuesto, así que el banner no reaparece. DA-37 no lo pide; *hipótesis* sin evidencia de que importe.
+- **El recordatorio del segundo miembro nombra al creador solo desde `meta/nombreCreador`**; la pantalla *Ya eres parte* y el banner usan también `miembros`. En hogares sin `nombreCreador` (SNBDPA) el recordatorio sale sin nombre. Menor.
+- **Decidir si se deja de escribir `perfil/perfilCompleto`.**
+- **Telemetría:** los hogares de prueba de esta validación emiten `hogar_creado`; sumarlos a la limpieza del pendiente 7 de la Fase 64.
+- Siguen abiertos de la sesión anterior: logo oficial en *Bienvenido* (sigue el emoji 🏠), nodos `hist`, `historial` y `planeador` en la raíz de Firebase.
+- Del consolidado de la Fase 64 quedan cerrados en código los pendientes 1 (Entrada al hogar), 4 (`meta/tipo` y `meta/tipoHogar`) y 5 (P1.5 no mencionaba Transporte).
+
+---
