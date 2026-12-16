@@ -181,6 +181,8 @@ Lenguaje conversacional, no financiero. *"Lo esencial"* en lugar de *"Gastos fij
 
 El reto de P2 para una persona, *Gasto más de lo que gano*, tiene id propio (`sobregasto`, DA-34).
 
+**Onboarding directo a los montos (DA-39, ratificada, sin código):** reemplaza P1.5, P4 y P5. Recorrido: Reto → Ingresos → *Lo esencial* (Vivienda, Servicios, Alimentación, sin toggle) → *¿Qué más pagan cada mes?* (Transporte con *¿tienen carro o moto?*, Servicio Doméstico, Educación, Salud, Seguros, Mascotas) → *El ahorro* → *Lo que se puede ajustar* (Entretenimiento, Regalos, Vestuario) → Resumen. Lo opcional arranca apagado y, al prenderse, pide su monto ahí mismo. La tabla de arriba describe el código actual (`v2-33`) hasta que DA-39 se implemente. Mockup: `docs/mockups/onboarding-montos.html`.
+
 **Entrada al hogar (DA-37 y DA-38, `v2-32`, sin validar en campo):** *Crear hogar* pregunta el tipo y luego el nombre, celebra con *¡Tu hogar «X» está listo!* y ofrece *Armar el presupuesto →*, que abre el onboarding en P1.5 con el tipo puesto. Sin presupuesto, cualquier miembro ve el recordatorio *Aún no tienen presupuesto*. El código y la invitación dicen *tu pareja* o *quien organiza el hogar contigo*; Solo no los ve. *Reconfigurar presupuesto* no pasa por P2 (barra *1 de 3*). El nombre del hogar se edita en Config con ✏️.
 
 ### Categorías Oficiales v2.3
@@ -274,7 +276,7 @@ El piloto con 5–10 familias debe confirmar: onboarding sin fricción, modelo d
 | **v2.1** | Login Google · Hogar · Invitación · Migración Anny1130 · Finanzas modular | ✅ |
 | **v2.2** | Presupuesto Base · Onboarding · Resumen rediseñado · Login con logo | ✅ |
 | **v2.3** | Piloto 5–10 familias · Feedback real | ✅ Cerrado (Dic 2026) sin cumplir criterios — ver §11 |
-| **v2.4** | Afinar Finanzas. **Hecho:** P4 "Lo esencial" (DA-35) · reto `sobregasto` (DA-34) · cifras desde el presupuesto (DA-36) · "Mi reto / Nuestro reto" · Entrada al hogar en código (DA-37 y DA-38, Fase 65). **Falta, en este orden:** validar la Entrada al hogar en campo → diseño de la Asesoría por reto (§10.5) → retiro del código heredado | 🟡 En curso (`v2-32`, dic 2026) |
+| **v2.4** | Afinar Finanzas. **Hecho:** P4 "Lo esencial" (DA-35) · reto `sobregasto` (DA-34) · cifras desde el presupuesto (DA-36) · "Mi reto / Nuestro reto" · Entrada al hogar en código (DA-37 y DA-38, Fase 65) · onboarding directo a los montos diseñado (DA-39). **Falta, en este orden:** código de DA-39 → validar en campo la entrada al hogar y el onboarding nuevo → diseño de la Asesoría por reto (§10.5) → retiro del código heredado | 🟡 En curso (`v2-33`, dic 2026) |
 | **En paralelo** | Inscripción en Apple Developer como persona natural · decidir cuenta personal u organización en Google Play (sesión "Reordenamiento de la hoja de ruta") | 🔲 Sin iniciar — hace falta antes de v3.0 (DA-30) |
 | **v3.0** | Planeador MVP · Notificaciones remotas · App nativa iOS por TestFlight (DA-29, DA-30) | 🔲 Desbloqueado |
 | **v3.1** | App Android (DA-29) · prueba cerrada de Google Play | 🔲 |

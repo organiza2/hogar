@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Onboarding directo a montos (v2.4)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ Valores de css/base.css (:root) — copiados, no inventados ═══ */
+:root {
+  --color-primary:   #1D9E75;
+  --color-bg:        #F5F5F5;
+  --color-surface:   #FFFFFF;
+  --color-text:      #1A1A1A;
+  --color-muted:     #6B6B68;
+  --color-border:    #E0E0E0;
+  --color-error:     #D85A30;
+  --radius:          12px;
+  --shadow:          0 2px 8px rgba(0,0,0,0.08);
+  --font:            'DM Sans', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#E9E7E2;color:var(--color-text);-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:none;font-family:var(--font)}
+
+/* ═══ css/presupuesto.css de v2-33, completo ═══ */
+/* css/presupuesto.css
+   Estilos del onboarding Presupuesto Base, banner miembro 2 y config presupuesto.
+   Depende de: css/base.css (variables) */
+
+/* ── MODAL ── */
+#presupuestoModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+#onbInner {
+  background: var(--color-surface);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 420px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0,0,0,.2);
+}
+
+/* ── PÁGINA ── */
+.onb-page { display: flex; flex-direction: column; min-height: 440px; }
+.onb-body { flex: 1; padding: 1.25rem 1.25rem 0; display: flex; flex-direction: column; gap: .65rem; }
+.onb-foot {
+  padding: .9rem 1.25rem 1.25rem;
+  display: flex; gap: .6rem; justify-content: flex-end;
+  border-top: 1px solid var(--color-border);
+  margin-top: .9rem;
+}
+
+/* ── PROGRESO ── */
+.onb-prog { padding: .75rem 1.25rem .25rem; }
+.onb-prog-bar { height: 4px; background: var(--color-border-tertiary); border-radius: 2px; }
+.onb-prog-fill { height: 4px; background: #1D9E75; border-radius: 2px; transition: width .3s ease; }
+.onb-solo-header { padding: 1rem 1.25rem .5rem; font-size: .85rem; font-weight: 600; color: var(--color-text-primary); }
+.onb-step-n { display: block; font-size: .7rem; color: var(--color-text-secondary); text-align: right; margin-top: 4px; }
+
+/* ── CABECERA ── */
+.onb-emoji { font-size: 2rem; text-align: center; }
+.onb-title { font-size: 1.15rem; font-weight: 700; text-align: center; color: var(--color-text); margin: 0; }
+.onb-sub   { font-size: .85rem; color: var(--color-muted); text-align: center; margin: 0; line-height: 1.5; }
+
+/* ── OPCIONES (pantallas 1 y 2) ── */
+.onb-opts { display: flex; flex-direction: column; gap: .45rem; margin-top: .25rem; }
+.onb-opt {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .65rem .9rem;
+  border: 2px solid var(--color-border); border-radius: 12px;
+  background: var(--color-surface); cursor: pointer; text-align: left;
+  transition: border-color .15s, background .15s;
+}
+.onb-opt:hover { border-color: var(--color-primary); }
+.onb-opt.sel   { border-color: var(--color-primary); background: rgba(29,158,117,.07); }
+.oi { font-size: 1.4rem; flex-shrink: 0; }
+.ol { font-weight: 600; font-size: .88rem; color: var(--color-text); display: block; line-height: 1.2; }
+.os { font-size: .75rem; color: var(--color-muted); display: block; }
+/* Título arriba y descripción debajo, alineados en todas las tarjetas (mockup opciones-onboarding) */
+.ot { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.onb-badge {
+  font-size: .68rem; background: var(--color-border); color: var(--color-muted);
+  border-radius: 8px; padding: 1px 5px; margin-left: .3rem;
+}
+
+/* ── CAMPOS (pantallas 3, 4, 5) ── */
+.onb-fields { display: flex; flex-direction: column; gap: .65rem; }
+.onb-field  { display: flex; flex-direction: column; gap: .25rem; }
+.onb-field label { font-size: .82rem; font-weight: 600; color: var(--color-text); }
+.onb-iw {
+  display: flex; align-items: center;
+  border: 1.5px solid var(--color-border); border-radius: 10px;
+  overflow: hidden; background: var(--color-bg);
+}
+.onb-iw:focus-within { border-color: var(--color-primary); }
+.onb-pre { padding: 0 .55rem; color: var(--color-muted); font-family: 'DM Mono', monospace; font-size: .9rem; }
+.onb-iw input {
+  flex: 1; border: none; outline: none; background: transparent;
+  font-size: 1rem; font-family: 'DM Mono', monospace;
+  padding: .6rem .5rem .6rem 0; color: var(--color-text);
+}
+
+/* ── BOTONES ── */
+.onb-pri {
+  background: var(--color-primary); color: #fff; border: none;
+  border-radius: 10px; padding: .65rem 1.2rem;
+  font-weight: 600; font-size: .9rem; cursor: pointer; font-family: var(--font);
+  transition: opacity .15s;
+}
+.onb-pri:disabled { opacity: .4; cursor: default; }
+.onb-pri:hover:not(:disabled) { opacity: .88; }
+.onb-pri.sm { padding: .42rem .85rem; font-size: .8rem; }
+
+.onb-sec {
+  background: transparent; color: var(--color-primary);
+  border: 2px solid var(--color-primary); border-radius: 10px;
+  padding: .6rem 1rem; font-weight: 600; font-size: .86rem;
+  cursor: pointer; font-family: var(--font);
+}
+.onb-sec.sm { padding: .38rem .8rem; font-size: .79rem; }
+
+.onb-ghost {
+  background: transparent; color: var(--color-muted);
+  border: 1px solid var(--color-border); border-radius: 10px;
+  padding: .55rem .9rem; font-size: .83rem; cursor: pointer; font-family: var(--font);
+}
+
+.onb-skip {
+  background: transparent; color: var(--color-muted); border: none;
+  font-size: .83rem; cursor: pointer; padding: .5rem;
+  margin-right: auto; font-family: var(--font);
+}
+.onb-skip:hover { color: var(--color-text); }
+
+/* ── RESUMEN ── */
+.onb-res-row { display: flex; gap: .45rem; container-type: inline-size; }
+.onb-res-card {
+  flex: 1; min-width: 0; background: var(--color-bg); border-radius: 10px;
+  padding: .55rem .4rem; display: flex; flex-direction: column;
+  align-items: center; gap: .15rem;
+}
+.onb-rl { font-size: .7rem; color: var(--color-muted); text-align: center; }
+/* La cifra se achica con el ancho de la fila (cqw) para que $10.000.000 quepa en tres tarjetas */
+.onb-rv { font-size: min(.9rem, calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--color-text); }
+.onb-rv.g { color: var(--color-primary); }
+.onb-rv.r { color: #D85A30; }
+
+.onb-bar-wrap { height: 7px; background: var(--color-border); border-radius: 4px; overflow: hidden; position: relative; }
+.onb-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transition: width .4s; }
+
+.onb-insight {
+  font-size: .83rem; color: var(--color-muted); background: var(--color-bg);
+  border-radius: 10px; padding: .6rem .85rem; line-height: 1.5; margin: 0;
+}
+.onb-inv {
+  border: 2px dashed var(--color-border); border-radius: 12px;
+  padding: .85rem; display: flex; flex-direction: column; gap: .55rem;
+}
+.onb-inv p { margin: 0; font-size: .875rem; font-weight: 600; color: var(--color-text); }
+
+/* ── RECORDATORIO "AÚN NO TIENEN PRESUPUESTO" (DA-37) ── */
+.rec-pres { background: #E8F5EF; border-bottom: 2px solid var(--color-primary); padding: .75rem .9rem; display: flex; flex-direction: column; gap: .45rem; }
+.rec-pres-t { font-size: .88rem; font-weight: 700; color: #0F6E56; }
+.rec-pres-b { font-size: .82rem; color: #2C4A40; line-height: 1.45; }
+.rec-pres-btns { display: flex; gap: .4rem; }
+.onb-ghost.sm { padding: .36rem .75rem; font-size: .78rem; }
+
+/* ── BANNER MIEMBRO 2 ── */
+#bannerMiembro2 { display: none; }
+.banner-m2 {
+  background: #FFF8E1; border-bottom: 2px solid #BA7517;
+  padding: .75rem .9rem; display: flex; flex-direction: column; gap: .5rem;
+}
+.banner-m2-txt { font-size: .85rem; color: #5a3e0a; line-height: 1.45; }
+/* Cifras del mes en el banner (DA-37, calculadas como DA-36) */
+.m2-row  { display: flex; gap: .35rem; container-type: inline-size; }
+.m2-card { flex: 1; min-width: 0; background: #fff; border-radius: 8px; padding: .4rem .3rem; text-align: center; }
+.m2-k    { font-size: .66rem; color: var(--color-muted); display: block; }
+.m2-v    { font-size: min(.8rem, calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: 'DM Mono', monospace; }
+.m2-v.g  { color: #1D9E75; }
+.m2-v.r  { color: #D85A30; }
+.m2-reto { font-size: .78rem; color: #5a3e0a; }
+.m2-q    { font-size: .85rem; font-weight: 600; color: #5a3e0a; }
+.banner-m2-btns { display: flex; gap: .4rem; }
+
+/* ── TAB HOY — hint nota obligatoria ── */
+.daily-note-hint { font-size: .77rem; color: #D85A30; padding: .1rem .2rem; }
+
+
+/* ── CONFIG — SECCIONES COLAPSABLES ── */
+.cfg-sec {
+  border: 0.5px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: .5rem;
+  background: var(--color-surface);
+}
+.cfg-sec-plain { border: 0.5px solid var(--color-border); border-radius: 12px; overflow: hidden; margin-bottom: .5rem; }
+.cfg-sec-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .7rem 1rem; cursor: pointer;
+  background: var(--color-surface);
+  user-select: none;
+}
+.cfg-sec-title { font-size: .875rem; font-weight: 600; color: var(--color-text); }
+.cfg-chev { font-size: .75rem; color: var(--color-muted); transition: transform .2s; }
+.cfg-chev-closed { transform: rotate(-90deg); }
+.cfg-sec-body {
+  border-top: 0.5px solid var(--color-border);
+  padding: .75rem 1rem;
+  display: flex; flex-direction: column; gap: .5rem;
+}
+.cfg-collapsed { display: none !important; }
+
+/* Hogar info */
+.cfg-info-row { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; padding: .5rem 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.cfg-info-row:last-of-type { border-bottom: none; }
+.cfg-info-lbl { color: var(--color-muted); }
+.cfg-info-val { font-weight: 600; color: var(--color-text); }
+.cfg-info-right { display: flex; align-items: center; gap: .5rem; } /* valor + ✏️ (Nombre, DA-37) */
+.cfg-code { font-family: 'DM Mono', monospace; color: var(--color-primary); letter-spacing: .08em; }
+.cfg-members-row { display: flex; gap: .4rem; flex-wrap: wrap; }
+.cfg-member-chip {
+  display: flex; align-items: center; gap: .35rem;
+  padding: .25rem .55rem; background: var(--color-bg);
+  border-radius: 20px; font-size: .78rem; color: var(--color-muted);
+  border: 0.5px solid var(--color-border);
+}
+.cfg-avatar {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #E1F5EE; display: flex; align-items: center;
+  justify-content: center; font-size: .65rem; font-weight: 600; color: #085041;
+}
+
+/* Ingresos */
+.cfg-income-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: .82rem; padding: .3rem 0;
+  border-bottom: 0.5px solid var(--color-border);
+}
+.cfg-income-row:last-of-type { border-bottom: none; }
+.cfg-income-lbl { color: var(--color-muted); }
+.cfg-income-right { display: flex; align-items: center; gap: .5rem; }
+.cfg-income-val { font-family: 'DM Mono', monospace; font-size: .82rem; color: var(--color-text); font-weight: 500; }
+.cfg-income-total { font-size: .78rem; color: var(--color-muted); padding-top: .35rem; }
+.cfg-mono { font-family: 'DM Mono', monospace; color: var(--color-text); font-weight: 500; }
+.cfg-edit-btn { border: none; background: none; cursor: pointer; font-size: .8rem; padding: 0; line-height: 1; }
+.cfg-empty { font-size: .82rem; color: var(--color-muted); }
+
+/* Presupuesto — acordeón por categoría */
+.cfg-cat-item { border-bottom: 0.5px solid var(--color-border); }
+.cfg-cat-item:last-of-type { border-bottom: none; }
+.cfg-cat-undef { opacity: .55; }
+.cfg-cat-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .55rem 0; cursor: pointer; user-select: none;
+}
+.cfg-cat-name { font-size: .82rem; font-weight: 600; color: var(--color-text); }
+.cfg-cat-right { display: flex; align-items: center; gap: .4rem; }
+.cfg-cat-tot { font-size: .78rem; font-family: 'DM Mono', monospace; color: var(--color-muted); }
+.cfg-cat-chev { font-size: .7rem; color: var(--color-muted); transition: transform .2s; }
+.cfg-chev-closed { transform: rotate(-90deg); }
+.cfg-cat-body { padding: .1rem 0 .6rem .5rem; display: flex; flex-direction: column; gap: .25rem; }
+.cfg-item-row { display: flex; align-items: center; justify-content: space-between; font-size: .78rem; }
+.cfg-item-lbl { color: var(--color-muted); flex: 1; }
+.cfg-item-right { display: flex; align-items: center; gap: .4rem; }
+.cfg-item-val { font-family: 'DM Mono', monospace; color: var(--color-text); font-size: .78rem; }
+.cfg-freq-badge {
+  font-size: .65rem; background: var(--color-bg); color: var(--color-muted);
+  padding: 1px 5px; border-radius: 4px; margin-left: .3rem;
+  border: 0.5px solid var(--color-border);
+}
+.cfg-prov-hint { font-size: .7rem; color: var(--color-muted); font-family: 'DM Mono', monospace; }
+.cfg-edit-cat-btn { border: none; background: none; cursor: pointer; font-size: .75rem; color: var(--color-primary); padding: 0; }
+
+/* Footer presupuesto */
+.cfg-bud-footer {
+  display: flex; flex-direction: column; gap: .35rem;
+  padding-top: .6rem; margin-top: .4rem;
+  border-top: 0.5px solid var(--color-border);
+}
+.cfg-bud-footer-row { display: flex; justify-content: space-between; align-items: center; font-size: .78rem; }
+.cfg-bud-total { font-size: .78rem; color: var(--color-muted); }
+.cfg-bud-mes { color: var(--color-success, #0F6E56); }
+.cfg-reconf-btn { border: none; background: none; cursor: pointer; font-size: .75rem; color: var(--color-muted); }
+
+/* Cerrar sesión */
+.cfg-signout-btn {
+  width: 100%; padding: .65rem 1rem;
+  border: none; background: none;
+  font-size: .875rem; color: var(--color-muted);
+  cursor: pointer; text-align: center;
+}
+.cfg-signout-btn:hover { color: var(--color-text); }
+
+/* Modal genérico Config */
+.cfg-modal-inner {
+  background: var(--color-surface);
+  border-radius: 16px;
+  width: 100%; max-width: 400px;
+  max-height: 88vh; overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0,0,0,.2);
+}
+.cfg-modal-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 1.25rem .75rem;
+  border-bottom: 0.5px solid var(--color-border);
+}
+.cfg-modal-title { font-size: 1rem; font-weight: 700; color: var(--color-text); }
+.cfg-modal-close { border: none; background: none; cursor: pointer; font-size: 1rem; color: var(--color-muted); padding: 0; }
+.cfg-modal-body { padding: .75rem 1.25rem; display: flex; flex-direction: column; gap: .75rem; }
+.cfg-modal-row { display: flex; flex-direction: column; gap: .3rem; }
+.cfg-modal-lbl { font-size: .8rem; color: var(--color-muted); }
+.cfg-freq-sel {
+  border: 1px solid var(--color-border); border-radius: 8px;
+  background: var(--color-bg); color: var(--color-text);
+  font-size: .78rem; padding: .3rem .4rem; flex-shrink: 0;
+}
+.cfg-modal-foot {
+  padding: .75rem 1.25rem 1.25rem;
+  display: flex; gap: .6rem; justify-content: flex-end;
+  border-top: 0.5px solid var(--color-border);
+}
+
+/* ── Ingresos Config — agrupación por miembro ─────────────────────────────── */
+.cfg-member-section { padding: 0 1rem; margin-bottom: .5rem; }
+.cfg-member-lbl { font-size: .7rem; font-weight: 600; color: var(--color-muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 .4rem; }
+.cfg-member-divider { border: none; border-top: 0.5px solid var(--color-border); margin: .75rem 1rem; }
+.cfg-income-badge { font-size: .65rem; padding: 1px 6px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+.cfg-income-badge.fijo  { background: #E6F1FB; color: #185FA5; }
+.cfg-income-badge.extra { background: #F1EFE8; color: #5F5E5A; }
+.cfg-income-extra { color: var(--color-muted); font-style: italic; }
+.cfg-del-btn { background: none; border: none; font-size: 1rem; color: #E24B4A; cursor: pointer; padding: 2px 4px; flex-shrink: 0; }
+.cfg-agregar-btn {
+  display: flex; align-items: center; gap: 6px;
+  margin: .5rem 1rem 0;
+  padding: 6px 10px;
+  border: 0.5px dashed var(--color-border);
+  border-radius: 8px;
+  background: none;
+  font-size: .8rem;
+  color: var(--color-muted);
+  cursor: pointer;
+  width: calc(100% - 2rem);
+}
+.cfg-agregar-btn:active { background: var(--color-surface); }
+
+/* fix: badge pegado al label en ingresos Config */
+.cfg-income-right { display: flex; align-items: center; gap: 6px; }
+
+/* ── P1.5 — Toggles de categorías ────────────────────────────────────────── */
+.onb-toggle-group { display: flex; flex-direction: column; gap: .5rem; margin-bottom: .75rem; }
+.onb-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: .75rem 1rem; background: var(--color-background-secondary); border-radius: 10px; border: 0.5px solid var(--color-border-tertiary); }
+.onb-toggle-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+.onb-toggle-icon { font-size: 18px; flex-shrink: 0; }
+.onb-toggle-name { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.onb-toggle-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 1px; }
+.onb-toggle-sw { display: block; width: 40px; height: 22px; border-radius: 11px; border: none; cursor: pointer; position: relative; flex-shrink: 0; transition: background .2s; background: #B4B2A9; }
+.onb-toggle-sw.on { background: #1D9E75; }
+.onb-toggle-sw::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: white; top: 3px; left: 3px; transition: left .2s; }
+.onb-toggle-sw.on::after { left: 21px; }
+
+/* ── P1.5: lo que todo hogar tiene, sin toggle (DA-37) ── */
+.onb-incluido { background: #E8F5EF; border-radius: 10px; padding: .6rem .75rem; display: flex; flex-direction: column; gap: .4rem; }
+.onb-inc-t { font-size: .78rem; font-weight: 600; color: #0F6E56; }
+.onb-inc-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.onb-inc-chips span { background: #fff; border-radius: 999px; padding: .2rem .55rem; font-size: .74rem; color: #2C4A40; }
+
+/* fix: toggle sw como div en lugar de button */
+.onb-toggle-sw { pointer-events: none; }
+
+/* ── Botones de acción en Mi hogar ────────────────────────────────────────── */
+.cfg-hogar-actions { display: flex; flex-direction: column; gap: .5rem; margin-top: .875rem; padding-top: .875rem; border-top: 0.5px solid var(--color-border-tertiary); }
+.cfg-action-btn { display: flex; align-items: center; gap: 10px; padding: .75rem 1rem; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); cursor: pointer; width: 100%; text-align: left; }
+.cfg-action-btn.danger { border-color: #F0997B; }
+.cfg-action-btn.danger .cfg-action-title { color: #993C1D; }
+.cfg-action-icon { font-size: 18px; flex-shrink: 0; }
+.cfg-action-info { flex: 1; }
+.cfg-action-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.cfg-action-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.cfg-action-arrow { font-size: 16px; color: var(--color-text-secondary); }
+
+/* ── Configuración del hogar — sección al final de Config ─────────────────── */
+.cfg-action-row { display: flex; align-items: center; justify-content: space-between; padding: .75rem 0; border-bottom: 0.5px solid var(--color-border-tertiary); cursor: pointer; }
+.cfg-action-row:last-child { border-bottom: none; }
+.cfg-action-row-lbl { font-size: 14px; color: var(--color-text-primary); }
+.cfg-action-row.danger .cfg-action-row-lbl { color: #993C1D; }
+.cfg-action-row-arr { font-size: 16px; color: var(--color-text-secondary); }
+
+/* ── MODAL INGRESO EXTRA ── */
+.modal-text-input {
+  width: 100%; border: 0.5px solid var(--color-border);
+  border-radius: 8px; padding: 8px 10px;
+  font-size: 14px; background: var(--color-bg);
+  color: var(--color-text); box-sizing: border-box;
+}
+.cfg-modal-row-mt { margin-top: 10px; }
+.modal-hint { font-size: 11px; color: var(--color-muted); margin-top: 8px; }
+
+/* ── P4 / P5 — Lo esencial y lo que se puede ajustar (DA-35) ── */
+.onb-sep {
+  font-size: .72rem; font-weight: 600; color: var(--color-muted);
+  text-transform: uppercase; letter-spacing: .04em; margin-top: .35rem;
+}
+.onb-ahorro-card {
+  border: 1.5px solid var(--color-primary); background: rgba(29,158,117,.06);
+  border-radius: 12px; padding: .7rem .8rem;
+  display: flex; flex-direction: column; gap: .35rem;
+}
+.onb-ahorro-card p { margin: 0; font-size: .75rem; color: var(--color-muted); line-height: 1.4; }
+.onb-fuera {
+  margin: 0; font-size: .74rem; color: var(--color-muted); line-height: 1.45;
+  border-top: 1px dashed var(--color-border); padding-top: .5rem;
+}
+
+/* ── Config: fila Mi/Nuestro reto (mockup mi-hogar-reto) ── */
+.cfg-info-row.cfg-reto { align-items: flex-start; gap: 1rem; }
+.cfg-info-row.cfg-reto .cfg-info-lbl { flex-shrink: 0; }
+.cfg-info-row.cfg-reto .cfg-info-val { text-align: right; line-height: 1.35; }
+.cfg-info-val.cfg-vacio { font-weight: 400; color: var(--color-muted); }
+
+/* ── Resumen: nota cuando el total real incluye más que lo escrito (DA-36) ── */
+.onb-res-nota { margin: .1rem 0 0; font-size: .74rem; color: var(--color-muted); text-align: right; }
+
+
+/* ═══ Solo del mockup ═══ */
+.wrap{max-width:1100px;margin:0 auto;padding:1.25rem 1rem 3rem}
+.head h1{font-size:1.15rem;font-weight:700}
+.head p{font-size:.85rem;color:var(--color-muted);margin-top:.25rem;line-height:1.5}
+.scen{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0 0}
+.scen button{background:#fff;border:1.5px solid var(--color-border);border-radius:999px;padding:.4rem .8rem;font-size:.8rem;color:var(--color-text)}
+.scen button.on{border-color:var(--color-primary);background:rgba(29,158,117,.08);color:#0F6E56;font-weight:600}
+.scen .lbl{font-size:.75rem;color:var(--color-muted);align-self:center;margin-right:.2rem}
+.stage{display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap;margin-top:1.1rem}
+.phone{width:360px;height:720px;background:var(--color-bg);border-radius:28px;border:8px solid #1A1A1A;overflow:hidden;position:relative;flex-shrink:0;box-shadow:0 12px 40px rgba(0,0,0,.18);transform:translateZ(0)}
+.phone #presupuestoModal{display:flex;position:absolute}
+.notes{flex:1;min-width:280px;background:#fff;border-radius:var(--radius);padding:1rem 1.1rem;box-shadow:var(--shadow);font-size:.86rem;line-height:1.55}
+.notes h2{font-size:.95rem;margin-bottom:.4rem}
+.notes h3{font-size:.85rem;margin:.9rem 0 .2rem}
+.notes p,.notes li{margin:.3rem 0}
+.notes ul{padding-left:1.1rem}
+.tag{display:inline-block;font-size:.7rem;font-weight:600;border-radius:6px;padding:1px 6px;margin-right:.3rem;background:#E8F5EF;color:#0F6E56}
+.tag.hoy{background:#FFF8E1;color:#5a3e0a}
+.tag.abierta{background:#FDECE6;color:#993C1D}
+.nav{display:flex;gap:.4rem;margin-top:.8rem;flex-wrap:wrap}
+.nav button{background:#F5F5F5;border-radius:8px;padding:.35rem .6rem;font-size:.75rem}
+.nav button.on{background:var(--color-primary);color:#fff}
+/* Toggle que abre su monto (propuesta) */
+.onb-toggle-row.con-monto{flex-direction:column;align-items:stretch;gap:.5rem}
+.onb-toggle-head{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.onb-toggle-monto{padding:0 0 .1rem 0}
+.onb-toggle-monto .onb-field label{font-size:.75rem}
+.onb-nota{font-size:.75rem;color:var(--color-muted);line-height:1.4}
+.onb-carro{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.8rem;color:var(--color-text)}
+.onb-carro-opts{display:flex;gap:.3rem}
+.onb-carro-opts button{background:#fff;border:1.5px solid var(--color-border);border-radius:999px;padding:.25rem .8rem;font-size:.78rem}
+.onb-carro-opts button.sel{border-color:var(--color-primary);background:rgba(29,158,117,.08);color:#0F6E56;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Mockup — Onboarding directo a los montos</h1>
+    <p>Propuesta de Jaime (16 dic): quitar P1.5 y entrar de una a los montos, en cuatro grupos — lo esencial, lo que unos hogares pagan y otros no, el ahorro y lo que se puede ajustar. Cada toggle, al prenderse, pide su monto ahí mismo. Estilos reales de <code>css/presupuesto.css</code> (v2-33). Toca, escribe y avanza como en la app.</p>
+  </div>
+  <div class="scen" id="scenTipo"></div>
+  <div class="scen" id="scenVar"></div>
+  <div class="stage">
+    <div class="phone"><div id="presupuestoModal"><div id="onbInner"></div></div></div>
+    <div class="notes" id="notes"></div>
+  </div>
+</div>
+<script>
+// ── Catálogo de retos: copiado de js/utils.js (RETOS) ──
+const RETOS = {
+  invisible:  { icon:'💸', label:['No sé en qué se va el dinero','No sé en qué se va el dinero'], sub:'El mes acaba y no queda nada' },
+  acuerdo:    { icon:'🤝', label:['No nos ponemos de acuerdo','No nos ponemos de acuerdo'], sub:'Cada uno ve el dinero diferente', para:'varios' },
+  sobregasto: { icon:'😰', label:['Gasto más de lo que gano','Gasto más de lo que gano'], sub:'Siempre falta antes de que acabe el mes', para:'uno' },
+  justo:      { icon:'😓', label:['Siempre llego muy justo','Siempre llegamos muy justos'], sub:'Siempre falta un poco' },
+  ahorro:     { icon:'🏦', label:['Quiero ahorrar pero no logro','Queremos ahorrar pero no logramos'], sub:'La plata siempre se gasta primero' }
+};
+// Pantalla 4 — compromisos que unos hogares tienen y otros no
+const COMPROMISOS = [
+  { k:'trn', icon:'🚌', name:'Transporte',          desc:'Pasajes, gasolina, apps',          campo:'Total al mes',   badge:'todo junto — lo desglosas en Config', vehiculo:true, nuevo:true },
+  { k:'emp', icon:'🤝', name:'Servicio Doméstico',  desc:'Empleada, niñera',                 campo:'Salario al mes', badge:'primas y cesantías en Config' },
+  { k:'edu', icon:'📚', name:'Educación',           desc:'Colegio, universidad, útiles',     campo:'Total al mes',   badge:'lo desglosas en Config' },
+  { k:'sal', icon:'💊', name:'Salud',               desc:'Droguería, citas, prepagada',      campo:'Total al mes',   badge:'lo desglosas en Config', nuevo:true },
+  { k:'seg', icon:'🛡️', name:'Seguros e Impuestos', desc:'SOAT, predial, pólizas',           nota:'Casi todos se pagan una vez al año. Los configuran en Config, cada uno en su mes.' },
+  { k:'mas', icon:'🐶', name:'Mascotas',            desc:'Alimento, veterinario, vacunas',   campo:'Total al mes',   badge:'lo desglosas en Config' }
+];
+// Pantalla 6 — lo que se recorta si un mes aprieta
+const AJUSTABLES = [
+  { k:'ent', icon:'🍿', name:'Entretenimiento y salidas', desc:'Restaurantes, streaming, cine', campo:'Total al mes', nuevo:true },
+  { k:'reg', icon:'🎁', name:'Regalos y celebraciones',  desc:'Cumpleaños, fechas especiales', campo:'Total al mes', nuevo:true },
+  { k:'ves', icon:'👕', name:'Vestuario',                 desc:'Ropa, zapatos, uniformes',      campo:'Total al mes', nuevo:true }
+];
+const S = { tipo:'familia', paso:0, d:{}, on:{}, carro:null };
+const uno = () => S.tipo === 'soltero';
+const tx  = (a,b) => uno() ? a : b;
+const fmt = n => '$' + Math.round(n||0).toLocaleString('es-CO');
+function pasos() { return ['reto','ingresos','esencial','mas','ahorro','ajustar','resumen']; }
+function prog(i) {
+  const tot = pasos().length - 1, pct = Math.round((i+1)/tot*100);
+  return `<div class="onb-prog"><div class="onb-prog-bar"><div class="onb-prog-fill" style="width:${pct}%"></div></div><span class="onb-step-n">${i+1} de ${tot}</span></div>`;
+}
+function campo(key, label, badge) {
+  return `<div class="onb-field"><label>${label}${badge ? ` <span class="onb-badge">${badge}</span>` : ''}</label>
+    <div class="onb-iw"><span class="onb-pre">$</span><input type="text" inputmode="numeric" value="${S.d[key] ? Number(S.d[key]).toLocaleString('es-CO') : ''}" placeholder="0"
+      oninput="S.d['${key}']=parseFloat(this.value.replace(/[^0-9]/g,''))||0"/></div></div>`;
+}
+function foot(skip, pri) {
+  return `<div class="onb-foot"><button class="onb-skip" onclick="ir(-1)">${skip}</button><button class="onb-pri" onclick="ir(1)" ${pri.disabled?'disabled':''}>${pri.t}</button></div>`;
+}
+function filaToggle(o) {
+  const on = !!S.on[o.k];
+  let cuerpo = '';
+  if (on && o.nota) cuerpo = `<div class="onb-nota">🛡️ ${o.nota}</div>`;
+  else if (on) {
+    cuerpo = `<div class="onb-toggle-monto">${campo(o.k, o.campo, o.badge)}</div>`;
+    if (o.vehiculo) cuerpo += `<div class="onb-carro"><span>${tx('¿Tienes carro o moto?','¿Tienen carro o moto?')}</span>
+      <div class="onb-carro-opts"><button class="${S.carro===true?'sel':''}" onclick="S.carro=true;pintar()">Sí</button><button class="${S.carro===false?'sel':''}" onclick="S.carro=false;pintar()">No</button></div></div>`;
+  }
+  return `<div class="onb-toggle-row con-monto">
+    <div class="onb-toggle-head" onclick="S.on['${o.k}']=!S.on['${o.k}'];pintar()">
+      <div class="onb-toggle-left"><span class="onb-toggle-icon">${o.icon}</span><div><div class="onb-toggle-name">${o.name}</div><div class="onb-toggle-desc">${o.desc}</div></div></div>
+      <div class="onb-toggle-sw${on?' on':''}"></div>
+    </div>${cuerpo}</div>`;
+}
+const T = {
+  reto(i) {
+    const opts = Object.entries(RETOS).filter(([,r]) => !r.para || (r.para === 'uno') === uno());
+    return `<div class="onb-page">${prog(i)}<div class="onb-body"><div class="onb-emoji">🤔</div>
+      <h2 class="onb-title">${tx('¿Cuál es tu mayor reto?','¿Cuál es su mayor reto?')}</h2>
+      <p class="onb-sub">${tx('Así podemos mostrarte lo que más importa para ti.','Así podemos mostrarte lo que más importa para ustedes.')}</p>
+      <div class="onb-opts">${opts.map(([id,r]) => `<button class="onb-opt${S.d.reto===id?' sel':''}" onclick="S.d.reto='${id}';pintar()"><span class="oi">${r.icon}</span><span class="ot"><span class="ol">${r.label[uno()?0:1]}</span><span class="os">${r.sub}</span></span></button>`).join('')}</div>
+      </div>${foot('Prefiero no decir',{t:'Continuar →',disabled:!S.d.reto})}</div>`;
+  },
+  ingresos(i) {
+    return `<div class="onb-page">${prog(i)}<div class="onb-body"><div class="onb-emoji">💵</div>
+      <h2 class="onb-title">${tx('¿Con cuánto cuentas este mes?','¿Con cuánto cuentan este mes?')}</h2>
+      <p class="onb-sub">${tx('Solo el total que recibes. Los detalles los ajustas después.','Solo el total que llega al hogar. Los detalles los ajustan después.')}</p>
+      <div class="onb-fields">${campo('inc1','Ingreso principal')}${uno()?'':campo('inc2','Segundo ingreso','opcional')}</div>
+      </div>${foot('Saltar por ahora',{t:'Continuar →'})}</div>`;
+  },
+  esencial(i) {
+    return `<div class="onb-page">${prog(i)}<div class="onb-body"><div class="onb-emoji">📌</div>
+      <h2 class="onb-title">Lo esencial</h2>
+      <p class="onb-sub">${tx('Lo que toda casa necesita para funcionar. ¿Cuánto te cuesta cada mes?','Lo que toda casa necesita para funcionar. ¿Cuánto les cuesta cada mes?')}</p>
+      <div class="onb-fields">
+        ${campo('arriendo','🏠 Vivienda','arriendo o cuota, administración')}
+        ${campo('servicios','💡 Servicios','agua, luz, gas, internet, celular')}
+        ${campo('mercado','🧺 Alimentación','mercado y loncheras')}
+      </div></div>${foot('Saltar por ahora',{t:'Continuar →'})}</div>`;
+  },
+  mas(i) {
+    return `<div class="onb-page">${prog(i)}<div class="onb-body"><div class="onb-emoji">🧩</div>
+      <h2 class="onb-title">${tx('¿Qué más pagas cada mes?','¿Qué más pagan cada mes?')}</h2>
+      <p class="onb-sub">${tx('Prende lo que tengas y escribe cuánto. Lo que no aplique, déjalo apagado.','Prendan lo que tengan y escriban cuánto. Lo que no aplique, déjenlo apagado.')}</p>
+      <div class="onb-toggle-group">${COMPROMISOS.map(filaToggle).join('')}</div>
+      </div>${foot('Saltar por ahora',{t:'Continuar →'})}</div>`;
+  },
+  ahorro(i) {
+    return `<div class="onb-page">${prog(i)}<div class="onb-body"><div class="onb-emoji">🐷</div>
+      <h2 class="onb-title">${tx('Primero, lo tuyo','Primero, lo de ustedes')}</h2>
+      <p class="onb-sub">${tx('¿Cuánto quieres guardar cada mes?','¿Cuánto quieren guardar cada mes?')}</p>
+      <div class="onb-fields"><div class="onb-ahorro-card">${campo('ahorro','🐷 Ahorro del mes')}
+        <p>El ahorro no es lo que sobra: ${tx('sepáralo','sepárenlo')} primero, aunque sea poco.</p></div></div>
+      </div>${foot('Saltar por ahora',{t:'Continuar →'})}</div>`;
+  },
+  ajustar(i) {
+    return `<div class="onb-page">${prog(i)}<div class="onb-body"><div class="onb-emoji">🎢</div>
+      <h2 class="onb-title">Lo que se puede ajustar</h2>
+      <p class="onb-sub">${tx('Si un mes aprieta, aquí es donde puedes recortar. Prende lo que uses.','Si un mes aprieta, aquí es donde pueden recortar. Prendan lo que usen.')}</p>
+      <div class="onb-toggle-group">${AJUSTABLES.map(filaToggle).join('')}</div>
+      </div>${foot('Saltar por ahora',{t:'Ver resumen →'})}</div>`;
+  },
+  resumen() {
+    const d = S.d, inc = (d.inc1||0)+(uno()?0:(d.inc2||0));
+    let gastos = (d.arriendo||0)+(d.servicios||0)+(d.mercado||0)+(d.ahorro||0);
+    COMPROMISOS.concat(AJUSTABLES).forEach(o => { if (S.on[o.k] && !o.nota) gastos += d[o.k]||0; });
+    const libre = inc - gastos, pct = inc ? Math.min(100, Math.round(gastos/inc*100)) : 0;
+    return `<div class="onb-page"><div class="onb-body"><div class="onb-emoji">✅</div>
+      <h2 class="onb-title">Así queda el mes</h2>
+      <div class="onb-res-row">
+        <div class="onb-res-card"><span class="onb-rl">${tx('Ingresa','Ingresan')}</span><span class="onb-rv g">${fmt(inc)}</span></div>
+        <div class="onb-res-card"><span class="onb-rl">Se van</span><span class="onb-rv">${fmt(gastos)}</span></div>
+        <div class="onb-res-card"><span class="onb-rl">${tx('Te queda','Les queda')}</span><span class="onb-rv ${libre>=0?'g':'r'}">${fmt(libre)}</span></div>
+      </div>
+      <div class="onb-bar-wrap"><div class="onb-bar-fill" style="width:${pct}%;background:${pct>100?'#D85A30':pct>85?'#BA7517':'#1D9E75'};"></div></div>
+      <span style="font-size:.72rem;color:#9b9b97;display:block;text-align:right;margin-top:.2rem;">${pct}% comprometido</span>
+      <p class="onb-insight" style="font-size:.75rem">Mockup: aquí la app suma también las categorías que ya trae el presupuesto (DA-36); esta suma solo usa lo escrito en el mockup.</p>
+      </div>${foot('Cancelar',{t:'Guardar y empezar →'})}</div>`;
+  }
+};
+const NOTAS = {
+  reto:`<h2>1 · Reto</h2><span class="tag">igual</span> Sin cambios. Pasa a ser la primera pantalla: el onboarding ya no arranca en P1.5.`,
+  ingresos:`<h2>2 · Ingresos</h2><span class="tag">igual</span> Sin cambios.`,
+  esencial:`<h2>3 · Lo esencial</h2><span class="tag">cambia</span> Lo que no se negocia, con el nombre de la categoría (<b>Vivienda, Servicios, Alimentación</b>) y su monto directo. Los mismos tres campos para Solo, En pareja y Familia; lo que incluye cada uno va en la etiqueta gris. Reemplaza <em>✓ Incluido</em> de P1.5 y el P4 de hoy.
+    <p><span class="tag hoy">hoy</span> P4 preguntaba ítems sueltos: <em>Arriendo o cuota del apartamento</em> y <em>Mercado y loncheras</em>.</p>
+    <p><span class="tag hoy">hoy</span> P4 preguntaba también Transporte; ahora Transporte es un toggle en la pantalla 4.</p>`,
+  mas:`<h2>4 · ¿Qué más pagan?</h2><span class="tag">cambia</span> Compromisos que unos hogares tienen y otros no. Todos arrancan apagados; al prender uno se abre su monto ahí mismo.
+    <p><span class="tag">nuevo</span> <b>Transporte</b> y <b>Salud</b> son toggles. Hoy siempre aparecían.</p>
+    <p><b>Transporte</b> pregunta adentro <em>¿Tienen carro o moto?</em>: reemplaza el toggle Vehículo y decide si en Hoy aparecen Combustible, Peajes, Parqueaderos, Mantenimiento y Cuota (<code>tieneVehiculo</code>).</p>
+    <p><b>Seguros</b> sigue con la nota, sin monto: casi todo se paga una vez al año (DA-23).</p>
+    <p><b>Educación</b>: en Familia arranca prendida (DA-37). Prende el toggle de Educación en Familia para verlo; el mockup arranca todo apagado.</p>`,
+  ahorro:`<h2>5 · El ahorro</h2><span class="tag">cambia</span> Pantalla propia, antes de lo que se puede ajustar: <em>págate primero</em> (DA-19).
+    <p><span class="tag hoy">hoy</span> Era la tarjeta de abajo en P5, junto a Entretenimiento.</p>`,
+  ajustar:`<h2>6 · Lo que se puede ajustar</h2><span class="tag">cambia</span> Lo que se recorta si un mes aprieta. Toggles apagados que abren su monto.
+    <p><span class="tag">nuevo</span> <b>Regalos</b> y <b>Vestuario</b> no estaban en el onboarding; <b>Entretenimiento</b> era un campo fijo.</p>`,
+  resumen:`<h2>Resumen</h2><span class="tag">igual</span> Sin cambios (DA-36).`
+};
+const GENERAL = `<h3>Decidido (16 dic)</h3><ul>
+  <li>Grupos: lo esencial → ¿qué más pagan? → ahorro → lo que se puede ajustar.</li>
+  <li>Apagado = la categoría no aparece en Hoy, Cómo vamos ni Config, como los flags de DA-35. Cinco flags nuevos: Transporte, Salud, Entretenimiento, Regalos, Vestuario.</li>
+  <li>Vehículo se pregunta dentro de Transporte.</li>
+  <li>Los toggles nuevos arrancan apagados.</li>
+  <li><em>Actualizar nuestro hogar</em>: solo toggles, sin montos. <em>Reconfigurar</em>: Ingresos → … → Resumen, sin reto. <span class="tag hoy">supuesto</span></li></ul>
+  <h3><span class="tag abierta">abierta</span> Hogares que ya existen</h3>
+  <p>Con DA-35, un hogar sin el campo ve la categoría apagada. Si los cinco flags nuevos siguen esa regla, a SNBDPA, PCW9BB y Z62SMU se les ocultarían Transporte, Salud, Entretenimiento, Regalos y Vestuario, que hoy usan. Hace falta otra regla para los flags nuevos: sin el campo = visible.</p>`;
+function ir(n) {
+  const max = pasos().length - 1;
+  if (n < 0 && S.paso === max) return;           // Cancelar en el resumen: nada en el mockup
+  S.paso = Math.max(0, Math.min(max, S.paso + n)); pintar();
+}
+function pintar() {
+  const p = pasos();
+  if (S.paso > p.length-1) S.paso = p.length-1;
+  const k = p[S.paso];
+  document.getElementById('onbInner').innerHTML = T[k](S.paso);
+  document.getElementById('scenTipo').innerHTML = '<span class="lbl">Hogar:</span>' + [['soltero','Solo'],['pareja','En pareja'],['familia','Familia']]
+    .map(([v,l]) => `<button class="${S.tipo===v?'on':''}" onclick="cambiarTipo('${v}')">${l}</button>`).join('');
+  document.getElementById('scenVar').innerHTML = `<button onclick="ejemplo()">Llenar con ejemplo</button>`;
+  document.getElementById('notes').innerHTML = NOTAS[k] +
+    `<div class="nav">${p.map((x,j) => `<button class="${j===S.paso?'on':''}" onclick="S.paso=${j};pintar()">${j < p.length-1 ? (j+1)+' · ' : ''}${{reto:'Reto',ingresos:'Ingresos',esencial:'Lo esencial',mas:'¿Qué más?',ahorro:'Ahorro',ajustar:'Ajustar',resumen:'Resumen'}[x]}</button>`).join('')}</div>` + GENERAL;
+}
+function cambiarTipo(t) { S.tipo = t; if (RETOS[S.d.reto] && RETOS[S.d.reto].para && (RETOS[S.d.reto].para==='uno') !== (t==='soltero')) S.d.reto = null; pintar(); }
+function ejemplo() {
+  Object.assign(S.d, { inc1:6000000, inc2:4000000, arriendo:2000000, servicios:450000, mercado:1200000, trn:500000, edu:900000, sal:250000, mas:150000, ahorro:500000, ent:300000, reg:100000, ves:150000 });
+  pintar();
+}
+cambiarTipo('familia');
+</script>
+</body>
+</html>

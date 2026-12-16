@@ -2340,3 +2340,37 @@ Pendiente:
 - Del consolidado de la Fase 64 quedan cerrados en código los pendientes 1 (Entrada al hogar), 4 (`meta/tipo` y `meta/tipoHogar`) y 5 (P1.5 no mencionaba Transporte).
 
 ---
+
+## Sesión — Arreglos de `v2-33` y diseño del onboarding directo a los montos (16 dic 2026)
+
+**Origen:** primera prueba de campo de `v2-32` (Jaime, en el teléfono, con una cuenta de prueba).
+
+**Confirmado en campo (`v2-32`, hogar Solo):** el resumen habla en singular (*Ingresa*, *Te queda*); no aparece la invitación; el recordatorio dice *Ármalo para ver si te alcanza el mes*. Para volver a probar *Crear hogar* con la misma cuenta basta borrar `usuarios/<uid>/codigoHogar` en Realtime Database (confirmado en código: `hogar.js` decide por ese nodo); para probar el segundo miembro hace falta otra cuenta.
+
+**Dos arreglos, `v2-33`:**
+- `117dca8` — **Las cifras del resumen se cortaban** con montos de ocho dígitos (*$5.400.000* salía del modal; confirmado en campo). Causa, confirmada en código: tarjetas `flex: 1` sin `min-width: 0`, sin cambios desde junio, no de esta versión. Arreglo (Jaime, opción A frente a apilar o abreviar): tarjetas que encogen y cifra con `min(.9rem, calc(4.3cqw - 1px))`. Aplicado también al banner del segundo miembro. Efecto medido: unos 10 px en un teléfono de ~330 px, unos 12,7 px en uno de 390 px, nunca más de 14,4 px. **Diferencia con lo descrito antes de hacerlo:** la cifra se achica según el ancho de la pantalla, no solo cuando no cabe.
+- `d872ca6` — **Cifras borrosas.** Confirmado en código: `index.html` carga DM Mono solo en 400 y 500 (la fuente no tiene más gruesos) y 13 lugares pedían 600 o 700 (11 reglas de CSS y 2 estilos en línea de `analisis.js`); el navegador inventaba la negrita. Arreglo (Jaime, opción A frente a `font-synthesis` o pasar a DM Sans): esos 13 lugares a 500. Que el borroso viniera de ahí es *hipótesis*.
+- `907cec7` — bump a `v2-33`. **Confirmado en campo:** el aviso *Hay una versión nueva lista* apareció y, tras *Actualizar*, la etiqueta dijo `v2.3 · build 33`. Las cifras del resumen caben y se ven nítidas en una pantalla ancha; **falta verlas en el teléfono**, donde quedan más pequeñas.
+
+**Hallazgo de campo que reabre el diseño:** P1.5 se sintió pesada y no natural (Jaime). Diagnóstico, confirmado en código: el bloque *✓ Incluido* anunciaba Vivienda, Alimentación, Transporte y Ahorro, que P4 preguntaba dos pantallas después, y los toggles se prendían tres pantallas antes de pedir su monto. Agravante del asistente: al implementar DA-37 se quitó el subtítulo de P1.5 siguiendo el mockup, y la pantalla quedó sin nada que explicara la diferencia entre fichas y toggles.
+
+**Recorrido del diseño (tres versiones del mockup, `docs/mockups/onboarding-montos.html`):**
+1. El asistente propuso B (dos frases que expliquen P1.5) como lo más barato; Jaime propuso quitar P1.5 y entrar de una a los montos, con el ahorro aparte.
+2. Primer mockup: Lo esencial con montos, *¿Qué más pagan?* con toggles que abren su monto, ahorro en pantalla propia.
+3. **Jaime reagrupó** por qué tan fijo es el gasto: lo esencial (vivienda, servicios, mercado) → lo que unos pagan y otros no (transporte, servicio doméstico, educación, salud, seguros, mascotas) → ahorro → lo que se puede ajustar (entretenimiento, regalos, vestuario), todo con toggles que abren el monto. El asistente lo consideró mejor que su versión.
+4. **Jaime:** los campos de lo esencial con el nombre de la categoría (Vivienda, Servicios, Alimentación), iguales para los tres tipos de hogar.
+
+**Decisiones (Jaime), registradas en DA-39:**
+- Apagado = la categoría no aparece en la app, como DA-35; cinco flags nuevos.
+- Vehículo se pregunta dentro de Transporte.
+- **Todo lo opcional arranca apagado**, incluida Educación en Familia. El asistente recomendó Transporte prendido para no inflar el resumen; Jaime eligió todo apagado: lo esencial garantiza el ingreso y el cálculo, y lo demás se configura después con tranquilidad. *"Más intuitiva, es la palabra."*
+- Supuestos del asistente, sin respuesta explícita: *Actualizar nuestro hogar* solo con toggles; *Reconfigurar* desde Ingresos, sin reto.
+
+**Pendientes.**
+- **Antes del código de DA-39:** decidir la regla de los cinco flags nuevos para hogares existentes. Propuesta: sin el campo = visible. Si no, SNBDPA, PCW9BB y Z62SMU perderían Transporte, Salud, Entretenimiento, Regalos y Vestuario.
+- Ratificar o corregir los dos supuestos de Config.
+- Ajustar textos del onboarding nuevo al implementarlo (Jaime: *"tendríamos que ir ajustando textos"*).
+- Ver en el teléfono las cifras del resumen con `v2-33`, y el resto de la validación de la entrada al hogar (unirse con otra cuenta, banner, ✏️ del nombre, *Reconfigurar*).
+- Siguen abiertos los de la Fase 65 (`perfilCompleto`, `acuerdoPresupuesto`, telemetría de hogares de prueba, logo en *Bienvenido*).
+
+---
