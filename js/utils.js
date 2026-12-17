@@ -188,10 +188,11 @@ function escHtml(t) {
 // Única fuente de las tarjetas de tipo: Crear hogar (hogar.js) y P1 de Actualizar (presupuesto.js).
 // El orden del arreglo es el orden en pantalla.
 
+// DA-40: los textos describen quién organiza, sin hablar de plata; En pareja y Familia los separan los hijos.
 const TIPOS_HOGAR = [
-  { id:'soltero', icon:'🧍',       label:'Solo',      sub:'Manejo mis finanzas' },
-  { id:'pareja',  icon:'👫',       label:'En pareja', sub:'Sin hijos por ahora' },
-  { id:'familia', icon:'👨‍👩‍👧', label:'Familia',   sub:'Con hijos' }
+  { id:'soltero', icon:'🧍',       label:'Solo',      sub:'Yo organizo mi hogar' },
+  { id:'pareja',  icon:'👫',       label:'En pareja', sub:'Organizamos un hogar de dos' },
+  { id:'familia', icon:'👨‍👩‍👧', label:'Familia',   sub:'Organizamos un hogar con hijos' }
 ];
 
 // Con quién se comparte el código del hogar, según el tipo (DA-37). null en Solo:
