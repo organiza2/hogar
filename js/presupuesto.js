@@ -468,7 +468,7 @@ function _tplMas() {
     <div class="onb-emoji">🧩</div>
     <h2 class="onb-title">${_tx('¿Qué más pagas cada mes?','¿Qué más pagan cada mes?')}</h2>
     <p class="onb-sub">${_tx('Prende lo que tengas y escribe cuánto. Lo que no aplique, déjalo apagado.','Prendan lo que tengan y escriban cuánto. Lo que no aplique, déjenlo apagado.')}</p>
-    <div class="onb-toggle-group">${_COMPROMISOS.map(_filaToggle).join('')}</div>
+    <div class="onb-toggle-group">${_COMPROMISOS.map(o => _filaToggle(o)).join('')}</div>
   </div>${_pie()}
 </div>`;
 }
@@ -500,7 +500,7 @@ function _tplAjustar() {
     <div class="onb-emoji">🎢</div>
     <h2 class="onb-title">Lo que se puede ajustar</h2>
     <p class="onb-sub">${_tx('Si un mes aprieta, aquí es donde puedes recortar. Prende lo que uses.','Si un mes aprieta, aquí es donde pueden recortar. Prendan lo que usen.')}</p>
-    <div class="onb-toggle-group">${_AJUSTABLES.map(_filaToggle).join('')}</div>
+    <div class="onb-toggle-group">${_AJUSTABLES.map(o => _filaToggle(o)).join('')}</div>
   </div>${_pie('Ver resumen →')}
 </div>`;
 }
