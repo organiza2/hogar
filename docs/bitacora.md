@@ -2531,12 +2531,17 @@ Pendiente:
 - **Antecedente:** en septiembre se descartó "ahorro como macro-categoría separada con % fijo forzado antes de todo" (§10.5), porque el Excel de la familia que lo propuso lo contradecía; nota de no reabrir sin evidencia nueva. La recomendación de hoy no fuerza un % ni cambia el modelo, pero toca el mismo tema. La evidencia nueva es la contradicción interna confirmada en código; de campo sigue siendo una sola fuente.
 - **Decisión (Jaime):** entra a la sesión de diseño "Asesoría por reto", con el antecedente a la vista. Afecta DA-19, DA-36, el resumen del onboarding, Config y *Cómo vamos*.
 
-**Hallazgo menor, confirmado en código:** `.btn-volver` está definido igual en `login.css` y en `finanzas.css` (el mismo caso que `.ob-radio` en la Fase 65). No se tocó.
+**Confirmado en campo (después de los commits de `v2-37`):** *Reconfigurar* y *Actualizar nuestro hogar* funcionan (Jaime). Queda sin validar el segundo miembro: hace falta otra cuenta de Google.
+
+**Hallazgo, confirmado en código: los estilos no tienen un solo dueño.** Al revisar `.btn-volver` apareció que la sección `ONBOARDING` de `finanzas.css` repite, idénticas, siete reglas de la entrada al hogar que ya están en `login.css` (`.ob-label`, `.ob-input`, `.ob-input:focus`, `.ob-codigo`, `.ob-error`, `.conf-codigo-box`, `.btn-volver`); como `finanzas.css` carga después, su copia es la que manda. El inventario: `base.css` ya tiene variables en `:root`, pero hay unos 100 colores hexadecimales escritos en los otros tres CSS (`#1D9E75` 17 veces pese a `--color-primary`; los del semáforo sin variable), 86 en el JavaScript y 136 atributos `style="…"` en plantillas JS.
+
+**Decisión (Jaime, A):** a propuesta de Jaime ("un archivo general que controla todo, como en VaEnCamino"), un **sistema de diseño en capas**, como sesión propia antes de código: (1) `base.css` única fuente de valores, sin hexadecimales fuera de él; (2) `componentes.css` con los componentes compartidos una sola vez (ventana, botones, campos, tarjetas de opción, interruptores, pies); (3) archivos por módulo solo con lo propio; (4) los estilos del JavaScript pasan a clases. Migración en pasos con su bump y comparación píxel a píxel de todos los flujos: colores a variables → quitar duplicaciones (las siete reglas entran aquí, sin un bump suelto) → estilos del JavaScript a clases. Frente a borrar hoy solo las siete duplicadas o un solo archivo con todo (no resuelve los literales ni los estilos en JS). Será DA-41. *Por revisar:* cómo quedó en VaEnCamino (desde esta sesión solo se ve su skill, que remite a `docs/ui_implementation_guide.md`).
 
 **Pendientes.**
 - Ver en el teléfono *← Volver* centrado con `v2-37`.
+- Validar en campo el segundo miembro, con otra cuenta de Google.
+- Sesión **"Sistema de diseño"** (DA-41) y su migración.
 - Sesión de diseño **"Asesoría por reto"** (§10.5), ahora con el ahorro en la cuenta del mes.
-- `.btn-volver` duplicado en `login.css` y `finanzas.css`: dejar uno.
-- Siguen abiertos los de las Fases 65 y 66 (validar *Reconfigurar*, *Actualizar* y el segundo miembro; ronda de textos; `recalc()` y `rDisp`; limpieza de hogares de prueba; logo en *Bienvenido*; `perfilCompleto`; nodos `hist`, `historial` y `planeador`).
+- Siguen abiertos los de las Fases 65 y 66 (ronda de textos; `recalc()` y `rDisp`; limpieza de hogares de prueba; logo en *Bienvenido*; `perfilCompleto`; nodos `hist`, `historial` y `planeador`).
 
 ---
