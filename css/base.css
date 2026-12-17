@@ -12,6 +12,14 @@
   --radius:          12px;
   --shadow:          0 2px 8px rgba(0,0,0,0.08);
   --font:            'DM Sans', sans-serif;
+  /* Ventana de la entrada al hogar y del onboarding: una sola medida (DA-40) */
+  --ventana-ancho:   420px;
+  --ventana-alto:    min(620px, calc(100vh - 2rem));
+}
+
+/* dvh descuenta las barras del navegador del teléfono; 100vh queda para navegadores sin dvh */
+@supports (height: 100dvh) {
+  :root { --ventana-alto: min(620px, calc(100dvh - 2rem)); }
 }
 
 * {

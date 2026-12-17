@@ -94,6 +94,10 @@ window.cambiarTipoHogar = function() {
 function _renderStep() {
   const inner = document.getElementById('onbInner');
   if (!inner) return;
+  // DA-40: el scroll vive en .onb-body, que se repinta entero. Repintar la misma pantalla
+  // (prender un toggle) conserva la posición; una pantalla nueva arranca arriba.
+  const prev = inner.querySelector('.onb-body');
+  const y = (prev && inner.dataset.paso === String(_onbStep)) ? prev.scrollTop : 0;
   switch (_onbStep) {
     case 1:  inner.innerHTML = _tpl1(); break;
     case 2:  inner.innerHTML = _tpl2(); break;
@@ -105,6 +109,9 @@ function _renderStep() {
     case 45: inner.innerHTML = _tplCategorias(); break; // Actualizar nuestro hogar
     default: inner.innerHTML = _tplResumen(); break;
   }
+  inner.dataset.paso = _onbStep;
+  const body = inner.querySelector('.onb-body');
+  if (body) body.scrollTop = y;
 }
 
 // ── BARRA DE PROGRESO ─────────────────────────────────────────────────────────
@@ -496,7 +503,7 @@ function _tplResumen() {
     ` : `<p class="onb-sub">Saltaron los números — pueden configurarlos desde ⚙️ Config en cualquier momento.</p>`}
     ${invHtml}
   </div>
-  <div class="onb-foot" style="border-top:1px solid var(--color-border);margin-top:1rem;">
+  <div class="onb-foot">
     <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
     <button class="onb-pri" onclick="guardarPresupuestoBase()">Guardar y empezar →</button>
   </div>
