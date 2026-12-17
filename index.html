@@ -62,66 +62,92 @@
   <!-- ── ONBOARDING HOGAR ── -->
   <div id="hogarScreen" style="display:none;">
     <div class="login-card">
-      <div id="paso-decision">
-        <div class="login-logo">🏠</div>
-        <h2 class="hogar-title">Bienvenido</h2>
-        <p class="hogar-sub">¿Cómo quieres empezar?</p>
-        <div class="hogar-btns">
+      <!-- DA-40: cada pantalla es cuerpo con scroll + pie fijo; el pie lleva el botón principal a lo
+           ancho y, debajo, ← Volver o la acción secundaria -->
+      <div id="paso-decision" class="hogar-paso">
+        <div class="hogar-cuerpo centrado">
+          <div class="login-logo">🏠</div>
+          <h2 class="hogar-title">Bienvenido</h2>
+          <p class="hogar-sub">¿Cómo quieres empezar?</p>
+        </div>
+        <div class="hogar-pie">
           <button class="btn-google btn-hogar-primary" onclick="onbCrear()">Crear mi hogar</button>
           <button class="btn-google" onclick="onbUnirse()">Tengo un código</button>
         </div>
       </div>
       <!-- DA-37: crear hogar en dos pantallas, una pregunta cada una -->
       <div id="paso-crear" class="hogar-paso" style="display:none;">
-        <div class="hogar-paso-n">Crear hogar · 1 de 2</div>
-        <h2 class="hogar-title">¿Cómo es tu hogar?</h2>
-        <div id="ob-tipos" class="onb-opts"></div>
-        <button id="btn-crear-tipo" class="btn-google btn-hogar-primary" onclick="onbTipoContinuar()" disabled>Continuar →</button>
-        <button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button>
+        <div class="hogar-cuerpo">
+          <div class="hogar-paso-n">Crear hogar · 1 de 2</div>
+          <h2 class="hogar-title">¿Cómo es tu hogar?</h2>
+          <div id="ob-tipos" class="onb-opts"></div>
+        </div>
+        <div class="hogar-pie">
+          <button id="btn-crear-tipo" class="btn-google btn-hogar-primary" onclick="onbTipoContinuar()" disabled>Continuar →</button>
+          <div class="hogar-pie-fila"><button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button></div>
+        </div>
       </div>
       <div id="paso-crear-nombre" class="hogar-paso" style="display:none;">
-        <div class="hogar-paso-n">Crear hogar · 2 de 2</div>
-        <h2 id="ob-nombre-titulo" class="hogar-title"></h2>
-        <p id="ob-nombre-sub" class="hogar-sub"></p>
-        <input id="ob-nombre" type="text" placeholder="Ej: Ibarra Masso" class="ob-input" oninput="onbNombreInput()" onkeydown="if(event.key==='Enter') onbSubmitCrear()"/>
-        <p id="ob-error-crear" class="ob-error" style="display:none;"></p>
-        <button id="btn-crear-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitCrear()" disabled>Crear hogar</button>
-        <button onclick="mostrarPaso('paso-crear')" class="btn-volver">← Volver</button>
+        <div class="hogar-cuerpo">
+          <div class="hogar-paso-n">Crear hogar · 2 de 2</div>
+          <h2 id="ob-nombre-titulo" class="hogar-title"></h2>
+          <p id="ob-nombre-sub" class="hogar-sub"></p>
+          <input id="ob-nombre" type="text" placeholder="Ej: Ibarra Masso" class="ob-input" oninput="onbNombreInput()" onkeydown="if(event.key==='Enter') onbSubmitCrear()"/>
+          <p id="ob-error-crear" class="ob-error" style="display:none;"></p>
+        </div>
+        <div class="hogar-pie">
+          <button id="btn-crear-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitCrear()" disabled>Crear hogar</button>
+          <div class="hogar-pie-fila"><button onclick="mostrarPaso('paso-crear')" class="btn-volver">← Volver</button></div>
+        </div>
       </div>
-      <div id="paso-unirse" style="display:none;">
-        <h2 class="hogar-step-title">Unirse a un hogar</h2>
-        <label class="ob-label">Código del hogar</label>
-        <input id="ob-codigo" type="text" placeholder="Ej: K8M4XQ" maxlength="6" class="ob-input ob-codigo"
-          oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter') onbSubmitUnirse()"/>
-        <p id="ob-error-unirse" class="ob-error" style="display:none;"></p>
-        <button id="btn-unirse-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitUnirse()">Unirme</button>
-        <button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button>
+      <div id="paso-unirse" class="hogar-paso" style="display:none;">
+        <div class="hogar-cuerpo">
+          <h2 class="hogar-step-title">Unirse a un hogar</h2>
+          <label class="ob-label">Código del hogar</label>
+          <input id="ob-codigo" type="text" placeholder="Ej: K8M4XQ" maxlength="6" class="ob-input ob-codigo"
+            oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter') onbSubmitUnirse()"/>
+          <p id="ob-error-unirse" class="ob-error" style="display:none;"></p>
+        </div>
+        <div class="hogar-pie">
+          <button id="btn-unirse-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitUnirse()">Unirme</button>
+          <div class="hogar-pie-fila"><button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button></div>
+        </div>
       </div>
       <!-- DA-37: quien se une ve a qué hogar entró, una sola vez -->
-      <div id="paso-unido" style="display:none;">
+      <div id="paso-unido" class="hogar-paso paso-conf" style="display:none;">
         <div class="login-hero"><img src="./logo.png" alt="Organiza2"/></div>
-        <div class="hogar-paso paso-conf">
+        <div class="hogar-cuerpo centrado">
           <h2 class="hogar-title">Ya eres parte de<br>«<span id="unido-nombre"></span>»</h2>
           <p id="unido-sub" class="paso-conf-sub"></p>
+        </div>
+        <div class="hogar-pie">
           <button class="btn-google btn-hogar-primary" onclick="onbEntrarUnido()">Entrar →</button>
         </div>
       </div>
-      <div id="paso-listo" class="hogar-paso paso-listo" style="display:none;">
-        <div class="paso-conf-emoji">🎉</div>
-        <h1 class="paso-listo-title">¡Tu hogar<br><span id="listo-nombre"></span><br>está listo!</h1>
-        <button class="btn-google btn-hogar-primary" onclick="mostrarPaso('paso-confirmacion')">Continuar →</button>
+      <div id="paso-listo" class="hogar-paso" style="display:none;">
+        <div class="hogar-cuerpo centrado paso-listo">
+          <div class="paso-conf-emoji">🎉</div>
+          <h1 class="paso-listo-title">¡Tu hogar<br><span id="listo-nombre"></span><br>está listo!</h1>
+        </div>
+        <div class="hogar-pie">
+          <button class="btn-google btn-hogar-primary" onclick="mostrarPaso('paso-confirmacion')">Continuar →</button>
+        </div>
       </div>
       <div id="paso-confirmacion" class="hogar-paso paso-conf" style="display:none;">
-        <div id="conf-compartir">
-          <p id="conf-compartir-txt" class="paso-conf-sub"></p>
-          <div id="conf-codigo" onclick="onbCopiarCodigo()" class="conf-codigo-box"></div>
-          <p class="paso-conf-hint">Tócalo para copiarlo. También queda en ⚙️ Config.</p>
-          <div class="hogar-sep"></div>
+        <div class="hogar-cuerpo centrado">
+          <div id="conf-compartir">
+            <p id="conf-compartir-txt" class="paso-conf-sub"></p>
+            <div id="conf-codigo" onclick="onbCopiarCodigo()" class="conf-codigo-box"></div>
+            <p class="paso-conf-hint">Tócalo para copiarlo. También queda en ⚙️ Config.</p>
+            <div class="hogar-sep"></div>
+          </div>
+          <p id="conf-siguiente" class="hogar-siguiente"></p>
+          <p id="conf-siguiente-sub" class="paso-conf-sub"></p>
         </div>
-        <p id="conf-siguiente" class="hogar-siguiente"></p>
-        <p id="conf-siguiente-sub" class="paso-conf-sub"></p>
-        <button id="btn-armar" class="btn-google btn-hogar-primary" onclick="onbArmarPresupuesto()">Armar el presupuesto →</button>
-        <button id="btn-despues" class="btn-volver" onclick="onbConfirmado()">Lo hago después</button>
+        <div class="hogar-pie">
+          <button id="btn-armar" class="btn-google btn-hogar-primary" onclick="onbArmarPresupuesto()">Armar el presupuesto →</button>
+          <button id="btn-despues" class="btn-volver" onclick="onbConfirmado()">Lo hago después</button>
+        </div>
       </div>
     </div>
   </div>
