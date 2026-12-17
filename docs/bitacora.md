@@ -2585,10 +2585,47 @@ Pendiente:
 
 **Pendientes.**
 - ~~Jaime: aprobar el mockup `docs/mockups/sistema-diseno.html`~~ — aprobado con la guía (Jaime, 17 dic): DA-41 queda ratificada.
-- ~~Actualizar el skill `organiza2`~~ — Jaime lo actualizó desde claude.ai; el asistente comprobó que la versión de la cuenta es idéntica a la propuesta. La copia del repo (`.claude/skills/organiza2/SKILL.md`) se reemplaza a mano, porque las herramientas remotas no pueden escribir en `.claude`.
-- ~~Jaime: pegar REGLAS_IA Parte II completa en las instrucciones de claude.ai~~ — hecho (17 dic). Y agregar a la tabla "Quién manda sobre qué" de la Parte I la fila: `| **Guía de UI** | Cómo se ve y se comporta la interfaz: principios de UX, estructura de pantalla, nombre y uso de los tokens, componentes y estados, iconografía, tono en pantalla. Los valores no: son del CSS | Cuando cambia un componente o una regla de interfaz |`.
-- Sesiones de código de DA-41, una por paso, en orden, cada una con su bump y su comparación píxel a píxel.
-- Fuera de DA-41: migrar los errores del toast y los `alert()` (D7); decidir si borrar un gasto se confirma o se puede deshacer; arreglar la barra global de *Cómo vamos*.
+- ~~Actualizar el skill `organiza2`~~ — Jaime lo actualizó desde claude.ai; el asistente comprobó que la versión de la cuenta es idéntica a la propuesta. La copia del repo (`.claude/skills/organiza2/SKILL.md`) la reemplazó Jaime a mano (las herramientas remotas no pueden escribir en `.claude`) y quedó en el commit `edf43d8`.
+- ~~Jaime: pegar REGLAS_IA Parte II completa en las instrucciones de claude.ai~~ — hecho (17 dic), y la fila *Guía de UI* agregada a la tabla «Quién manda sobre qué» de la Parte I (Jaime).
+- Sesiones de código: primero el `fix` de la barra global (`v2-38`, D11), después DA-41 paso por paso, en orden, cada paso con su bump y su comparación píxel a píxel.
+- ~~Fuera de DA-41: migrar los errores del toast y los `alert()`; decidir cómo se protege borrar un gasto; arreglar la barra global de *Cómo vamos*~~ — resuelto en la segunda parte de la sesión (abajo).
 - Siguen abiertos los de la Fase 69: ver *← Volver* centrado en el teléfono, validar el segundo miembro, y la sesión "Asesoría por reto".
+
+
+**Segunda parte — lo que había quedado fuera de DA-41 (17 dic 2026).** Jaime pidió resolverlo en la misma sesión para dejar DA-41 lista para implementar.
+
+*Confirmado en código:*
+- 30 llamadas a `toast()` y `alert()` en 7 archivos: 8 de validación, 6 de error del sistema (dos de ellas `alert()` de arranque), 14 de éxito, una de estado (*N gastos pendientes*, que ya dicen la franja *Sincronizando N gastos…* y el punto de conexión) y una de instrucción (*Ajusta los valores en Config > Presupuesto*, después de llevar ya a Config). En *Crear hogar*, *Código copiado* sale como `alert()`.
+- **`guardarPresupuestoBase` se traga el error de Firebase** (`catch` con `console.error`) y después cierra la ventana y muestra *✅ Guardado* igual: si la escritura falla, la app dice que guardó.
+- El × de un gasto (17 × 23 px, pegado a la cifra) borra al instante el nodo en Firebase, sin confirmar ni deshacer, en una fila que se toca para editar. El × de un ingreso extra en Config hace lo mismo.
+
+*Decisiones (Jaime ratificó las cuatro recomendaciones del asistente):*
+- **D9 — Cuándo se migran los mensajes:** A, como paso 8 de DA-41, cuando ya existen el error del campo y el aviso de error. Frente a B, al tocar cada pantalla (sin fecha: la guía quedaría incumplida por meses), y C, antes de DA-41 (CSS que el paso 6 reemplaza).
+- **D10 — Borrar:** A, el × sale de la fila; *Borrar gasto* (y *Borrar ingreso* en el modal de un ingreso extra) va en el modal de edición, como botón de texto en peligro, y el toast *✓ Gasto borrado* trae **Deshacer**. Sin confirmación: deshacer cuesta un toque solo cuando hubo error, y confirmar costaría un paso siempre. Frente a B, conservar el × con Deshacer (sigue a un toque de la cifra), y C, una ventana de confirmación en cada borrado. Al dibujarlo, tres botones en el pie del modal no cabían en 330 px: *Borrar…* ocupa el lugar de *Cancelar*, porque la ✕ cierra (detalle del asistente, en la guía y el mockup).
+- **D11 — Barra global:** A, un `fix` propio antes del paso 1, con bump a `v2-38`, para que la función única del semáforo del paso 3 nazca correcta y su comparación siga en 0. Frente a B, meterlo en el paso 3 (deja de ser idéntico cuando el mes se pasa), y C, dejarlo así.
+- **D12 — Textos:** aprobados tal cual.
+
+*Textos aprobados (D12):*
+
+| Hoy | Con la guía | Dónde |
+|---|---|---|
+| Ingresa un monto | Escribe cuánto fue el gasto. | Bajo el monto (Hoy y *Editar gasto*) |
+| Selecciona una categoría | Elige en qué categoría va. | Bajo la categoría |
+| ⚠️ Escribe una nota para continuar | Pasa a error del campo la pista que ya existe: *Agrega una nota para poder analizarlo después* | Bajo la nota |
+| ⚠️ Escribe un nombre para este ingreso · ⚠️ Ingresa un monto | Escribe qué es este ingreso. · Escribe el monto. | Bajo cada campo del modal |
+| ⚠️ Escribe un nombre para el hogar | Escribe el nombre del hogar. | Bajo el campo |
+| No se pudieron cargar los gastos del día | No pudimos traer los gastos de hoy. Revisa tu conexión. + **Reintentar** | Aviso en *Gastos del día* |
+| ❌ Error al guardar · ❌ No se pudo guardar el nombre · Error al eliminar | No se pudo guardar. Revisa tu conexión e intenta de nuevo. (lo escrito se queda) | Aviso dentro del modal, que no se cierra |
+| ✅ Guardado (aunque haya fallado) | Si falla: el mismo aviso de error, y la ventana no se cierra. Si sale bien: ✓ Presupuesto guardado | Onboarding y *Reconfigurar* |
+| `alert` Error de conexión. Recarga la página. · `alert` Error al cargar el hogar. Recarga la página. | No pudimos abrir tu hogar. Revisa tu conexión. + **Reintentar** | Aviso en la tarjeta del login |
+| `alert` Código copiado | ✓ Código copiado | Toast |
+| 💾 Guardado offline | ✓ Guardado. Se sube cuando haya conexión. | Toast |
+| ⚠️ N gastos pendientes | (se quita: lo dice la franja) | — |
+| 💬 Ajusta los valores en Config > Presupuesto | (se quita: Config abre con *Presupuesto base* desplegado) | — |
+| ✅ ¡Están sincronizados! | ✓ Quedaron de acuerdo con el presupuesto. | Toast |
+| 🗑️ Gasto eliminado · 🗑️ Ingreso eliminado | ✓ Gasto borrado + **Deshacer** · ✓ Ingreso borrado + **Deshacer** | Toast |
+| Los demás ✅ | ✓ y el mismo texto (✓ Gasto registrado, ✓ Gasto actualizado, ✓ Ingreso actualizado, ✓ Nombre actualizado…) | Toast |
+
+*Documentos:* la guía (estado, ventana que no se cierra si falla, pies, semáforo con la barra global, avisos, toast con Deshacer, borrar en el modal, lo que no se hace); el mockup (toast con Deshacer, aviso con Reintentar, *Hoy* sin ×, dos pantallas nuevas —*Editar gasto* y el login con error al abrir el hogar— y tres comparaciones más, K, L y M); DA-41 (paso 8, el `fix` previo y las decisiones D9 a D12); `producto.md` §10. Evidencia de mockup, no de campo: renderizado sin errores de JavaScript a 1280 y 390 px, y ningún pie, fila de cifras ni pestaña desborda en un teléfono de 330 px (ajustado el relleno de los botones de los pies, que con la escala nueva desbordaba en *Guardar y empezar →* y en el pie de *Editar gasto*).
 
 ---

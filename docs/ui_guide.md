@@ -9,7 +9,7 @@
 >
 > **Cambia** cuando cambia un componente o una regla de interfaz. Lo propone una sesión de diseño, lo aprueba un mockup.
 >
-> **Estado:** redactada en la sesión "Sistema de diseño" (17 dic 2026, DA-41), con las decisiones D1 a D8 ratificadas. Lo marcado como *propuesta del mockup* se aprueba con `docs/mockups/sistema-diseno.html`. El código todavía no la cumple: el orden de la migración está en DA-41.
+> **Estado:** aprobada con su mockup (`docs/mockups/sistema-diseno.html`) en la sesión "Sistema de diseño" (17 dic 2026, DA-41, decisiones D1 a D12). El código todavía no la cumple: el orden de la migración está en DA-41.
 
 ---
 
@@ -78,7 +78,8 @@ El **login** es la única excepción: es página completa con una tarjeta (logo 
 - **Cuerpo** (con scroll): ícono o logo → título → subtítulo → contenido. Si el cuerpo es corto y va centrado, se centra con márgenes automáticos, no con `justify-content: center`: así, si no cabe, el scroll todavía llega arriba (Fase 67).
 - **Pie** (fijo, con una línea encima): ver §3.3.
 - **Al repintar** la misma pantalla se conserva el scroll; una pantalla nueva arranca arriba (Fase 67).
-- **Cerrar:** la ✕ y *Cancelar* cierran. *Propuesta del mockup:* tocar el velo cierra solo si no hay nada escrito.
+- **Cerrar:** la ✕ y *Cancelar* cierran. Tocar el velo cierra solo si no hay nada escrito.
+- **Si guardar falla,** la ventana no se cierra, conserva lo escrito y muestra el aviso de error encima del pie. Nunca se confirma un guardado que no ocurrió (D9).
 
 ### 3.3 Pies
 
@@ -88,7 +89,9 @@ Tres variantes, cada una con su lugar. No se inventa una cuarta.
 |---|---|---|
 | **De pregunta** | Entrada al hogar | Botón primario a lo ancho. Debajo, centrada, la acción secundaria o *← Volver*. Si hay dos acciones secundarias, van en una fila: *← Volver* a la izquierda y la otra a la derecha (*Crear hogar · 3 de 3*; Fase 69) |
 | **De recorrido** | Onboarding, Reconfigurar, Actualizar, Cambiar el reto | Acción de texto a la izquierda (*Saltar por ahora* o *Cancelar*) y primario a la derecha, de ancho natural |
-| **De modal** | Modales de Config | Igual que el de recorrido: *Cancelar* a la izquierda y *Guardar* a la derecha, de ancho natural. *Cambio del mockup:* hoy *Guardar* se estira a todo el ancho que queda (confirmado en código) |
+| **De modal** | Modales de Config y *Editar gasto* | Igual que el de recorrido: *Cancelar* a la izquierda y *Guardar* a la derecha, de ancho natural (en `v2-37` *Guardar* se estira a todo el ancho que queda). Si el registro se puede borrar, *Borrar…* va como botón de texto en peligro a la izquierda, en el lugar de *Cancelar*, que se omite porque la ✕ cierra; tres botones no caben en 330 px (D10) |
+
+Un pie cabe en una sola línea a 330 px, sin partir el texto de un botón. Por eso los botones del pie de recorrido y del de modal llevan menos relleno lateral que un botón suelto.
 
 ### 3.4 Pestañas
 
@@ -146,7 +149,7 @@ Tres familias con los mismos cuatro tokens. **Se nombran por rol, no por color**
 | `--color-texto-suave` | Texto secundario: subtítulos, etiquetas, descripciones, pistas. **Es el único gris de texto** (el gris de pistas de hoy no llega al contraste; D8) |
 | `--color-borde` | Bordes de campos, de opciones y de tarjetas |
 | `--color-linea` | Separadores entre filas y pistas de barras |
-| `--color-apagado` | Interruptor apagado y controles inactivos (*propuesta del mockup:* más oscuro que hoy, para llegar a 3:1) |
+| `--color-apagado` | Interruptor apagado y controles inactivos (más oscuro que el de `v2-37`, para llegar a 3:1) |
 | `--color-velo` | Velo detrás de una ventana |
 
 ### 4.4 Color — datos
@@ -223,8 +226,8 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 
 - **Los umbrales viven en el código**, no aquí: hoy están repetidos en `finanzas.js`, `analisis.js` y `presupuesto.js` (confirmado en código). DA-41, paso 3, los junta en una sola función. La guía fija el significado; el código, los números.
 - **La cifra disponible** va en `--color-accion` si es positiva y en `--color-alerta-texto` si es negativa.
-- **El ahorro va primero y aparte** (DA-19), con su propia tarjeta en el tinte verde: *✓ cumplido* en bien y *faltan $X* en **atención**, no en alerta. Que falte ahorrar no es pasarse; un rojo ahí sería un reproche (principio 8). *Cambio del mockup:* hoy ese faltante usa el borde de alerta (confirmado en código).
-- *Deuda anotada, sin decisión de diseño:* la barra global de *Cómo vamos* nunca llega a rojo, porque el porcentaje se recorta en 100 antes de compararlo (confirmado en código; bitácora, sesión "Sistema de diseño").
+- **El ahorro va primero y aparte** (DA-19), con su propia tarjeta en el tinte verde: *✓ cumplido* en bien y *faltan $X* en **atención**, no en alerta. Que falte ahorrar no es pasarse; un rojo ahí sería un reproche (principio 8).
+- **La barra global** de *Cómo vamos* sigue las mismas tres familias que las categorías, rojo incluido. El ancho se recorta en 100 %; el color, no (D11).
 
 ---
 
@@ -319,15 +322,17 @@ El ahorro (§5) es la misma tarjeta con tinte verde y su insignia.
 | **Versión nueva** | atención | Login (Fase 48) | Tinte ámbar, texto y un botón |
 | **Sin conexión** | alerta | Franja | Tinte de alerta, texto centrado y cuántos gastos quedan pendientes |
 | **Invitación** | neutro | Resumen del onboarding | Borde punteado, pregunta, *Compartir código* y *Lo hago después* |
-| **Error del sistema** | alerta | Dentro de la pantalla, encima del pie | Tinte de alerta, qué pasó y qué hacer. Reemplaza al toast de error y al `alert()` (D7) |
+| **Error del sistema** | alerta | Dentro de la pantalla o la ventana, encima del pie o en la sección que falló | Tinte de alerta, qué pasó y qué hacer, y **Reintentar** cuando reintentar es la salida. Reemplaza al toast de error y al `alert()` (D7) |
+| **Error al abrir el hogar** | alerta | En la tarjeta del login | *No pudimos abrir tu hogar. Revisa tu conexión.* y **Reintentar**. Reemplaza los dos `alert()` de arranque (D12) |
 
 ### 6.10 Toast — `#toast`
 
-- **Solo para éxito** (D7): confirma algo que se guardó cuando la pantalla sigue en su lugar (*✓ Gasto registrado*, *✓ Código copiado*).
+- **Solo para éxito** (D7): confirma algo que se guardó cuando la pantalla sigue en su lugar (*✓ Gasto registrado*, *✓ Código copiado*). Tampoco repite un estado que ya muestra otra pieza (los gastos pendientes los dice la franja de conexión) ni da instrucciones (si hay que ir a un lugar, la app lleva ahí).
 - **Nunca** para un error que la persona tiene que resolver: ese va junto al campo (§6.2) o como aviso de error (§6.9).
 - Píldora oscura (`--color-texto` de fondo, texto `--color-sobre-accion`, `--texto-chico`) centrada abajo, en la capa más alta. Se va sola, sin botón de cerrar. `role="status"`.
+- **Con Deshacer** (D10): después de borrar, el toast lleva el botón **Deshacer** a la derecha y dura más (*✓ Gasto borrado · Deshacer*). Deshacer vuelve a escribir lo borrado tal como estaba. Es el único botón que puede llevar un toast.
 - **Texto:** ✓ y qué se guardó, sin otros emojis delante.
-- **Deuda:** hoy el toast lleva errores y avisos con ❌ y ⚠️, y hay cinco `alert()` (confirmado en código). Se migra al tocar cada pantalla (D7), fuera de los pasos de DA-41.
+- **Deuda:** hoy el toast lleva errores y avisos con ❌ y ⚠️, y hay cinco `alert()` (confirmado en código). Se migran en el paso 8 de DA-41 (D9), con los textos aprobados en la bitácora (sesión "Sistema de diseño").
 
 ### 6.11 Insignias y chips
 
@@ -338,7 +343,7 @@ El ahorro (§5) es la misma tarjeta con tinte verde y su insignia.
 
 - **Fila de dato** (gasto del día, ítem de Config): ícono · texto con ellipsis · cifra en `--fuente-numeros` a la derecha. Separador `--color-linea`; la última fila sin separador.
 - **Fila de acción** (Config → *Configuración del hogar*): texto y › a la derecha; toda la fila es el toque. Las que reinician algo van en peligro.
-- **Borrar desde una fila** (× de un gasto): *propuesta del mockup:* el × con área táctil completa. Borrar un gasto hoy no pide confirmación ni deja deshacer (confirmado en código); qué hacer con eso es una decisión aparte.
+- **Borrar no está en la fila** (D10). Se borra desde la ventana de edición del registro (*Borrar gasto*, *Borrar ingreso*), con un botón de texto en peligro a la izquierda del pie, y se puede deshacer desde el toast. Sin ventana de confirmación: deshacer cuesta un toque solo cuando hubo error; confirmar cuesta un paso siempre.
 
 ### 6.13 Barra superior y estado de conexión
 
@@ -382,6 +387,8 @@ Barra fija, `--color-superficie` con línea inferior: ícono oficial y *Organiza
 - Un segundo lenguaje de estado, o un estado que dependa solo del color.
 - Rojo para algo que todavía se puede hacer (eso es atención).
 - Toast de error, `alert()`, `confirm()` o `prompt()`.
+- Decir que algo se guardó cuando no se guardó.
+- Un botón de borrar al alcance del dedo en una lista (al lado de una cifra o de lo que se toca para editar).
 - DM Mono en texto corrido; una fuente nueva; una librería de íconos.
 - Un emoji en el lugar del logo.
 - Tablas densas, jerga contable, gráficos que necesitan explicación: Organiza2 no es una app financiera ni un ERP doméstico (`contexto_maestro.md`).

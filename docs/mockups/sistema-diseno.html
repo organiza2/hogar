@@ -89,7 +89,7 @@ button { font-family: var(--fuente); }
 /* Botón */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
   min-height: var(--tactil); padding: 0 var(--esp-5); border-radius: var(--radio-control);
-  border: 1.5px solid transparent; font: 600 var(--texto-campo) var(--fuente); cursor: pointer;
+  border: 1.5px solid transparent; font: 600 var(--texto-campo) var(--fuente); cursor: pointer; white-space: nowrap;
   transition: background var(--transicion), border-color var(--transicion), color var(--transicion), box-shadow var(--transicion); }
 .btn-primario   { background: var(--color-accion); color: var(--color-sobre-accion); }
 .btn-secundario { background: var(--color-superficie); border-color: var(--color-borde); color: var(--color-texto); }
@@ -203,6 +203,8 @@ button { font-family: var(--fuente); }
 .pie.pregunta .btn-texto { align-self: center; }
 .pie-fila { display: flex; justify-content: space-between; }
 .pie.recorrido, .pie.modal { align-items: center; justify-content: space-between; }
+.pie.recorrido .btn, .pie.modal .btn { padding: 0 var(--esp-4); }
+.pie.recorrido .btn-texto, .pie.modal .btn-texto { padding: 0 var(--esp-1); }
 
 /* Tarjetas */
 .seccion { background: var(--color-superficie); border-radius: var(--radio-tarjeta); padding: var(--esp-4); }
@@ -250,6 +252,8 @@ button { font-family: var(--fuente); }
 .botones { display: flex; gap: var(--esp-2); flex-wrap: wrap; }
 
 /* Toast */
+.toast .deshacer { background: none; border: none; color: var(--color-marca-borde); font: 700 var(--texto-chico) var(--fuente); padding: 0 0 0 var(--esp-2); min-height: 32px; cursor: pointer; }
+.pie-izq { margin-right: auto; }
 .toast { display: inline-flex; align-items: center; gap: var(--esp-2); background: var(--color-texto); color: var(--color-sobre-accion);
   padding: var(--esp-2) var(--esp-5); border-radius: var(--radio-pildora); font-size: var(--texto-chico); font-weight: 500; white-space: nowrap; }
 
@@ -482,6 +486,7 @@ body { font-family: var(--fuente); background: #ECEAE4; color: var(--color-texto
       <div class="aviso valor"><span>📲</span><span>Desde hoy: anoten cada gasto en <b>Hoy</b> y vean en <b>Cómo vamos</b> si el mes va como lo planearon.</span></div>
       <div class="aviso invitacion"><p>¿Quieres invitar a tu pareja para que revisen esto juntos?</p><div class="botones"><button class="btn btn-secundario chico">Compartir código</button><button class="btn btn-texto chico">Lo hago después</button></div></div>
       <div class="aviso error"><b>No se pudo guardar.</b><span>Revisa tu conexión e intenta de nuevo. Lo que escribiste sigue aquí.</span></div>
+      <div class="aviso error"><span>No pudimos traer los gastos de hoy. Revisa tu conexión.</span><div class="botones"><button class="btn btn-secundario chico">Reintentar</button></div></div>
     </div>
     <div class="mk-caja" style="padding:0;overflow:hidden"><h4 style="padding:16px 16px 0">Franjas bajo la barra superior</h4>
       <div class="franja bien"><span class="t">Aún no tienen presupuesto</span><span>Ármenlo para ver si les alcanza el mes. Son pocas pantallas.</span><div class="botones"><button class="btn btn-primario chico">Armarlo</button><button class="btn btn-secundario chico">Después</button></div></div>
@@ -490,13 +495,14 @@ body { font-family: var(--fuente); background: #ECEAE4; color: var(--color-texto
     </div>
     <div class="mk-caja"><h4>Toast · solo éxito <span class="mk-cambio">CAMBIO</span></h4>
       <div><span class="toast">✓ Gasto registrado</span></div>
-      <div><span class="toast">✓ Código copiado: K8M4XQ</span></div>
-      <p class="mk-nota" style="margin:0">Los errores van junto al campo o como aviso de error (D7). Se migra al tocar cada pantalla, fuera de DA-41.</p>
+      <div><span class="toast">✓ Código copiado</span></div>
+      <div><span class="toast">✓ Gasto borrado <button class="deshacer">Deshacer</button></span></div>
+      <p class="mk-nota" style="margin:0">Los errores van junto al campo o como aviso de error (D7). Se migra en el paso 8 de DA-41 (D9). Deshacer es el único botón que puede llevar un toast (D10).</p>
       <h4>Insignias</h4>
       <div class="botones"><span class="insignia">opcional</span><span class="insignia bien">✓ cumplido</span><span class="insignia atencion">92%</span><span class="insignia alerta">118%</span><span class="insignia fijo">fijo</span><span class="insignia extra">extra</span><span class="chip">Jaime</span></div>
       <h4>Filas</h4>
       <div>
-        <div class="fila-dato"><span class="ico">🧺</span><div class="info"><div class="k">Alimentación · Mercado</div><div class="t">D1 de la esquina</div></div><span class="v">$84.500</span><button class="btn-icono" aria-label="Borrar">×</button></div>
+        <div class="fila-dato"><span class="ico">🧺</span><div class="info"><div class="k">Alimentación · Mercado</div><div class="t">D1 de la esquina</div></div><span class="v">$84.500</span></div>
         <div class="fila-accion"><span>Cambiar nuestro reto</span><span class="flecha">›</span></div>
         <div class="fila-accion peligro"><span>Reconfigurar presupuesto 🧹</span><span class="flecha">›</span></div>
       </div>
@@ -581,12 +587,12 @@ body { font-family: var(--fuente); background: #ECEAE4; color: var(--color-texto
             <button class="btn btn-primario ancho">+ Registrar</button>
           </div></div>
         <div class="seccion"><div class="seccion-cab"><span class="etiqueta-seccion">Gastos del día</span><span class="num">$96.500</span></div>
-          <div class="fila-dato"><span class="ico">🧺</span><div class="info"><div class="k">Alimentación · Mercado</div><div class="t">D1 de la esquina</div></div><span class="v">$84.500</span><button class="btn-icono">×</button></div>
-          <div class="fila-dato"><span class="ico">🚗</span><div class="info"><div class="k">Transporte · Parqueaderos</div><div class="t">Centro comercial</div></div><span class="v">$12.000</span><button class="btn-icono">×</button></div>
+          <div class="fila-dato"><span class="ico">🧺</span><div class="info"><div class="k">Alimentación · Mercado</div><div class="t">D1 de la esquina</div></div><span class="v">$84.500</span></div>
+          <div class="fila-dato"><span class="ico">🚗</span><div class="info"><div class="k">Transporte · Parqueaderos</div><div class="t">Centro comercial</div></div><span class="v">$12.000</span></div>
         </div>
       </div>
-      <div class="mk-toast-pos"><span class="toast">✓ Gasto registrado</span></div>
-    </div><p class="mk-pie-tel"><b>Hoy</b> <span class="mk-cambio">CAMBIO</span> Pestañas, flechas y × con área de 44 px (paso 7).</p></div>
+      <div class="mk-toast-pos"><span class="toast">✓ Gasto borrado <button class="deshacer">Deshacer</button></span></div>
+    </div><p class="mk-pie-tel"><b>Hoy</b> <span class="mk-cambio">CAMBIO</span> Sin × en las filas: se borra desde <i>Editar gasto</i> y se puede deshacer (D10, paso 8). Pestañas y flechas con área de 44 px (paso 7).</p></div>
 
     <div class="mk-tel"><div class="mk-pantalla app">
       <div class="barra-sup"><span class="marca-app"><img src="../../icono-181.png" alt="">Organiza2</span><span class="conexion"><span class="punto"></span>Sincronizado <span class="chip">Jaime</span></span></div>
@@ -609,6 +615,29 @@ body { font-family: var(--fuente); background: #ECEAE4; color: var(--color-texto
       </div></div></div>
       <p class="mk-pie-tel"><b>Modal de Config</b> <span class="mk-cambio">CAMBIO</span> Misma anatomía que la ventana. <i>Guardar</i> de ancho natural (hoy se estira a 240 px), ✕ con área de 44 px.</p></div>
 
+    <div class="mk-tel"><div class="mk-pantalla"><div class="velo">
+      <div class="ventana modal">
+        <div class="ventana-cab titulo"><h3>Editar gasto</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
+        <div class="ventana-cuerpo">
+          <div class="campo"><label>Valor</label><div class="campo-caja"><span class="pre">$</span><input value="84.500"></div></div>
+          <div class="campo"><label>Categoría</label><div class="campo-caja texto"><input value="🧺 Alimentación" readonly></div></div>
+          <div class="campo"><label>Ítem</label><div class="campo-caja texto"><input value="Mercado" readonly></div></div>
+          <div class="campo"><label>Nota</label><div class="campo-caja texto"><input value="D1 de la esquina"></div></div>
+          <div class="aviso error"><b>No se pudo guardar.</b><span>Revisa tu conexión e intenta de nuevo.</span></div>
+        </div>
+        <div class="pie modal"><button class="btn btn-texto peligro pie-izq">Borrar gasto</button><button class="btn btn-primario">Guardar cambios</button></div>
+      </div></div></div>
+      <p class="mk-pie-tel"><b>Editar gasto</b> <span class="mk-cambio">CAMBIO</span> <i>Borrar gasto</i> vive aquí, a la izquierda del pie, y ocupa el lugar de <i>Cancelar</i>: la ✕ cierra (D10). Si guardar falla, la ventana no se cierra y lo escrito se queda (D9). El modal de un ingreso extra lleva <i>Borrar ingreso</i> igual.</p></div>
+
+    <div class="mk-tel"><div class="mk-pantalla" style="align-items:center;justify-content:center;padding:1rem">
+      <div class="ventana modal" style="max-width:360px">
+        <div class="logo-crema"><img src="../../logo.png" alt="Organiza2"></div>
+        <div class="ventana-cuerpo">
+          <div class="aviso error"><span>No pudimos abrir tu hogar. Revisa tu conexión.</span><div class="botones"><button class="btn btn-primario chico">Reintentar</button></div></div>
+        </div>
+      </div></div>
+      <p class="mk-pie-tel"><b>Login · error al abrir el hogar</b> <span class="mk-cambio">CAMBIO</span> Reemplaza los dos <code>alert()</code> de arranque (D12, paso 8).</p></div>
+
   </div>
 </section>
 
@@ -617,6 +646,7 @@ body { font-family: var(--fuente); background: #ECEAE4; color: var(--color-texto
   <p>Todo lo que se ve distinto, con el paso de DA-41 donde entra. Los pasos 1 a 3 no cambian nada visible; si la comparación píxel a píxel encuentra una diferencia que no está en esta lista, es un error del paso.</p>
   <table class="mk-tabla" style="margin-bottom:18px">
     <tr><th>Paso</th><th>Cambia</th><th>Por qué</th></tr>
+    <tr><td>Antes · <code>fix</code> barra global (<code>v2-38</code>)</td><td>M</td><td>D11</td></tr>
     <tr><td>1 · Colores a tokens</td><td>Nada</td><td>Píxel a píxel = 0</td></tr>
     <tr><td>2 · componentes.css</td><td>Nada</td><td>Píxel a píxel = 0</td></tr>
     <tr><td>3 · Estilos del JS a clases</td><td>Nada</td><td>Píxel a píxel = 0</td></tr>
@@ -624,7 +654,7 @@ body { font-family: var(--fuente); background: #ECEAE4; color: var(--color-texto
     <tr><td>5 · Un color por rol</td><td>C, D, I</td><td>D4, D8</td></tr>
     <tr><td>6 · Componentes unificados</td><td>B, E, F, G</td><td>D6, D8</td></tr>
     <tr><td>7 · Escalas y área táctil</td><td>J</td><td>D5</td></tr>
-    <tr><td>Fuera de DA-41</td><td>H</td><td>D7, al tocar cada pantalla</td></tr>
+    <tr><td>8 · Mensajes y borrar</td><td>H, K, L</td><td>D7, D9, D10, D12</td></tr>
   </table>
 
   <div class="mk-par"><div class="mk-par-tit">A · Fila de interruptor y barra de progreso<small>Paso 4. Hoy las variables <code>--color-background-secondary</code>, <code>--color-border-tertiary</code> y <code>--color-text-secondary</code> no existen: sin fondo, sin borde, pista invisible y descripción en negro (confirmado en Chrome).</small></div>
@@ -663,7 +693,7 @@ body { font-family: var(--fuente); background: #ECEAE4; color: var(--color-texto
     <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca" style="text-align:center"><div style="font-size:3rem">🏠</div><b style="font-size:1.2rem">Bienvenido</b></div></div>
     <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca" style="padding:0;overflow:hidden;text-align:center"><div class="logo-crema" style="padding:14px 0"><img src="../../logo.png" alt="Organiza2" style="width:72px;height:72px;border-radius:16px"></div><b style="font-size:var(--texto-titulo);padding-bottom:12px">Bienvenido</b></div></div></div>
 
-  <div class="mk-par"><div class="mk-par-tit">H · Error: del toast al campo<small>Fuera de DA-41 (D7): se cambia al tocar cada pantalla. Hoy el toast lleva errores y se va a los 2,5 s.</small></div>
+  <div class="mk-par"><div class="mk-par-tit">H · Error: del toast al campo<small>Paso 8 (D7, D9). Hoy el toast lleva errores y se va a los 2,5 s.</small></div>
     <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca" style="align-items:center"><span class="hoy-toast">⚠️ Ingresa un monto</span><span class="hoy-toast">❌ Error al guardar. Intenta de nuevo.</span></div></div>
     <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca"><div class="campo con-error"><div class="campo-caja"><span class="pre">$</span><input placeholder="0"></div><span class="campo-error">⚠ Escribe cuánto fue el gasto.</span></div><div class="aviso error"><b>No se pudo guardar.</b><span>Revisa tu conexión e intenta de nuevo.</span></div></div></div></div>
 
@@ -674,6 +704,18 @@ body { font-family: var(--fuente); background: #ECEAE4; color: var(--color-texto
   <div class="mk-par"><div class="mk-par-tit">J · Área táctil<small>Paso 7. Medido en Chrome sin DM Sans (±2 px): <i>← Volver</i> 31 px, pestañas 39, flechas de mes 36, ✏️ 16 × 13, ✕ 13 × 21, × de un gasto 17 × 23. La línea punteada marca el área que hoy recibe el toque.</small></div>
     <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca"><button class="hoy-volver">← Volver</button></div></div>
     <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca"><button class="btn btn-texto ancho" style="outline:1px dashed #0F6E56">← Volver</button></div></div></div>
+
+  <div class="mk-par"><div class="mk-par-tit">K · Borrar un gasto<small>Paso 8 (D10). Hoy el × está pegado a la cifra (17 × 23 px) y borra al instante, sin deshacer. Con la guía se borra desde <i>Editar gasto</i> y el toast deja deshacer.</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca"><div style="display:flex;align-items:center;gap:.5rem;padding:.6rem 0"><span style="font-size:1.1rem">🧺</span><div style="flex:1"><div style="font-size:.85rem;font-weight:500">Mercado — D1</div><div style="font-size:.7rem;color:#6B6B68">Alimentación · Jaime · 10:32</div></div><span style="font-family:'DM Mono',monospace;font-size:.95rem">$84.500</span><button style="background:none;border:none;color:#ddd;font-size:.85rem;padding:.2rem .3rem;outline:1px dashed #c33">×</button></div><div style="text-align:center"><span class="hoy-toast">🗑️ Gasto eliminado</span></div></div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca"><div class="fila-dato"><span class="ico">🧺</span><div class="info"><div class="k">Alimentación · Mercado</div><div class="t">D1 de la esquina</div></div><span class="v">$84.500</span></div><div class="pie modal" style="border:1px solid var(--color-linea);border-radius:var(--radio-control);padding:var(--esp-2)"><button class="btn btn-texto peligro pie-izq">Borrar gasto</button><button class="btn btn-primario">Guardar cambios</button></div><div style="text-align:center"><span class="toast">✓ Gasto borrado <button class="deshacer">Deshacer</button></span></div></div></div></div>
+
+  <div class="mk-par"><div class="mk-par-tit">L · Guardar que falla<small>Paso 8 (D9). Hoy <code>guardarPresupuestoBase</code> se traga el error y muestra <i>✅ Guardado</i> igual (confirmado en código).</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca" style="align-items:center"><span style="font-size:12px;color:#666">Firebase rechaza la escritura → la ventana se cierra y:</span><span class="hoy-toast">✅ Guardado</span></div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca"><div class="aviso error"><b>No se pudo guardar.</b><span>Revisa tu conexión e intenta de nuevo.</span></div><div class="pie recorrido" style="border:none;padding:0"><button class="btn btn-texto">Cancelar</button><button class="btn btn-primario">Guardar y empezar →</button></div><span style="font-size:12px;color:#666">Y si sale bien: <span class="toast">✓ Presupuesto guardado</span></span></div></div></div>
+
+  <div class="mk-par"><div class="mk-par-tit">M · Barra global de Cómo vamos<small><code>fix</code> antes del paso 1, con bump a <code>v2-38</code> (D11). Hoy <code>pctProg</code> se recorta en 100 antes de compararlo con &gt; 100: con el mes pasado, la barra queda en ámbar.</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena"><div style="display:flex;justify-content:space-between;font-size:12px;color:#6B6B68;margin-bottom:5px"><span>Gastado $7.400.000</span><span>de $6.970.000</span></div><div style="height:7px;background:#E0E0E0;border-radius:99px;overflow:hidden"><div style="width:100%;height:100%;background:#BA7517"></div></div></div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena"><div class="consumo-txt"><span>Gastado $7.400.000</span><span>de $6.970.000</span></div><div class="barra gruesa alerta"><i style="width:100%"></i></div></div></div></div>
 </section>
 
 <script>
