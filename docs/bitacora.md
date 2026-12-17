@@ -2514,3 +2514,29 @@ Pendiente:
 - Siguen abiertos los de las Fases 65 y 66 (ronda de textos, `recalc()` y `rDisp`, limpieza de hogares de prueba).
 
 ---
+
+## Fase 69 — Validación de campo de `v2-36`, ← Volver centrado y el ahorro para la Asesoría por reto (17 dic 2026)
+
+**Origen:** Jaime validó en campo DA-40 con `v2-36`, con la cuenta de prueba y con su cuenta principal: todo funcionó. Dejó dos observaciones.
+
+**Confirmado en campo:** la ventana única (Fase 67) y la entrega (b) de DA-40 (Fase 68) funcionan en el teléfono con las dos cuentas. Con esto se cierran los pendientes de validación de las Fases 67 y 68.
+
+**Observación 1 — *← Volver* a la izquierda, confirmado en campo y en código.** En *Crear hogar · 1 de 3*, *2 de 3* y *Unirse*, *← Volver* iba solo dentro de `.hogar-pie-fila` y quedaba a la izquierda, mientras *Lo hago después* va centrado. El mockup aprobado lo tenía así; en el teléfono se lee como descentrado frente al botón principal, que va a lo ancho. Los pies del onboarding (*Saltar* a la izquierda, la acción a la derecha) y las demás pantallas de la entrada estaban consistentes.
+- **Decisión (Jaime ratificó A, recomendación del asistente):** cuando *← Volver* va solo, centrado debajo del botón principal; solo *3 de 3*, con dos acciones, conserva la fila (*← Volver* a la izquierda, *Prefiero no decir* a la derecha). Frente a apilar también las dos de *3 de 3* o dejarlo como estaba.
+- **Código:** `index.html` (el botón sale de la fila en las tres pantallas) y bump a `organiza2-v2-37`, en dos commits. Probado en los 20 flujos a 390 × 780 y 330 × 600: sin errores y con la base simulada idéntica a `v2-36`.
+
+**Observación 2 — ¿el ahorro aparte, para que se vea siempre?** Jaime preguntó si el ahorro debería ir en una categoría propia en Config y cuál sería la recomendación de planeación.
+- **Confirmado en código:** la app trata el ahorro de dos maneras. *Cómo vamos* lo muestra aparte y arriba (DA-19), pero el resumen del onboarding y el *Total mes* de Config lo suman a los gastos (en la prueba, *Se van $7.950.000* incluía $600.000 de ahorro).
+- **Recomendación del asistente (*hipótesis* de producto, no asesoría financiera):** "págate primero". La cuenta del mes como *Ingresan → Ahorran → Les queda para gastar → Se van*, con el ahorro como la primera decisión y no como un gasto; fondo de emergencia de 3 a 6 meses de lo esencial antes que otros objetivos; un % sugerido alcanzable según el reto, no forzado. Los datos se quedan como están (el ahorro sigue siendo categoría), cambia la presentación.
+- **Antecedente:** en septiembre se descartó "ahorro como macro-categoría separada con % fijo forzado antes de todo" (§10.5), porque el Excel de la familia que lo propuso lo contradecía; nota de no reabrir sin evidencia nueva. La recomendación de hoy no fuerza un % ni cambia el modelo, pero toca el mismo tema. La evidencia nueva es la contradicción interna confirmada en código; de campo sigue siendo una sola fuente.
+- **Decisión (Jaime):** entra a la sesión de diseño "Asesoría por reto", con el antecedente a la vista. Afecta DA-19, DA-36, el resumen del onboarding, Config y *Cómo vamos*.
+
+**Hallazgo menor, confirmado en código:** `.btn-volver` está definido igual en `login.css` y en `finanzas.css` (el mismo caso que `.ob-radio` en la Fase 65). No se tocó.
+
+**Pendientes.**
+- Ver en el teléfono *← Volver* centrado con `v2-37`.
+- Sesión de diseño **"Asesoría por reto"** (§10.5), ahora con el ahorro en la cuenta del mes.
+- `.btn-volver` duplicado en `login.css` y `finanzas.css`: dejar uno.
+- Siguen abiertos los de las Fases 65 y 66 (validar *Reconfigurar*, *Actualizar* y el segundo miembro; ronda de textos; `recalc()` y `rDisp`; limpieza de hogares de prueba; logo en *Bienvenido*; `perfilCompleto`; nodos `hist`, `historial` y `planeador`).
+
+---
