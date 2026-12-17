@@ -99,7 +99,7 @@ function ocultarOnboarding() {
 function mostrarPaso(id) {
   ['paso-decision', 'paso-crear', 'paso-crear-nombre', 'paso-crear-reto', 'paso-unirse', 'paso-unido', 'paso-listo', 'paso-confirmacion'].forEach(p => {
     const el = document.getElementById(p);
-    if (el) el.style.display = (p === id) ? (el.classList.contains('hogar-paso') ? 'flex' : 'block') : 'none';
+    if (el) el.style.display = (p === id) ? 'flex' : 'none'; // todas son .hogar-paso (DA-40)
   });
 }
 

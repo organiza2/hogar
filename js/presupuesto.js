@@ -185,10 +185,9 @@ function _tpl2() {
   const desc = _onbData._retoDescartado && RETOS[_onbData._retoDescartado];
   const aviso = !desc ? '' : `
     <p class="onb-insight">El reto anterior era «${desc.label[desc.para === 'uno' ? 0 : 1]}», que es ${desc.para === 'uno' ? 'para una persona' : 'para parejas y familias'}. ${_tx('Elige el que te queda ahora.','Elijan el que les queda ahora.')}</p>`;
-  // Cambiar mi reto es una sola pantalla: sin la barra "1 de 4".
+  // DA-40: esta pantalla ya solo la abre "Cambiar nuestro reto" (cambiarMeta): una sola pantalla, sin barra.
   return `
 <div class="onb-page">
-  ${_onbData._soloMeta ? '' : _prog(1)}
   <div class="onb-body">
     <div class="onb-emoji">🤔</div>
     <h2 class="onb-title">${_tx('¿Cuál es tu mayor reto?','¿Cuál es su mayor reto?')}</h2>
@@ -202,10 +201,7 @@ function _tpl2() {
     </div>
   </div>
   <div class="onb-foot">
-    ${_onbData._soloMeta
-      // Cambiar mi meta: solo existe P2, y "Prefiero no decir" guardaba sin cambiar nada.
-      ? `<button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>`
-      : `<button class="onb-skip" onclick="onbSkip()">Prefiero no decir</button>`}
+    <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
     <button class="onb-pri" onclick="onbNext()" ${!_onbData.reto ? 'disabled' : ''}>Continuar →</button>
   </div>
 </div>`;
@@ -535,13 +531,12 @@ window.mostrarCodigoInv = function() {
 
 // ── NAVEGACIÓN ────────────────────────────────────────────────────────────────
 
-// Siguiente pantalla después de la actual (Siguiente y Saltar avanzan igual desde P2 en adelante).
-// DA-39: P2 → P3 → 41 → 42 → 43 → 44 → resumen. Reconfigurar entra en P3.
+// Siguiente pantalla después de la actual (Siguiente y Saltar avanzan igual).
+// DA-39 y DA-40: P3 → 41 → 42 → 43 → 44 → resumen; el onboarding completo y Reconfigurar entran en P3.
 function _siguiente() {
   if (_onbStep === 3)  return 41;
   if (_onbStep === 44) return 99;
-  if (_onbStep >= 41)  return _onbStep + 1;
-  return _onbStep + 1; // P2 → P3
+  return _onbStep + 1;
 }
 
 window.onbNext = function() {
@@ -554,7 +549,6 @@ window.onbNext = function() {
 };
 
 window.onbSkip = function() {
-  if (_onbStep === 2 && _onbData._soloMeta) { guardarPresupuestoBase(); return; }
   _onbStep = _siguiente();
   _renderStep();
 };
@@ -594,7 +588,7 @@ window.guardarPresupuestoBase = async function() {
         updates['meta/tipoHogar'] = _onbData.tipoHogar;
         if (window.HOGAR.meta) window.HOGAR.meta.tipoHogar = _onbData.tipoHogar;
       }
-      // Guardar reto: soloMeta o flujo completo
+      // Guardar reto: solo "Cambiar nuestro reto" (DA-40: el onboarding ya no lo pregunta)
       if (soloMeta && _onbData.reto) {
         updates['meta/reto'] = _onbData.reto;
       }
