@@ -2482,3 +2482,35 @@ Pendiente:
 - Siguen abiertos los de la Fase 66 (validaciones de campo con `v2-34`, ronda de textos, `recalc()` y `rDisp`, limpieza de hogares de prueba) y los de la Fase 65.
 
 ---
+
+## Fase 68 — DA-40 entrega (b): el reto al crear el hogar, el onboarding de cinco pantallas y la línea de valor (16–17 dic 2026)
+
+**Origen:** misma sesión que la Fase 67. Jaime pidió hacer la entrega (b) sin esperar la validación de campo de `v2-35`; cada entrega lleva su bump, así que si algo falla en el teléfono se puede saber de cuál viene. Sesión de código sobre lo ratificado en DA-40 y el mockup `docs/mockups/entrada-reto-valor.html`.
+
+**Commits:**
+1. `87972c5` — Textos de las tarjetas de tipo de hogar (`TIPOS_HOGAR`, `utils.js`): *Yo organizo mi hogar*, *Organizamos un hogar de dos*, *Organizamos un hogar con hijos*.
+2. `c88084d` — *Crear hogar* en tres pantallas: el nombre pasa a *Continuar →* y la nueva *3 de 3* pregunta el reto (*¿Qué es lo que más te pesa hoy?*), con *Crear hogar* a lo ancho y *← Volver* y *Prefiero no decir* debajo. `crearHogar` recibe el reto y escribe `meta/reto` y `meta/retoPor` en la misma escritura que `meta`. Cambiar el tipo descarta un reto que ya no es opción del tipo nuevo.
+3. `6d4654d` — `iniciarOnboarding` arranca en Ingresos (paso 3), con la barra *1 de 5* igual que *Reconfigurar*, desde las tres entradas (*Armar el presupuesto*, el recordatorio y Config). `guardarPresupuestoBase` ya no escribe el reto en el onboarding completo; el aviso de ahorro en cero lee el reto del hogar.
+4. `8192e93` — Línea de valor en el resumen del onboarding completo (`.onb-valor`) y el diagnóstico sin su segunda frase allí.
+5. `b53676f` — Refactor: `_tpl2` queda solo para *Cambiar nuestro reto* (sin barra ni *Prefiero no decir*), `onbSkip` y `_siguiente` pierden la rama del reto y `mostrarPaso` pierde la rama `'block'`.
+6. `644bd91` — bump a `organiza2-v2-36` (verificado en el repo por SHA).
+
+**Decisiones de la sesión (Jaime ratificó A en las tres, recomendación del asistente).**
+- **D1 — Dónde pierde el diagnóstico su segunda frase:** solo en el onboarding completo, que es donde está la línea de valor; *Reconfigurar* no la lleva y conserva el diagnóstico entero. Frente a quitarla en los dos.
+- **D2 — La línea de valor sin cifras:** también va cuando saltaron los números, porque dice qué hacer desde hoy y no depende de los montos.
+- **D3 — La limpieza:** en un commit `refactor` propio antes del bump, como en la Fase 66.
+
+**Hallazgos.**
+- **Consecuencias del diseño, confirmadas en código:** (1) si el onboarding completo siguiera escribiendo el reto, cada vez que alguien armara el presupuesto quedaría como quien "eligió el reto"; por eso deja de escribirlo. (2) *Reconfigurar* ya leía el reto del hogar, así que el aviso *Pusieron ahorro en cero…* se comporta igual en los dos recorridos.
+- **El Firebase simulado de las pruebas avisaba a todos los oyentes con cualquier escritura** (el real solo avisa a los de la ruta tocada) y dejaba en cero los presupuestos guardados, en todas las versiones por igual. Corregido el simulador, se repitió la comparación de la Fase 67: `v2-35` sigue guardando lo mismo que `v2-34` en los 27 flujos.
+- **`.gitignore` está guardado en UTF-16, confirmado en código:** es el caso de la regla de PowerShell de REGLAS_IA, así que git no aplica ninguna de sus reglas. No se tocó.
+
+**Evidencia (de código, no de campo).** Chrome sin interfaz con Firebase simulado (ya corregido), a 390 × 780, 330 × 600 y 1280 × 800, en los 27 flujos de la Fase 67 más uno nuevo de cambio de tipo (Solo con *sobregasto*, volver y pasar a Familia: el reto queda sin elegir y *Crear hogar* deshabilitado). Presupuesto, perfil y miembros idénticos a `v2-35` en todos los flujos; en `meta` la única diferencia es la buscada (con *Lo hago después* el hogar ya queda con reto). Sin errores de JavaScript, todas las ventanas de la misma medida y ningún botón principal fuera de la vista.
+
+**Pendientes.**
+- Validar en campo con `v2-36`: la ventana única de la Fase 67 (incluido si el teclado tapa el pie en el nombre, *hipótesis*), *Crear hogar* con el reto en Solo, En pareja y Familia, *Prefiero no decir* y luego *Cambiar nuestro reto*, el onboarding desde Ingresos y la línea de valor.
+- Validar en campo *Reconfigurar*, *Actualizar* y el segundo miembro (sigue abierto).
+- `fix` pequeño: volver a guardar `.gitignore` en ASCII (`Set-Content -Encoding ascii`).
+- Siguen abiertos los de las Fases 65 y 66 (ronda de textos, `recalc()` y `rDisp`, limpieza de hogares de prueba).
+
+---
