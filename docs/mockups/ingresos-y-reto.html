@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organiza2 — Ingresos por persona y Asesoría por reto (DA-42, DA-43)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens y componentes copiados SIN CAMBIOS de docs/mockups/sistema-diseno.html
+   (aprobado con DA-41, 17 dic 2026). No se edita aquí: el dueño es ese mockup
+   y, al construir, css/base.css y css/componentes.css. */
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROPUESTA de css/base.css (DA-41). Los valores de este bloque son la
+   propuesta del mockup: el dueño de los valores será base.css, no este archivo.
+   Nombres y uso de cada token: docs/ui_guide.md §4.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Marca y acción (D8: el texto y los botones verdes usan --color-accion) */
+  --color-marca:            #1D9E75;
+  --color-accion:           #0F6E56;
+  --color-accion-presionado:#085041;
+  --color-sobre-accion:     #FFFFFF;
+  --color-marca-tinte:      #E1F5EE;
+  --color-marca-suave:      rgba(29,158,117,.07);
+  --color-marca-texto:      #085041;
+  --color-marca-borde:      #9FE1CB;
+  /* Semáforo: atención y alerta (bien = familia de marca) */
+  --color-atencion:         #BA7517;
+  --color-atencion-tinte:   #FAEEDA;
+  --color-atencion-texto:   #854F0B;
+  --color-atencion-borde:   #FAC775;
+  --color-alerta:           #D85A30;
+  --color-alerta-tinte:     #FAECE7;
+  --color-alerta-texto:     #993C1D;
+  --color-alerta-borde:     #F0997B;
+  /* Neutros */
+  --color-fondo:            #F5F5F5;
+  --color-superficie:       #FFFFFF;
+  --color-superficie-suave: #F7F6F3;
+  --color-crema:            #FAF8F4;
+  --color-texto:            #1A1A1A;
+  --color-texto-suave:      #6B6B68;
+  --color-borde:            #E0E0E0;
+  --color-linea:            #ECEBE6;
+  --color-apagado:          #8E8C84;   /* hoy #B4B2A9: 1,97:1 sobre la fila; este llega a 3,1:1 */
+  --color-velo:             rgba(0,0,0,.55);
+  /* Datos (solo Análisis) */
+  --dato-gastos:            #534AB7;
+  --dato-persona-1:         #378ADD; --dato-persona-1-tinte: #E6F1FB; --dato-persona-1-texto: #0C447C;
+  --dato-persona-2:         #D4537E; --dato-persona-2-tinte: #FBEAF0; --dato-persona-2-texto: #72243E;
+  --dato-fijo-tinte:        #E6F1FB; --dato-fijo-texto:  #185FA5;
+  --dato-extra-tinte:       #F1EFE8; --dato-extra-texto: #5F5E5A;
+  /* Tipografía (D5: escala sacada del uso) */
+  --fuente:          'DM Sans', sans-serif;
+  --fuente-numeros:  'DM Mono', monospace;
+  --texto-mini:      .7rem;
+  --texto-chico:     .78rem;
+  --texto-cuerpo:    .875rem;
+  --texto-campo:     1rem;
+  --texto-titulo:    1.15rem;
+  --texto-destacado: 1.6rem;
+  --texto-cifra:     2.2rem;
+  --icono:           1.125rem;
+  --icono-grande:    2rem;
+  /* Espacio */
+  --esp-1: .25rem; --esp-2: .5rem; --esp-3: .75rem; --esp-4: 1rem; --esp-5: 1.25rem; --esp-6: 1.5rem;
+  /* Forma, sombra, movimiento */
+  --radio-mini: 4px; --radio-control: 10px; --radio-tarjeta: 12px; --radio-ventana: 16px; --radio-pildora: 999px;
+  --sombra-tarjeta: 0 2px 8px rgba(0,0,0,.08);
+  --sombra-ventana: 0 8px 32px rgba(0,0,0,.2);
+  --transicion: .2s ease;
+  --transicion-barra: .4s ease;
+  --opacidad-inactivo: .4;
+  --foco: 0 0 0 3px rgba(29,158,117,.35);
+  /* Medidas */
+  --tactil: 44px;
+  --pagina-ancho: 500px;
+  --ventana-ancho: 420px;
+  --ventana-alto: min(620px, calc(100dvh - 2rem));
+  /* Capas */
+  --capa-pestanas: 90; --capa-barra: 100; --capa-entrada: 200; --capa-onboarding: 300; --capa-modal: 310; --capa-toast: 999;
+}
+@media (prefers-reduced-motion: reduce) { :root { --transicion: 0s; --transicion-barra: 0s; } }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROPUESTA de css/componentes.css (DA-41). Cada componente una sola vez.
+   ═══════════════════════════════════════════════════════════════════════════ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+button { font-family: var(--fuente); }
+
+/* Botón */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
+  min-height: var(--tactil); padding: 0 var(--esp-5); border-radius: var(--radio-control);
+  border: 1.5px solid transparent; font: 600 var(--texto-campo) var(--fuente); cursor: pointer; white-space: nowrap;
+  transition: background var(--transicion), border-color var(--transicion), color var(--transicion), box-shadow var(--transicion); }
+.btn-primario   { background: var(--color-accion); color: var(--color-sobre-accion); }
+.btn-secundario { background: var(--color-superficie); border-color: var(--color-borde); color: var(--color-texto); }
+.btn-texto      { background: none; color: var(--color-texto-suave); font-size: var(--texto-cuerpo); font-weight: 500; padding: 0 var(--esp-2); }
+.btn-texto.peligro { color: var(--color-alerta-texto); }
+.btn.ancho      { width: 100%; }
+.btn.chico      { font-size: var(--texto-chico); padding: 0 var(--esp-3); }
+.btn:active:not(:disabled).btn-primario, .btn-primario.es-presionado { background: var(--color-accion-presionado); }
+.btn:focus-visible, .btn.es-foco { outline: none; box-shadow: var(--foco); }
+.btn:disabled   { opacity: var(--opacidad-inactivo); cursor: default; }
+@media (hover: hover) {
+  .btn-primario:hover:not(:disabled)   { background: var(--color-accion-presionado); }
+  .btn-secundario:hover:not(:disabled) { border-color: var(--color-marca); }
+  .btn-texto:hover:not(:disabled)      { color: var(--color-texto); }
+}
+.btn-primario.es-hover   { background: var(--color-accion-presionado); }
+.btn-secundario.es-hover { border-color: var(--color-marca); }
+.btn-google { display: flex; align-items: center; justify-content: center; gap: var(--esp-3); width: 100%;
+  min-height: var(--tactil); background: var(--color-superficie); border: 1.5px solid var(--color-borde);
+  border-radius: var(--radio-control); font: 500 var(--texto-campo) var(--fuente); color: var(--color-texto); }
+
+/* Campo */
+.campo { display: flex; flex-direction: column; gap: var(--esp-1); }
+.campo > label { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
+.campo .ayuda { font-weight: 400; color: var(--color-texto-suave); font-size: var(--texto-chico); }
+.campo-caja { display: flex; align-items: center; min-height: var(--tactil); border: 1.5px solid var(--color-borde);
+  border-radius: var(--radio-control); background: var(--color-fondo); transition: border-color var(--transicion), box-shadow var(--transicion); }
+.campo-caja.texto { background: var(--color-superficie); }
+.campo-caja .pre { padding: 0 var(--esp-2); color: var(--color-texto-suave); font-family: var(--fuente-numeros); font-size: var(--texto-campo); }
+.campo-caja input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: 400 var(--texto-campo) var(--fuente); color: var(--color-texto); padding: 0 var(--esp-3); height: 100%; min-height: calc(var(--tactil) - 3px); }
+.campo-caja .pre + input { padding-left: 0; font-family: var(--fuente-numeros); }
+.campo-caja.codigo input { font-family: var(--fuente-numeros); text-transform: uppercase; letter-spacing: .2em; text-align: center; font-size: var(--texto-titulo); }
+.campo-caja:focus-within, .campo-caja.es-foco { border-color: var(--color-marca); box-shadow: var(--foco); }
+.campo.con-error .campo-caja { border-color: var(--color-alerta); }
+.campo-error { font-size: var(--texto-chico); color: var(--color-alerta-texto); display: flex; gap: var(--esp-1); }
+.campo.inactivo .campo-caja { opacity: var(--opacidad-inactivo); }
+.insignia { display: inline-block; white-space: nowrap; font-size: var(--texto-mini); font-weight: 600; border-radius: var(--radio-pildora);
+  padding: 1px var(--esp-2); background: var(--color-linea); color: var(--color-texto-suave); vertical-align: middle; }
+.insignia.bien     { background: var(--color-marca-tinte); color: var(--color-marca-texto); }
+.insignia.atencion { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
+.insignia.alerta   { background: var(--color-alerta-tinte); color: var(--color-alerta-texto); }
+.insignia.fijo     { background: var(--dato-fijo-tinte); color: var(--dato-fijo-texto); }
+.insignia.extra    { background: var(--dato-extra-tinte); color: var(--dato-extra-texto); }
+
+/* Tarjeta de opción */
+.opciones { display: flex; flex-direction: column; gap: var(--esp-2); }
+.opcion { display: flex; align-items: center; gap: var(--esp-3); width: 100%; min-height: var(--tactil); padding: var(--esp-3) var(--esp-4);
+  border: 2px solid var(--color-borde); border-radius: var(--radio-tarjeta); background: var(--color-superficie); text-align: left; cursor: pointer;
+  transition: border-color var(--transicion), background var(--transicion); }
+.opcion .ico { font-size: 1.4rem; flex-shrink: 0; }
+.opcion .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.opcion .tit { font-weight: 600; font-size: var(--texto-cuerpo); color: var(--color-texto); }
+.opcion .des { font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.opcion.sel { border-color: var(--color-marca); background: var(--color-marca-suave); }
+.opcion:focus-visible, .opcion.es-foco { outline: none; box-shadow: var(--foco); }
+@media (hover: hover) { .opcion:hover { border-color: var(--color-marca); } }
+.opcion.es-hover { border-color: var(--color-marca); }
+
+/* Interruptor */
+.interruptores { display: flex; flex-direction: column; gap: var(--esp-2); }
+.interruptor { display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) var(--esp-4);
+  background: var(--color-superficie-suave); border: 1px solid var(--color-linea); border-radius: var(--radio-tarjeta); }
+.int-cabeza { display: flex; align-items: center; gap: var(--esp-3); min-height: calc(var(--tactil) - var(--esp-3)); cursor: pointer; }
+.int-cabeza .ico { font-size: var(--icono); }
+.int-cabeza .txt { flex: 1; min-width: 0; }
+.int-cabeza .nom { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
+.int-cabeza .des { font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.int-sw { width: 40px; height: 22px; border-radius: var(--radio-pildora); background: var(--color-apagado); position: relative; flex-shrink: 0; transition: background var(--transicion); }
+.int-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--color-superficie); transition: left var(--transicion); }
+.int-sw.on { background: var(--color-marca); }
+.int-sw.on::after { left: 21px; }
+.interruptor .nota { font-size: var(--texto-chico); color: var(--color-texto-suave); line-height: 1.4; }
+
+/* Selector Sí / No */
+.segmento-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); font-size: var(--texto-cuerpo); }
+.segmento { display: flex; gap: var(--esp-1); }
+.segmento button { min-height: var(--tactil); min-width: 56px; padding: 0 var(--esp-4); border-radius: var(--radio-pildora);
+  border: 1.5px solid var(--color-borde); background: var(--color-superficie); font-size: var(--texto-cuerpo); color: var(--color-texto); cursor: pointer; }
+.segmento button.sel { border-color: var(--color-marca); background: var(--color-marca-suave); color: var(--color-accion); font-weight: 600; }
+
+/* Barras */
+.progreso { padding: var(--esp-3) var(--esp-5) var(--esp-1); }
+.barra { height: 4px; background: var(--color-linea); border-radius: var(--radio-pildora); overflow: hidden; }
+.barra > i { display: block; height: 100%; background: var(--color-marca); border-radius: var(--radio-pildora); transition: width var(--transicion-barra); }
+.barra.gruesa { height: 7px; }
+.barra.atencion > i { background: var(--color-atencion); } .barra.alerta > i { background: var(--color-alerta); }
+.barra.sobre-atencion { background: var(--color-atencion-borde); } .barra.sobre-alerta { background: var(--color-alerta-borde); } .barra.sobre-bien { background: var(--color-marca-borde); }
+.n-de-m { display: block; text-align: right; font-size: var(--texto-mini); color: var(--color-texto-suave); margin-top: var(--esp-1); }
+
+/* Ventana */
+.velo { background: var(--color-velo); display: flex; align-items: center; justify-content: center; padding: 1rem; height: 100%; }
+.ventana { width: 100%; max-width: var(--ventana-ancho); height: var(--ventana-alto); background: var(--color-superficie);
+  border-radius: var(--radio-ventana); box-shadow: var(--sombra-ventana); display: flex; flex-direction: column; overflow: hidden; }
+.ventana.modal { height: auto; max-height: var(--ventana-alto); }
+.ventana-cab { flex-shrink: 0; }
+.ventana-cab.titulo { display: flex; align-items: center; justify-content: space-between; padding: var(--esp-2) var(--esp-2) var(--esp-2) var(--esp-5); border-bottom: 1px solid var(--color-linea); }
+.ventana-cab.titulo h3 { font-size: var(--texto-campo); font-weight: 700; }
+.cerrar { width: var(--tactil); height: var(--tactil); border: none; background: none; color: var(--color-texto-suave); font-size: var(--texto-campo); cursor: pointer; border-radius: var(--radio-control); }
+.rotulo { padding: var(--esp-4) var(--esp-5) 0; font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.ventana-cuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: var(--esp-5) var(--esp-5) var(--esp-1); display: flex; flex-direction: column; gap: var(--esp-3); }
+.ventana.modal .ventana-cuerpo { flex: none; padding-bottom: var(--esp-4); }
+.ventana-cuerpo.centrado { text-align: center; }
+.ventana-cuerpo.centrado > :first-child { margin-top: auto; } .ventana-cuerpo.centrado > :last-child { margin-bottom: auto; }
+.cabeza-ico { font-size: var(--icono-grande); text-align: center; }
+.titulo-pantalla { font-size: var(--texto-titulo); font-weight: 700; text-align: center; color: var(--color-texto); }
+.subtitulo { font-size: var(--texto-cuerpo); color: var(--color-texto-suave); text-align: center; line-height: 1.5; }
+.logo-crema { background: var(--color-crema); display: flex; justify-content: center; padding: var(--esp-6) 0 var(--esp-5); flex-shrink: 0; }
+.logo-crema img { width: 110px; height: 110px; border-radius: 22px; }
+.pie { flex-shrink: 0; border-top: 1px solid var(--color-linea); padding: var(--esp-3) var(--esp-5) var(--esp-4); display: flex; gap: var(--esp-2); }
+.pie.pregunta { flex-direction: column; align-items: stretch; }
+.pie.pregunta .btn-texto { align-self: center; }
+.pie-fila { display: flex; justify-content: space-between; }
+.pie.recorrido, .pie.modal { align-items: center; justify-content: space-between; }
+.pie.recorrido .btn, .pie.modal .btn { padding: 0 var(--esp-4); }
+.pie.recorrido .btn-texto, .pie.modal .btn-texto { padding: 0 var(--esp-1); }
+
+/* Tarjetas */
+.seccion { background: var(--color-superficie); border-radius: var(--radio-tarjeta); padding: var(--esp-4); }
+.seccion-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--esp-3); }
+.etiqueta-seccion { font-size: var(--texto-mini); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--color-texto-suave); }
+.num { font-family: var(--fuente-numeros); font-weight: 500; }
+.tres-cifras { display: flex; gap: var(--esp-2); container-type: inline-size; }
+.tres-cifras > div { flex: 1; min-width: 0; background: var(--color-fondo); border-radius: var(--radio-control); padding: var(--esp-2) var(--esp-1);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tres-cifras .k { font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.tres-cifras .v { font-family: var(--fuente-numeros); font-weight: 500; font-size: min(.9rem, calc(4.3cqw - 1px)); white-space: nowrap; }
+.v.positivo { color: var(--color-accion); } .v.negativo { color: var(--color-alerta-texto); }
+.cifra-disponible { text-align: center; padding: var(--esp-5) var(--esp-4) var(--esp-4); }
+.cifra-disponible .v { font-family: var(--fuente-numeros); font-weight: 500; font-size: var(--texto-cifra); }
+.cifra-disponible .k { font-size: var(--texto-chico); color: var(--color-texto-suave); margin-top: var(--esp-1); }
+.consumo-txt { display: flex; justify-content: space-between; font-size: var(--texto-chico); color: var(--color-texto-suave); margin-bottom: var(--esp-1); }
+
+/* Tarjeta de estado de Cómo vamos */
+.estado { border-radius: var(--radio-tarjeta); padding: var(--esp-3) var(--esp-4); background: var(--color-superficie); cursor: pointer; }
+.estado-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); min-height: 28px; }
+.estado-nom { display: flex; align-items: center; gap: var(--esp-2); font-size: var(--texto-cuerpo); font-weight: 600; flex: 1; min-width: 0; }
+.estado-nom .ico { font-size: var(--icono); }
+.estado-val { font-size: var(--texto-chico); font-weight: 600; white-space: nowrap; }
+.estado-det { margin-top: var(--esp-2); display: flex; flex-direction: column; gap: var(--esp-1); font-size: var(--texto-chico); }
+.estado.atencion { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
+.estado.alerta   { background: var(--color-alerta-tinte);   color: var(--color-alerta-texto); }
+.estado.ahorro   { background: var(--color-marca-tinte);    color: var(--color-marca-texto); }
+.mini-barra { width: 60px; }
+.todo-bien { display: flex; align-items: center; gap: var(--esp-2); padding: var(--esp-3) var(--esp-4); border-radius: var(--radio-control);
+  background: var(--color-superficie); border: 1px solid var(--color-borde); font-size: var(--texto-chico); color: var(--color-texto-suave); }
+
+/* Avisos */
+.aviso { border-radius: var(--radio-tarjeta); padding: var(--esp-3) var(--esp-4); font-size: var(--texto-cuerpo); line-height: 1.45; display: flex; flex-direction: column; gap: var(--esp-2); }
+.aviso.nota  { background: var(--color-superficie-suave); color: var(--color-texto-suave); }
+.aviso.valor { flex-direction: row; gap: var(--esp-2); background: var(--color-marca-suave); color: var(--color-marca-texto); border-left: 3px solid var(--color-marca); border-radius: 0 var(--radio-control) var(--radio-control) 0; }
+.aviso.error { background: var(--color-alerta-tinte); color: var(--color-alerta-texto); }
+.aviso.atencion { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
+.aviso.invitacion { border: 2px dashed var(--color-borde); }
+.aviso.invitacion p { font-weight: 600; color: var(--color-texto); }
+.franja { padding: var(--esp-3) var(--esp-4); display: flex; flex-direction: column; gap: var(--esp-2); font-size: var(--texto-cuerpo); line-height: 1.45; }
+.franja.bien     { background: var(--color-marca-tinte); border-bottom: 2px solid var(--color-marca); color: var(--color-marca-texto); }
+.franja.atencion { background: var(--color-atencion-tinte); border-bottom: 2px solid var(--color-atencion); color: var(--color-atencion-texto); }
+.franja.alerta   { background: var(--color-alerta-tinte); border-bottom: 1px solid var(--color-alerta-borde); color: var(--color-alerta-texto); text-align: center; font-size: var(--texto-chico); }
+.franja .t { font-weight: 700; }
+.botones { display: flex; gap: var(--esp-2); flex-wrap: wrap; }
+
+/* Toast */
+.toast .deshacer { background: none; border: none; color: var(--color-marca-borde); font: 700 var(--texto-chico) var(--fuente); padding: 0 0 0 var(--esp-2); min-height: 32px; cursor: pointer; }
+.pie-izq { margin-right: auto; }
+.toast { display: inline-flex; align-items: center; gap: var(--esp-2); background: var(--color-texto); color: var(--color-sobre-accion);
+  padding: var(--esp-2) var(--esp-5); border-radius: var(--radio-pildora); font-size: var(--texto-chico); font-weight: 500; white-space: nowrap; }
+
+/* Filas */
+.fila-dato { display: flex; align-items: center; gap: var(--esp-2); min-height: var(--tactil); border-bottom: 1px solid var(--color-linea); }
+.fila-dato:last-child { border-bottom: none; }
+.fila-dato .ico { font-size: var(--icono); }
+.fila-dato .info { flex: 1; min-width: 0; }
+.fila-dato .k { font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.fila-dato .t { font-size: var(--texto-cuerpo); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-dato .v { font-family: var(--fuente-numeros); font-weight: 500; font-size: var(--texto-cuerpo); }
+.btn-icono { width: var(--tactil); height: var(--tactil); border: none; background: none; color: var(--color-texto-suave); cursor: pointer; border-radius: var(--radio-control); font-size: var(--texto-campo); flex-shrink: 0; }
+.fila-accion { display: flex; align-items: center; justify-content: space-between; min-height: var(--tactil); border-bottom: 1px solid var(--color-linea); font-size: var(--texto-cuerpo); cursor: pointer; }
+.fila-accion:last-child { border-bottom: none; }
+.fila-accion .flecha { color: var(--color-texto-suave); font-size: var(--icono); }
+.fila-accion.peligro { color: var(--color-alerta-texto); }
+
+/* Barra superior y pestañas */
+.barra-sup { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 var(--esp-4); background: var(--color-superficie); border-bottom: 1px solid var(--color-borde); }
+.marca-app { display: flex; align-items: center; gap: var(--esp-2); font-weight: 700; color: var(--color-accion); font-size: var(--texto-campo); }
+.marca-app img { width: 24px; height: 24px; border-radius: 6px; }
+.conexion { display: flex; align-items: center; gap: var(--esp-1); font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.punto { width: 8px; height: 8px; border-radius: 50%; background: var(--color-marca); }
+.chip { display: inline-flex; align-items: center; padding: 2px var(--esp-3); border-radius: var(--radio-pildora); background: var(--color-accion); color: var(--color-sobre-accion); font-size: var(--texto-chico); font-weight: 600; }
+.pestanas { display: flex; background: var(--color-superficie); border-bottom: 1px solid var(--color-borde); }
+.pestanas button { flex: 1; min-height: var(--tactil); white-space: nowrap; padding: 0 var(--esp-1); border: none; background: none; border-bottom: 2px solid transparent; font-size: var(--texto-chico); font-weight: 500; color: var(--color-texto-suave); }
+.pestanas button.on { color: var(--color-accion); border-bottom-color: var(--color-marca); font-weight: 600; }
+.pagina { padding: var(--esp-4) var(--esp-4) var(--esp-6); display: flex; flex-direction: column; gap: var(--esp-3); background: var(--color-fondo); flex: 1; }
+.nav-mes { display: flex; align-items: center; justify-content: space-between; }
+.nav-mes .lbl { font-weight: 700; font-size: var(--texto-campo); }
+.nav-mes .btn-icono { border: 1.5px solid var(--color-borde); border-radius: 50%; background: var(--color-superficie); color: var(--color-texto); }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROPUESTAS A LA GUÍA (sesión "Ingresos por persona y Asesoría por reto").
+   Lo que docs/ui_guide.md no tiene o no dibujó. Cada bloque lleva su G-#
+   (sección 4 de este mockup). Solo tokens de DA-41; ningún valor nuevo.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* G1 — La cuenta del mes (.cuenta). Reemplaza a "Tres cifras" (§6.7). */
+.cuenta { display: flex; flex-direction: column; background: var(--color-fondo); border-radius: var(--radio-tarjeta); padding: var(--esp-2) var(--esp-4); }
+.cuenta-fila { display: flex; align-items: baseline; justify-content: space-between; gap: var(--esp-3); min-height: 30px; padding: var(--esp-1) 0; font-size: var(--texto-cuerpo); }
+.cuenta-fila .k { color: var(--color-texto); }
+.cuenta-fila .k small { display: block; font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.cuenta-fila .v { font-family: var(--fuente-numeros); font-weight: 500; white-space: nowrap; }
+.cuenta-fila.resta .v { color: var(--color-texto-suave); }
+.cuenta-fila.subtotal { border-top: 1px solid var(--color-linea); font-weight: 600; }
+.cuenta-fila.total { border-top: 1.5px solid var(--color-borde); font-weight: 700; }
+.cuenta-fila.total .v { font-size: var(--texto-campo); }
+.cuenta-fila .v.positivo { color: var(--color-accion); } .cuenta-fila .v.negativo { color: var(--color-alerta-texto); }
+
+/* G2 — Sección plegable (§6.7 la nombra; sistema-diseno.html no la dibujó). También en Cómo vamos. */
+.plegable { background: var(--color-superficie); border-radius: var(--radio-tarjeta); }
+.plegable-cab { display: flex; align-items: center; gap: var(--esp-2); width: 100%; min-height: var(--tactil); padding: 0 var(--esp-4);
+  background: none; border: none; font: 600 var(--texto-cuerpo) var(--fuente); color: var(--color-texto); cursor: pointer; text-align: left; }
+.plegable-cab .ico { font-size: var(--icono); }
+.plegable-cab .tit { flex: 1; }
+.plegable-cab .chev { color: var(--color-texto-suave); }
+.plegable-cuerpo { padding: 0 var(--esp-4) var(--esp-4); display: flex; flex-direction: column; gap: var(--esp-2); }
+.plegable.destacado { box-shadow: inset 3px 0 0 var(--color-marca); }
+.plegable-cab .insignia { font-weight: 600; }
+
+/* G3 — Fila de dato: segunda línea (dueño, rastro) y estado marcada. */
+.fila-dato .sub { font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.fila-dato.marcada { background: var(--color-marca-suave); box-shadow: inset 3px 0 0 var(--color-marca); margin: 0 calc(-1 * var(--esp-4)); padding: 0 var(--esp-4); }
+.persona { font-size: var(--texto-chico); font-weight: 600; color: var(--color-texto-suave); padding-top: var(--esp-2); }
+
+/* Lista nativa con el aspecto del campo (guía §6.2: <select> nativo). */
+.campo-caja select { flex: 1; border: none; outline: none; background: transparent; font: 400 var(--texto-campo) var(--fuente); color: var(--color-texto); padding: 0 var(--esp-3); min-height: calc(var(--tactil) - 3px); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MARCO DEL MOCKUP (mk-*). No es parte del producto.
+   ═══════════════════════════════════════════════════════════════════════════ */
+body { font-family: var(--fuente); background: #ECEAE4; color: var(--color-texto); -webkit-font-smoothing: antialiased; }
+.mk-cab { background: #fff; border-bottom: 1px solid #ddd; padding: 20px 24px 0; position: sticky; top: 0; z-index: 50; }
+.mk-cab h1 { font-size: 20px; } .mk-cab p { font-size: 13px; color: #666; margin: 4px 0 10px; max-width: 980px; line-height: 1.5; }
+.mk-ctrl { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 12px; color: #555; margin-bottom: 10px; }
+.mk-ctrl .grupo { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.mk-ctrl button { border: 1px solid #ccc; background: #fff; border-radius: 6px; padding: 5px 9px; font: 500 12px var(--fuente); cursor: pointer; }
+.mk-ctrl button.on { background: #111; color: #fff; border-color: #111; }
+.mk-ctrl button:disabled { opacity: .35; cursor: default; }
+.mk-nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.mk-nav button { border: none; background: none; padding: 10px 14px; font: 600 13px var(--fuente); color: #777; border-bottom: 3px solid transparent; cursor: pointer; }
+.mk-nav button.on { color: #111; border-bottom-color: #111; }
+.mk-sec { display: none; padding: 24px; max-width: 1280px; margin: 0 auto; }
+.mk-sec.on { display: block; }
+.mk-sec h2 { font-size: 17px; margin: 28px 0 6px; } .mk-sec h2:first-child { margin-top: 0; }
+.mk-sec > p, .mk-nota { font-size: 13px; color: #555; line-height: 1.55; max-width: 980px; margin-bottom: 12px; }
+.mk-tels { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.mk-tel { width: 390px; }
+.mk-tel.chico { width: 346px; } .mk-tel.chico .mk-pantalla { width: 346px; height: 616px; --ventana-alto: calc(600px - 2rem); } /* 330 × 600 por dentro del marco de 8 px */
+.mk-pie-tel { font-size: 12px; color: #555; margin-top: 8px; line-height: 1.5; }
+.mk-pantalla { width: 390px; height: 780px; border-radius: 28px; overflow: hidden; background: var(--color-fondo); border: 8px solid #222; display: flex; flex-direction: column; position: relative; }
+.mk-pantalla .pagina { overflow-y: auto; min-height: 0; }
+.mk-d { display: inline-block; font-size: 10px; font-weight: 700; background: #111; color: #fff; border-radius: 4px; padding: 2px 6px; letter-spacing: .03em; vertical-align: middle; }
+.mk-d.g { background: #0F6E56; }
+.mk-tabla { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; border-radius: 10px; overflow: hidden; margin-bottom: 18px; }
+.mk-tabla th, .mk-tabla td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eee; vertical-align: top; line-height: 1.45; }
+.mk-tabla th { background: #f6f6f3; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #666; }
+.mk-tabla td.rec { background: #EEF7F3; }
+.mk-tabla code { font-size: 11px; }
+@media (max-width: 760px) { .mk-tel, .mk-pantalla { width: 100%; } .mk-sec { padding: 14px; } }
+</style>
+</head>
+<body>
+
+<div class="mk-cab">
+  <h1>Organiza2 — Ingresos por persona y Asesoría por reto</h1>
+  <p>Mockup de la sesión de diseño del 17 dic 2026 (DA-42 y DA-43, <b>por ratificar</b>). Armado solo con los tokens y componentes aprobados en <code>sistema-diseno.html</code> (DA-41), copiados sin cambios; lo que la guía no tiene va aparte, marcado G1 a G4 (sección 4). Muestra la opción <b>recomendada</b> de cada decisión (sección 5). Cifras de ejemplo, no del hogar real.</p>
+  <div class="mk-ctrl">
+    <div class="grupo">Tipo de hogar: <span id="c-tipo"></span></div>
+    <div class="grupo">Pareja: <span id="c-unido"></span></div>
+    <div class="grupo" id="g-reto">Reto <small>(cambia las pestañas 2, 3 y 4)</small>: <span id="c-reto"></span></div>
+  </div>
+  <div class="mk-nav">
+    <button class="on" onclick="ver('ingresos',this)">1 · Ingresos por persona</button>
+    <button onclick="ver('entra',this)">2 · Quien se une</button>
+    <button onclick="ver('cuenta',this)">3 · La cuenta del mes</button>
+    <button onclick="ver('reto',this)">4 · Cómo vamos según el reto</button>
+    <button onclick="ver('guia',this)">5 · Cambios a la guía</button>
+    <button onclick="ver('decisiones',this)">6 · Decisiones</button>
+    <button onclick="ver('contraste',this)">7 · Contraste y deudas</button>
+  </div>
+</div>
+
+<section class="mk-sec on" id="ingresos">
+  <p>Config → <i>Ingresos</i>, sus dos ventanas y la pantalla de Ingresos del onboarding. Cambia el tipo de hogar y si la pareja ya se unió con los controles de arriba.</p>
+  <div class="mk-tels">
+    <div class="mk-tel"><div class="mk-pantalla" id="t-config"></div><p class="mk-pie-tel" id="p-config"></p></div>
+    <div class="mk-tel"><div class="mk-pantalla" id="t-modal-fijo"></div><p class="mk-pie-tel" id="p-modal-fijo"></p></div>
+    <div class="mk-tel"><div class="mk-pantalla" id="t-modal-adic"></div><p class="mk-pie-tel" id="p-modal-adic"></p></div>
+    <div class="mk-tel"><div class="mk-pantalla" id="t-onb-ing"></div><p class="mk-pie-tel" id="p-onb-ing"></p></div>
+    <div class="mk-tel chico"><div class="mk-pantalla" id="t-onb-ing-330"></div><p class="mk-pie-tel">La misma pantalla a 330 × 600.</p></div>
+  </div>
+</section>
+
+<section class="mk-sec" id="entra">
+  <p>Lo que ve y contesta quien se une (En pareja o Familia), y a dónde lleva <i>Tengo un ajuste</i>. En Solo no hay segundo miembro: elige En pareja o Familia arriba.</p>
+  <div class="mk-tels">
+    <div class="mk-tel"><div class="mk-pantalla" id="t-yaeres"></div><p class="mk-pie-tel" id="p-yaeres"></p></div>
+    <div class="mk-tel"><div class="mk-pantalla" id="t-tuingreso"></div><p class="mk-pie-tel" id="p-tuingreso"></p></div>
+    <div class="mk-tel"><div class="mk-pantalla" id="t-banner"></div><p class="mk-pie-tel" id="p-banner"></p></div>
+    <div class="mk-tel chico"><div class="mk-pantalla" id="t-banner-330"></div><p class="mk-pie-tel">El banner a 330 × 600: el contenido se limita a <code>--pagina-ancho</code> (§6.9).</p></div>
+    <div class="mk-tel"><div class="mk-pantalla" id="t-ajuste"></div><p class="mk-pie-tel" id="p-ajuste"></p></div>
+  </div>
+</section>
+
+<section class="mk-sec" id="cuenta">
+  <p>La cuenta del mes en el orden <i>Ingresan → Primero ahorran → Para gastar → Se van → Les queda</i>. El ahorro sale de <i>Se van</i>; el número final es el mismo <i>Les queda</i> de hoy.</p>
+  <div class="mk-tels">
+    <div class="mk-tel"><div class="mk-pantalla" id="t-ahorro"></div><p class="mk-pie-tel" id="p-ahorro"></p></div>
+    <div class="mk-tel"><div class="mk-pantalla" id="t-resumen"></div><p class="mk-pie-tel" id="p-resumen"></p></div>
+    <div class="mk-tel chico"><div class="mk-pantalla" id="t-resumen-330"></div><p class="mk-pie-tel">El resumen a 330 × 600: la cuenta no achica la letra (las tres cifras de hoy sí).</p></div>
+  </div>
+</section>
+
+<section class="mk-sec" id="reto">
+  <p><b>El reto decide qué bloque va abierto y primero entre los bloques; todos existen para todos los hogares, plegados.</b> Lo que pide atención no se mueve: la cifra, la barra, el ahorro (DA-19) y las categorías en ámbar y rojo siguen arriba. Cambia el reto con los controles.</p>
+  <div class="mk-tels">
+    <div class="mk-tel"><div class="mk-pantalla" id="t-comovamos"></div><p class="mk-pie-tel" id="p-comovamos"></p></div>
+    <div class="mk-tel chico"><div class="mk-pantalla" id="t-comovamos-330"></div><p class="mk-pie-tel">Cómo vamos a 330 × 600.</p></div>
+    <div style="flex:1;min-width:320px">
+      <table class="mk-tabla">
+        <tr><th>Reto</th><th>Bloque abierto y primero</th><th>Qué contesta</th></tr>
+        <tr><td>💸 No sé en qué se va el dinero</td><td>🧭 En qué se va</td><td>Lo esencial, lo que pagan cada mes y lo que se puede ajustar: gastado contra planeado, con el color del semáforo</td></tr>
+        <tr><td>😓 Siempre llegamos justos</td><td>📅 Cierre del mes anterior</td><td>Qué se pasó el mes pasado y una propuesta concreta para este (<b>contenido por iterar</b>, D-A5). Si las cuotas pasan del 30&nbsp;% de lo que entra, también las cuotas y la carga (D-D4)</td></tr>
+        <tr><td>🤝 No nos ponemos de acuerdo</td><td>👥 Lo de cada uno</td><td>Cuánto aporta y cuánto ha pagado cada uno. Usa los ingresos con dueño de DA-42</td></tr>
+        <tr><td>🏦 Queremos ahorrar</td><td>🐷 Ahorro del mes, abierto</td><td>Cuánto van este mes y el colchón para imprevistos: un mes de lo esencial, después tres (D-A9)</td></tr>
+        <tr><td>😰 Gasto más de lo que gano (Solo)</td><td>🧮 La cuenta del mes</td><td>Si lo que se va pasa de lo que entra, se ve en la última línea</td></tr>
+        <tr><td>Sin reto</td><td>Ninguno</td><td>Todo plegado: lo que va bien se calla</td></tr>
+      </table>
+      <p class="mk-nota">Los responsables por categoría (§10.5, reto <i>acuerdo</i>) no entran: son concepto compartido con el Planeador y van a su propia sesión (D-A5).</p>
+    </div>
+  </div>
+</section>
+
+<section class="mk-sec" id="guia">
+  <p>Lo que el diseño necesita y la guía (<code>docs/ui_guide.md</code>) no tiene. Se proponen como cambio a la guía, no como variantes sueltas; se aprueban con este mockup.</p>
+  <table class="mk-tabla">
+    <tr><th>#</th><th>Cambio</th><th>Dónde en la guía</th><th>Por qué</th></tr>
+    <tr><td>G1</td><td><b>La cuenta del mes</b> (<code>.cuenta</code>): filas etiqueta · cifra, restas en gris con «−», un subtotal (<i>Para gastar</i>) y un total (<i>Les queda</i>) en <code>--color-accion</code> o <code>--color-alerta-texto</code>. La etiqueta puede llevar una línea chica debajo (de quién es cada ingreso). <b>Reemplaza a «Tres cifras»</b></td><td>§6.7 Tarjetas; §8 vocabulario</td><td>Cinco cifras en tres tarjetas no caben; en filas, $12.000.000 cabe a 330 px sin achicar la letra (hoy las tres cifras la achican con <code>cqw</code>)</td></tr>
+    <tr><td>G2</td><td><b>Sección plegable</b> dibujada (<code>.plegable</code>) y usada también en <i>Cómo vamos</i>, con <code>.destacado</code> (acento lateral de marca) para el bloque que abre el reto</td><td>§6.7 (la nombra solo para Config) y §5</td><td>El reto destaca sin quitar: un mismo componente, abierto o plegado</td></tr>
+    <tr><td>G3</td><td><b>Fila de dato</b> con segunda línea (<code>.sub</code>: de quién es, quién lo cambió) y estado <b>marcada</b> (fondo <code>--color-marca-suave</code> y acento) al llegar desde una acción (<i>Tengo un ajuste</i>)</td><td>§6.12 Filas</td><td>Sin un aviso de texto (D12 quitó el toast <i>Ajusta los valores…</i>), la fila marcada dice dónde mirar</td></tr>
+    <tr><td>G4</td><td>El botón <code>.chico</code> vale dentro de <b>cualquier aviso</b>, no solo en una franja</td><td>§6.1</td><td>El propio mockup aprobado ya lo usa (<i>Compartir código</i>, <i>Reintentar</i>); aquí, <i>Usar $1.000.000</i>. Es corregir la guía para que diga lo que se aprobó</td></tr>
+    <tr><td>—</td><td>Vocabulario: <i>Ingresan · Primero ahorran · Para gastar · Se van · Les queda</i>; <i>Ingresos fijos del hogar · Adicionales del mes · Total mes</i>. <i>Otros ingresos</i> y <i>Ingreso principal</i> salen de la app</td><td>§8 punto 3</td><td>Criterio 3 de Jaime</td></tr>
+  </table>
+</section>
+
+
+<section class="mk-sec" id="contraste">
+  <p>Contraste de los retos y la cuenta del mes con modelos de planeación financiera conocidos y con referencias de Colombia (17 dic 2026). Es contraste de <b>producto</b>, no asesoría financiera: lo que la app sugiere sigue siendo <i>hipótesis</i> hasta validarlo con familias.</p>
+  <table class="mk-tabla">
+    <tr><th>Modelo o referencia</th><th>Qué dice, en corto</th><th>Qué confirma o cambia en el diseño</th></tr>
+    <tr><td><b>Regla 50/30/20</b> (Elizabeth Warren y Amelia Warren Tyagi, <i>All Your Worth</i>, 2005)</td><td>50 % necesidades, 30 % deseos, 20 % ahorro <b>y pago de deudas</b>, sobre el ingreso neto. El ahorro se separa al inicio: ingresos − ahorro = gastos</td><td><b>Confirma</b> el orden de la cuenta (D-A2): <i>Para gastar</i> es exactamente «ingresos − ahorro». <b>Cambia:</b> el 20 % incluye deudas, y Organiza2 no tiene deudas (D-D1 a D-D4). Nuestro 10 % es la mitad de esa referencia (D-A6)</td></tr>
+    <tr><td><b>Págate primero</b></td><td>Apartar el ahorro apenas llega el ingreso, no con lo que sobre</td><td><b>Confirma</b> D-A1 y la frase de la pantalla del ahorro. Ya estaba en DA-19 y DA-39</td></tr>
+    <tr><td><b>Fondo de emergencia</b> (CFPB; Superfinanciera en sus campañas)</td><td>La referencia más citada es de 3 a 6 meses de gastos; pero con deuda de interés alto se recomienda un colchón pequeño primero y luego atacar la deuda</td><td><b>Hueco:</b> el reto <i>ahorro</i> no dice para qué se ahorra. Propuesta D-A9</td></tr>
+    <tr><td><b>Carga financiera</b> (Banco de la República, citando al FMI y al Banco de Canadá; Asobancaria)</td><td>La parte del ingreso que se va en cuotas de deuda: desde 30 % es riesgo y desde 40 % vulnerabilidad. Asobancaria recomienda mantenerla por debajo del 40 %. Para vivienda, la primera cuota no puede pasar del 40 % del ingreso familiar (Decreto 0583 de 2025)</td><td><b>Hueco grande:</b> es la medida colombiana más usada y la app no la puede calcular, porque no sabe qué es una cuota. Da umbrales listos para el semáforo (D-D2)</td></tr>
+    <tr><td><b>Avalancha y bola de nieve</b> (BBVA Colombia, Nequi, Vanguard)</td><td>Avalancha: primero la deuda de tasa más alta (paga menos intereses). Bola de nieve: primero el saldo más chico (motiva). En las dos, se paga el mínimo de las demás</td><td>Sirve para un plan de salida de deudas, que necesita saldo y tasa de cada deuda. <b>No entra ahora</b> (D-D3)</td></tr>
+    <tr><td><b>Aporte proporcional en pareja</b> (BBVA, Mercado Pago, asesores citados por BBC)</td><td>Cuando los sueldos son distintos, lo más citado como justo es que cada uno aporte el mismo porcentaje de su ingreso</td><td><b>Confirma</b> <i>Lo de cada uno</i> (reto <i>acuerdo</i>) y la proporción de <i>¿Quién pagó?</i>; los dos necesitan ingresos con dueño (DA-42)</td></tr>
+    <tr><td><b>La prima y los ingresos extra</b> (Forbes Colombia, Portafolio, BBVA Colombia)</td><td>El error más citado es meter la prima al presupuesto del mes como si fuera ingreso permanente; se recomienda decidir antes a qué va (ahorro, deudas, enero). BBVA sugiere al menos 10 % al ahorro</td><td><b>Confirma</b> que los adicionales cuenten solo en su mes (criterio 4, D-I2). Candidato para después: sugerir un destino al declarar una prima</td></tr>
+    <tr><td><b>Necesidades / deseos</b> (50/30/20)</td><td>Dos grupos</td><td><b>Diferencia aceptada:</b> nuestros tres grupos (D-A7) salen de las pantallas del onboarding y <i>Lo que pagan cada mes</i> mezcla necesidades y deseos. Sirve para mostrar en qué se va, no para fijar metas en %. Si algún día se fijan metas, hay que reclasificar</td></tr>
+  </table>
+
+  <h2>Cómo se vería la deuda (propuesta D-D1 y D-D2, recomendadas)</h2>
+  <div class="mk-tels">
+    <div class="mk-tel"><div class="mk-pantalla" id="t-deuda-onb"></div><p class="mk-pie-tel"><b>¿Qué más pagan cada mes?</b> <span class="mk-d">D-D1</span> Un interruptor más, <i>Deudas</i>, con su total al mes, como Transporte o Educación. La hipoteca y la cuota del carro siguen en Vivienda y Transporte (DA-12), pero la app sabe que son cuotas.</p></div>
+    <div class="mk-tel"><div class="mk-pantalla" id="t-deuda-res"></div><p class="mk-pie-tel"><b>Resumen del onboarding</b> <span class="mk-d">D-D2</span> Las cuotas siguen dentro de <i>Se van</i> (se pagan sí o sí). Debajo de la cuenta, una línea dice qué parte de lo que entra se llevan, con el color del semáforo: hasta 30 % no aparece, de 30 a 40 % atención, más de 40 % alerta.</p></div>
+    <div class="mk-tel"><div class="mk-pantalla" id="t-deuda-cv"></div><p class="mk-pie-tel"><b>Cómo vamos con el reto <i>justo</i> o <i>sobregasto</i></b> <span class="mk-d">D-D3</span> Si la carga pasa del 30 %, el bloque del reto suma la línea de las cuotas. Sin plan de pago todavía.</p></div>
+  </div>
+
+  <h2>Fuentes</h2>
+  <ul class="mk-nota" style="padding-left:18px;line-height:1.8">
+    <li><a href="https://www.bbva.com.co/personas/blog/educacion-financiera/salud-financiera/regla-50-30-20.html">BBVA Colombia — Regla 50 30 20</a> · <a href="https://www.nerdwallet.com/article/finanzas/como-establecer-su-primer-presupuesto">NerdWallet — Cómo hacer un presupuesto</a></li>
+    <li><a href="https://repositorio.banrep.gov.co/bitstreams/2aae8259-703f-402b-a9b7-5714623e99fa/download">Banco de la República — carga financiera (umbrales 30 % y 40 %)</a> · <a href="https://actualicese.com/colombianos-manejan-responsablemente-sus-deudas-aunque-las-solicitudes-de-creditos-crezcan/">Asobancaria vía Actualícese — endeudamiento por debajo del 40 %</a> · <a href="https://blog.bancolombia.com/educacion-financiera/como-calcular-la-capacidad-de-endeudamiento/">Bancolombia — Decreto 0583 de 2025</a></li>
+    <li><a href="https://www.consumerfinance.gov/start-small-save-up/start-saving/an-essential-guide-to-building-an-emergency-fund/">CFPB — fondo de emergencia</a> · <a href="https://www.cbsnews.com/news/how-much-emergency-savings-when-paying-off-debt/">CBS News — ahorro de emergencia con deudas</a> · <a href="https://www.superfinanciera.gov.co/10115048">Superfinanciera — presupuesto y fondo de emergencia</a></li>
+    <li><a href="https://www.bbva.com.co/personas/blog/educacion-financiera/tarjetas/metodo-bola-de-nieve.html">BBVA Colombia — bola de nieve</a> · <a href="https://ownyourfuture.vanguard.com/content/es/learn/financial-planning/how-should-i-prioritize-paying-off-my-debt.html">Vanguard — priorizar deudas</a></li>
+    <li><a href="https://www.mercadopago.com.mx/blog/dividir-gastos-pareja-ingresos-diferentes">Mercado Pago — gastos en pareja con ingresos distintos</a> · <a href="https://www.biobiochile.cl/noticias/economia/tu-bolsillo/2022/11/06/finanzas-en-pareja-tips-para-que-no-se-transforme-un-problema-en-la-relacion.shtml">BioBioChile — aporte proporcional</a></li>
+    <li><a href="https://forbes.co/2024/06/17/economia-y-finanzas/finanzas-personales/cinco-recomendaciones-para-aprovechar-la-prima-de-mitad-de-ano/">Forbes Colombia — prima de servicios</a> · <a href="https://www.elheraldo.co/economia/esto-es-lo-que-debe-saber-sobre-la-prima-de-servicio-917569">El Heraldo — 10 % de la prima al ahorro (BBVA)</a></li>
+  </ul>
+</section>
+
+<section class="mk-sec" id="decisiones">
+  <p>Cada decisión con sus opciones; la recomendada va sombreada y es la que dibuja el mockup. Nada se construye antes de ratificar (orden: <code>v2-38</code> → DA-41 pasos 1 a 8 → esto).</p>
+  <div id="mk-decisiones"></div>
+</section>
+
+<script>
+// ═══════════════════════════════ ESTADO ═══════════════════════════════
+const S = { tipo: 'pareja', unido: true, reto: 'acuerdo' };
+const RETOS = {
+  invisible:  { ico:'💸', t:['No sé en qué se va el dinero','No sé en qué se va el dinero'] },
+  acuerdo:    { ico:'🤝', t:['No nos ponemos de acuerdo','No nos ponemos de acuerdo'], para:'varios' },
+  sobregasto: { ico:'😰', t:['Gasto más de lo que gano','Gasto más de lo que gano'], para:'uno' },
+  justo:      { ico:'😓', t:['Siempre llego muy justo','Siempre llegamos muy justos'] },
+  ahorro:     { ico:'🏦', t:['Quiero ahorrar pero no logro','Queremos ahorrar pero no logramos'] }
+};
+const uno = () => S.tipo === 'soltero';
+const tx  = (a, b) => uno() ? a : b;
+const fmt = n => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('es-CO');
+const otro = () => S.tipo === 'familia' ? 'quien organiza el hogar contigo' : 'tu pareja';
+const nomP = () => S.unido ? 'Anny' : (S.tipo === 'familia' ? 'Quien organiza contigo' : 'Tu pareja');
+
+// Cifras de ejemplo (diciembre)
+function datos() {
+  if (uno()) return { fJ: 6000000, fA: 0, adicMes: 2000000, ahorro: 400000, plan: 4900000, gastado: 3420000 };
+  return { fJ: 6000000, fA: 4000000, adicMes: 2000000, ahorro: 600000, plan: 7350000, gastado: 5130000 };
+}
+
+// ═══════════════════════════════ PIEZAS ═══════════════════════════════
+const barraSup = (yo) => `<div class="barra-sup"><span class="marca-app"><img src="../../icono-181.png" alt="">Organiza2</span><span class="conexion"><span class="punto"></span>Sincronizado <span class="chip">${yo}</span></span></div>`;
+const pestanas = (on) => `<div class="pestanas">${[['d','✏️ Hoy'],['m','📊 Cómo vamos'],['x','📈 Análisis'],['c','⚙️ Config']].map(([k,t]) => `<button class="${k===on?'on':''}">${t}</button>`).join('')}</div>`;
+const plegable = (ico, tit, abierto, cuerpo, extra = '', destacado = false) =>
+  `<div class="plegable${destacado ? ' destacado' : ''}"><button class="plegable-cab" aria-expanded="${abierto}" onclick="plegar(this)"><span class="ico">${ico}</span><span class="tit">${tit}</span>${extra}<span class="chev">${abierto ? '▾' : '▸'}</span></button><div class="plegable-cuerpo"${abierto ? '' : ' hidden'}>${cuerpo}</div></div>`;
+function plegar(b) { const c = b.nextElementSibling; const a = c.hasAttribute('hidden'); c.toggleAttribute('hidden', !a); b.setAttribute('aria-expanded', a); b.querySelector('.chev').textContent = a ? '▾' : '▸'; }
+
+// G1 — la cuenta del mes. modo: 'plan' (resumen, banner) o 'real' (Cómo vamos)
+function cuenta(modo, quien) {
+  const d = datos();
+  const real = modo === 'real';
+  const inc = d.fJ + d.fA + (real ? d.adicMes : 0);
+  const para = inc - d.ahorro;
+  const sev = real ? d.gastado : d.plan;
+  const queda = para - sev;
+  let sub = '';
+  if (!uno()) sub = `<small>${quien === 'anny' ? 'Jaime' : 'Tú'} ${fmt(d.fJ)} · ${quien === 'anny' ? 'tú' : nomP()} ${fmt(d.fA)}${real ? ` · adicionales ${fmt(d.adicMes)}` : ''}</small>`;
+  else if (real) sub = `<small>Fijo ${fmt(d.fJ)} · adicionales ${fmt(d.adicMes)}</small>`;
+  return `<div class="cuenta">
+    <div class="cuenta-fila"><span class="k">${tx('Ingresa','Ingresan')}${sub}</span><span class="v">${fmt(inc)}</span></div>
+    <div class="cuenta-fila resta"><span class="k">${tx('Primero ahorras','Primero ahorran')}</span><span class="v">−${fmt(d.ahorro)}</span></div>
+    <div class="cuenta-fila subtotal"><span class="k">Para gastar</span><span class="v">${fmt(para)}</span></div>
+    <div class="cuenta-fila resta"><span class="k">Se van${real ? '<small>hasta hoy</small>' : ''}</span><span class="v">−${fmt(sev)}</span></div>
+    <div class="cuenta-fila total"><span class="k">${real ? 'Disponible' : tx('Te queda','Les queda')}</span><span class="v ${queda >= 0 ? 'positivo' : 'negativo'}">${fmt(queda)}</span></div>
+  </div>`;
+}
+
+// ═══════════════════════════════ 1 · INGRESOS ═══════════════════════════════
+function filaIngreso(t, sub, v, marcada) {
+  return `<div class="fila-dato${marcada ? ' marcada' : ''}"><div class="info"><div class="t">${t}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div><span class="v">${fmt(v)}</span><button class="btn-icono" aria-label="Editar">✏️</button></div>`;
+}
+function seccionIngresos(desdeAjuste) {
+  const d = datos();
+  let h = `<div class="seccion-cab" style="margin:0"><span class="etiqueta-seccion">${tx('Tus ingresos fijos','Ingresos fijos del hogar')}</span><span class="etiqueta-seccion" style="text-transform:none">cada mes</span></div>`;
+  if (uno()) {
+    h += filaIngreso('Ingreso fijo', '', d.fJ);
+  } else {
+    h += `<div class="persona">Jaime</div>` + filaIngreso('Ingreso fijo', '', d.fJ);
+    const sub = S.unido ? 'Lo escribió Jaime · 16 dic' : `<span class="insignia">aún no se une</span> Lo escribió Jaime`;
+    h += `<div class="persona">${S.unido ? 'Anny' : nomP()}</div>` + filaIngreso('Ingreso fijo', sub, d.fA, desdeAjuste);
+  }
+  h += `<button class="btn btn-texto" style="align-self:flex-start">＋ Agregar ingreso fijo</button>`;
+  h += `<div class="seccion-cab" style="margin:var(--esp-2) 0 0"><span class="etiqueta-seccion">Adicionales</span><span class="etiqueta-seccion" style="text-transform:none">solo cuentan en su mes</span></div>`;
+  h += `<div class="fila-dato"><span class="insignia fijo">Dic</span><div class="info"><div class="t">Prima</div>${uno() ? '' : '<div class="sub">Jaime</div>'}</div><span class="v">${fmt(d.adicMes)}</span><button class="btn-icono" aria-label="Editar">✏️</button></div>`;
+  if (!uno() && S.unido) h += `<div class="fila-dato"><span class="insignia fijo">Mar</span><div class="info"><div class="t">Bono</div><div class="sub">Anny</div></div><span class="v">${fmt(1500000)}</span><button class="btn-icono" aria-label="Editar">✏️</button></div>`;
+  h += `<button class="btn btn-texto" style="align-self:flex-start">＋ Agregar adicional</button>`;
+  h += `<div class="cuenta">
+    <div class="cuenta-fila"><span class="k">${tx('Fijos','Fijos del hogar')}</span><span class="v">${fmt(d.fJ + d.fA)}</span></div>
+    <div class="cuenta-fila"><span class="k">Adicionales del mes</span><span class="v">${fmt(d.adicMes)}</span></div>
+    <div class="cuenta-fila total"><span class="k">Total mes</span><span class="v">${fmt(d.fJ + d.fA + d.adicMes)}</span></div>
+  </div>`;
+  return h;
+}
+function pantallaConfig(desdeAjuste) {
+  const yo = desdeAjuste ? 'Anny' : 'Jaime';
+  const pres = `<div class="fila-dato"><span class="ico">🏠</span><div class="info"><div class="t">Vivienda</div></div><span class="v">${fmt(2400000)}</span></div>
+    <div class="fila-dato"><span class="ico">🧺</span><div class="info"><div class="t">Alimentación</div></div><span class="v">${fmt(1200000)}</span></div>
+    <div class="fila-dato"><span class="ico">🚗</span><div class="info"><div class="t">Transporte</div></div><span class="v">${fmt(500000)}</span></div>
+    <div class="fila-dato"><span class="ico">🐷</span><div class="info"><div class="t">Ahorro</div></div><span class="v">${fmt(datos().ahorro)}</span></div>
+    <div class="fila-dato"><div class="info"><div class="sub">…y las demás categorías</div></div></div>`;
+  return barraSup(yo) + pestanas('c') + `<div class="pagina">
+    ${plegable('🏠', tx('Mi hogar','Nuestro hogar'), false, '')}
+    ${plegable('💵', 'Ingresos', true, seccionIngresos(desdeAjuste))}
+    ${plegable('📊', 'Presupuesto base', !!desdeAjuste, pres)}
+    ${plegable('🔄', tx('Configuración de mi hogar','Configuración del hogar'), false, '')}
+  </div>`;
+}
+function modalFijo() {
+  const de = uno() ? 'Tu ingreso fijo' : `Ingreso fijo de ${S.unido ? 'Anny' : nomP().toLowerCase()}`;
+  const ayuda = uno() ? '' : S.unido ? '<span class="ayuda">Anny verá que lo cambiaste tú.</span>' : `<span class="ayuda">Cuando ${otro()} se una, lo verá como suyo.</span>`;
+  return `<div class="velo"><div class="ventana modal">
+    <div class="ventana-cab titulo"><h3>${de}</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
+    <div class="ventana-cuerpo">
+      <div class="campo"><label>¿Qué es?</label><div class="campo-caja texto"><input value="Ingreso fijo"></div></div>
+      <div class="campo"><label>Cuánto al mes ${ayuda}</label><div class="campo-caja es-foco"><span class="pre">$</span><input value="${(uno() ? 6000000 : 4000000).toLocaleString('es-CO')}" inputmode="decimal"></div></div>
+    </div>
+    <div class="pie modal"><button class="btn btn-texto peligro pie-izq">Borrar ingreso</button><button class="btn btn-primario">Guardar</button></div>
+  </div></div>`;
+}
+function modalAdic() {
+  const quien = uno() ? '' : `<div class="campo"><label>¿De quién?</label><div class="campo-caja texto"><select><option>Jaime</option><option>${S.unido ? 'Anny' : nomP()}</option></select></div></div>`;
+  return `<div class="velo"><div class="ventana modal">
+    <div class="ventana-cab titulo"><h3>Ingreso adicional</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
+    <div class="ventana-cuerpo">
+      <div class="campo"><label>¿Qué es? <span class="ayuda">bono, prima, una venta, un arriendo…</span></label><div class="campo-caja texto"><input placeholder="Ej: Prima de diciembre"></div></div>
+      ${quien}
+      <div class="campo"><label>Monto</label><div class="campo-caja"><span class="pre">$</span><input placeholder="0" inputmode="decimal"></div></div>
+      <div class="campo"><label>¿En qué mes llega? <span class="ayuda">Solo suma a ese mes.</span></label><div class="campo-caja texto"><select><option>Diciembre 2026</option><option>Enero 2027</option><option>Febrero 2027</option></select></div></div>
+    </div>
+    <div class="pie modal"><button class="btn btn-texto">Cancelar</button><button class="btn btn-primario">Guardar</button></div>
+  </div></div>`;
+}
+function onbIngresos() {
+  let campos = `<div class="campo"><label>${tx('Tu ingreso fijo','Tu ingreso fijo')}</label><div class="campo-caja"><span class="pre">$</span><input value="6.000.000" inputmode="decimal"></div></div>`;
+  if (!uno()) {
+    const lbl = S.unido ? 'El de Anny' : (S.tipo === 'familia' ? 'El de quien organiza el hogar contigo' : 'El de tu pareja');
+    const ayuda = S.unido ? 'Anny verá que lo escribiste tú.' : (S.tipo === 'familia' ? 'Cuando se una, le preguntamos si es suyo.' : 'Cuando se una, lo verá como suyo y lo podrá cambiar.');
+    campos += `<div class="campo"><label>${lbl} <span class="insignia">opcional</span></label><div class="campo-caja"><span class="pre">$</span><input value="4.000.000" inputmode="decimal"></div><span class="ayuda" style="font-size:var(--texto-chico);color:var(--color-texto-suave)">${ayuda}</span></div>`;
+  }
+  return `<div class="velo"><div class="ventana">
+    <div class="ventana-cab progreso"><div class="barra"><i style="width:0%"></i></div><span class="n-de-m">1 de 5</span></div>
+    <div class="ventana-cuerpo">
+      <div class="cabeza-ico">💵</div>
+      <h2 class="titulo-pantalla">${tx('¿Con cuánto cuentas cada mes?','¿Con cuánto cuentan cada mes?')}</h2>
+      <p class="subtitulo">${tx('Lo que te entra fijo cada mes. Bonos y primas los agregas después, en el mes que lleguen.','Lo que les entra fijo cada mes. Bonos y primas los agregan después, en el mes que lleguen.')}</p>
+      ${campos}
+    </div>
+    <div class="pie recorrido"><button class="btn btn-texto">Saltar por ahora</button><button class="btn btn-primario">Continuar →</button></div>
+  </div></div>`;
+}
+
+// ═══════════════════════════════ 2 · QUIEN SE UNE ═══════════════════════════════
+function yaEres() {
+  return `<div class="velo"><div class="ventana">
+    <div class="logo-crema"><img src="../../logo.png" alt="Organiza2"></div>
+    <div class="ventana-cuerpo centrado"><h2 class="titulo-pantalla">Ya eres parte del hogar «Ibarra Masso»</h2><p class="subtitulo">Lo creó Jaime. Desde ahora ven los mismos gastos y el mismo presupuesto.</p></div>
+    <div class="pie pregunta"><button class="btn btn-primario ancho">Continuar →</button></div>
+  </div></div>`;
+}
+let familiaEsMio = null;
+function tuIngreso() {
+  if (S.tipo === 'familia') {
+    const campo = familiaEsMio === true ? `<div class="campo"><label>Tu ingreso fijo</label><div class="campo-caja"><span class="pre">$</span><input value="4.000.000" inputmode="decimal"></div><span style="font-size:var(--texto-chico);color:var(--color-texto-suave)">Si no es así, cámbialo.</span></div>` : '';
+    return `<div class="velo"><div class="ventana">
+      <div class="rotulo">Unirse · 2 de 2</div>
+      <div class="ventana-cuerpo">
+        <div class="cabeza-ico">💵</div>
+        <h2 class="titulo-pantalla">¿Este ingreso es tuyo?</h2>
+        <p class="subtitulo">Jaime escribió <span class="num">${fmt(4000000)}</span> como el ingreso fijo de quien organiza el hogar con él.</p>
+        <div class="opciones">
+          <button class="opcion${familiaEsMio === true ? ' sel' : ''}" onclick="familiaEsMio=true;pintar()"><span class="ico">🙋</span><span class="txt"><span class="tit">Sí, es mío</span></span></button>
+          <button class="opcion${familiaEsMio === false ? ' sel' : ''}" onclick="familiaEsMio=false;pintar()"><span class="ico">👤</span><span class="txt"><span class="tit">No, es de otra persona</span><span class="des">Tu ingreso lo agregas en Config</span></span></button>
+        </div>
+        ${campo}
+      </div>
+      <div class="pie pregunta"><button class="btn btn-primario ancho"${familiaEsMio === null ? ' disabled' : ''}>Entrar →</button><button class="btn btn-texto">Lo hago después</button></div>
+    </div></div>`;
+  }
+  return `<div class="velo"><div class="ventana">
+    <div class="rotulo">Unirse · 2 de 2</div>
+    <div class="ventana-cuerpo">
+      <div class="cabeza-ico">💵</div>
+      <h2 class="titulo-pantalla">¿Cuánto te entra cada mes?</h2>
+      <p class="subtitulo">Jaime escribió este valor como tu ingreso fijo. Si no es así, cámbialo.</p>
+      <div class="campo"><label>Tu ingreso fijo</label><div class="campo-caja es-foco"><span class="pre">$</span><input value="4.000.000" inputmode="decimal"></div></div>
+      <p class="aviso nota">Bonos y primas los agregas en Config, en el mes que lleguen.</p>
+    </div>
+    <div class="pie pregunta"><button class="btn btn-primario ancho">Así está, entrar →</button><button class="btn btn-texto">Lo hago después</button></div>
+  </div></div>`;
+}
+function banner() {
+  const retoTxt = S.reto ? RETOS[S.reto].t[1] : null;
+  return `<div class="franja atencion"><div style="max-width:var(--pagina-ancho);margin:0 auto;width:100%;display:flex;flex-direction:column;gap:var(--esp-2)">
+    <div><b>Jaime</b> armó el presupuesto del mes.</div>
+    ${cuenta('plan', 'anny')}
+    ${retoTxt ? `<div style="font-size:var(--texto-chico)">Reto que eligió Jaime: «${retoTxt}»</div>` : ''}
+    <div style="font-weight:600">¿Estás de acuerdo con estos números?</div>
+    <div class="botones"><button class="btn btn-primario chico">Se ve bien 👍</button><button class="btn btn-secundario chico">Tengo un ajuste</button></div>
+  </div></div>`;
+}
+function pantallaBanner() {
+  return barraSup('Anny') + banner() + pestanas('d') + `<div class="pagina"><div class="seccion"><div class="seccion-cab"><span class="etiqueta-seccion">Registrar gasto</span></div><div class="campo-caja"><span class="pre">$</span><input placeholder="0"></div></div></div>`;
+}
+
+// ═══════════════════════════════ 3 · CUENTA ═══════════════════════════════
+function pantallaAhorro() {
+  const d = datos();
+  const destaca = S.reto === 'ahorro';
+  const sug = uno() ? 600000 : 1000000;
+  const aviso = `<div class="aviso ${destaca ? 'valor' : 'nota'}" style="${destaca ? 'flex-direction:column' : ''}"><span>${destaca ? '🏦 <b>' + tx('Tu reto es ahorrar.','Su reto es ahorrar.') + '</b> ' : ''}Una meta para empezar: <span class="num">${fmt(sug)}</span>, el 10 % de lo que ${tx('te entra','les entra')}.</span><div class="botones"><button class="btn btn-secundario chico">Usar ${fmt(sug)}</button></div></div>`;
+  return `<div class="velo"><div class="ventana">
+    <div class="ventana-cab progreso"><div class="barra"><i style="width:60%"></i></div><span class="n-de-m">4 de 5</span></div>
+    <div class="ventana-cuerpo">
+      <div class="cabeza-ico">🐷</div>
+      <h2 class="titulo-pantalla">${tx('Primero, lo tuyo','Primero, lo de ustedes')}</h2>
+      <p class="subtitulo">${tx('¿Cuánto quieres guardar cada mes?','¿Cuánto quieren guardar cada mes?')}</p>
+      ${destaca ? aviso : ''}
+      <div class="campo"><label>🐷 Ahorro del mes</label><div class="campo-caja"><span class="pre">$</span><input placeholder="0" inputmode="decimal"></div></div>
+      <p class="aviso nota">El ahorro no es lo que sobra: ${tx('sepáralo','sepárenlo')} primero, aunque sea poco.</p>
+      ${destaca ? '' : aviso}
+    </div>
+    <div class="pie recorrido"><button class="btn btn-texto">Saltar por ahora</button><button class="btn btn-primario">Continuar →</button></div>
+  </div></div>`;
+}
+function pantallaResumen() {
+  const inv = uno() ? '' : `<div class="aviso invitacion"><p>¿Quieres invitar a ${otro()} para que revisen esto juntos?</p><div class="botones"><button class="btn btn-secundario chico">Compartir código</button><button class="btn btn-texto chico">Lo hago después</button></div></div>`;
+  return `<div class="velo"><div class="ventana">
+    <div class="ventana-cuerpo">
+      <div class="cabeza-ico">✅</div>
+      <h2 class="titulo-pantalla">Así queda el mes</h2>
+      ${cuenta('plan', S.unido ? 'jaime' : 'jaime')}
+      <p class="aviso nota">📋 Presupuesto base listo.</p>
+      <div class="aviso valor"><span>📲</span><span>${tx('Desde hoy: anota cada gasto en <b>Hoy</b> y mira en <b>Cómo vamos</b> si el mes va como lo planeaste.','Desde hoy: anoten cada gasto en <b>Hoy</b> y vean en <b>Cómo vamos</b> si el mes va como lo planearon.')}</span></div>
+      ${S.unido ? '' : inv}
+    </div>
+    <div class="pie recorrido"><button class="btn btn-texto">Cancelar</button><button class="btn btn-primario">Guardar y empezar →</button></div>
+  </div></div>`;
+}
+
+// ═══════════════════════════════ 4 · CÓMO VAMOS ═══════════════════════════════
+function comoVamos() {
+  const d = datos();
+  const inc = d.fJ + d.fA + d.adicMes;
+  const disp = inc - d.ahorro - d.gastado;
+  const pct = Math.round(d.gastado / d.plan * 100);
+  const r = S.reto;
+  const grupo = (n, g, p) => { const q = Math.round(g / p * 100); const fam = q > 100 ? 'alerta' : q > 85 ? 'atencion' : ''; return `<div><div class="consumo-txt"><span style="color:var(--color-texto);font-weight:600">${n}</span><span>${fmt(g)} de ${fmt(p)}</span></div><div class="barra${fam ? ' sobre-' + fam + ' ' + fam : ''}"><i style="width:${Math.min(q,100)}%"></i></div></div>`; };
+  const k = uno() ? 0.66 : 1;
+  const B = {
+    cuenta: ['🧮', 'La cuenta del mes', cuenta('real')],
+    enque:  ['🧭', 'En qué se va', grupo('Lo esencial', Math.round(2950000*k), Math.round(3400000*k)) + grupo(tx('Lo que pagas cada mes','Lo que pagan cada mes'), Math.round(1380000*k), Math.round(2250000*k)) + grupo('Lo que se puede ajustar', Math.round(800000*k), Math.round(1700000*k))],
+    cierre: ['📅', 'Cierre de noviembre', `<p style="font-size:var(--texto-cuerpo)">Noviembre cerró con <b>${fmt(210000)} de más</b> en dos categorías.</p>
+      <div class="fila-dato"><span class="ico">🚗</span><div class="info"><div class="t">Transporte</div><div class="sub">tercer mes seguido</div></div><span class="v" style="color:var(--color-alerta-texto)">${fmt(130000)} de más</span></div>
+      <div class="fila-dato"><span class="ico">🍿</span><div class="info"><div class="t">Salidas</div></div><span class="v" style="color:var(--color-alerta-texto)">${fmt(80000)} de más</span></div>
+      <div class="aviso nota">Para diciembre: ${tx('súbele','súbanle')} ${fmt(130000)} a Transporte y ${tx('bájale','bájenle')} lo mismo a lo que se puede ajustar. <span class="insignia atencion">contenido por iterar</span></div>
+      <div class="fila-dato"><span class="ico">💳</span><div class="info"><div class="t">Cuotas de deudas</div><div class="sub">hipoteca, carro y créditos · aparece si pasan del 30&nbsp;%</div></div><span class="v">${fmt(3200000)}</span></div>
+      <div class="aviso atencion"><span>💳 Las cuotas se llevan el <b class="num" style="white-space:nowrap">32&nbsp;%</b> de lo que ${tx('te entra','les entra')}. Desde el 30&nbsp;% conviene no tomar créditos nuevos.</span></div>`],
+    cada:   ['👥', 'Lo de cada uno', S.unido ? `<div class="fila-dato"><div class="info"><div class="t">Jaime</div><div class="sub">aporta el 60 % · ha pagado el 55 %</div></div><span class="v">${fmt(2820000)}</span></div>
+      <div class="fila-dato"><div class="info"><div class="t">Anny</div><div class="sub">aporta el 40 % · ha pagado el 45 %</div></div><span class="v">${fmt(2310000)}</span></div>
+      <div class="aviso nota"><span>⚖️ Anny ha pagado ${fmt(258000)} más de lo que le toca según lo que aporta.</span></div>` :
+      `<p class="aviso nota">Cuando ${otro()} se una, aquí ven cuánto aporta y cuánto ha pagado cada uno.</p>`]
+  };
+  const abre = { invisible: 'enque', justo: 'cierre', acuerdo: 'cada', sobregasto: 'cuenta' }[r] || null;
+  const orden = ['cuenta', 'enque', 'cierre'].concat(uno() ? [] : ['cada']);
+  const bloque = (id, abierto) => plegable(B[id][0], B[id][1], abierto, B[id][2], '', abierto);
+  const ahorroAbierto = r === 'ahorro';
+  const ahorro = `<div class="estado ahorro${ahorroAbierto ? '' : ''}" ${ahorroAbierto ? 'style="box-shadow:inset 3px 0 0 var(--color-marca)"' : ''}><div class="estado-cab"><span class="estado-nom"><span class="ico">🐷</span>Ahorro del mes</span><span class="insignia atencion">faltan ${fmt(200000)}</span><span class="num">${fmt(d.ahorro - 200000)}</span></div>${ahorroAbierto ? `<div class="estado-det"><div class="barra sobre-bien"><i style="width:${Math.round((d.ahorro-200000)/d.ahorro*100)}%"></i></div><span>Van ${fmt(d.ahorro - 200000)} de ${fmt(d.ahorro)}. ${tx('Sepáralo','Sepárenlo')} apenas llegue la plata: es lo primero de la cuenta.</span>
+    <div style="margin-top:var(--esp-2);padding-top:var(--esp-2);border-top:1px solid var(--color-marca-borde)"><div class="consumo-txt" style="color:var(--color-marca-texto)"><span style="font-weight:600">🛟 Colchón para imprevistos</span><span>${fmt(Math.round(2100000*(uno()?0.66:1)))} de ${fmt(Math.round(3400000*(uno()?0.66:1)))}</span></div><div class="barra sobre-bien"><i style="width:62%"></i></div><span style="display:block;margin-top:var(--esp-1)">Primera meta: un mes de lo esencial. Al llegar, la meta pasa a tres meses.</span></div></div>` : ''}</div>`;
+  const semaforo = `<div class="estado alerta"><div class="estado-cab"><span class="estado-nom"><span class="ico">🚗</span>Transporte</span><span class="estado-val">${fmt(80000)} de más ▲</span></div><div class="estado-det"><div class="barra sobre-alerta"><i style="width:100%;background:var(--color-alerta)"></i></div><span>Gastado ${fmt(580000)} de ${fmt(500000)}</span></div></div>
+    <div class="estado atencion"><div class="estado-cab"><span class="estado-nom"><span class="ico">🧺</span>Alimentación</span><span class="estado-val">quedan ${fmt(45000)} ▲</span></div><div class="estado-det"><div class="barra sobre-atencion"><i style="width:95%;background:var(--color-atencion)"></i></div><span>Gastado ${fmt(1155000)} de ${fmt(1200000)}</span></div></div>`;
+  const resto = orden.filter(id => id !== abre).map(id => bloque(id, false)).join('');
+  return barraSup(uno() ? 'Jaime' : 'Jaime') + pestanas('m') + `<div class="pagina">
+    <div class="nav-mes"><button class="btn-icono">←</button><span class="lbl">Diciembre 2026</span><button class="btn-icono">→</button></div>
+    <div class="seccion cifra-disponible"><div class="v" style="color:var(--color-accion)">${fmt(disp)}</div><div class="k">disponible este mes</div></div>
+    <div><div class="consumo-txt"><span>Gastado ${fmt(d.gastado)}</span><span>de ${fmt(d.plan)} planeado</span></div><div class="barra gruesa"><i style="width:${pct}%"></i></div></div>
+    ${ahorro}
+    ${semaforo}
+    ${abre ? bloque(abre, true) : ''}
+    <span class="etiqueta-seccion" style="margin-top:var(--esp-2)">Más del mes</span>
+    ${resto}
+  </div>`;
+}
+
+
+// ═══════════════════════════════ 7 · DEUDAS ═══════════════════════════════
+function deudaOnb() {
+  const fila = (ico, nom, des, on, extra) => `<div class="interruptor"><div class="int-cabeza" role="switch" aria-checked="${on}"><span class="ico">${ico}</span><div class="txt"><div class="nom">${nom}</div><div class="des">${des}</div></div><div class="int-sw${on?' on':''}"></div></div>${extra||''}</div>`;
+  return `<div class="velo"><div class="ventana">
+    <div class="ventana-cab progreso"><div class="barra"><i style="width:40%"></i></div><span class="n-de-m">3 de 5</span></div>
+    <div class="ventana-cuerpo">
+      <div class="cabeza-ico">🧩</div>
+      <h2 class="titulo-pantalla">${tx('¿Qué más pagas cada mes?','¿Qué más pagan cada mes?')}</h2>
+      <p class="subtitulo">${tx('Prende lo que tengas y escribe cuánto.','Prendan lo que tengan y escriban cuánto.')}</p>
+      <div class="interruptores">
+        ${fila('🚌','Transporte','Pasajes, gasolina, cuota del carro',true,'<div class="campo"><label style="font-size:var(--texto-chico)">Total al mes</label><div class="campo-caja"><span class="pre">$</span><input value="1.400.000"></div></div>')}
+        ${fila('💳','Deudas','Tarjetas, créditos, libranzas',true,'<div class="campo"><label style="font-size:var(--texto-chico)">Cuotas al mes <span class="ayuda">la suma de lo que pagan de cuotas, sin la hipoteca ni el carro</span></label><div class="campo-caja"><span class="pre">$</span><input value="1.350.000"></div></div>')}
+        ${fila('📚','Educación','Colegio, universidad, útiles',false)}
+      </div>
+    </div>
+    <div class="pie recorrido"><button class="btn btn-texto">Saltar por ahora</button><button class="btn btn-primario">Continuar →</button></div>
+  </div></div>`;
+}
+function lineaCarga(pct) {
+  const fam = pct > 40 ? 'error' : 'atencion';
+  return `<div class="aviso ${fam}"><span>💳 Las cuotas de deudas se llevan el <b class="num" style="white-space:nowrap">${pct}&nbsp;%</b> de lo que ${tx('te entra','les entra')}${pct > 40 ? '. Pasar del 40&nbsp;% deja poco margen para cualquier imprevisto.' : '. Desde el 30&nbsp;% conviene no tomar créditos nuevos.'}</span></div>`;
+}
+function deudaRes() {
+  return `<div class="velo"><div class="ventana">
+    <div class="ventana-cuerpo">
+      <div class="cabeza-ico">✅</div>
+      <h2 class="titulo-pantalla">Así queda el mes</h2>
+      ${cuenta('plan','jaime')}
+      ${lineaCarga(32)}
+      <div class="aviso valor"><span>📲</span><span>${tx('Desde hoy: anota cada gasto en <b>Hoy</b> y mira en <b>Cómo vamos</b> si el mes va como lo planeaste.','Desde hoy: anoten cada gasto en <b>Hoy</b> y vean en <b>Cómo vamos</b> si el mes va como lo planearon.')}</span></div>
+    </div>
+    <div class="pie recorrido"><button class="btn btn-texto">Cancelar</button><button class="btn btn-primario">Guardar y empezar →</button></div>
+  </div></div>`;
+}
+function deudaCV() {
+  const cuerpo = cuenta('real') + `<div class="fila-dato"><span class="ico">💳</span><div class="info"><div class="t">Cuotas de deudas</div><div class="sub">hipoteca, carro y créditos</div></div><span class="v">${fmt(3200000)}</span></div>` + lineaCarga(32);
+  return barraSup('Jaime') + pestanas('m') + `<div class="pagina">
+    <div class="nav-mes"><button class="btn-icono">←</button><span class="lbl">Diciembre 2026</span><button class="btn-icono">→</button></div>
+    <div class="seccion cifra-disponible"><div class="v" style="color:var(--color-accion)">${fmt(6270000)}</div><div class="k">disponible este mes</div></div>
+    ${plegable('🧮', 'La cuenta del mes', true, cuerpo, '', true)}
+  </div>`;
+}
+
+// ═══════════════════════════════ PINTAR ═══════════════════════════════
+function set(id, html) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
+function pintar() {
+  // controles
+  set('c-tipo', [['soltero','Solo'],['pareja','En pareja'],['familia','Familia']].map(([k,t]) => `<button class="${S.tipo===k?'on':''}" onclick="S.tipo='${k}';arreglarReto();pintar()">${t}</button>`).join(''));
+  set('c-unido', [[false,'Aún no se une'],[true,'Ya se unió']].map(([k,t]) => `<button class="${S.unido===k?'on':''}" ${uno()?'disabled':''} onclick="S.unido=${k};pintar()">${t}</button>`).join(''));
+  set('c-reto', Object.keys(RETOS).filter(id => !RETOS[id].para || RETOS[id].para === (uno() ? 'uno' : 'varios')).map(id => `<button class="${S.reto===id?'on':''}" onclick="S.reto='${id}';pintar()">${RETOS[id].ico} ${RETOS[id].t[uno()?0:1]}</button>`).join('') + `<button class="${S.reto===null?'on':''}" onclick="S.reto=null;pintar()">Sin reto</button>`);
+  // 1
+  set('t-config', pantallaConfig(false));
+  set('p-config', `<b>Config → Ingresos</b> <span class="mk-d">D-I1</span> <span class="mk-d">D-I2</span> Fijos agrupados por persona (el encabezado sale de <code>miembros</code>, no del texto); ${uno() ? 'en Solo no hay encabezados' : S.unido ? 'debajo del de Anny, quién lo escribió y cuándo, porque no fue ella' : 'mientras la pareja no se une, su fila dice <i>aún no se une</i> y se puede editar igual'}. Adicionales del año con su mes (como DA-18), y el <i>Total mes</i>. <i>Otros ingresos</i> ya no existe.`);
+  set('t-modal-fijo', modalFijo());
+  set('p-modal-fijo', `<b>Editar un ingreso fijo</b> <span class="mk-d">D-I1</span> ${uno() ? 'En Solo, sin rastro.' : 'Cualquiera lo edita; la ayuda dice que queda rastro.'} <i>Borrar ingreso</i> en el pie, como D10.`);
+  set('t-modal-adic', modalAdic());
+  set('p-modal-adic', `<b>Ingreso adicional</b> <span class="mk-d">D-I2</span> Reemplaza al modal de hoy: ${uno() ? '' : 'pregunta de quién (antes se adivinaba por el nombre) y '}dice que solo suma al mes que se elige. Se guarda aparte del presupuesto (D-I7), así que declarar una prima de junio ya no crea un mes de junio vacío.`);
+  set('t-onb-ing', onbIngresos()); set('t-onb-ing-330', onbIngresos());
+  set('p-onb-ing', `<b>Onboarding · Ingresos (1 de 5)</b> <span class="mk-d">D-I3</span> «cada mes» en vez de «este mes»: son los fijos. ${uno() ? 'Solo: un campo.' : S.unido ? 'En <i>Reconfigurar</i> con los dos dentro, el segundo campo tiene nombre y se guarda por dueño, no por posición.' : 'El segundo campo es de ' + otro() + ' y queda <i>por asignar</i> hasta que se una.'}`);
+  // 2
+  if (uno()) { ['t-yaeres','t-tuingreso','t-banner','t-banner-330','t-ajuste'].forEach(id => set(id, '<div style="margin:auto;padding:2rem;text-align:center;color:#888;font-size:13px">En Solo no hay quien se una.</div>')); ['p-yaeres','p-tuingreso','p-banner','p-ajuste'].forEach(id => set(id, '')); }
+  else {
+    set('t-yaeres', yaEres());
+    set('p-yaeres', `<b>Ya eres parte</b> Con el texto de D12. Si hay un ingreso <i>por asignar</i>, el botón dice <i>Continuar →</i> y sigue una segunda pantalla; si no, <i>Entrar →</i> como hoy.`);
+    set('t-tuingreso', tuIngreso());
+    set('p-tuingreso', S.tipo === 'familia' ? `<b>Familia: ¿es tuyo?</b> <span class="mk-d">D-I8</span> En Familia puede unirse otro adulto, así que se pregunta. <i>No, es de otra persona</i> lo deja por asignar. Toca una opción.` : `<b>En pareja: tu ingreso</b> <span class="mk-d">D-I8</span> Criterio 2 tal cual: al unirse ya es suyo, y solo confirma o corrige. <i>Lo hago después</i> también lo deja como suyo.`);
+    set('t-banner', pantallaBanner()); set('t-banner-330', pantallaBanner());
+    set('p-banner', `<b>Banner del segundo miembro</b> <span class="mk-d">D-I6</span> La cuenta del mes con el ingreso de cada uno («tú»). Una sola pregunta, sobre los números. Contenido limitado a <code>--pagina-ancho</code>.`);
+    set('t-ajuste', pantallaConfig(true));
+    set('p-ajuste', `<b>Tengo un ajuste</b> <span class="mk-d">D-I5</span> Lleva a Config con <i>Ingresos</i> y <i>Presupuesto base</i> abiertos y la fila de Anny marcada (G3). Sin toast (D12).`);
+  }
+  // 3
+  set('t-ahorro', pantallaAhorro());
+  set('p-ahorro', `<b>El ahorro (4 de 5)</b> <span class="mk-d">D-A6</span> La meta sugerida está para todos, debajo del campo; con el reto <i>ahorro</i> sube arriba, en verde. ${S.reto === 'ahorro' ? '' : 'Elige el reto «ahorrar» arriba para verlo.'} Un toque la escribe; se puede cambiar. Si lo fijo se lleva todo, no hay sugerencia.`);
+  set('t-resumen', pantallaResumen()); set('t-resumen-330', pantallaResumen());
+  set('p-resumen', `<b>Resumen del onboarding</b> <span class="mk-d">D-A2</span> <span class="mk-d">D-I6</span> La cuenta reemplaza a las tres cifras y a la barra de % comprometido. ${uno() ? '' : 'Debajo de <i>Ingresan</i>, de quién es cada ingreso. '}El diagnóstico y la línea de valor no cambian (DA-40).`);
+  // 4
+  set('t-comovamos', comoVamos()); set('t-comovamos-330', comoVamos());
+  pintarDeuda();
+  set('p-comovamos', `<b>Cómo vamos</b> <span class="mk-d">D-A3</span> <span class="mk-d">D-A4</span> La cifra grande es la última línea de la cuenta: lo que entra este mes (con adicionales) menos el ahorro y lo gastado. La barra sigue contra lo planeado. ${S.reto ? 'Con este reto se abre: <b>' + ({invisible:'En qué se va',justo:'Cierre del mes',acuerdo:'Lo de cada uno',ahorro:'Ahorro del mes',sobregasto:'La cuenta del mes'}[S.reto]) + '</b>.' : 'Sin reto, todo plegado.'}`);
+}
+function pintarDeuda() { set('t-deuda-onb', deudaOnb()); set('t-deuda-res', deudaRes()); set('t-deuda-cv', deudaCV()); }
+function arreglarReto() { if (S.reto && RETOS[S.reto].para && RETOS[S.reto].para !== (uno() ? 'uno' : 'varios')) S.reto = uno() ? 'sobregasto' : 'acuerdo'; }
+function ver(id, b) {
+  document.querySelectorAll('.mk-sec').forEach(s => s.classList.toggle('on', s.id === id));
+  document.querySelectorAll('.mk-nav button').forEach(x => x.classList.toggle('on', x === b));
+  // El reto solo cambia el banner (2), la pantalla del ahorro (3) y Cómo vamos (4)
+  document.getElementById('g-reto').style.display = ['entra','cuenta','reto'].includes(id) ? '' : 'none';
+  window.scrollTo(0, 0);
+}
+// ═══════════════════════════════ 6 · DECISIONES ═══════════════════════════════
+const DEC = [
+ ['D-I1','De quién es cada ingreso, y si editar el del otro deja rastro','A',[
+  ['A','Encabezado con el nombre de la persona (sale de <code>miembros/{uid}</code>, no del texto). Los dos editan todo. Si quien edita no es el dueño, la fila dice <i>Lo escribió Jaime · 16 dic</i> y el modal avisa <i>Anny verá que lo cambiaste tú</i>. Sin notificación.'],
+  ['B','Igual, sin rastro.'],
+  ['C','Rastro y además una franja al dueño (<i>Jaime cambió tu ingreso</i>).']],
+  'Transparencia (§5) sin otra franja; el rastro solo aparece cuando hay algo que decir.'],
+ ['D-I2','Config es vista anual: de qué mes es el total con adicionales','A',[
+  ['A','Fijos sin mes. Adicionales del año, cada uno con su insignia de mes (como DA-18). <i>Total mes</i> = fijos + adicionales del mes, el mismo mes del <i>Total mes</i> de Presupuesto base.'],
+  ['B','Solo los adicionales del mes actual.'],
+  ['C','Los adicionales salen de Config y se registran en Hoy.']],
+  'Confirmado en código: hoy Ingresos no es anual; muestra el mes que esté navegado en Cómo vamos y un cambio de sueldo se guarda en ese mes. Con A, lo anual se ve anual; el único número que depende del mes es el del mes que se está viendo, como en Presupuesto base.'],
+ ['D-I3','Familia con más de dos adultos','A',[
+  ['A','El onboarding sigue con dos campos (tú y quien organiza contigo). Cada adulto que se une confirma el ingreso por asignar o agrega el suyo en Config (<i>＋ Agregar ingreso fijo</i>, con <i>¿De quién?</i>).'],
+  ['B','<i>＋ Otra persona</i> en el onboarding, sin límite.'],
+  ['C','Ingresos de personas sin cuenta, con solo un nombre.']],
+  'Quien crea el hogar no sabe quién se va a unir; preguntarle por N personas es carga.'],
+ ['D-I4','Cómo se migran los hogares que ya existen','A',[
+  ['A','Traducir al leer (como DA-3 y DA-34), sin reescribir Firebase; la forma nueva se guarda cuando el hogar guarde ese mes. <i>Ingreso [Nombre]</i> → el miembro cuyo primer nombre coincide. <i>Ingreso principal</i> y <i>Salario</i> → <code>configuradoPor</code>, si no <code>creadoPor</code>. <i>Segundo ingreso</i> → por asignar; en En pareja con dos miembros, el otro. <i>Otros ingresos</i> con valor → adicional de su mes, sin dueño; en 0, desaparece. Lo que no coincide → por asignar. Lo que queda sin dueño se asigna en Config con <i>¿De quién es?</i>.'],
+  ['B','Un script único desde <code>admin.html</code> que reescribe todos los meses de todos los hogares.'],
+  ['C','Una pantalla al abrir la app: <i>¿De quién es cada ingreso?</i>']],
+  'No toca datos y no le pregunta nada a quien no tiene nada raro. Antes de construir, exportar SNBDPA y los hogares de prueba: qué etiquetas tienen es <i>hipótesis</i> hasta verlo.'],
+ ['D-I5','A dónde lleva <i>Tengo un ajuste</i>','A',[
+  ['A','Config con <i>Ingresos</i> y <i>Presupuesto base</i> abiertos, lo demás plegado, y la fila propia marcada (G3). Sin toast (D12).'],
+  ['B','El onboarding (<i>Reconfigurar</i>), como propuso Jaime.'],
+  ['C','Una ventana <i>¿Qué quieres ajustar? Mi ingreso / Los gastos</i>.']],
+  'El ingreso propio ya se confirmó al entrar (D-I8); lo que queda son números sueltos. B son cinco pantallas para cambiar un número y, además, hoy guarda el sueldo en la fila de <i>Otros ingresos</i> (confirmado en código).'],
+ ['D-I6','Qué ven el banner del segundo miembro y el resumen del onboarding','A',[
+  ['A','La cuenta del mes (D-A2), con una línea chica bajo <i>Ingresan</i>: <i>Jaime $6.000.000 · tú $4.000.000</i>. Siguen saliendo del presupuesto (DA-36); <i>Ingresan</i> = fijos + adicionales del mes.'],
+  ['B','La cuenta sin el detalle por persona.'],
+  ['C','Las tres cifras de hoy con el detalle en <i>Ingresan</i>.']],
+  'Quien se une ve su propio ingreso dentro de la cuenta sobre la que le preguntan.'],
+ ['D-I7','Dónde viven los datos','A',[
+  ['A','Fijos en <code>pl/{año}/{mes}/income</code>, como hoy, con dueño. Adicionales en un nodo propio, <code>hogares/{c}/adicionales/{año}/{mes}/{pushId}</code> (mes 0–11 como <code>pl</code>), que nunca se proyecta. El por asignar es un lugar con nombre (<code>duenio: "pareja"</code>); <code>meta/pareja</code> lo resuelve cuando alguien lo reclama, sin reescribir meses.'],
+  ['B','Todo en <code>pl/…/income</code> con un campo <code>tipo</code>, arreglando <code>loadFixed</code> y la escritura de otros meses.'],
+  ['C','Todo fuera de <code>pl</code>, con vigencia (<code>hogares/{c}/ingresos</code>).']],
+  'A arregla de raíz dos bugs confirmados en código (adicionales que pasan al mes siguiente en $0, y el mes vacío al declarar uno futuro) sin tocar la proyección del presupuesto (DA-24). B los parcha; C cambia la historia de Tendencia.'],
+ ['D-I8','Lo que contesta quien se une (afina el criterio 2)','A',[
+  ['A','Si hay un ingreso por asignar, <i>Ya eres parte</i> lleva a una segunda pantalla. En pareja: <i>¿Cuánto te entra cada mes?</i> con el valor puesto (ya es suyo; confirma o corrige). Familia: <i>¿Este ingreso es tuyo?</i> Sí / No.'],
+  ['B','En los dos tipos es suyo al unirse, sin preguntar (criterio 2 al pie de la letra).'],
+  ['C','Nada al entrar; lo corrige desde el banner con <i>Tengo un ajuste</i>.']],
+  'Una pregunta por pantalla, antes del banner, que pregunta otra cosa. En Familia evita que un hijo mayor quede con el sueldo de su mamá.'],
+ ['D-A1','¿Se reabre el ahorro aparte? (descartado en septiembre)','A',[
+  ['A','Sí. Lo descartado fue una macro-categoría con % forzado; esto no fuerza % ni cambia el modelo (el ahorro sigue siendo categoría), solo cómo se muestra. Se anota que la evidencia nueva es una contradicción de la propia app confirmada en código, no una segunda familia.'],
+  ['B','No hasta que lo pida una segunda familia; mientras, Cómo vamos suma el ahorro a los gastos como el resumen.'],
+  ['C','Solo sacar el ahorro de <i>Se van</i>, sin reordenar la cuenta.']],
+  'Hoy la app dice dos cosas: Cómo vamos pone el ahorro aparte (DA-19) y el resumen y Config lo suman a los gastos.'],
+ ['D-A2','Forma de la cuenta del mes','A',[
+  ['A','Cinco filas (G1): <i>Ingresan · Primero ahorran · Para gastar · Se van · Les queda</i>. Reemplaza a las tres cifras y a la barra de % comprometido. <i>Les queda</i> da el mismo número que hoy.'],
+  ['B','Cuatro filas, sin <i>Para gastar</i>.'],
+  ['C','Las tres cifras, con <i>Se van</i> sin ahorro y el ahorro en una línea encima.']],
+  '<i>Para gastar</i> es "págate primero" en un número. Cuesta dos filas más.'],
+ ['D-A3','La cifra grande de Cómo vamos','A',[
+  ['A','La última línea de la cuenta, en real: lo que entra este mes (con adicionales) − el ahorro planeado − lo gastado sin ahorro. La barra sigue contra lo planeado.'],
+  ['B','Sigue siendo del presupuesto sin ahorro (plan − gastado); la cuenta plegada trae su propio <i>Les queda</i>: dos «queda» distintos en la pantalla.'],
+  ['C','Solo sacar el ahorro de la base y de lo gastado; sin cuenta en Cómo vamos.']],
+  'Confirmado en código: hoy es presupuesto − gastado, con el ahorro en los dos, y los ingresos no aparecen. <b>Riesgo de A:</b> cambia el número central, validado en SNBDPA; un hogar con margen ve más que lo que le queda del plan. Lo contienen la barra y el semáforo. Necesita campo.'],
+ ['D-A4','Cómo actúa el reto','A',[
+  ['A','Decide qué bloque de Cómo vamos va abierto, primero entre los bloques y debajo de lo que pide atención (cifra, barra, ahorro y categorías en ámbar o rojo); los demás existen para todos, plegados en <i>Más del mes</i>. Sin reto, todo plegado.'],
+  ['B','Una sección por reto que los demás no ven.'],
+  ['C','El reto solo cambia textos.']],
+  'Cumple «el reto decide qué se destaca, no qué existe» con un solo componente (G2).'],
+ ['D-A5','Qué bloque por reto','A',[
+  ['A','La tabla de la sección 4. <i>Cierre del mes</i> queda en su lugar y forma; su regla de propuesta se itera aparte con meses reales de SNBDPA. Responsable por categoría, a una sesión propia con el Planeador.'],
+  ['B','Construir también el responsable por categoría ahora.'],
+  ['C','<i>Justo</i> sin bloque hasta diseñar el cierre.']],
+  'Confirmado en código: Análisis tiene semáforo histórico, tendencia, hormiga y ¿Quién pagó?, pero nada que proponga qué ajustar.'],
+ ['D-A6','Meta de ahorro sugerida','A',[
+  ['A','Para todos, en la pantalla del ahorro: <i>Una meta para empezar: $X, el 10 % de lo que les entra</i>, sin pasar de la mitad de lo que queda después de lo fijo; <i>Usar $X</i> la escribe. Con el reto ahorro sube y va en verde. Si lo fijo se lleva todo, no hay sugerencia.'],
+  ['B','Solo con el reto ahorro.'],
+  ['C','Sin sugerencia.']],
+  'El 10 % es <i>hipótesis</i> de producto, no asesoría financiera. El contraste (pestaña 7) lo sostiene como punto de partida: la regla 50/30/20 pide 20 % entre ahorro y deudas, y las fuentes de fondo de emergencia piden empezar poco. El faltante en atención (guía §5) resuelve el riesgo de reproche de §10.5.'],
+ ['D-A7','Esencial y ajustable (aplazado en DA-35)','A',[
+  ['A','Por categoría, según la pantalla del onboarding: Lo esencial (Vivienda, Alimentación) · Lo que pagan cada mes (Transporte, Servicio Doméstico, Educación, Salud y Belleza, Seguros e Impuestos, Mascotas) · Lo que se puede ajustar (Entretenimiento, Regalos, Vestuario). Una constante junto al catálogo, sin campo en Firebase.'],
+  ['B','Por ítem con checkbox (descartado en DA-35).'],
+  ['C','Por categoría, editable en Config.']],
+  'La familia ya lo contestó al armar el presupuesto, por pantallas.'],
+ ['D-A8','Reto por persona (DA-37 lo dejó para esta sesión)','A',[
+  ['A','Uno por hogar, como hoy; cualquiera lo cambia y queda quién lo eligió.'],
+  ['B','Uno por persona.']],
+  'Dos retos abrirían dos bloques y Cómo vamos dejaría de tener una prioridad.'],
+ ['D-A9','Para qué se ahorra (reto ahorro), tras el contraste · <b>Jaime: sí, incluir el fondo de emergencia</b>','A',[
+  ['A','La tarjeta del ahorro, con el reto ahorro, muestra una primera meta: un colchón de <b>un mes de lo esencial</b>; cuando se llega, la meta pasa a tres meses. Se cuenta con lo ahorrado en todos los meses. Si el hogar tiene deudas con carga de 30 % o más, la tarjeta solo pide el colchón de un mes.'],
+  ['B','La referencia completa desde el principio: de 3 a 6 meses.'],
+  ['C','Sin meta acumulada; solo la meta del mes (como hoy).']],
+  'La referencia de 3 a 6 meses supone que no hay deuda cara; con deuda, las fuentes recomiendan un colchón pequeño primero. Un mes es alcanzable y no reprocha. Necesita sumar el ahorro de varios meses (hoy cada mes va por separado): es trabajo de código nuevo, <i>hipótesis</i> de cuánto.'],
+ ['D-D1','Dónde vive la deuda en el presupuesto','A',[
+  ['A','Una categoría nueva, <b>Deudas</b> (tarjetas, créditos de consumo, libranzas), opcional como Mascotas, con interruptor y total en <i>¿Qué más pagan cada mes?</i>. La hipoteca y la cuota del carro se quedan en Vivienda y Transporte (DA-12), marcadas en el catálogo como cuotas.'],
+  ['B','Todo a Deudas: también la hipoteca y la cuota del carro (cambia DA-12 y hay que migrar).'],
+  ['C','Sin categoría: solo marcar como cuotas los ítems que ya existen.']],
+  'A deja la carga completa (todas las cuotas) sin mover lo que los hogares ya tienen. C no tiene dónde poner una tarjeta de crédito. Va con DA-10: <code>defD()</code>, <code>DAILY_ITEMS</code> y <code>migrateCategories</code> juntos.'],
+ ['D-D2','Cómo se ve la deuda en la cuenta del mes','A',[
+  ['A','Las cuotas siguen dentro de <i>Se van</i> (se pagan sí o sí). Debajo de la cuenta, la carga: cuotas ÷ ingresos fijos (la prima no cuenta, es temporal). Hasta 30 %, nada; de 30 a 40 %, aviso en atención; más de 40 %, en alerta. Umbrales del Banco de la República, en una sola función con los del semáforo (DA-41, paso 3).'],
+  ['B','Una fila propia en la cuenta: <i>Pagan deudas</i> después de <i>Primero ahorran</i> (seis filas).'],
+  ['C','Solo en Análisis.']],
+  'B junta en la cuenta lo obligatorio (la cuota mínima) con lo que se decide (el ahorro), y la hace más larga. Con A, lo que va bien se calla: un hogar con carga baja no ve nada nuevo.'],
+ ['D-D3','Plan para salir de deudas (avalancha o bola de nieve)','A',[
+  ['A','No ahora. Con los retos <i>justo</i> y <i>sobregasto</i>, si la carga pasa del 30 %, el bloque del reto muestra las cuotas y la carga. El plan de pago, que necesita saldo y tasa de cada deuda, va a una sesión propia si un hogar real lo pide.'],
+  ['B','Registro de cada deuda (saldo, tasa, cuota) y el orden sugerido por avalancha.'],
+  ['C','Lo mismo con bola de nieve.']],
+  'Saldo y tasa por deuda es lo más cerca de «ERP doméstico» de todo esto (invariante: Organiza2 no es una app financiera). Construir un módulo espera a que un hogar real lo necesite (REGLAS_IA).'],
+ ['D-D4','¿Un reto nuevo para las deudas? · <b>Jaime: lo cubre «Siempre llegamos justos», con subtítulo nuevo (aprobado)</b>','A',[
+  ['A','No hay reto nuevo: <i>justo</i> (y <i>sobregasto</i> en Solo) lo cubren. Su bloque suma las cuotas y la carga cuando pasan del 30&nbsp;%. Para que un hogar endeudado se reconozca al elegir, el subtítulo del reto cambia de <i>Siempre falta un poco</i> a <i>Falta plata o las cuotas no dejan respirar</i> (<b>texto aprobado por Jaime, 17 dic</b>; cambia <code>RETOS</code> en <code>utils.js</code>).'],
+  ['A2','Igual, sin cambiar el subtítulo.'],
+  ['B','Sexto reto: <i>Las deudas nos tienen ahogados</i>.'],
+  ['C','Reemplazar <i>sobregasto</i> por un reto de deudas.']],
+  'B cambia <i>Crear hogar · 3 de 3</i> (DA-40) y el catálogo de retos (DA-34) sin un hogar que lo haya pedido. La Superfinanciera alerta por el endeudamiento de los colombianos, así que es candidato fuerte para §10.5.']
+];
+document.getElementById('mk-decisiones').innerHTML = DEC.map(([id, t, rec, ops, por]) =>
+  `<table class="mk-tabla"><tr><th colspan="2"><span class="mk-d">${id}</span> ${t}</th></tr>${ops.map(([l, x]) => `<tr><td style="width:30px" class="${l===rec?'rec':''}"><b>${l}</b></td><td class="${l===rec?'rec':''}">${x}${l===rec?' <b>(recomendada)</b>':''}</td></tr>`).join('')}<tr><td></td><td style="color:#555">${por}</td></tr></table>`).join('');
+
+pintar();
+document.getElementById('g-reto').style.display = 'none';
+</script>
+</body>
+</html>

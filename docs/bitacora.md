@@ -2675,3 +2675,34 @@ Pendiente:
 - Si el nombre *Ibara* fue un error al escribirlo, se corrige con el ✏️ de Config.
 
 ---
+
+## Sesión — Diseño de ingresos por persona y Asesoría por reto (17 dic 2026)
+
+**Origen:** pendiente de la sesión "Validación de campo del segundo miembro" (los ingresos no tienen dueño) y de la Fase 69 (el ahorro en la cuenta del mes). Sesión de diseño, sin código. Canario al arrancar: `CACHE_NAME` = `organiza2-v2-37` en el repo (por SHA `f43486b`) y en la copia local; bitácora, producto, arquitectura, guía y los JS de ingresos idénticos al repo.
+
+**Hallazgos, confirmados en código (no vistos en campo):**
+- Nadie escribe `perfil/miembros` desde DA-37 (`crearHogar` deja `perfil: {_init: true}`): `buildIncomeFromPerfil` siempre da *Ingreso principal* + *Otros ingresos* y DA-11 no opera.
+- Config → Ingresos no es anual: muestra y guarda el mes navegado en *Cómo vamos* (`curM`).
+- `loadFixed` copia todas las filas de ingreso al abrir un mes sin nodo y deja en 0 las no fijas: los adicionales del mes anterior reaparecen en $0.
+- Declarar un adicional para otro mes sin nodo escribe ese mes con `defD()`: ese mes queda sin presupuesto.
+- *¿Quién pagó?* lee `miembros/{uid}/ingreso`, que nadie escribe: *Esperado según ingresos* y el veredicto no salen (`producto.md` §7 lo da por hecho).
+- *Cómo vamos* no usa los ingresos si hay presupuesto: la cifra grande es presupuesto − gastado, con el ahorro en los dos.
+- *Hipótesis* por verificar en Firebase: por código, el banner del segundo miembro debería volver después de *Tengo un ajuste*; en campo no volvió. Revisar `meta/configuradoPor` de DTKRQH.
+
+**Entregables:** mockup `docs/mockups/ingresos-y-reto.html` (tokens y componentes de DA-41 copiados sin cambios; G1 a G4 como cambios a la guía) y DA-42 y DA-43 en `docs/arquitectura.md`, como propuestas con la opción recomendada de cada decisión (D-I1 a D-I8, D-A1 a D-A9, D-D1 a D-D4). En la revisión del mockup, Jaime pidió el total de Config → Ingresos en filas (*Fijos del hogar · Adicionales del mes · Total mes*) y el selector de reto solo en las pestañas donde cambia algo. Evidencia de mockup, no de campo: Chrome sin interfaz, todas las combinaciones de tipo de hogar, pareja y reto, sin errores de JavaScript ni desbordes a 330 × 600.
+
+**Contraste con modelos de planeación (a pedido de Jaime, con fuentes en la pestaña 7):** la regla 50/30/20 confirma el orden de la cuenta (*Para gastar* = ingresos − ahorro); el aporte proporcional al ingreso confirma *Lo de cada uno*; los consejos sobre la prima confirman que los adicionales cuenten solo en su mes. Huecos: el fondo de emergencia y **las deudas, que no están en ningún lado** (la app no puede calcular la carga financiera; 30 % riesgo y 40 % vulnerabilidad según el Banco de la República).
+
+**Decisiones de Jaime en la sesión:**
+- **D-A9:** incluir el fondo de emergencia. Con el reto *ahorro*, colchón para imprevistos de un mes de lo esencial y después tres; con carga de deudas de 30 % o más, solo el de un mes.
+- **D-D4:** sin reto nuevo para las deudas; lo cubre *Siempre llegamos justos* (y *Gasto más de lo que gano* en Solo), cuyo bloque suma las cuotas y la carga desde 30 %.
+
+**Texto aprobado (Jaime):** subtítulo del reto `justo` en `RETOS` (`utils.js`): *Siempre falta un poco* → **Falta plata o las cuotas no dejan respirar**.
+
+**Pendientes.**
+- Ratificar las demás decisiones de DA-42 y DA-43 (pestaña 6 del mockup), incluidas D-D1 a D-D3; al ratificar las de deudas, evaluar sacarlas a una DA propia (cambian el catálogo, DA-10).
+- Antes de construir: exportar SNBDPA y los hogares de prueba y ver qué etiquetas de ingreso tienen (D-I4).
+- Después de ratificar: `producto.md` (§7, §10 y §10.5) y la guía (G1 a G4).
+- Orden de construcción sin cambios: `fix` `v2-38` → DA-41 pasos 1 a 8 → DA-42 y DA-43.
+
+---
