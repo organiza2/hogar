@@ -2453,3 +2453,32 @@ Pendiente:
 - Siguen abiertos los de la Fase 66 (validaciones de campo con `v2-34`, ronda de textos, `recalc()` y `rDisp`, limpieza de hogares de prueba) y los de la Fase 65.
 
 ---
+
+## Fase 67 — Ventana única para la entrada al hogar y el onboarding (DA-40, entrega a) (16 dic 2026)
+
+**Origen:** pendiente de la sesión "Diseño del reto al crear el hogar, la línea de valor y una sola ventana": entrega (a) de DA-40, punto (5). Sesión de código, `fix` de medidas sin cambio de textos ni pantallas. Canario al arrancar: `CACHE_NAME` = `organiza2-v2-34` en el repo (por SHA `808d9ed`) y en la copia local; `main` local igual a `origin/main`.
+
+**Commits:**
+1. `8e12ac2` — Onboarding: `#onbInner` con alto fijo, cabecera y pie fijos y scroll en `.onb-body`; `.onb-page` pierde el mínimo de 440 px; el pie del resumen pierde su estilo en línea; `_renderStep` conserva el scroll al repintar la misma pantalla.
+2. `45701cc` — Entrada al hogar: cada pantalla de `#hogarScreen` pasa a cuerpo (`.hogar-cuerpo`) y pie (`.hogar-pie`); se retira `.hogar-btns`.
+3. `f2719e7` — bump a `organiza2-v2-35`.
+
+**Decisiones de la sesión (Jaime ratificó A en las tres, recomendación del asistente).**
+- **D1 — Dónde vive la medida:** dos variables en `:root` de `base.css`, `--ventana-ancho` (420 px) y `--ventana-alto` (`min(620px, 100dvh − 2rem)`), que usan `login.css` y `presupuesto.css`. Frente a una regla con los dos selectores en `presupuesto.css` (mezcla responsabilidades) o repetir los valores en cada archivo.
+- **D2 — *Unirse* y *Ya eres parte*, fuera del mockup:** llevan el mismo pie que el resto de la entrada (*Unirme* a lo ancho con *← Volver* debajo; *Entrar →* solo), porque DA-40 dice que los botones de la entrada pasan a un pie, sin excepciones.
+- **D3 — `100dvh`:** con `100vh` de respaldo para navegadores sin `dvh` (`@supports`).
+
+**Hallazgos.**
+- **El scroll dentro del cuerpo se reiniciaba al prender un toggle, confirmado en código:** `_renderStep` repinta `#onbInner` entero, y con el scroll en `.onb-body` cada toque llevaba la pantalla arriba. En `v2-34` no pasaba porque el scroll era de `#onbInner`, que no se repinta; por la misma razón, al pasar de pantalla se quedaba a media altura. Ahora se conserva la posición en la misma pantalla y una pantalla nueva arranca arriba.
+- **Centrado con márgenes automáticos, no con `justify-content: center`:** si el contenido no cabe, `justify-content` deja la parte de arriba fuera del alcance del scroll (*Bienvenido*, *¡listo!*, la confirmación con el código, *Ya eres parte*).
+- **`mostrarPaso` (`hogar.js`) conserva una rama `'block'` que ya no se usa**, confirmado en código: todas las pantallas de la entrada son ahora `.hogar-paso`. Se dejó para no tocar `hogar.js` en esta entrega.
+
+**Evidencia (de código, no de campo).** Chrome sin interfaz con Firebase simulado, a 390 × 780 y 330 × 600 (móvil) y 1280 × 800, en todos los flujos: crear en Solo, En pareja y Familia (completo, saltando todo y *Lo hago después*), unirse con código malo y bueno, *Reconfigurar*, *Actualizar nuestro hogar*, *Cambiar nuestro reto* y el onboarding desde Config. Todas las pantallas de las dos ventanas miden 420 × 620, 358 × 620 o 298 × 568 según el tamaño (en `v2-34` iban de 199 a 718 px de alto) y el botón principal queda siempre a la vista (en `v2-34` se salía en *¿Qué más pagan?* y en *Actualizar*). La base simulada al final de los 27 flujos es idéntica a la de `v2-34`, sin errores de JavaScript. Las pruebas corrieron sin DM Sans (no se pudo descargar): con la fuente de respaldo, *¿Qué más pagan?* hace un poco de scroll en 390 × 780 aun con todo apagado; que con DM Sans quepa, como en el mockup, es *hipótesis*.
+
+**Pendientes.**
+- Validar en campo con `v2-35`: las dos ventanas del mismo tamaño en el teléfono, el scroll con varios toggles prendidos y, en la pantalla del nombre, si el teclado tapa el pie (*hipótesis*; Enter ya crea el hogar, así que no bloquea).
+- Entrega (b) de DA-40: reto en *Crear hogar*, onboarding de cinco pantallas, línea de valor y textos de las tarjetas de tipo de hogar, con su bump. Cada paso corre las pruebas de todos los flujos.
+- Al tocar `hogar.js` en la entrega (b): retirar la rama `'block'` de `mostrarPaso`.
+- Siguen abiertos los de la Fase 66 (validaciones de campo con `v2-34`, ronda de textos, `recalc()` y `rDisp`, limpieza de hogares de prueba) y los de la Fase 65.
+
+---
