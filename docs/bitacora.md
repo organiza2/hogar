@@ -2445,12 +2445,11 @@ Pendiente:
 
 **Mockup:** `docs/mockups/entrada-reto-valor.html`, aprobado por Jaime en su primera versión. Textos, catálogo de retos y filas de montos copiados del código de `v2-34`. Medido en Chrome sin interfaz (evidencia de mockup, no de campo): en 390 × 780 la ventana mide 620 px y caben todas las pantallas salvo *¿Qué más pagan?* con varios toggles prendidos; en 330 × 600 mide 568 px y el reto (641 px de contenido) y el resumen (646 px) hacen scroll. Las pantallas cortas (*Bienvenido*, *¡listo!*, el reto en pantallas grandes) quedan con aire debajo: es el costo del alto fijo.
 
-**Observación sin decidir:** la tarjeta *Solo* dice *Manejo mis finanzas* (`TIPOS_HOGAR`, confirmado en código), dos pantallas antes del reto; suma al mismo roce con el invariante.
+**Textos de las tarjetas de tipo de hogar (DA-40, punto 6):** la tarjeta *Solo* decía *Manejo mis finanzas* (`TIPOS_HOGAR`, confirmado en código), dos pantallas antes del reto, y sumaba al mismo roce con el invariante. Jaime eligió *Yo organizo mi hogar* y pidió extender la voz a las otras dos. El asistente advirtió que el texto de abajo es lo único que separa En pareja de Familia (los hijos) y propuso *Organizamos un hogar de dos* y *Organizamos un hogar con hijos*; Jaime lo ratificó. Sobre dónde va el texto, Jaime preguntó si a la derecha o abajo; con una comparación a ancho de teléfono se quedó abajo, como hoy (a la derecha se parte en 330 px y rompe la igualdad con las tarjetas del reto).
 
 **Pendientes.**
-- Sesión de código de DA-40, en dos entregas: (a) `fix` de la ventana única, con su bump, y validarlo en campo; (b) reto en *Crear hogar*, onboarding de cinco pantallas y línea de valor, con su bump. Cada paso corre las pruebas de todos los flujos (Fase 66).
+- Sesión de código de DA-40, en dos entregas: (a) `fix` de la ventana única, con su bump, y validarlo en campo; (b) reto en *Crear hogar*, onboarding de cinco pantallas, línea de valor y textos de las tarjetas de tipo de hogar, con su bump. Cada paso corre las pruebas de todos los flujos (Fase 66).
 - Al implementar (a): ver en el teléfono el alto en pantallas pequeñas y con el teclado abierto en la pantalla del nombre (*hipótesis*: `100dvh` cambia con el teclado).
-- Texto de la tarjeta *Solo* (*Manejo mis finanzas*).
 - Siguen abiertos los de la Fase 66 (validaciones de campo con `v2-34`, ronda de textos, `recalc()` y `rDisp`, limpieza de hogares de prueba) y los de la Fase 65.
 
 ---
