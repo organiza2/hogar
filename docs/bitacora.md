@@ -2423,3 +2423,34 @@ Pendiente:
 - Siguen abiertos los de la Fase 65 (`perfilCompleto`, `acuerdoPresupuesto`, telemetría de hogares de prueba, logo en *Bienvenido*).
 
 ---
+
+## Sesión — Diseño del reto al crear el hogar, la línea de valor y una sola ventana (16 dic 2026)
+
+**Origen:** dirección acordada en la Fase 66 (puntos 1 a 3). Sesión de diseño, sin código. Canario al arrancar: `CACHE_NAME` = `organiza2-v2-34` en el repo (por SHA `103734a`) y en la copia local; `main` local igual a `origin/main`.
+
+**Premisa corregida (Corolario 3):** la Fase 66 decía que en ningún lado se dice para qué sirve Organiza2. El login ya muestra tres beneficios (*Saben en qué se va el dinero · Deciden juntos, sin sorpresas · Paz mental a fin de mes*), confirmado en código (`index.html`). El hueco real: se ven una sola vez, antes de entrar, y los tres son de plata; adentro, nada lo dice.
+
+**Contraste con el código antes de proponer (confirmado en código):**
+- `crearHogar` escribe `meta` en una sola escritura al terminar la pantalla del nombre; la regla de `meta` (`firebase-rules.json`) permite escribir si el nodo no existe, así que el reto cabe en esa misma escritura.
+- `iniciarOnboarding` arranca en el paso 2 (reto) y `cambiarTipoHogar` (*Reconfigurar*) en el 3; `_prog` resta uno en *Reconfigurar*. `guardarPresupuestoBase` escribe `meta/reto` solo si `_onbData.reto` existe y no es *Reconfigurar*.
+- Ventanas: `.login-card` mide 360 px y su alto depende del contenido; `#onbInner` mide 420 px, máximo 92vh, con `.onb-page` de mínimo 440 px y el pie dentro del scroll. En la entrada al hogar los botones van dentro del contenido, sin pie.
+- Hoy el reto se muestra en Config, en el banner del segundo miembro y en un mensaje del resumen (ahorro en cero).
+
+**Decisiones (Jaime ratificó las cinco recomendaciones del asistente, A en todas), registradas en DA-40:**
+1. **D1:** el reto va en *Crear hogar · 3 de 3*; `crearHogar` escribe hogar, reto y `retoPor` juntos (frente a una segunda escritura después del nombre).
+2. **D2:** los mismos cinco retos, con la pregunta *¿Qué es lo que más les pesa hoy?* y el subtítulo *Empezamos por la plata del mes: es lo primero que Organiza2 les ayuda a ordenar.* (frente a retos no financieros o a dejar el reto en el onboarding).
+3. **D3:** el onboarding siempre tiene cinco pantallas desde Ingresos; un hogar sin reto lo elige en *Cambiar nuestro reto* (frente a preguntar el reto cuando falte).
+4. **D4:** línea de valor fija en el resumen del onboarding completo; el diagnóstico pierde su segunda frase (frente a una línea por reto o en *¡listo!*).
+5. **D5:** una sola ventana de 420 px y alto `min(620px, 100dvh − 2rem)`, con el pie fijo; el login no cambia; va como `fix` con su propio bump.
+
+**Mockup:** `docs/mockups/entrada-reto-valor.html`, aprobado por Jaime en su primera versión. Textos, catálogo de retos y filas de montos copiados del código de `v2-34`. Medido en Chrome sin interfaz (evidencia de mockup, no de campo): en 390 × 780 la ventana mide 620 px y caben todas las pantallas salvo *¿Qué más pagan?* con varios toggles prendidos; en 330 × 600 mide 568 px y el reto (641 px de contenido) y el resumen (646 px) hacen scroll. Las pantallas cortas (*Bienvenido*, *¡listo!*, el reto en pantallas grandes) quedan con aire debajo: es el costo del alto fijo.
+
+**Observación sin decidir:** la tarjeta *Solo* dice *Manejo mis finanzas* (`TIPOS_HOGAR`, confirmado en código), dos pantallas antes del reto; suma al mismo roce con el invariante.
+
+**Pendientes.**
+- Sesión de código de DA-40, en dos entregas: (a) `fix` de la ventana única, con su bump, y validarlo en campo; (b) reto en *Crear hogar*, onboarding de cinco pantallas y línea de valor, con su bump. Cada paso corre las pruebas de todos los flujos (Fase 66).
+- Al implementar (a): ver en el teléfono el alto en pantallas pequeñas y con el teclado abierto en la pantalla del nombre (*hipótesis*: `100dvh` cambia con el teclado).
+- Texto de la tarjeta *Solo* (*Manejo mis finanzas*).
+- Siguen abiertos los de la Fase 66 (validaciones de campo con `v2-34`, ronda de textos, `recalc()` y `rDisp`, limpieza de hogares de prueba) y los de la Fase 65.
+
+---

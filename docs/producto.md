@@ -185,7 +185,7 @@ Lenguaje conversacional, no financiero. *"Lo esencial"* en lugar de *"Gastos fij
 
 El reto para una persona, *Gasto más de lo que gano*, tiene id propio (`sobregasto`, DA-34).
 
-**En diseño (Fase 66, dirección acordada, sin mockup):** el reto pasa a *Crear hogar* y *Armar el presupuesto* entra directo a Ingresos (5 pantallas, como *Reconfigurar*); una línea de valor en el resumen; una sola medida para las ventanas de la entrada y del onboarding.
+**Ratificado, sin código (DA-40; mockup `docs/mockups/entrada-reto-valor.html`):** el reto pasa a *Crear hogar* (tipo → nombre → reto; *Prefiero no decir* crea el hogar sin reto) y el onboarding queda en cinco pantallas desde Ingresos, el mismo recorrido de *Reconfigurar*, entre por donde se entre. El resumen suma una línea: *Desde hoy: anoten cada gasto en Hoy y vean en Cómo vamos si el mes va como lo planearon.* La entrada al hogar y el onboarding comparten una sola ventana de alto fijo.
 
 **Entrada al hogar (DA-37 y DA-38, `v2-32`; *Crear hogar* validado en campo en Solo con `v2-34`, segundo miembro sin validar):** *Crear hogar* pregunta el tipo y luego el nombre, celebra con *¡Tu hogar «X» está listo!* y ofrece *Armar el presupuesto →*, que abre el onboarding en el reto con el tipo puesto (DA-39). Sin presupuesto, cualquier miembro ve el recordatorio *Aún no tienen presupuesto*. El código y la invitación dicen *tu pareja* o *quien organiza el hogar contigo*; Solo no los ve. *Reconfigurar presupuesto* no pasa por P2 (barra *1 de 3*). El nombre del hogar se edita en Config con ✏️.
 

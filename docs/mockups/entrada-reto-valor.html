@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Reto al crear el hogar, línea de valor y una sola ventana (v2.4)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ Valores de css/base.css (:root) — copiados, no inventados ═══ */
+:root {
+  --color-primary:   #1D9E75;
+  --color-bg:        #F5F5F5;
+  --color-surface:   #FFFFFF;
+  --color-text:      #1A1A1A;
+  --color-muted:     #6B6B68;
+  --color-border:    #E0E0E0;
+  --color-error:     #D85A30;
+  --radius:          12px;
+  --shadow:          0 2px 8px rgba(0,0,0,0.08);
+  --font:            'DM Sans', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#E9E7E2;color:var(--color-text);-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:none;font-family:var(--font)}
+
+/* ═══ Marco del mockup (no es parte de la app) ═══ */
+.mk{display:flex;gap:1.5rem;padding:1.25rem;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.mk-side{width:300px;display:flex;flex-direction:column;gap:.9rem;font-size:.82rem;line-height:1.45}
+.mk-card{background:#fff;border-radius:12px;padding:.85rem .95rem;box-shadow:var(--shadow)}
+.mk-card h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--color-muted);margin-bottom:.5rem}
+.mk-seg{display:flex;gap:.3rem;flex-wrap:wrap}
+.mk-seg button{background:var(--color-bg);border:1.5px solid var(--color-border);border-radius:999px;padding:.25rem .7rem;font-size:.76rem}
+.mk-seg button.sel{border-color:var(--color-primary);background:rgba(29,158,117,.08);color:#0F6E56;font-weight:600}
+.mk-nav{display:flex;flex-direction:column;gap:.15rem}
+.mk-nav button{background:none;text-align:left;padding:.2rem .35rem;border-radius:6px;font-size:.78rem;color:var(--color-text)}
+.mk-nav button.sel{background:rgba(29,158,117,.1);color:#0F6E56;font-weight:600}
+.mk-nav .grp{font-size:.68rem;color:var(--color-muted);margin:.35rem 0 .1rem .35rem;text-transform:uppercase;letter-spacing:.04em}
+.mk-nota{color:#3b3b38}
+.mk-nota b{color:#0F6E56}
+.mk-nota .da{display:inline-block;font-size:.66rem;background:#FDF4E7;color:#8A5716;border-radius:6px;padding:0 .35rem;margin-right:.2rem}
+.mk-medida{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--color-muted);margin-top:.4rem}
+
+/* Teléfono: alto y ancho fijos para ver cómo cae la ventana */
+.phone{position:relative;background:var(--color-bg);border-radius:28px;box-shadow:0 0 0 10px #222,0 12px 40px rgba(0,0,0,.25);overflow:hidden;flex-shrink:0}
+.phone .appfondo{position:absolute;inset:0;padding:60px 14px;display:flex;flex-direction:column;gap:10px}
+.phone .appfondo div{background:#fff;border-radius:10px;height:56px;opacity:.7}
+.phone .appfondo .top{height:40px;border-radius:0;margin:-60px -14px 0;opacity:1}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:1rem}
+
+/* ═══ LA PROPUESTA — D5: una sola ventana para la entrada al hogar y el onboarding ═══
+   --vh es el alto de la pantalla (en la app: 100dvh). Alto fijo, pie siempre abajo, scroll por dentro. */
+.ventana{
+  background:var(--color-surface);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.2);
+  width:100%;max-width:420px;
+  height:min(620px, calc(var(--vh) - 2rem));
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.v-head{flex-shrink:0}
+.v-body{flex:1;min-height:0;overflow-y:auto;padding:1.25rem 1.25rem .25rem;display:flex;flex-direction:column;gap:.65rem}
+.v-foot{flex-shrink:0;padding:.9rem 1.25rem 1.25rem;border-top:1px solid var(--color-border);display:flex;gap:.6rem;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+/* Pie de la entrada al hogar: botón principal a lo ancho y, debajo, Volver y la acción secundaria */
+.v-foot.apilado{flex-direction:column;align-items:stretch}
+.v-foot .fila{display:flex;justify-content:space-between;align-items:center}
+.v-body.centrado{justify-content:center;text-align:center}
+
+/* ── ANTES (v2-34) para comparar: .login-card 360 px y alto según contenido;
+      #onbInner 420 px, máx. 92 % de la pantalla, .onb-page mínimo 440 px, pie dentro del scroll ── */
+.antes .ventana{height:auto;max-height:none;overflow:visible}
+.antes .ventana.hogar{max-width:360px;border-radius:var(--radius)}
+.antes .ventana.onb{max-height:calc(var(--vh)*.92 - 2rem);overflow-y:auto;min-height:440px;display:flex}
+.antes .v-body{overflow:visible;flex:1 0 auto}
+.antes .ventana.hogar .v-foot{border-top:none;padding-top:0}
+
+/* ═══ css/presupuesto.css y css/login.css de v2-34 (lo que se usa) ═══ */
+.onb-prog { padding: .75rem 1.25rem .25rem; }
+.onb-prog-bar { height: 4px; background: #ECEBE6; border-radius: 2px; }
+.onb-prog-fill { height: 4px; background: #1D9E75; border-radius: 2px; transition: width .3s ease; }
+.onb-step-n { display: block; font-size: .7rem; color: var(--color-muted); text-align: right; margin-top: 4px; }
+.onb-emoji { font-size: 2rem; text-align: center; }
+.onb-title { font-size: 1.15rem; font-weight: 700; text-align: center; margin: 0; }
+.onb-sub   { font-size: .85rem; color: var(--color-muted); text-align: center; margin: 0; line-height: 1.5; }
+.onb-opts { display: flex; flex-direction: column; gap: .45rem; margin-top: .25rem; }
+.onb-opt { display: flex; align-items: center; gap: .7rem; padding: .65rem .9rem; border: 2px solid var(--color-border); border-radius: 12px; background: var(--color-surface); text-align: left; transition: border-color .15s, background .15s; }
+.onb-opt:hover { border-color: var(--color-primary); }
+.onb-opt.sel { border-color: var(--color-primary); background: rgba(29,158,117,.07); }
+.oi { font-size: 1.4rem; flex-shrink: 0; }
+.ol { font-weight: 600; font-size: .88rem; display: block; line-height: 1.2; }
+.os { font-size: .75rem; color: var(--color-muted); display: block; }
+.ot { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.onb-badge { font-size: .68rem; background: var(--color-border); color: var(--color-muted); border-radius: 8px; padding: 1px 5px; margin-left: .3rem; font-weight: 400; }
+.onb-fields { display: flex; flex-direction: column; gap: .65rem; }
+.onb-field  { display: flex; flex-direction: column; gap: .25rem; }
+.onb-field label { font-size: .82rem; font-weight: 600; }
+.onb-iw { display: flex; align-items: center; border: 1.5px solid var(--color-border); border-radius: 10px; overflow: hidden; background: var(--color-bg); }
+.onb-iw:focus-within { border-color: var(--color-primary); }
+.onb-pre { padding: 0 .55rem; color: var(--color-muted); font-family: 'DM Mono', monospace; font-size: .9rem; }
+.onb-iw input { flex: 1; min-width:0; border: none; outline: none; background: transparent; font-size: 1rem; font-family: 'DM Mono', monospace; padding: .6rem .5rem .6rem 0; }
+.onb-pri { background: var(--color-primary); color: #fff; border-radius: 10px; padding: .65rem 1.2rem; font-weight: 600; font-size: .9rem; }
+.onb-pri:disabled { opacity: .4; cursor: default; }
+.onb-sec { background: transparent; color: var(--color-primary); border: 2px solid var(--color-primary); border-radius: 10px; padding: .38rem .8rem; font-weight: 600; font-size: .79rem; }
+.onb-ghost { background: transparent; color: var(--color-muted); border: 1px solid var(--color-border); border-radius: 10px; padding: .36rem .75rem; font-size: .78rem; }
+.onb-skip { background: transparent; color: var(--color-muted); font-size: .83rem; padding: .5rem; margin-right: auto; }
+.onb-skip:hover { color: var(--color-text); }
+.onb-res-row { display: flex; gap: .45rem; container-type: inline-size; }
+.onb-res-card { flex: 1; min-width: 0; background: var(--color-bg); border-radius: 10px; padding: .55rem .4rem; display: flex; flex-direction: column; align-items: center; gap: .15rem; }
+.onb-rl { font-size: .7rem; color: var(--color-muted); text-align: center; }
+.onb-rv { font-size: min(.9rem, calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: 'DM Mono', monospace; }
+.onb-rv.g { color: var(--color-primary); } .onb-rv.r { color: #D85A30; }
+.onb-bar-wrap { height: 7px; background: var(--color-border); border-radius: 4px; overflow: hidden; position: relative; }
+.onb-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.onb-insight { font-size: .83rem; color: var(--color-muted); background: var(--color-bg); border-radius: 10px; padding: .6rem .85rem; line-height: 1.5; }
+.onb-inv { border: 2px dashed var(--color-border); border-radius: 12px; padding: .85rem; display: flex; flex-direction: column; gap: .55rem; }
+.onb-inv p { font-size: .875rem; font-weight: 600; }
+.onb-toggle-group { display: flex; flex-direction: column; gap: .5rem; }
+.onb-toggle-row { display: flex; flex-direction: column; gap: .5rem; padding: .75rem 1rem; background: #F7F6F3; border-radius: 10px; border: .5px solid #E6E4DE; }
+.onb-toggle-head { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+.onb-toggle-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+.onb-toggle-icon { font-size: 18px; }
+.onb-toggle-name { font-size: 14px; font-weight: 500; }
+.onb-toggle-desc { font-size: 11px; color: var(--color-muted); margin-top: 1px; }
+.onb-toggle-sw { width: 40px; height: 22px; border-radius: 11px; position: relative; flex-shrink: 0; transition: background .2s; background: #B4B2A9; }
+.onb-toggle-sw.on { background: #1D9E75; }
+.onb-toggle-sw::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: white; top: 3px; left: 3px; transition: left .2s; }
+.onb-toggle-sw.on::after { left: 21px; }
+.onb-toggle-monto .onb-field label { font-size: .75rem; }
+.onb-nota { font-size: .75rem; color: var(--color-muted); line-height: 1.4; }
+.onb-carro { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .8rem; }
+.onb-carro-opts { display: flex; gap: .3rem; }
+.onb-carro-opts button { background: #fff; border: 1.5px solid var(--color-border); border-radius: 999px; padding: .25rem .8rem; font-size: .78rem; }
+.onb-carro-opts button.sel { border-color: var(--color-primary); background: rgba(29,158,117,.08); color: #0F6E56; font-weight: 600; }
+.onb-ahorro-card { border: 1.5px solid var(--color-primary); background: rgba(29,158,117,.06); border-radius: 12px; padding: .7rem .8rem; display: flex; flex-direction: column; gap: .35rem; }
+.onb-ahorro-card p { font-size: .75rem; color: var(--color-muted); line-height: 1.4; }
+
+/* login.css — entrada al hogar */
+.login-logo { font-size: 3rem; line-height: 1; text-align: center; }
+.hogar-title { text-align: center; font-size: 1.2rem; }
+.hogar-sub { text-align: center; color: var(--color-muted); font-size: .9rem; }
+.hogar-paso-n { font-size: .72rem; color: var(--color-muted); }
+.btn-google { display: flex; align-items: center; justify-content: center; width: 100%; padding: .75rem 1rem; background: white; border: 1.5px solid var(--color-border); border-radius: 8px; font-size: .95rem; font-weight: 500; color: var(--color-text); }
+.btn-hogar-primary { background: var(--color-primary); color: #fff; border: none; font-weight: 600; }
+.btn-hogar-primary:disabled { opacity: .4; cursor: default; }
+.btn-volver { background: none; color: var(--color-muted); font-size: .85rem; padding: .35rem 0; }
+.ob-input { width: 100%; padding: .7rem; border: 1.5px solid var(--color-border); border-radius: 8px; font-size: 1rem; font-family: var(--font); outline: none; }
+.ob-input:focus { border-color: var(--color-primary); }
+.paso-conf-emoji { font-size: 2.5rem; }
+.paso-conf-sub { color: var(--color-muted); font-size: .9rem; }
+.paso-conf-hint { font-size: .75rem; color: var(--color-muted); }
+.paso-listo-title { font-size: 1.6rem; line-height: 1.25; font-weight: 700; }
+.paso-listo-title span { color: var(--color-primary); }
+.conf-codigo-box { font-family: 'DM Mono', monospace; font-size: 1.6rem; letter-spacing: .2em; background: var(--color-bg); border: 2px dashed var(--color-primary); border-radius: 10px; padding: .6rem; color: #0F6E56; cursor: pointer; }
+.hogar-sep { border-top: 1px solid var(--color-border); margin: .25rem 0; }
+.hogar-siguiente { font-size: .95rem; font-weight: 700; text-align: center; }
+
+/* ═══ NUEVO — D4: línea de valor en el resumen ═══ */
+.onb-valor { display: flex; gap: .6rem; align-items: flex-start; border-left: 3px solid var(--color-primary); background: rgba(29,158,117,.06); border-radius: 0 10px 10px 0; padding: .6rem .8rem; font-size: .84rem; line-height: 1.45; color: #0F4D3C; }
+.onb-valor .vi { font-size: 1.1rem; line-height: 1.2; }
+
+/* Marca de lo que cambia, solo en el mockup */
+.marca .nuevo{outline:2px dashed #E0A040;outline-offset:3px;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="mk">
+  <div class="phone" id="phone">
+    <div class="appfondo"><div class="top"></div><div></div><div></div><div></div><div></div></div>
+    <div class="overlay"><div id="win" class="ventana"></div></div>
+  </div>
+
+  <div class="mk-side">
+    <div class="mk-card">
+      <h3>Pantalla del teléfono</h3>
+      <div class="mk-seg" id="segTel">
+        <button data-w="330" data-h="600">330 × 600</button>
+        <button data-w="390" data-h="780" class="sel">390 × 780</button>
+        <button data-w="430" data-h="900">430 × 900</button>
+      </div>
+      <h3 style="margin-top:.8rem">Medidas</h3>
+      <div class="mk-seg" id="segMed">
+        <button data-m="despues" class="sel">Propuesta (D5)</button>
+        <button data-m="antes">Antes (v2-34)</button>
+      </div>
+      <div class="mk-medida" id="medida"></div>
+      <h3 style="margin-top:.8rem">Marcar lo que cambia</h3>
+      <div class="mk-seg" id="segMarca">
+        <button data-k="1" class="sel">Sí</button><button data-k="0">No</button>
+      </div>
+    </div>
+    <div class="mk-card">
+      <h3>Recorrido</h3>
+      <div class="mk-nav" id="nav"></div>
+    </div>
+    <div class="mk-card mk-nota" id="nota"></div>
+  </div>
+</div>
+
+<script>
+// ── CATÁLOGOS: copiados de js/utils.js (TIPOS_HOGAR, RETOS) ──
+const TIPOS_HOGAR = [
+  { id:'soltero', icon:'🧍', label:'Solo', sub:'Manejo mis finanzas' },
+  { id:'pareja', icon:'👫', label:'En pareja', sub:'Sin hijos por ahora' },
+  { id:'familia', icon:'👨‍👩‍👧', label:'Familia', sub:'Con hijos' }
+];
+const RETOS = {
+  invisible:  { icon:'💸', label:['No sé en qué se va el dinero','No sé en qué se va el dinero'], sub:'El mes acaba y no queda nada' },
+  acuerdo:    { icon:'🤝', label:['No nos ponemos de acuerdo','No nos ponemos de acuerdo'], sub:'Cada uno ve el dinero diferente', para:'varios' },
+  sobregasto: { icon:'😰', label:['Gasto más de lo que gano','Gasto más de lo que gano'], sub:'Siempre falta antes de que acabe el mes', para:'uno' },
+  justo:      { icon:'😓', label:['Siempre llego muy justo','Siempre llegamos muy justos'], sub:'Siempre falta un poco' },
+  ahorro:     { icon:'🏦', label:['Quiero ahorrar pero no logro','Queremos ahorrar pero no logramos'], sub:'La plata siempre se gasta primero' }
+};
+function retoOpciones(t){ const uno=t==='soltero'; return Object.keys(RETOS).filter(id=>!RETOS[id].para||RETOS[id].para===(uno?'uno':'varios')).map(id=>({id,icon:RETOS[id].icon,label:RETOS[id].label[uno?0:1],sub:RETOS[id].sub})); }
+function conQuienSeComparte(t){ return t==='pareja'?'tu pareja':t==='familia'?'quien organiza el hogar contigo':null; }
+
+const COMPROMISOS = [
+  { flag:'tieneTransporte', key:'transporte', icon:'🚌', name:'Transporte', desc:'Pasajes, gasolina, apps', campo:'Total al mes', badge:'todo junto — lo desglosas en Config', vehiculo:true },
+  { flag:'tieneEmpleada', key:'empleada', icon:'🤝', name:'Servicio Doméstico', desc:'Empleada, niñera', campo:'Salario al mes', badge:'primas y cesantías en Config' },
+  { flag:'tieneEducacion', key:'educacion', icon:'📚', name:'Educación', desc:'Colegio, universidad, útiles', campo:'Total al mes', badge:'lo desglosas en Config' },
+  { flag:'tieneSalud', key:'salud', icon:'💊', name:'Salud y belleza', desc:'Droguería, citas, gimnasio, peluquería', campo:'Total al mes', badge:'lo desglosas en Config' },
+  { flag:'tieneSeguros', icon:'🛡️', name:'Seguros e Impuestos', desc:'SOAT, predial, pólizas', nota:true },
+  { flag:'tieneMascotas', key:'mascota', icon:'🐶', name:'Mascotas', desc:'Alimento, veterinario, vacunas', campo:'Total al mes', badge:'lo desglosas en Config' }
+];
+const AJUSTABLES = [
+  { flag:'tieneEntretenimiento', key:'entrete', icon:'🍿', name:'Entretenimiento y salidas', desc:'Restaurantes, streaming, cine', campo:'Total al mes' },
+  { flag:'tieneRegalos', key:'regalos', icon:'🎁', name:'Regalos y celebraciones', desc:'Cumpleaños, fechas especiales', campo:'Total al mes' },
+  { flag:'tieneVestuario', key:'vestuario', icon:'👕', name:'Vestuario', desc:'Ropa, zapatos, uniformes', campo:'Total al mes' }
+];
+
+// ── ESTADO ──
+const S = { paso:'decision', tipo:null, nombre:'', reto:null, d:{}, med:'despues', marca:true, w:390, h:780 };
+const tx = (a,b) => S.tipo==='soltero' ? a : b;
+const fmt = n => '$' + Math.round(n||0).toLocaleString('es-CO');
+const num = v => parseFloat(String(v).replace(/[^0-9]/g,''))||0;
+const N = c => S.marca ? ' nuevo' : '';
+
+const PASOS = [
+  { id:'decision', grp:'Entrada al hogar', lbl:'Bienvenido' },
+  { id:'tipo', lbl:'Crear hogar · 1 de 3 — tipo' },
+  { id:'nombre', lbl:'Crear hogar · 2 de 3 — nombre' },
+  { id:'reto', lbl:'Crear hogar · 3 de 3 — reto ★' },
+  { id:'listo', lbl:'¡Tu hogar está listo!' },
+  { id:'conf', lbl:'Código y siguiente paso' },
+  { id:'ing', grp:'Presupuesto (onboarding)', lbl:'1 de 5 — Ingresos ★' },
+  { id:'esen', lbl:'2 de 5 — Lo esencial' },
+  { id:'mas', lbl:'3 de 5 — ¿Qué más pagan?' },
+  { id:'aho', lbl:'4 de 5 — El ahorro' },
+  { id:'aju', lbl:'5 de 5 — Lo que se puede ajustar' },
+  { id:'res', lbl:'Así queda el mes ★' }
+];
+const ORDEN = PASOS.map(p=>p.id);
+function ir(id){ S.paso=id; render(); }
+function sig(){ ir(ORDEN[ORDEN.indexOf(S.paso)+1]); }
+
+// ── NOTAS POR PANTALLA (qué cambia y de dónde viene) ──
+const NOTAS = {
+  decision:`Sin cambios de contenido. Solo la ventana (D5): mismo ancho y alto que el resto del recorrido.`,
+  tipo:`Sin cambios de contenido. La barra dice <b>1 de 3</b> (antes 1 de 2). Los botones pasan a un pie fijo abajo (D5).`,
+  nombre:`El botón deja de decir <i>Crear hogar</i>: ahora es <b>Continuar →</b>, porque el hogar se crea en la pantalla siguiente (D1).`,
+  reto:`<span class="da">D1</span><span class="da">D2</span> <b>Pantalla nueva en la entrada</b>, la misma lista de retos de hoy (<code>retoOpciones</code>). <b>Crear hogar</b> escribe en una sola escritura el hogar, <code>meta/reto</code> y <code>meta/retoPor</code>. <i>Prefiero no decir</i> crea el hogar sin reto.<br><br>El texto de la pregunta reconoce que se empieza por la plata (D2), sin prometer otros módulos. El subtítulo cambia según el tipo de hogar.`,
+  listo:`Sin cambios de contenido.`,
+  conf:`Mismos textos de hoy. <b>Ahora sí se cumplen:</b> <i>Armar el presupuesto →</i> entra directo a los ingresos, sin pasar por el reto.`,
+  ing:`<span class="da">D3</span> El onboarding arranca aquí: <b>1 de 5</b>, el mismo recorrido de <i>Reconfigurar</i>. El reto ya no se pregunta aquí, tampoco desde el recordatorio ni desde Config. Un hogar sin reto lo elige en <i>Cambiar nuestro reto</i>.`,
+  esen:`Sin cambios de contenido (DA-39). Solo cambia el número: 2 de 5.`,
+  mas:`Sin cambios de contenido. Prende varios toggles: el cuerpo hace scroll y el pie se queda abajo (D5). Con las medidas de antes, la ventana crece hasta el 92 % y el pie se va con el scroll.`,
+  aho:`Sin cambios de contenido.`,
+  aju:`Sin cambios de contenido.`,
+  res:`<span class="da">D4</span> <b>Línea de valor</b>: es igual para todos los retos y solo nombra lo que la app ya hace (Hoy y Cómo vamos). El diagnóstico se queda con su primera frase; la segunda (<i>Registren los gastos diarios…</i>) se quita para no repetir.<br><br>En <i>Reconfigurar</i> la línea no aparece: ese hogar ya usa la app.`
+};
+
+// ── PLANTILLAS ──
+function prog(n){ const p=Math.round(n/5*100); return `<div class="v-head"><div class="onb-prog"><div class="onb-prog-bar"><div class="onb-prog-fill" style="width:${p}%"></div></div><span class="onb-step-n${n===1?N():''}">${n} de 5</span></div></div>`; }
+function pasoN(t,nuevo){ return `<div class="hogar-paso-n${nuevo?N():''}">${t}</div>`; }
+function campo(key,label,badge){
+  return `<div class="onb-field"><label>${label}${badge?` <span class="onb-badge">${badge}</span>`:''}</label>
+    <div class="onb-iw"><span class="onb-pre">$</span><input inputmode="numeric" placeholder="0" value="${S.d[key]?S.d[key].toLocaleString('es-CO'):''}" oninput="S.d['${key}']=num(this.value);this.value=S.d['${key}']?S.d['${key}'].toLocaleString('es-CO'):''"></div></div>`;
+}
+function fila(o){
+  const on=!!S.d[o.flag]; let c='';
+  if(on&&o.nota) c=`<div class="onb-nota">🛡️ Casi todos se pagan una vez al año. ${tx('Los configuras','Los configuran')} en Config, cada uno en su mes.</div>`;
+  else if(on) c=`<div class="onb-toggle-monto">${campo(o.key,o.campo,o.badge)}</div>`;
+  if(on&&o.vehiculo){ const v=S.d.tieneVehiculo; c+=`<div class="onb-carro"><span>${tx('¿Tienes carro o moto?','¿Tienen carro o moto?')}</span><div class="onb-carro-opts"><button class="${v===true?'sel':''}" onclick="S.d.tieneVehiculo=true;render()">Sí</button><button class="${v===false?'sel':''}" onclick="S.d.tieneVehiculo=false;render()">No</button></div></div>`; }
+  return `<div class="onb-toggle-row"><div class="onb-toggle-head" onclick="S.d['${o.flag}']=!S.d['${o.flag}'];render()"><div class="onb-toggle-left"><span class="onb-toggle-icon">${o.icon}</span><div><div class="onb-toggle-name">${o.name}</div><div class="onb-toggle-desc">${o.desc}</div></div></div><div class="onb-toggle-sw${on?' on':''}"></div></div>${c}</div>`;
+}
+const pieOnb = (pri) => `<div class="v-foot"><button class="onb-skip" onclick="sig()">Saltar por ahora</button><button class="onb-pri" onclick="sig()">${pri||'Continuar →'}</button></div>`;
+
+const T = {
+  decision: () => `<div class="v-body centrado"><div class="login-logo">🏠</div><h2 class="hogar-title">Bienvenido</h2><p class="hogar-sub">¿Cómo quieres empezar?</p></div>
+    <div class="v-foot apilado"><button class="btn-google btn-hogar-primary" onclick="ir('tipo')">Crear mi hogar</button><button class="btn-google" onclick="alert('Unirse: fuera de este mockup')">Tengo un código</button></div>`,
+  tipo: () => `<div class="v-body">${pasoN('Crear hogar · 1 de 3',true)}<h2 class="hogar-title">¿Cómo es tu hogar?</h2>
+    <div class="onb-opts">${TIPOS_HOGAR.map(t=>`<button class="onb-opt${S.tipo===t.id?' sel':''}" onclick="S.tipo='${t.id}';if(S.reto&&!retoOpciones(S.tipo).some(o=>o.id===S.reto))S.reto=null;render()"><span class="oi">${t.icon}</span><span class="ot"><span class="ol">${t.label}</span><span class="os">${t.sub}</span></span></button>`).join('')}</div></div>
+    <div class="v-foot apilado"><button class="btn-google btn-hogar-primary" ${S.tipo?'':'disabled'} onclick="ir('nombre')">Continuar →</button><div class="fila"><button class="btn-volver" onclick="ir('decision')">← Volver</button></div></div>`,
+  nombre: () => `<div class="v-body">${pasoN('Crear hogar · 2 de 3',true)}<h2 class="hogar-title">${tx('¿Cómo se llama tu hogar?','¿Cómo se llama su hogar?')}</h2><p class="hogar-sub">${tx('Así lo vas a ver en la app.','Así lo van a ver todos en la app.')}</p>
+    <input id="inNom" class="ob-input" placeholder="Ej: Ibarra Masso" value="${S.nombre}" oninput="S.nombre=this.value;document.getElementById('btnNom').disabled=!this.value.trim()"></div>
+    <div class="v-foot apilado"><button id="btnNom" class="btn-google btn-hogar-primary${N()}" ${S.nombre.trim()?'':'disabled'} onclick="ir('reto')">Continuar →</button><div class="fila"><button class="btn-volver" onclick="ir('tipo')">← Volver</button></div></div>`,
+  reto: () => `<div class="v-body${N()}">${pasoN('Crear hogar · 3 de 3')}<h2 class="hogar-title">${tx('¿Qué es lo que más te pesa hoy?','¿Qué es lo que más les pesa hoy?')}</h2>
+    <p class="hogar-sub">${tx('Empezamos por la plata del mes: es lo primero que Organiza2 te ayuda a ordenar.','Empezamos por la plata del mes: es lo primero que Organiza2 les ayuda a ordenar.')}</p>
+    <div class="onb-opts">${retoOpciones(S.tipo).map(o=>`<button class="onb-opt${S.reto===o.id?' sel':''}" onclick="S.reto='${o.id}';render()"><span class="oi">${o.icon}</span><span class="ot"><span class="ol">${o.label}</span><span class="os">${o.sub}</span></span></button>`).join('')}</div></div>
+    <div class="v-foot apilado"><button class="btn-google btn-hogar-primary" ${S.reto?'':'disabled'} onclick="ir('listo')">Crear hogar</button>
+    <div class="fila"><button class="btn-volver" onclick="ir('nombre')">← Volver</button><button class="btn-volver" onclick="S.reto=null;ir('listo')">Prefiero no decir</button></div></div>`,
+  listo: () => `<div class="v-body centrado" style="gap:1.2rem"><div class="paso-conf-emoji">🎉</div><h1 class="paso-listo-title">¡Tu hogar<br><span>${S.nombre||'Ibarra Masso'}</span><br>está listo!</h1></div>
+    <div class="v-foot apilado"><button class="btn-google btn-hogar-primary" onclick="ir('conf')">Continuar →</button></div>`,
+  conf: () => { const q=conQuienSeComparte(S.tipo); return `<div class="v-body centrado">${q?`<p class="paso-conf-sub">Comparte este código con ${q}:</p><div class="conf-codigo-box">K8M4XQ</div><p class="paso-conf-hint">Tócalo para copiarlo. También queda en ⚙️ Config.</p><div class="hogar-sep"></div>`:''}
+    <p class="hogar-siguiente">${tx('Ahora, tu presupuesto del mes','Ahora, el presupuesto del mes')}</p><p class="paso-conf-sub">Son pocas pantallas. ${tx('Puedes','Pueden')} saltar lo que todavía no ${tx('sepas','sepan')}.</p></div>
+    <div class="v-foot apilado"><button class="btn-google btn-hogar-primary" onclick="ir('ing')">Armar el presupuesto →</button><button class="btn-volver" onclick="alert('Entra a Hoy sin presupuesto')">Lo hago después</button></div>`; },
+  ing: () => `${prog(1)}<div class="v-body"><div class="onb-emoji">💵</div><h2 class="onb-title">${tx('¿Con cuánto cuentas este mes?','¿Con cuánto cuentan este mes?')}</h2><p class="onb-sub">${tx('Solo el total que recibes. Los detalles los ajustas después.','Solo el total que llega al hogar. Los detalles los ajustan después.')}</p>
+    <div class="onb-fields">${campo('inc1','Ingreso principal')}${S.tipo!=='soltero'?campo('inc2','Segundo ingreso','opcional'):''}</div></div>${pieOnb()}`,
+  esen: () => `${prog(2)}<div class="v-body"><div class="onb-emoji">📌</div><h2 class="onb-title">Lo esencial</h2><p class="onb-sub">${tx('Lo que toda casa necesita para funcionar. ¿Cuánto te cuesta cada mes?','Lo que toda casa necesita para funcionar. ¿Cuánto les cuesta cada mes?')}</p>
+    <div class="onb-fields">${campo('arriendo','🏠 Vivienda','arriendo o cuota, administración')}${campo('servicios','💡 Servicios','agua, luz, gas, internet, celular')}${campo('mercado','🧺 Alimentación','mercado y loncheras')}</div></div>${pieOnb()}`,
+  mas: () => `${prog(3)}<div class="v-body"><div class="onb-emoji">🧩</div><h2 class="onb-title">${tx('¿Qué más pagas cada mes?','¿Qué más pagan cada mes?')}</h2><p class="onb-sub">${tx('Prende lo que tengas y escribe cuánto. Lo que no aplique, déjalo apagado.','Prendan lo que tengan y escriban cuánto. Lo que no aplique, déjenlo apagado.')}</p>
+    <div class="onb-toggle-group">${COMPROMISOS.map(fila).join('')}</div></div>${pieOnb()}`,
+  aho: () => `${prog(4)}<div class="v-body"><div class="onb-emoji">🐷</div><h2 class="onb-title">${tx('Primero, lo tuyo','Primero, lo de ustedes')}</h2><p class="onb-sub">${tx('¿Cuánto quieres guardar cada mes?','¿Cuánto quieren guardar cada mes?')}</p>
+    <div class="onb-ahorro-card">${campo('ahorro','🐷 Ahorro del mes')}<p>El ahorro no es lo que sobra: ${tx('sepáralo','sepárenlo')} primero, aunque sea poco.</p></div></div>${pieOnb()}`,
+  aju: () => `${prog(5)}<div class="v-body"><div class="onb-emoji">🎢</div><h2 class="onb-title">Lo que se puede ajustar</h2><p class="onb-sub">${tx('Si un mes aprieta, aquí es donde puedes recortar. Prende lo que uses.','Si un mes aprieta, aquí es donde pueden recortar. Prendan lo que usen.')}</p>
+    <div class="onb-toggle-group">${AJUSTABLES.map(fila).join('')}</div></div>${pieOnb('Ver resumen →')}`,
+  res: () => {
+    const d=S.d, si=(f,k)=>d[f]?(d[k]||0):0;
+    let inc=(d.inc1||0)+(d.inc2||0), g=(d.arriendo||0)+(d.servicios||0)+(d.mercado||0)+(d.ahorro||0)+si('tieneTransporte','transporte')+si('tieneEmpleada','empleada')+si('tieneEducacion','educacion')+si('tieneSalud','salud')+si('tieneMascotas','mascota')+si('tieneEntretenimiento','entrete')+si('tieneRegalos','regalos')+si('tieneVestuario','vestuario');
+    let ej=false; if(!inc){ inc=10000000; g=6000000; ej=true; }
+    const libre=inc-g, pct=Math.round(g/inc*100);
+    // Diagnóstico: los mensajes de hoy (_tplResumen) sin la segunda frase de los dos últimos (D4)
+    let ins;
+    if(pct>100) ins=`⚠️ Los gastos planeados superan los ingresos. ${tx('Ajusta algún valor antes de guardar.','Ajusten algún valor antes de guardar.')}`;
+    else if(pct>90) ins=`📊 ${tx('Estás muy ajustado.','Están muy ajustados.')} Cualquier gasto extra puede desequilibrar el mes.`;
+    else if(S.reto==='ahorro'&&!d.ahorro) ins=`💡 ${tx('Pusiste ahorro en cero — configúralo aunque sea con poco para crear el hábito.','Pusieron ahorro en cero — configúrenlo aunque sea con poco para crear el hábito.')}`;
+    else if(libre>inc*.2) ins=`🎉 Buen margen disponible.`;
+    else ins=`📋 Presupuesto base listo.`;
+    const q=conQuienSeComparte(S.tipo);
+    return `<div class="v-body" style="padding-top:1.5rem"><div class="onb-emoji">✅</div><h2 class="onb-title">Así queda el mes</h2>
+    ${ej?`<p class="onb-sub" style="font-size:.72rem">(cifras de ejemplo: no escribiste montos)</p>`:''}
+    <div class="onb-res-row"><div class="onb-res-card"><span class="onb-rl">${tx('Ingresa','Ingresan')}</span><span class="onb-rv g">${fmt(inc)}</span></div><div class="onb-res-card"><span class="onb-rl">Se van</span><span class="onb-rv">${fmt(g)}</span></div><div class="onb-res-card"><span class="onb-rl">${tx('Te queda','Les queda')}</span><span class="onb-rv ${libre>=0?'g':'r'}">${fmt(libre)}</span></div></div>
+    <div class="onb-bar-wrap"><div class="onb-bar-fill" style="width:${Math.min(pct,100)}%;background:${pct>100?'#D85A30':pct>85?'#BA7517':'#1D9E75'}"></div></div>
+    <span style="font-size:.72rem;color:#9b9b97;display:block;text-align:right;margin-top:-.4rem">${pct}% comprometido</span>
+    <p class="onb-insight">${ins}</p>
+    <div class="onb-valor${N()}"><span class="vi">📲</span><span>${tx('Desde hoy: anota cada gasto en <b>Hoy</b> y mira en <b>Cómo vamos</b> si el mes va como lo planeaste.','Desde hoy: anoten cada gasto en <b>Hoy</b> y vean en <b>Cómo vamos</b> si el mes va como lo planearon.')}</span></div>
+    ${q?`<div class="onb-inv"><p>¿Quieres invitar a ${q} para que revisen esto juntos?</p><div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="onb-sec">Compartir código</button><button class="onb-ghost" onclick="this.closest('.onb-inv').style.display='none'">Lo hago después</button></div></div>`:''}
+    </div><div class="v-foot"><button class="onb-skip" onclick="ir('decision')">Cancelar</button><button class="onb-pri" onclick="alert('Guarda y entra a Hoy')">Guardar y empezar →</button></div>`;
+  }
+};
+
+function render(){
+  if(!S.tipo && ORDEN.indexOf(S.paso)>ORDEN.indexOf('tipo')) S.tipo='pareja';
+  const win=document.getElementById('win');
+  const hogar=ORDEN.indexOf(S.paso)<=ORDEN.indexOf('conf');
+  win.className='ventana '+(hogar?'hogar':'onb');
+  win.innerHTML=T[S.paso]();
+  const ph=document.getElementById('phone');
+  ph.style.width=S.w+'px'; ph.style.height=S.h+'px'; ph.style.setProperty('--vh',S.h+'px');
+  ph.classList.toggle('antes',S.med==='antes');
+  document.body.classList.toggle('marca',S.marca&&S.med==='despues');
+  document.getElementById('nav').innerHTML=PASOS.map(p=>`${p.grp?`<div class="grp">${p.grp}</div>`:''}<button class="${S.paso===p.id?'sel':''}" onclick="ir('${p.id}')">${p.lbl}</button>`).join('');
+  document.getElementById('nota').innerHTML=`<h3>Qué cambia aquí</h3>${NOTAS[S.paso]}`;
+  requestAnimationFrame(()=>{ const r=win.getBoundingClientRect();
+    document.getElementById('medida').textContent=`Ventana: ${Math.round(r.width)} × ${Math.round(r.height)} px`; });
+}
+function seg(id,fn){ document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); fn(b.dataset); render(); }); }
+seg('segTel',d=>{S.w=+d.w;S.h=+d.h;});
+seg('segMed',d=>{S.med=d.m;});
+seg('segMarca',d=>{S.marca=d.k==='1';});
+render();
+</script>
+</body>
+</html>
