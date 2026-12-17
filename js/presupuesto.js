@@ -462,14 +462,24 @@ function _tplResumen() {
   const libre  = inc - gastos;
   const pct    = inc > 0 ? Math.round((gastos / inc) * 100) : 0;
 
+  // DA-40: el onboarding completo suma una línea de valor y el diagnóstico pierde su segunda frase para
+  // no repetirla; Reconfigurar no lleva la línea y conserva el diagnóstico entero (Jaime, D1 de la Fase 68).
+  const completo = !_onbData._orig;
+  const registra = (uno, varios) => completo ? '' : ' ' + _tx(uno, varios);
   let insight = '';
   if (inc > 0) {
     if (pct > 100) insight = `⚠️ Los gastos planeados superan los ingresos. ${_tx('Ajusta algún valor antes de guardar.','Ajusten algún valor antes de guardar.')}`;
     else if (pct > 90) insight = `📊 ${_tx('Estás muy ajustado.','Están muy ajustados.')} Cualquier gasto extra puede desequilibrar el mes.`;
     else if (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.reto === 'ahorro' && !_onbData.ahorro) insight = `💡 ${_tx('Pusiste ahorro en cero — configúralo aunque sea con poco para crear el hábito.','Pusieron ahorro en cero — configúrenlo aunque sea con poco para crear el hábito.')}`;
-    else if (libre > inc * 0.2) insight = `🎉 Buen margen disponible. ${_tx('Registra los gastos diarios para ver la foto completa.','Registren los gastos diarios para ver la foto completa.')}`;
-    else insight = `📋 Presupuesto base listo. ${_tx('Registra los gastos diarios para entender en qué se va el dinero.','Registren los gastos diarios para entender en qué se va el dinero.')}`;
+    else if (libre > inc * 0.2) insight = `🎉 Buen margen disponible.${registra('Registra los gastos diarios para ver la foto completa.','Registren los gastos diarios para ver la foto completa.')}`;
+    else insight = `📋 Presupuesto base listo.${registra('Registra los gastos diarios para entender en qué se va el dinero.','Registren los gastos diarios para entender en qué se va el dinero.')}`;
   }
+
+  // Línea de valor (DA-40): igual para todos los retos; también si saltaron los números (D2 de la Fase 68).
+  const valorHtml = !completo ? '' : `
+    <div class="onb-valor"><span class="vi">📲</span><span>${_tx(
+      'Desde hoy: anota cada gasto en <b>Hoy</b> y mira en <b>Cómo vamos</b> si el mes va como lo planeaste.',
+      'Desde hoy: anoten cada gasto en <b>Hoy</b> y vean en <b>Cómo vamos</b> si el mes va como lo planearon.')}</span></div>`;
 
   // Invitación solo si hay un miembro y el hogar no es de una persona (DA-37)
   const miembros = Object.keys((window.HOGAR && window.HOGAR.miembros) || {}).length;
@@ -501,6 +511,7 @@ function _tplResumen() {
     ${incluyeMas ? `<p class="onb-res-nota">${_tx('Incluye todo tu presupuesto, no solo lo de estas pantallas.','Incluye todo su presupuesto, no solo lo de estas pantallas.')}</p>` : ''}
     ${insight ? `<p class="onb-insight">${insight}</p>` : ''}
     ` : `<p class="onb-sub">Saltaron los números — pueden configurarlos desde ⚙️ Config en cualquier momento.</p>`}
+    ${valorHtml}
     ${invHtml}
   </div>
   <div class="onb-foot">

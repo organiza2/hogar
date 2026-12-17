@@ -144,6 +144,9 @@
   font-size: .83rem; color: var(--color-muted); background: var(--color-bg);
   border-radius: 10px; padding: .6rem .85rem; line-height: 1.5; margin: 0;
 }
+/* Línea de valor del onboarding completo (DA-40) */
+.onb-valor { display: flex; gap: .6rem; align-items: flex-start; border-left: 3px solid var(--color-primary); background: rgba(29,158,117,.06); border-radius: 0 10px 10px 0; padding: .6rem .8rem; font-size: .84rem; line-height: 1.45; color: #0F4D3C; }
+.onb-valor .vi { font-size: 1.1rem; line-height: 1.2; }
 .onb-inv {
   border: 2px dashed var(--color-border); border-radius: 12px;
   padding: .85rem; display: flex; flex-direction: column; gap: .55rem;
