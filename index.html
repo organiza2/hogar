@@ -63,7 +63,8 @@
   <div id="hogarScreen" style="display:none;">
     <div class="login-card">
       <!-- DA-40: cada pantalla es cuerpo con scroll + pie fijo; el pie lleva el botón principal a lo
-           ancho y, debajo, ← Volver o la acción secundaria -->
+           ancho y, debajo, ← Volver o la acción secundaria, centrados. Solo cuando hay dos (Crear hogar
+           · 3 de 3) van en fila: ← Volver a la izquierda y la otra a la derecha (Fase 69) -->
       <div id="paso-decision" class="hogar-paso">
         <div class="hogar-cuerpo centrado">
           <div class="login-logo">🏠</div>
@@ -84,7 +85,7 @@
         </div>
         <div class="hogar-pie">
           <button id="btn-crear-tipo" class="btn-google btn-hogar-primary" onclick="onbTipoContinuar()" disabled>Continuar →</button>
-          <div class="hogar-pie-fila"><button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button></div>
+          <button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button>
         </div>
       </div>
       <div id="paso-crear-nombre" class="hogar-paso" style="display:none;">
@@ -96,7 +97,7 @@
         </div>
         <div class="hogar-pie">
           <button id="btn-crear-nombre" class="btn-google btn-hogar-primary" onclick="onbNombreContinuar()" disabled>Continuar →</button>
-          <div class="hogar-pie-fila"><button onclick="mostrarPaso('paso-crear')" class="btn-volver">← Volver</button></div>
+          <button onclick="mostrarPaso('paso-crear')" class="btn-volver">← Volver</button>
         </div>
       </div>
       <!-- DA-40: el reto se pregunta al crear el hogar y se escribe en la misma escritura -->
@@ -126,7 +127,7 @@
         </div>
         <div class="hogar-pie">
           <button id="btn-unirse-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitUnirse()">Unirme</button>
-          <div class="hogar-pie-fila"><button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button></div>
+          <button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button>
         </div>
       </div>
       <!-- DA-37: quien se une ve a qué hogar entró, una sola vez -->
