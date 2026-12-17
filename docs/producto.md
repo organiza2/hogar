@@ -149,11 +149,13 @@ El mercado está **validado, no ganado**: 80M+ de usuarios repartidos y seis com
 
 **¿Quién pagó? — diseño:**
 - Balance global con barras de porcentaje por miembro
-- Proporción esperada calculada automáticamente desde los ingresos del perfil
+- Proporción esperada calculada desde los ingresos de cada miembro. **No sale hoy (confirmado en código, 17 dic):** lee `miembros/{uid}/ingreso`, que nadie escribe, así que tampoco sale el veredicto. Se conecta con los ingresos con dueño de DA-42, en un paso propio
 - Veredicto: *"Están nivelados"* / *"Jaime pagó $X más de lo esperado"*
 - Desglose por categoría con barras dobles por miembro
 
 ### Tab Cómo vamos — Diseño v2.3
+
+> **Ratificado y sin construir (DA-43, 17 dic):** la cifra grande pasa a ser la última línea de la cuenta del mes, el ahorro sale de la barra y el reto decide qué bloque va abierto. Lo de abajo describe la app de hoy.
 
 El tab responde una sola pregunta: **¿cómo vamos?** Diseñado para el usuario no técnico — una ama de casa debe entenderlo de primera vista, sin fricción.
 
@@ -166,6 +168,8 @@ El tab responde una sola pregunta: **¿cómo vamos?** Diseñado para el usuario 
 **Principio de diseño:** Una mamá mira colores, no números. Si todo está verde, respira. Si hay rojo, se enfoca ahí.
 
 ### Presupuesto Base — Onboarding 6 pantallas
+
+> **Ratificado y sin construir (17 dic):** Ingresos por persona con *¿Con cuánto cuentan cada mes?* (DA-42), la cuenta del mes en el resumen (DA-43), la meta de ahorro sugerida (DA-43) y el interruptor *Deudas* (DA-44). Lo de abajo describe la app de hoy.
 
 Onboarding directo a los montos (DA-39, `v2-34`). Mockup: `docs/mockups/onboarding-montos.html`.
 
@@ -206,12 +210,16 @@ El reto para una persona, *Gasto más de lo que gano*, tiene id propio (`sobrega
 | 11 | 🤝 Servicio Doméstico | Fijos + variables |
 | 12 | 🐶 Mascotas | Fijos + variables — solo si el hogar la activa (DA-31) |
 
+*Ratificada y sin construir:* 💳 **Deudas**, opcional, cuotas de tarjetas, créditos y libranzas (DA-44).
+
 ### Modelo de Colaboración
 
 1. Cualquier miembro puede armar el presupuesto base; mientras no exista, todos ven el recordatorio *Aún no tienen presupuesto*
 2. Quien se une ve primero *Ya eres parte de «X». Lo creó [nombre].*
 3. Los demás miembros ven el banner *"[Nombre] armó el presupuesto del mes"* con Ingresan / Se van / Les queda (DA-36), el reto y quién lo eligió (`meta/retoPor`), y una sola pregunta: *"¿Estás de acuerdo con estos números?"* — nombra a quien lo configuró (`meta/configuradoPor`), no siempre al creador
 4. Opciones: *"Se ve bien 👍"* / *"Tengo un ajuste"* (redirige a Config)
+
+*Ratificado y sin construir (DA-42):* cada ingreso fijo tiene dueño; el segundo ingreso del onboarding es de la pareja y, al unirse, ella lo confirma en *Unirse · 2 de 2* (en Familia se pregunta si es suyo). *Tengo un ajuste* lleva a Config con Ingresos y Presupuesto base abiertos y su fila marcada.
 
 ---
 
@@ -280,7 +288,7 @@ El piloto con 5–10 familias debe confirmar: onboarding sin fricción, modelo d
 | **v2.1** | Login Google · Hogar · Invitación · Migración Anny1130 · Finanzas modular | ✅ |
 | **v2.2** | Presupuesto Base · Onboarding · Resumen rediseñado · Login con logo | ✅ |
 | **v2.3** | Piloto 5–10 familias · Feedback real | ✅ Cerrado (Dic 2026) sin cumplir criterios — ver §11 |
-| **v2.4** | Afinar Finanzas. **Hecho:** P4 "Lo esencial" (DA-35) · reto `sobregasto` (DA-34) · cifras desde el presupuesto (DA-36) · "Mi reto / Nuestro reto" · Entrada al hogar en código (DA-37 y DA-38, Fase 65) · onboarding directo a los montos (DA-39, Fase 66, recorrido completo validado en campo en Solo) · diseño de DA-40 (reto al crear el hogar, línea de valor, ventana única y textos de tipo de hogar; mockup aprobado) · DA-40 entrega (a), ventana única (Fase 67, `v2-35`) · DA-40 entrega (b), reto en *Crear hogar*, onboarding de cinco pantallas, línea de valor y textos de tipo de hogar (Fase 68, `v2-36`) · DA-40 validado en campo y *← Volver* centrado (Fase 69, `v2-37`). *Reconfigurar* y *Actualizar* validados en campo (Fase 69) · DA-41, guía de UX/UI y sistema de diseño: decisiones ratificadas y mockup aprobado (`docs/ui_guide.md`, 17 dic) · segundo miembro validado en campo en parte: unirse, *Ya eres parte*, banner y *Tengo un ajuste* (17 dic; reveló que los ingresos no tienen dueño). **Falta, en este orden:** sesión de diseño **ingresos por persona y Asesoría por reto** (§10.5), con el ahorro en la cuenta del mes y los criterios de entrada de la bitácora (17 dic) → `fix` de la barra global de *Cómo vamos* (`v2-38`) → migrar en los ocho pasos de DA-41 (guía `docs/ui_guide.md` y mockup `docs/mockups/sistema-diseno.html` aprobados el 17 dic) → construir los ingresos por persona → construir la Asesoría por reto → retiro del código heredado. En campo, cuando haya ocasión: *Se ve bien 👍*, el código malo al unirse y un gasto del segundo miembro visto por el primero | 🟡 En curso (`v2-37`, dic 2026) |
+| **v2.4** | Afinar Finanzas. **Hecho:** P4 "Lo esencial" (DA-35) · reto `sobregasto` (DA-34) · cifras desde el presupuesto (DA-36) · "Mi reto / Nuestro reto" · Entrada al hogar en código (DA-37 y DA-38, Fase 65) · onboarding directo a los montos (DA-39, Fase 66, recorrido completo validado en campo en Solo) · diseño de DA-40 (reto al crear el hogar, línea de valor, ventana única y textos de tipo de hogar; mockup aprobado) · DA-40 entrega (a), ventana única (Fase 67, `v2-35`) · DA-40 entrega (b), reto en *Crear hogar*, onboarding de cinco pantallas, línea de valor y textos de tipo de hogar (Fase 68, `v2-36`) · DA-40 validado en campo y *← Volver* centrado (Fase 69, `v2-37`). *Reconfigurar* y *Actualizar* validados en campo (Fase 69) · DA-41, guía de UX/UI y sistema de diseño: decisiones ratificadas y mockup aprobado (`docs/ui_guide.md`, 17 dic) · segundo miembro validado en campo en parte: unirse, *Ya eres parte*, banner y *Tengo un ajuste* (17 dic; reveló que los ingresos no tienen dueño). Diseño de ingresos por persona, Asesoría por reto y deudas: ratificado (DA-42, DA-43 y DA-44; mockup `docs/mockups/ingresos-y-reto.html`, 17 dic). **Falta, en este orden:** `fix` de la barra global de *Cómo vamos* (`v2-38`) → migrar en los ocho pasos de DA-41 (guía `docs/ui_guide.md` y mockup `docs/mockups/sistema-diseno.html` aprobados el 17 dic) → antes de construir, exportar SNBDPA y los hogares de prueba (etiquetas de ingreso, DA-42) y decidir el ítem *Arriendo / Hipoteca* (DA-44) → construir los ingresos por persona (DA-42) → construir la cuenta del mes y la Asesoría por reto (DA-43) → construir las deudas (DA-44) → retiro del código heredado. En campo, cuando haya ocasión: *Se ve bien 👍*, el código malo al unirse y un gasto del segundo miembro visto por el primero | 🟡 En curso (`v2-37`, dic 2026) |
 | **En paralelo** | Inscripción en Apple Developer como persona natural · decidir cuenta personal u organización en Google Play (sesión "Reordenamiento de la hoja de ruta") | 🔲 Sin iniciar — hace falta antes de v3.0 (DA-30) |
 | **v3.0** | Planeador MVP · Notificaciones remotas · App nativa iOS por TestFlight (DA-29, DA-30) | 🔲 Desbloqueado |
 | **v3.1** | App Android (DA-29) · prueba cerrada de Google Play | 🔲 |
@@ -297,9 +305,9 @@ Ideas surgidas del piloto, no ratificadas como DA ni pasadas por Regla de Mockup
 | Candidato | Módulo | Origen | Condición para avanzar |
 |---|---|---|---|
 | ~~Checkbox Esencial/No esencial por ítem~~ | Finanzas | Feedback piloto, Sep 2026 | **Ratificado Dic 2026 sin checkbox:** sale de P4/P5 (DA-35). Se ratificó sin la segunda familia, como excepción explícita. Su presentación en Cómo Vamos va al estudio "Asesoría por reto" |
-| % de ahorro sugerido según ingreso, editable por la familia | Finanzas | Feedback piloto, Sep 2026 | Pasa al estudio "Asesoría por reto" (reto *ahorro*). Sigue pendiente que "no cumplido" no lea como reproche (DA-19) |
-| El ahorro aparte en la cuenta del mes: *Ingresan → Ahorran → Les queda para gastar → Se van* ("págate primero"), sin % forzado y sin cambiar el modelo | Finanzas | Pregunta de Jaime, Fase 69 (Dic 2026). Contradicción confirmada en código: *Cómo vamos* lo muestra aparte (DA-19), el resumen y Config lo suman a los gastos | Pasa al estudio "Asesoría por reto". **Antecedente:** se descartó en Sep 2026 el ahorro como macro-categoría con % forzado (abajo); esta versión no fuerza % ni cambia el modelo, pero la sesión debe decidir si eso basta para reabrirlo |
-| Responsable por categoría del presupuesto, definido al planear | Finanzas | Feedback piloto, Sep 2026 — reformulado desde una propuesta tipo Splitwise, descartada tal cual | Pasa al estudio "Asesoría por reto" (reto *acuerdo*). Concepto del hogar compartido con el Planeador; se asigna en Config, se guarda en el hogar y cada miembro ve lo suyo. Solo con dos miembros. Sin saldos ni deudas |
+| ~~% de ahorro sugerido según ingreso, editable por la familia~~ | Finanzas | Feedback piloto, Sep 2026 | **Ratificado (DA-43, 17 dic):** 10 % de lo que entra como punto de partida, para todos, destacado con el reto *ahorro*; el faltante en atención, sin reproche (guía §5) |
+| ~~El ahorro aparte en la cuenta del mes ("págate primero")~~ | Finanzas | Pregunta de Jaime, Fase 69 (Dic 2026) | **Ratificado (DA-43, 17 dic):** *Ingresan · Primero ahorran · Para gastar · Se van · Les queda*. Se reabrió porque no fuerza % ni cambia el modelo; la evidencia nueva es la contradicción de la propia app, no una segunda familia |
+| Responsable por categoría del presupuesto, definido al planear | Finanzas | Feedback piloto, Sep 2026 — reformulado desde una propuesta tipo Splitwise, descartada tal cual | **No entró en DA-43:** va a una sesión propia, compartida con el Planeador (el reto *acuerdo* abre por ahora *Lo de cada uno*). Concepto del hogar compartido con el Planeador; se asigna en Config, se guarda en el hogar y cada miembro ve lo suyo. Solo con dos miembros. Sin saldos ni deudas |
 | Enlace `.ics` por evento de agenda, opcional, hacia calendario personal | Planeador | Feedback piloto, Sep 2026 — reemplaza una idea de sync OAuth descartada por romper el stack | Se decide en el mockup del Planeador |
 | ~~Toggles para categorías hoy universales (Vestuario, Salud y Belleza, Regalos…) en P1.5 o en *Reconfigurar*~~ | Finanzas | Propuesta de Jaime, sesión "Diseño de la entrada al hogar" (Dic 2026), sin evidencia de campo | **Ratificado y en código con DA-39 (`v2-34`), sin la segunda familia:** cinco flags nuevos (Transporte, Salud, Entretenimiento, Regalos, Vestuario), sin el campo = visible para no cambiar a los hogares existentes |
 
@@ -307,11 +315,13 @@ Ideas surgidas del piloto, no ratificadas como DA ni pasadas por Regla de Mockup
 - Ahorro como macro-categoría separada con % fijo forzado antes de todo lo demás — contradicho por el Excel del propio usuario que lo propuso.
 - Ingreso variable por rentabilidad de portafolio de inversión — perfil atípico del piloto, sin segunda fuente.
 - Subcategoría dentro de categoría (auto 1/auto 2) — ya resoluble nombrando dos categorías en el catálogo plano actual, sin cambio de modelo.
-- Deuda por transacción entre personas estilo Splitwise (saldo cruzado, porcentajes) — Splitwise está catalogado en §3 como competidor de "Bloque B — Finanzas compartidas", con la debilidad *"organizan dinero, no organizan el hogar"*. Construirla tal cual replica esa debilidad.
+- Deuda por transacción entre personas estilo Splitwise (saldo cruzado, porcentajes). *No confundir con las deudas con bancos y entidades de DA-44, que sí entran.* — Splitwise está catalogado en §3 como competidor de "Bloque B — Finanzas compartidas", con la debilidad *"organizan dinero, no organizan el hogar"*. Construirla tal cual replica esa debilidad.
 
 Detalle completo del razonamiento de cada hallazgo: `docs/bitacora.md`, sesión "Feedback de piloto: presupuesto por tipo, ahorro sugerido, responsable por ítem y agenda .ics" (Septiembre 2026).
 
-### Estudio pendiente — Asesoría por reto (ratificado Dic 2026)
+### Asesoría por reto — diseñada y ratificada (DA-43, 17 dic 2026)
+
+> **Histórico:** la tabla de abajo es el planteamiento de Dic 2026. Lo que manda es DA-43 (y DA-44 para las deudas): el reto decide qué bloque de *Cómo vamos* va abierto — *invisible* → En qué se va · *justo* → Cierre del mes, con las cuotas desde 30 % · *acuerdo* → Lo de cada uno · *ahorro* → el ahorro con el colchón para imprevistos · *sobregasto* → La cuenta del mes.
 
 El reto de P2 se convierte en el eje de la asesoría. **Principio: el reto decide qué se destaca, no qué existe.** Ningún hogar pierde una función por haber elegido otro reto. Es una sesión de diseño aparte, antes de cualquier código.
 

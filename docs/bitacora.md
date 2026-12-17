@@ -2705,4 +2705,11 @@ Pendiente:
 - Después de ratificar: `producto.md` (§7, §10 y §10.5) y la guía (G1 a G4).
 - Orden de construcción sin cambios: `fix` `v2-38` → DA-41 pasos 1 a 8 → DA-42 y DA-43.
 
+**Ratificación (Jaime, 17 dic, misma sesión):** todas las decisiones, con la opción A: D-I1 a D-I8 (DA-42), D-A1 a D-A9 (DA-43) y D-D1 a D-D4. Las deudas salen de DA-43 a **DA-44**, porque cambian el catálogo (DA-10). Actualizados: `producto.md` (§7 con notas *ratificado y sin construir*, §10 y §10.5), `ui_guide.md` (G1 a G4 y vocabulario) y el mockup. En `producto.md` §7 se corrigió que *¿Quién pagó?* calcula la proporción esperada: no la calcula (confirmado en código).
+
+**Punto abierto, encontrado al escribir DA-44 (confirmado en código):** la hipoteca no tiene ítem propio; vive en *Arriendo / Hipoteca* (Vivienda, `finanzas.js` y `utils.js`), y el arriendo no es deuda. Opciones, por decidir antes de construir:
+- **A (recomendada):** en *Lo esencial*, el campo de Vivienda pregunta cuál pagan (*Arriendo* / *Hipoteca*) y el hogar guarda la respuesta; la carga cuenta el ítem solo si es hipoteca. Sin migrar montos.
+- **B:** partir el ítem en *Arriendo* e *Hipoteca*; hay que migrar y no se sabe de qué es cada monto existente.
+- **C:** la hipoteca no cuenta en la carga; más simple, pero calla la deuda más grande de muchos hogares.
+
 ---

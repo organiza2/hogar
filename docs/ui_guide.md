@@ -9,7 +9,7 @@
 >
 > **Cambia** cuando cambia un componente o una regla de interfaz. Lo propone una sesión de diseño, lo aprueba un mockup.
 >
-> **Estado:** aprobada con su mockup (`docs/mockups/sistema-diseno.html`) en la sesión "Sistema de diseño" (17 dic 2026, DA-41, decisiones D1 a D12). El código todavía no la cumple: el orden de la migración está en DA-41.
+> **Estado:** aprobada con su mockup (`docs/mockups/sistema-diseno.html`) en la sesión "Sistema de diseño" (17 dic 2026, DA-41, decisiones D1 a D12). Cambios G1 a G4 aprobados con `docs/mockups/ingresos-y-reto.html` (DA-42 y DA-43, 17 dic). El código todavía no la cumple: el orden de la migración está en DA-41.
 
 ---
 
@@ -245,7 +245,7 @@ Cada componente vive **una sola vez** en `css/componentes.css` (DA-41). Una pant
 | Peligro | `.btn-texto.peligro` | Como texto, en `--color-alerta-texto` | Acciones que borran o reinician (*Reconfigurar presupuesto*). **Nunca** un primario rojo |
 | Google | `.btn-google` | El de Google | **Solo** *Entrar con Google* |
 
-- **Tamaños:** normal (alto `--tactil`) y `.chico`, solo dentro de un aviso de franja (*Armarlo*, *Después*). El chico también conserva el área táctil (§10).
+- **Tamaños:** normal (alto `--tactil`) y `.chico`, solo dentro de un aviso, de franja o en el cuerpo (*Armarlo*, *Después*, *Usar $1.000.000*; G4, DA-43). El chico también conserva el área táctil (§10).
 - **Ancho:** `.ancho` en el pie de pregunta; ancho natural en el pie de recorrido y en el de modal.
 - **Estados:** normal · hover (solo con `@media (hover: hover)`) · presionado · foco (`:focus-visible`, anillo `--foco`) · deshabilitado (opacidad reducida, sin cursor de mano) · **trabajando** (deshabilitado y con el verbo en gerundio: *Creando…*, *Verificando…*, *Guardando…*).
 - **Texto:** un verbo que dice qué pasa. Avanzar lleva → (*Continuar →*, *Armar el presupuesto →*); volver lleva ← (*← Volver*). Nunca *Aceptar*, *Sí* ni *Confirmar*.
@@ -295,8 +295,8 @@ Dos píldoras para una pregunta cerrada dentro de una fila (*¿Tienen carro o mo
 | Tarjeta | Anatomía |
 |---|---|
 | **Sección** (`.seccion`) | Superficie, `--radio-tarjeta`, relleno `--esp-4`. Encabezado opcional: etiqueta en mayúscula a la izquierda y cifra a la derecha |
-| **Sección plegable** (Config) | Cabecera tocable con ícono, título y chevron. Abierta o cerrada; recuerda el estado mientras dure la sesión |
-| **Tres cifras** (resumen del onboarding y banner del segundo miembro) | *Ingresan · Se van · Les queda*, cada una con etiqueta arriba y cifra en `--fuente-numeros`, que se achica con el ancho para que quepa $10.000.000. *Les queda* en `--color-accion` o en `--color-alerta-texto` |
+| **Sección plegable** (`.plegable`; Config y *Cómo vamos*) | Cabecera tocable con ícono, título y chevron (▾ / ▸). Abierta o cerrada; recuerda el estado mientras dure la sesión. En *Cómo vamos*, el bloque que abre el reto lleva `.destacado`: acento lateral de `--color-marca` (G2, DA-43) |
+| **La cuenta del mes** (`.cuenta`; resumen del onboarding, banner del segundo miembro, *Cómo vamos*, total de Config → Ingresos) | Filas etiqueta · cifra en `--fuente-numeros`, sobre `--color-fondo`. Las restas en `--color-texto-suave` con «−»; un subtotal con separador `--color-linea` (*Para gastar*); el total al final con separador `--color-borde`, en `--color-accion` o `--color-alerta-texto`. La etiqueta puede llevar una línea chica debajo (de quién es cada ingreso). No achica la letra: en filas, $12.000.000 cabe a 330 px. **Reemplaza a *Tres cifras*** (G1, DA-43) |
 | **Cifra disponible** (*Cómo vamos*) | Cifra `--texto-cifra` centrada, con *disponible este mes* debajo |
 
 ### 6.8 Tarjeta de estado de *Cómo vamos* — patrón compuesto
@@ -320,7 +320,7 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 | **Nota** | neutro | Dentro de un cuerpo (diagnóstico del resumen) | Fondo `--color-superficie-suave`, texto suave, `--radio-tarjeta` |
 | **Línea de valor** | bien | Resumen del onboarding completo (DA-40) | Acento lateral `--color-marca`, fondo `--color-marca-suave`, ícono y texto |
 | **Recordatorio** | bien | Franja bajo la barra superior (*Aún no tienen presupuesto*, DA-37) | Tinte verde, raya inferior de marca, título, frase y dos botones chicos |
-| **Segundo miembro** | atención | Franja (DA-37) | Tinte ámbar, raya inferior, texto, tres cifras, pregunta y botones |
+| **Segundo miembro** | atención | Franja (DA-37) | Tinte ámbar, raya inferior, texto, la cuenta del mes (G1), pregunta y botones |
 | **Versión nueva** | atención | Login (Fase 48) | Tinte ámbar, texto y un botón |
 | **Sin conexión** | alerta | Franja | Tinte de alerta, texto centrado y cuántos gastos quedan pendientes |
 | **Invitación** | neutro | Resumen del onboarding | Borde punteado, pregunta, *Compartir código* y *Lo hago después* |
@@ -343,7 +343,7 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 
 ### 6.12 Filas
 
-- **Fila de dato** (gasto del día, ítem de Config): ícono · texto con ellipsis · cifra en `--fuente-numeros` a la derecha. Separador `--color-linea`; la última fila sin separador.
+- **Fila de dato** (gasto del día, ítem de Config): ícono · texto con ellipsis · cifra en `--fuente-numeros` a la derecha. Separador `--color-linea`; la última fila sin separador. Puede llevar una segunda línea en `--texto-chico`, suave (de quién es, *Lo escribió Jaime · 16 dic*). Estado **marcada**: fondo `--color-marca-suave` y acento lateral de marca, cuando se llega a la fila desde una acción (*Tengo un ajuste*), en lugar de un toast (G3, DA-42).
 - **Fila de acción** (Config → *Configuración del hogar*): texto y › a la derecha; toda la fila es el toque. Las que reinician algo van en peligro.
 - **Borrar no está en la fila** (D10). Se borra desde la ventana de edición del registro (*Borrar gasto*, *Borrar ingreso*), con un botón de texto en peligro a la izquierda del pie, y se puede deshacer desde el toast. Sin ventana de confirmación: deshacer cuesta un toque solo cuando hubo error; confirmar cuesta un paso siempre.
 
@@ -370,7 +370,7 @@ Barra fija, `--color-superficie` con línea inferior: ícono oficial y *Organiza
 
 1. **Tú o ustedes según el tipo de hogar.** Solo habla de tú (*¿Con cuánto cuentas?*); En pareja y Familia, de ustedes (*¿Con cuánto cuentan?*). Nunca *usted*. Todo texto que cambia se escribe en las dos formas (`_tx`, `_txNuevo`).
 2. **Se nombra a las personas y al hogar.** *Reto que eligió Ana*, *Ya eres parte de «Ibarra Masso»*. Con quién se comparte el código: *tu pareja* (En pareja) o *quien organiza el hogar contigo* (Familia); en Solo, ni código ni invitación (DA-37).
-3. **Palabras de la casa, no de contador.** *Ingresan*, *Se van*, *Les queda*, *disponible*, *la plata del mes*. No *egresos*, *saldo*, *rubro*, *partida*.
+3. **Palabras de la casa, no de contador.** *Ingresan*, *Primero ahorran*, *Para gastar*, *Se van*, *Les queda*, *disponible*, *la plata del mes*; en Config, *Ingresos fijos del hogar*, *Adicionales del mes*, *Total mes*. No *egresos*, *saldo*, *rubro*, *partida*, *Otros ingresos*, *Ingreso principal* (DA-42, DA-43).
 4. **Sin reproche y sin urgencia.** Se dice lo que hay y qué se puede hacer (*Pusieron ahorro en cero — configúrenlo aunque sea con poco para crear el hábito*). No *Error*, *Atención*, *Debe*, *Obligatorio*.
 5. **Una idea por frase.** Títulos en pregunta cuando se pide algo (*¿Qué más pagan cada mes?*); subtítulo de una línea que dice qué hacer.
 6. **Los botones dicen qué pasa** (§6.1), y **las salidas no culpan**: *Saltar por ahora*, *Lo hago después*, *Prefiero no decir*.
