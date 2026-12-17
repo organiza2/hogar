@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organiza2 — Sistema de diseño (DA-41)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROPUESTA de css/base.css (DA-41). Los valores de este bloque son la
+   propuesta del mockup: el dueño de los valores será base.css, no este archivo.
+   Nombres y uso de cada token: docs/ui_guide.md §4.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Marca y acción (D8: el texto y los botones verdes usan --color-accion) */
+  --color-marca:            #1D9E75;
+  --color-accion:           #0F6E56;
+  --color-accion-presionado:#085041;
+  --color-sobre-accion:     #FFFFFF;
+  --color-marca-tinte:      #E1F5EE;
+  --color-marca-suave:      rgba(29,158,117,.07);
+  --color-marca-texto:      #085041;
+  --color-marca-borde:      #9FE1CB;
+  /* Semáforo: atención y alerta (bien = familia de marca) */
+  --color-atencion:         #BA7517;
+  --color-atencion-tinte:   #FAEEDA;
+  --color-atencion-texto:   #854F0B;
+  --color-atencion-borde:   #FAC775;
+  --color-alerta:           #D85A30;
+  --color-alerta-tinte:     #FAECE7;
+  --color-alerta-texto:     #993C1D;
+  --color-alerta-borde:     #F0997B;
+  /* Neutros */
+  --color-fondo:            #F5F5F5;
+  --color-superficie:       #FFFFFF;
+  --color-superficie-suave: #F7F6F3;
+  --color-crema:            #FAF8F4;
+  --color-texto:            #1A1A1A;
+  --color-texto-suave:      #6B6B68;
+  --color-borde:            #E0E0E0;
+  --color-linea:            #ECEBE6;
+  --color-apagado:          #8E8C84;   /* hoy #B4B2A9: 1,97:1 sobre la fila; este llega a 3,1:1 */
+  --color-velo:             rgba(0,0,0,.55);
+  /* Datos (solo Análisis) */
+  --dato-gastos:            #534AB7;
+  --dato-persona-1:         #378ADD; --dato-persona-1-tinte: #E6F1FB; --dato-persona-1-texto: #0C447C;
+  --dato-persona-2:         #D4537E; --dato-persona-2-tinte: #FBEAF0; --dato-persona-2-texto: #72243E;
+  --dato-fijo-tinte:        #E6F1FB; --dato-fijo-texto:  #185FA5;
+  --dato-extra-tinte:       #F1EFE8; --dato-extra-texto: #5F5E5A;
+  /* Tipografía (D5: escala sacada del uso) */
+  --fuente:          'DM Sans', sans-serif;
+  --fuente-numeros:  'DM Mono', monospace;
+  --texto-mini:      .7rem;
+  --texto-chico:     .78rem;
+  --texto-cuerpo:    .875rem;
+  --texto-campo:     1rem;
+  --texto-titulo:    1.15rem;
+  --texto-destacado: 1.6rem;
+  --texto-cifra:     2.2rem;
+  --icono:           1.125rem;
+  --icono-grande:    2rem;
+  /* Espacio */
+  --esp-1: .25rem; --esp-2: .5rem; --esp-3: .75rem; --esp-4: 1rem; --esp-5: 1.25rem; --esp-6: 1.5rem;
+  /* Forma, sombra, movimiento */
+  --radio-mini: 4px; --radio-control: 10px; --radio-tarjeta: 12px; --radio-ventana: 16px; --radio-pildora: 999px;
+  --sombra-tarjeta: 0 2px 8px rgba(0,0,0,.08);
+  --sombra-ventana: 0 8px 32px rgba(0,0,0,.2);
+  --transicion: .2s ease;
+  --transicion-barra: .4s ease;
+  --opacidad-inactivo: .4;
+  --foco: 0 0 0 3px rgba(29,158,117,.35);
+  /* Medidas */
+  --tactil: 44px;
+  --pagina-ancho: 500px;
+  --ventana-ancho: 420px;
+  --ventana-alto: min(620px, calc(100dvh - 2rem));
+  /* Capas */
+  --capa-pestanas: 90; --capa-barra: 100; --capa-entrada: 200; --capa-onboarding: 300; --capa-modal: 310; --capa-toast: 999;
+}
+@media (prefers-reduced-motion: reduce) { :root { --transicion: 0s; --transicion-barra: 0s; } }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROPUESTA de css/componentes.css (DA-41). Cada componente una sola vez.
+   ═══════════════════════════════════════════════════════════════════════════ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+button { font-family: var(--fuente); }
+
+/* Botón */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
+  min-height: var(--tactil); padding: 0 var(--esp-5); border-radius: var(--radio-control);
+  border: 1.5px solid transparent; font: 600 var(--texto-campo) var(--fuente); cursor: pointer;
+  transition: background var(--transicion), border-color var(--transicion), color var(--transicion), box-shadow var(--transicion); }
+.btn-primario   { background: var(--color-accion); color: var(--color-sobre-accion); }
+.btn-secundario { background: var(--color-superficie); border-color: var(--color-borde); color: var(--color-texto); }
+.btn-texto      { background: none; color: var(--color-texto-suave); font-size: var(--texto-cuerpo); font-weight: 500; padding: 0 var(--esp-2); }
+.btn-texto.peligro { color: var(--color-alerta-texto); }
+.btn.ancho      { width: 100%; }
+.btn.chico      { font-size: var(--texto-chico); padding: 0 var(--esp-3); }
+.btn:active:not(:disabled).btn-primario, .btn-primario.es-presionado { background: var(--color-accion-presionado); }
+.btn:focus-visible, .btn.es-foco { outline: none; box-shadow: var(--foco); }
+.btn:disabled   { opacity: var(--opacidad-inactivo); cursor: default; }
+@media (hover: hover) {
+  .btn-primario:hover:not(:disabled)   { background: var(--color-accion-presionado); }
+  .btn-secundario:hover:not(:disabled) { border-color: var(--color-marca); }
+  .btn-texto:hover:not(:disabled)      { color: var(--color-texto); }
+}
+.btn-primario.es-hover   { background: var(--color-accion-presionado); }
+.btn-secundario.es-hover { border-color: var(--color-marca); }
+.btn-google { display: flex; align-items: center; justify-content: center; gap: var(--esp-3); width: 100%;
+  min-height: var(--tactil); background: var(--color-superficie); border: 1.5px solid var(--color-borde);
+  border-radius: var(--radio-control); font: 500 var(--texto-campo) var(--fuente); color: var(--color-texto); }
+
+/* Campo */
+.campo { display: flex; flex-direction: column; gap: var(--esp-1); }
+.campo > label { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
+.campo .ayuda { font-weight: 400; color: var(--color-texto-suave); font-size: var(--texto-chico); }
+.campo-caja { display: flex; align-items: center; min-height: var(--tactil); border: 1.5px solid var(--color-borde);
+  border-radius: var(--radio-control); background: var(--color-fondo); transition: border-color var(--transicion), box-shadow var(--transicion); }
+.campo-caja.texto { background: var(--color-superficie); }
+.campo-caja .pre { padding: 0 var(--esp-2); color: var(--color-texto-suave); font-family: var(--fuente-numeros); font-size: var(--texto-campo); }
+.campo-caja input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: 400 var(--texto-campo) var(--fuente); color: var(--color-texto); padding: 0 var(--esp-3); height: 100%; min-height: calc(var(--tactil) - 3px); }
+.campo-caja .pre + input { padding-left: 0; font-family: var(--fuente-numeros); }
+.campo-caja.codigo input { font-family: var(--fuente-numeros); text-transform: uppercase; letter-spacing: .2em; text-align: center; font-size: var(--texto-titulo); }
+.campo-caja:focus-within, .campo-caja.es-foco { border-color: var(--color-marca); box-shadow: var(--foco); }
+.campo.con-error .campo-caja { border-color: var(--color-alerta); }
+.campo-error { font-size: var(--texto-chico); color: var(--color-alerta-texto); display: flex; gap: var(--esp-1); }
+.campo.inactivo .campo-caja { opacity: var(--opacidad-inactivo); }
+.insignia { display: inline-block; white-space: nowrap; font-size: var(--texto-mini); font-weight: 600; border-radius: var(--radio-pildora);
+  padding: 1px var(--esp-2); background: var(--color-linea); color: var(--color-texto-suave); vertical-align: middle; }
+.insignia.bien     { background: var(--color-marca-tinte); color: var(--color-marca-texto); }
+.insignia.atencion { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
+.insignia.alerta   { background: var(--color-alerta-tinte); color: var(--color-alerta-texto); }
+.insignia.fijo     { background: var(--dato-fijo-tinte); color: var(--dato-fijo-texto); }
+.insignia.extra    { background: var(--dato-extra-tinte); color: var(--dato-extra-texto); }
+
+/* Tarjeta de opción */
+.opciones { display: flex; flex-direction: column; gap: var(--esp-2); }
+.opcion { display: flex; align-items: center; gap: var(--esp-3); width: 100%; min-height: var(--tactil); padding: var(--esp-3) var(--esp-4);
+  border: 2px solid var(--color-borde); border-radius: var(--radio-tarjeta); background: var(--color-superficie); text-align: left; cursor: pointer;
+  transition: border-color var(--transicion), background var(--transicion); }
+.opcion .ico { font-size: 1.4rem; flex-shrink: 0; }
+.opcion .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.opcion .tit { font-weight: 600; font-size: var(--texto-cuerpo); color: var(--color-texto); }
+.opcion .des { font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.opcion.sel { border-color: var(--color-marca); background: var(--color-marca-suave); }
+.opcion:focus-visible, .opcion.es-foco { outline: none; box-shadow: var(--foco); }
+@media (hover: hover) { .opcion:hover { border-color: var(--color-marca); } }
+.opcion.es-hover { border-color: var(--color-marca); }
+
+/* Interruptor */
+.interruptores { display: flex; flex-direction: column; gap: var(--esp-2); }
+.interruptor { display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) var(--esp-4);
+  background: var(--color-superficie-suave); border: 1px solid var(--color-linea); border-radius: var(--radio-tarjeta); }
+.int-cabeza { display: flex; align-items: center; gap: var(--esp-3); min-height: calc(var(--tactil) - var(--esp-3)); cursor: pointer; }
+.int-cabeza .ico { font-size: var(--icono); }
+.int-cabeza .txt { flex: 1; min-width: 0; }
+.int-cabeza .nom { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
+.int-cabeza .des { font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.int-sw { width: 40px; height: 22px; border-radius: var(--radio-pildora); background: var(--color-apagado); position: relative; flex-shrink: 0; transition: background var(--transicion); }
+.int-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--color-superficie); transition: left var(--transicion); }
+.int-sw.on { background: var(--color-marca); }
+.int-sw.on::after { left: 21px; }
+.interruptor .nota { font-size: var(--texto-chico); color: var(--color-texto-suave); line-height: 1.4; }
+
+/* Selector Sí / No */
+.segmento-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); font-size: var(--texto-cuerpo); }
+.segmento { display: flex; gap: var(--esp-1); }
+.segmento button { min-height: var(--tactil); min-width: 56px; padding: 0 var(--esp-4); border-radius: var(--radio-pildora);
+  border: 1.5px solid var(--color-borde); background: var(--color-superficie); font-size: var(--texto-cuerpo); color: var(--color-texto); cursor: pointer; }
+.segmento button.sel { border-color: var(--color-marca); background: var(--color-marca-suave); color: var(--color-accion); font-weight: 600; }
+
+/* Barras */
+.progreso { padding: var(--esp-3) var(--esp-5) var(--esp-1); }
+.barra { height: 4px; background: var(--color-linea); border-radius: var(--radio-pildora); overflow: hidden; }
+.barra > i { display: block; height: 100%; background: var(--color-marca); border-radius: var(--radio-pildora); transition: width var(--transicion-barra); }
+.barra.gruesa { height: 7px; }
+.barra.atencion > i { background: var(--color-atencion); } .barra.alerta > i { background: var(--color-alerta); }
+.barra.sobre-atencion { background: var(--color-atencion-borde); } .barra.sobre-alerta { background: var(--color-alerta-borde); } .barra.sobre-bien { background: var(--color-marca-borde); }
+.n-de-m { display: block; text-align: right; font-size: var(--texto-mini); color: var(--color-texto-suave); margin-top: var(--esp-1); }
+
+/* Ventana */
+.velo { background: var(--color-velo); display: flex; align-items: center; justify-content: center; padding: 1rem; height: 100%; }
+.ventana { width: 100%; max-width: var(--ventana-ancho); height: var(--ventana-alto); background: var(--color-superficie);
+  border-radius: var(--radio-ventana); box-shadow: var(--sombra-ventana); display: flex; flex-direction: column; overflow: hidden; }
+.ventana.modal { height: auto; max-height: var(--ventana-alto); }
+.ventana-cab { flex-shrink: 0; }
+.ventana-cab.titulo { display: flex; align-items: center; justify-content: space-between; padding: var(--esp-2) var(--esp-2) var(--esp-2) var(--esp-5); border-bottom: 1px solid var(--color-linea); }
+.ventana-cab.titulo h3 { font-size: var(--texto-campo); font-weight: 700; }
+.cerrar { width: var(--tactil); height: var(--tactil); border: none; background: none; color: var(--color-texto-suave); font-size: var(--texto-campo); cursor: pointer; border-radius: var(--radio-control); }
+.rotulo { padding: var(--esp-4) var(--esp-5) 0; font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.ventana-cuerpo { flex: 1; min-height: 0; overflow-y: auto; padding: var(--esp-5) var(--esp-5) var(--esp-1); display: flex; flex-direction: column; gap: var(--esp-3); }
+.ventana.modal .ventana-cuerpo { flex: none; padding-bottom: var(--esp-4); }
+.ventana-cuerpo.centrado { text-align: center; }
+.ventana-cuerpo.centrado > :first-child { margin-top: auto; } .ventana-cuerpo.centrado > :last-child { margin-bottom: auto; }
+.cabeza-ico { font-size: var(--icono-grande); text-align: center; }
+.titulo-pantalla { font-size: var(--texto-titulo); font-weight: 700; text-align: center; color: var(--color-texto); }
+.subtitulo { font-size: var(--texto-cuerpo); color: var(--color-texto-suave); text-align: center; line-height: 1.5; }
+.logo-crema { background: var(--color-crema); display: flex; justify-content: center; padding: var(--esp-6) 0 var(--esp-5); flex-shrink: 0; }
+.logo-crema img { width: 110px; height: 110px; border-radius: 22px; }
+.pie { flex-shrink: 0; border-top: 1px solid var(--color-linea); padding: var(--esp-3) var(--esp-5) var(--esp-4); display: flex; gap: var(--esp-2); }
+.pie.pregunta { flex-direction: column; align-items: stretch; }
+.pie.pregunta .btn-texto { align-self: center; }
+.pie-fila { display: flex; justify-content: space-between; }
+.pie.recorrido, .pie.modal { align-items: center; justify-content: space-between; }
+
+/* Tarjetas */
+.seccion { background: var(--color-superficie); border-radius: var(--radio-tarjeta); padding: var(--esp-4); }
+.seccion-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--esp-3); }
+.etiqueta-seccion { font-size: var(--texto-mini); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--color-texto-suave); }
+.num { font-family: var(--fuente-numeros); font-weight: 500; }
+.tres-cifras { display: flex; gap: var(--esp-2); container-type: inline-size; }
+.tres-cifras > div { flex: 1; min-width: 0; background: var(--color-fondo); border-radius: var(--radio-control); padding: var(--esp-2) var(--esp-1);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tres-cifras .k { font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.tres-cifras .v { font-family: var(--fuente-numeros); font-weight: 500; font-size: min(.9rem, calc(4.3cqw - 1px)); white-space: nowrap; }
+.v.positivo { color: var(--color-accion); } .v.negativo { color: var(--color-alerta-texto); }
+.cifra-disponible { text-align: center; padding: var(--esp-5) var(--esp-4) var(--esp-4); }
+.cifra-disponible .v { font-family: var(--fuente-numeros); font-weight: 500; font-size: var(--texto-cifra); }
+.cifra-disponible .k { font-size: var(--texto-chico); color: var(--color-texto-suave); margin-top: var(--esp-1); }
+.consumo-txt { display: flex; justify-content: space-between; font-size: var(--texto-chico); color: var(--color-texto-suave); margin-bottom: var(--esp-1); }
+
+/* Tarjeta de estado de Cómo vamos */
+.estado { border-radius: var(--radio-tarjeta); padding: var(--esp-3) var(--esp-4); background: var(--color-superficie); cursor: pointer; }
+.estado-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); min-height: 28px; }
+.estado-nom { display: flex; align-items: center; gap: var(--esp-2); font-size: var(--texto-cuerpo); font-weight: 600; flex: 1; min-width: 0; }
+.estado-nom .ico { font-size: var(--icono); }
+.estado-val { font-size: var(--texto-chico); font-weight: 600; white-space: nowrap; }
+.estado-det { margin-top: var(--esp-2); display: flex; flex-direction: column; gap: var(--esp-1); font-size: var(--texto-chico); }
+.estado.atencion { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
+.estado.alerta   { background: var(--color-alerta-tinte);   color: var(--color-alerta-texto); }
+.estado.ahorro   { background: var(--color-marca-tinte);    color: var(--color-marca-texto); }
+.mini-barra { width: 60px; }
+.todo-bien { display: flex; align-items: center; gap: var(--esp-2); padding: var(--esp-3) var(--esp-4); border-radius: var(--radio-control);
+  background: var(--color-superficie); border: 1px solid var(--color-borde); font-size: var(--texto-chico); color: var(--color-texto-suave); }
+
+/* Avisos */
+.aviso { border-radius: var(--radio-tarjeta); padding: var(--esp-3) var(--esp-4); font-size: var(--texto-cuerpo); line-height: 1.45; display: flex; flex-direction: column; gap: var(--esp-2); }
+.aviso.nota  { background: var(--color-superficie-suave); color: var(--color-texto-suave); }
+.aviso.valor { flex-direction: row; gap: var(--esp-2); background: var(--color-marca-suave); color: var(--color-marca-texto); border-left: 3px solid var(--color-marca); border-radius: 0 var(--radio-control) var(--radio-control) 0; }
+.aviso.error { background: var(--color-alerta-tinte); color: var(--color-alerta-texto); }
+.aviso.atencion { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
+.aviso.invitacion { border: 2px dashed var(--color-borde); }
+.aviso.invitacion p { font-weight: 600; color: var(--color-texto); }
+.franja { padding: var(--esp-3) var(--esp-4); display: flex; flex-direction: column; gap: var(--esp-2); font-size: var(--texto-cuerpo); line-height: 1.45; }
+.franja.bien     { background: var(--color-marca-tinte); border-bottom: 2px solid var(--color-marca); color: var(--color-marca-texto); }
+.franja.atencion { background: var(--color-atencion-tinte); border-bottom: 2px solid var(--color-atencion); color: var(--color-atencion-texto); }
+.franja.alerta   { background: var(--color-alerta-tinte); border-bottom: 1px solid var(--color-alerta-borde); color: var(--color-alerta-texto); text-align: center; font-size: var(--texto-chico); }
+.franja .t { font-weight: 700; }
+.botones { display: flex; gap: var(--esp-2); flex-wrap: wrap; }
+
+/* Toast */
+.toast { display: inline-flex; align-items: center; gap: var(--esp-2); background: var(--color-texto); color: var(--color-sobre-accion);
+  padding: var(--esp-2) var(--esp-5); border-radius: var(--radio-pildora); font-size: var(--texto-chico); font-weight: 500; white-space: nowrap; }
+
+/* Filas */
+.fila-dato { display: flex; align-items: center; gap: var(--esp-2); min-height: var(--tactil); border-bottom: 1px solid var(--color-linea); }
+.fila-dato:last-child { border-bottom: none; }
+.fila-dato .ico { font-size: var(--icono); }
+.fila-dato .info { flex: 1; min-width: 0; }
+.fila-dato .k { font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.fila-dato .t { font-size: var(--texto-cuerpo); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-dato .v { font-family: var(--fuente-numeros); font-weight: 500; font-size: var(--texto-cuerpo); }
+.btn-icono { width: var(--tactil); height: var(--tactil); border: none; background: none; color: var(--color-texto-suave); cursor: pointer; border-radius: var(--radio-control); font-size: var(--texto-campo); flex-shrink: 0; }
+.fila-accion { display: flex; align-items: center; justify-content: space-between; min-height: var(--tactil); border-bottom: 1px solid var(--color-linea); font-size: var(--texto-cuerpo); cursor: pointer; }
+.fila-accion:last-child { border-bottom: none; }
+.fila-accion .flecha { color: var(--color-texto-suave); font-size: var(--icono); }
+.fila-accion.peligro { color: var(--color-alerta-texto); }
+
+/* Barra superior y pestañas */
+.barra-sup { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 var(--esp-4); background: var(--color-superficie); border-bottom: 1px solid var(--color-borde); }
+.marca-app { display: flex; align-items: center; gap: var(--esp-2); font-weight: 700; color: var(--color-accion); font-size: var(--texto-campo); }
+.marca-app img { width: 24px; height: 24px; border-radius: 6px; }
+.conexion { display: flex; align-items: center; gap: var(--esp-1); font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.punto { width: 8px; height: 8px; border-radius: 50%; background: var(--color-marca); }
+.chip { display: inline-flex; align-items: center; padding: 2px var(--esp-3); border-radius: var(--radio-pildora); background: var(--color-accion); color: var(--color-sobre-accion); font-size: var(--texto-chico); font-weight: 600; }
+.pestanas { display: flex; background: var(--color-superficie); border-bottom: 1px solid var(--color-borde); }
+.pestanas button { flex: 1; min-height: var(--tactil); white-space: nowrap; padding: 0 var(--esp-1); border: none; background: none; border-bottom: 2px solid transparent; font-size: var(--texto-chico); font-weight: 500; color: var(--color-texto-suave); }
+.pestanas button.on { color: var(--color-accion); border-bottom-color: var(--color-marca); font-weight: 600; }
+.pagina { padding: var(--esp-4) var(--esp-4) var(--esp-6); display: flex; flex-direction: column; gap: var(--esp-3); background: var(--color-fondo); flex: 1; }
+.nav-mes { display: flex; align-items: center; justify-content: space-between; }
+.nav-mes .lbl { font-weight: 700; font-size: var(--texto-campo); }
+.nav-mes .btn-icono { border: 1.5px solid var(--color-borde); border-radius: 50%; background: var(--color-superficie); color: var(--color-texto); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MARCO DEL MOCKUP (mk-*). No es parte del producto: no se extrae nada de aquí.
+   ═══════════════════════════════════════════════════════════════════════════ */
+body { font-family: var(--fuente); background: #ECEAE4; color: var(--color-texto); -webkit-font-smoothing: antialiased; }
+.mk-cab { background: #fff; border-bottom: 1px solid #ddd; padding: 20px 24px 0; position: sticky; top: 0; z-index: 50; }
+.mk-cab h1 { font-size: 20px; } .mk-cab p { font-size: 13px; color: #666; margin: 4px 0 12px; max-width: 900px; line-height: 1.5; }
+.mk-nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.mk-nav button { border: none; background: none; padding: 10px 14px; font: 600 13px var(--fuente); color: #777; border-bottom: 3px solid transparent; cursor: pointer; }
+.mk-nav button.on { color: #111; border-bottom-color: #111; }
+.mk-sec { display: none; padding: 24px; max-width: 1240px; margin: 0 auto; }
+.mk-sec.on { display: block; }
+.mk-sec h2 { font-size: 17px; margin: 28px 0 6px; } .mk-sec h2:first-child { margin-top: 0; }
+.mk-sec > p, .mk-nota { font-size: 13px; color: #555; line-height: 1.55; max-width: 900px; margin-bottom: 12px; }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.mk-caja { background: #fff; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.mk-caja h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #888; }
+.mk-sw { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.mk-sw i { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(0,0,0,.08); flex-shrink: 0; }
+.mk-sw code { font-size: 11px; color: #444; } .mk-sw small { display: block; color: #888; }
+.mk-cambio { display: inline-block; font-size: 10px; font-weight: 700; background: #111; color: #fff; border-radius: 4px; padding: 2px 6px; letter-spacing: .03em; vertical-align: middle; }
+.mk-tels { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.mk-tel { width: 390px; }
+.mk-tel > .mk-pie-tel { font-size: 12px; color: #555; margin-top: 8px; line-height: 1.5; }
+.mk-pantalla { width: 390px; height: 780px; border-radius: 28px; overflow: hidden; background: var(--color-fondo); border: 8px solid #222; display: flex; flex-direction: column; position: relative; }
+.mk-pantalla.app { background: var(--color-fondo); }
+.mk-toast-pos { position: absolute; left: 0; right: 0; bottom: 24px; display: flex; justify-content: center; }
+.mk-par { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+.mk-par > div { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mk-par h5 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.mk-par .hoy h5 { color: #A33; } .mk-par .guia h5 { color: #0F6E56; }
+.mk-par-tit { grid-column: 1 / -1; font-size: 14px; font-weight: 700; }
+.mk-par-tit small { display: block; font-weight: 400; color: #666; font-size: 12px; margin-top: 2px; line-height: 1.45; }
+.mk-escena { background: var(--color-fondo); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.mk-escena.blanca { background: #fff; border: 1px solid #eee; }
+.mk-tabla { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; border-radius: 10px; overflow: hidden; }
+.mk-tabla th, .mk-tabla td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eee; vertical-align: top; }
+.mk-tabla th { background: #f6f6f3; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #666; }
+@media (max-width: 760px) { .mk-par { grid-template-columns: 1fr; } .mk-tel, .mk-pantalla { width: 100%; } .mk-sec { padding: 14px; } }
+
+/* "HOY" — copia literal de v2-37 para comparar. Solo existe en este mockup. */
+.hoy-tog-row { display: flex; flex-direction: column; gap: .5rem; padding: .75rem 1rem; border-radius: 10px; } /* fondo y borde: variables inexistentes → transparente */
+.hoy-tog-head { display: flex; align-items: center; justify-content: space-between; }
+.hoy-tog-left { display: flex; align-items: center; gap: 10px; }
+.hoy-tog-name { font-size: 14px; font-weight: 500; color: #1A1A1A; }
+.hoy-tog-desc { font-size: 11px; color: #1A1A1A; margin-top: 1px; } /* --color-text-secondary no existe → hereda el negro */
+.hoy-sw { width: 40px; height: 22px; border-radius: 11px; background: #B4B2A9; position: relative; flex-shrink: 0; }
+.hoy-sw::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; top: 3px; left: 3px; }
+.hoy-sw.on { background: #1D9E75; } .hoy-sw.on::after { left: 21px; }
+.hoy-prog { height: 4px; border-radius: 2px; } .hoy-prog i { display: block; height: 4px; background: #1D9E75; border-radius: 2px; }
+.hoy-stepn { display: block; font-size: .7rem; color: #1A1A1A; text-align: right; margin-top: 4px; }
+.hoy-onb-pri { background: #1D9E75; color: #fff; border: none; border-radius: 10px; padding: .65rem 1.2rem; font-weight: 600; font-size: .9rem; }
+.hoy-btn-hogar { background: #1D9E75; color: #fff; border: 1.5px solid #E0E0E0; border-radius: 8px; padding: .75rem 1rem; font-size: .95rem; font-weight: 600; width: 100%; }
+.hoy-btn-primary { width: 100%; padding: .75rem; background: #1D9E75; color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; }
+.hoy-chip-a { font-size: .7rem; border-radius: 99px; padding: 1px 6px; background: #FEF3C7; color: #92400E; }
+.hoy-chip-b { font-size: 12px; font-weight: 600; color: #854F0B; }
+.hoy-codigo { font-size: 2rem; font-weight: 700; font-family: monospace; letter-spacing: .2em; color: #1D9E75; background: #E8F5EF; border-radius: 10px; padding: 1rem; text-align: center; }
+.hoy-volver { background: none; border: none; color: #6B6B68; font-size: .9rem; padding: .4rem 0; width: 100%; outline: 1px dashed #c33; }
+.hoy-toast { background: #1a1a18; color: #fff; padding: .6rem 1.2rem; border-radius: 99px; font-size: .85rem; font-weight: 500; white-space: nowrap; display: inline-block; }
+</style>
+</head>
+<body>
+
+<div class="mk-cab">
+  <h1>Organiza2 — Sistema de diseño · DA-41</h1>
+  <p>Mockup para aprobar <code>docs/ui_guide.md</code> antes de cualquier código (Regla de Mockup). Los tokens y componentes de este archivo son la <b>propuesta</b> de <code>base.css</code> y <code>componentes.css</code>; los textos y las pantallas salen del código de <code>v2-37</code>. <span class="mk-cambio">CAMBIO</span> marca lo que se ve distinto a hoy; todo lo demás debe quedar igual píxel a píxel.</p>
+  <nav class="mk-nav">
+    <button class="on" onclick="ver('tokens',this)">1 · Tokens</button>
+    <button onclick="ver('componentes',this)">2 · Componentes</button>
+    <button onclick="ver('pantallas',this)">3 · Pantallas</button>
+    <button onclick="ver('cambios',this)">4 · Hoy vs. con la guía</button>
+  </nav>
+</div>
+
+<!-- ═════════════════════════════ 1 · TOKENS ═════════════════════════════ -->
+<section class="mk-sec on" id="tokens">
+  <p>Los colores se nombran por rol, no por color (guía §4). Cada muestra lee su <code>var(--…)</code>: si cambia el valor en <code>base.css</code>, cambia aquí.</p>
+  <div class="mk-grid" id="mk-colores"></div>
+
+  <h2>Tipografía</h2>
+  <div class="mk-caja" style="max-width:720px">
+    <div style="font-size:var(--texto-cifra)" class="num">$1.240.000 <span style="font:400 12px var(--fuente);color:#888">--texto-cifra · DM Mono · una por pantalla</span></div>
+    <div style="font-size:var(--texto-destacado);font-weight:700">¡Tu hogar está listo! <span style="font:400 12px var(--fuente);color:#888">--texto-destacado</span></div>
+    <div style="font-size:var(--texto-titulo);font-weight:700">¿Qué más pagan cada mes? <span style="font:400 12px var(--fuente);color:#888">--texto-titulo · 700</span></div>
+    <div style="font-size:var(--texto-campo);font-weight:600">Continuar → <span style="font:400 12px var(--fuente);color:#888">--texto-campo · campos y botón primario</span></div>
+    <div style="font-size:var(--texto-cuerpo)">Lo que toda casa necesita para funcionar. <span style="font:400 12px var(--fuente);color:#888">--texto-cuerpo</span></div>
+    <div style="font-size:var(--texto-chico);color:var(--color-texto-suave)">Pasajes, gasolina, apps <span style="font:400 12px var(--fuente);color:#888">--texto-chico</span></div>
+    <div><span class="etiqueta-seccion">Registrar gasto</span> <span style="font:400 12px var(--fuente);color:#888">--texto-mini · mayúscula solo en etiquetas, 600</span></div>
+    <p class="mk-nota" style="margin:0">De 42 tamaños a 7 (D5). Los emojis usan <code>--icono</code> y <code>--icono-grande</code>, fuera de la escala de letra. <span class="mk-cambio">CAMBIO</span> paso 7 de DA-41.</p>
+  </div>
+
+  <h2>Espacio, radios, sombras</h2>
+  <div class="mk-grid">
+    <div class="mk-caja"><h4>Espacio</h4><div id="mk-esp" style="display:flex;flex-direction:column;gap:6px"></div></div>
+    <div class="mk-caja"><h4>Radios</h4><div id="mk-rad" style="display:flex;gap:10px;flex-wrap:wrap"></div></div>
+    <div class="mk-caja"><h4>Sombras y foco</h4>
+      <div style="display:flex;gap:16px;align-items:center;padding:8px">
+        <div style="width:70px;height:50px;background:#fff;border-radius:var(--radio-tarjeta);box-shadow:var(--sombra-tarjeta)"></div>
+        <div style="width:70px;height:50px;background:#fff;border-radius:var(--radio-ventana);box-shadow:var(--sombra-ventana)"></div>
+        <div style="width:70px;height:40px;background:#fff;border-radius:var(--radio-control);border:1.5px solid var(--color-marca);box-shadow:var(--foco)"></div>
+      </div>
+      <p class="mk-nota" style="margin:0">--sombra-tarjeta · --sombra-ventana · --foco (nuevo: hoy no hay foco visible)</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════════════════ 2 · COMPONENTES ═════════════════════════════ -->
+<section class="mk-sec" id="componentes">
+  <h2>Botón <span class="mk-cambio">CAMBIO</span></h2>
+  <p>Una clase en vez de cinco (D6). Fondo en <code>--color-accion</code> para que el texto blanco pase 4,5:1 (D8: hoy 3,39:1).</p>
+  <div class="mk-grid">
+    <div class="mk-caja"><h4>Primario · estados</h4>
+      <button class="btn btn-primario">Continuar →</button>
+      <button class="btn btn-primario es-hover">Hover (solo con mouse)</button>
+      <button class="btn btn-primario es-presionado">Presionado</button>
+      <button class="btn btn-primario es-foco">Foco</button>
+      <button class="btn btn-primario" disabled>Deshabilitado</button>
+      <button class="btn btn-primario" disabled>Creando…</button>
+    </div>
+    <div class="mk-caja"><h4>Secundario · texto · peligro</h4>
+      <button class="btn btn-secundario">Tengo un código</button>
+      <button class="btn btn-secundario es-hover">Hover</button>
+      <button class="btn btn-texto">← Volver</button>
+      <button class="btn btn-texto">Saltar por ahora</button>
+      <button class="btn btn-texto peligro">Reconfigurar presupuesto</button>
+      <div class="botones"><button class="btn btn-primario chico">Armarlo</button><button class="btn btn-secundario chico">Después</button></div>
+    </div>
+    <div class="mk-caja"><h4>Google (solo en el login)</h4>
+      <button class="btn-google"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.58-13.47-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Entrar con Google</button>
+      <p class="mk-nota" style="margin:0">Hoy <code>.btn-google</code> es también el botón de toda la entrada al hogar. Con la guía, solo este.</p>
+    </div>
+  </div>
+
+  <h2>Campo</h2>
+  <div class="mk-grid">
+    <div class="mk-caja"><h4>Monto · normal y foco</h4>
+      <div class="campo"><label>🏠 Vivienda <span class="ayuda">arriendo o cuota, administración</span></label><div class="campo-caja"><span class="pre">$</span><input inputmode="decimal" placeholder="0" value="1.800.000"></div></div>
+      <div class="campo"><label>Segundo ingreso <span class="insignia">opcional</span></label><div class="campo-caja es-foco"><span class="pre">$</span><input placeholder="0"></div></div>
+    </div>
+    <div class="mk-caja"><h4>Texto · error · inactivo</h4>
+      <div class="campo con-error"><label>Nombre del hogar</label><div class="campo-caja texto"><input placeholder="Ej: Ibarra Masso"></div><span class="campo-error">⚠ Escribe el nombre del hogar.</span></div>
+      <div class="campo inactivo"><label>Total al mes</label><div class="campo-caja"><span class="pre">$</span><input disabled placeholder="0"></div></div>
+    </div>
+    <div class="mk-caja"><h4>Código del hogar <span class="mk-cambio">CAMBIO</span></h4>
+      <div class="campo"><label>Código del hogar</label><div class="campo-caja texto codigo"><input value="K8M4XQ" maxlength="6"></div></div>
+      <p class="mk-nota" style="margin:0">En DM Mono (<code>--fuente-numeros</code>); hoy usa la monoespaciada genérica del sistema.</p>
+    </div>
+  </div>
+
+  <h2>Tarjeta de opción · interruptor · Sí/No</h2>
+  <div class="mk-grid">
+    <div class="mk-caja"><h4>Opción · normal, hover, elegida, foco</h4>
+      <div class="opciones">
+        <button class="opcion"><span class="ico">🧍</span><span class="txt"><span class="tit">Solo</span><span class="des">Yo organizo mi hogar</span></span></button>
+        <button class="opcion es-hover"><span class="ico">👫</span><span class="txt"><span class="tit">En pareja</span><span class="des">Organizamos un hogar de dos</span></span></button>
+        <button class="opcion sel"><span class="ico">👨‍👩‍👧</span><span class="txt"><span class="tit">Familia</span><span class="des">Organizamos un hogar con hijos</span></span></button>
+        <button class="opcion es-foco"><span class="ico">💸</span><span class="txt"><span class="tit">No sé en qué se va el dinero</span><span class="des">El mes acaba y no queda nada</span></span></button>
+      </div>
+    </div>
+    <div class="mk-caja"><h4>Interruptor <span class="mk-cambio">CAMBIO</span></h4>
+      <div class="interruptores" id="mk-ints"></div>
+      <p class="mk-nota" style="margin:0">Toca la fila. Fila gris con borde (como <code>entrada-reto-valor</code>, D3); apagado más oscuro para llegar a 3:1.</p>
+    </div>
+    <div class="mk-caja"><h4>Barras</h4>
+      <div><div class="barra"><i style="width:40%"></i></div><span class="n-de-m">2 de 5</span></div>
+      <div><div class="consumo-txt"><span>Gastado $3.100.000</span><span>de $4.200.000</span></div><div class="barra gruesa"><i style="width:74%"></i></div></div>
+      <div><div class="barra gruesa sobre-atencion"><i style="width:92%;background:var(--color-atencion)"></i></div></div>
+      <div><div class="barra gruesa sobre-alerta"><i style="width:100%;background:var(--color-alerta)"></i></div></div>
+      <h4>Sí / No</h4>
+      <div class="segmento-fila"><span>¿Tienen carro o moto?</span><div class="segmento"><button class="sel">Sí</button><button>No</button></div></div>
+    </div>
+  </div>
+
+  <h2>Tarjetas de Cómo vamos (patrón compuesto)</h2>
+  <div class="mk-grid">
+    <div class="mk-caja" style="background:var(--color-fondo)"><h4>Rojo y ámbar abiertas, primero el rojo</h4>
+      <div class="estado alerta"><div class="estado-cab"><span class="estado-nom"><span class="ico">🚗</span>Transporte</span><span class="estado-val">$80.000 de más ▲</span></div>
+        <div class="estado-det"><div class="barra sobre-alerta"><i style="width:100%;background:var(--color-alerta)"></i></div><span>Gastado $580.000 de $500.000</span></div></div>
+      <div class="estado atencion"><div class="estado-cab"><span class="estado-nom"><span class="ico">🧺</span>Alimentación</span><span class="estado-val">quedan $45.000 ▲</span></div>
+        <div class="estado-det"><div class="barra sobre-atencion"><i style="width:95%;background:var(--color-atencion)"></i></div><span>Gastado $1.155.000 de $1.200.000</span></div></div>
+    </div>
+    <div class="mk-caja" style="background:var(--color-fondo)"><h4>Ahorro: cumplido y faltante <span class="mk-cambio">CAMBIO</span></h4>
+      <div class="estado ahorro"><div class="estado-cab"><span class="estado-nom"><span class="ico">🐷</span>Ahorro del mes</span><span class="insignia bien">✓ cumplido</span><span class="num">$600.000</span></div>
+        <div class="estado-det"><div class="barra sobre-bien"><i style="width:100%"></i></div></div></div>
+      <div class="estado ahorro"><div class="estado-cab"><span class="estado-nom"><span class="ico">🐷</span>Ahorro del mes</span><span class="insignia atencion">faltan $200.000</span><span class="num">$400.000</span></div>
+        <div class="estado-det"><div class="barra sobre-bien"><i style="width:66%"></i></div></div></div>
+      <p class="mk-nota" style="margin:0">Que falte ahorrar es atención, no alerta (guía §5): hoy la insignia es salmón.</p>
+    </div>
+    <div class="mk-caja" style="background:var(--color-fondo)"><h4>Verde cerrada · todo bien</h4>
+      <div class="estado"><div class="estado-cab"><span class="estado-nom"><span class="ico">🍿</span>Entretenimiento y salidas</span><span style="display:flex;align-items:center;gap:8px"><span class="barra mini-barra"><i style="width:40%"></i></span><span style="font-size:11px;opacity:.6">▼</span></span></div></div>
+      <div class="todo-bien">✅ El resto de categorías van bien</div>
+    </div>
+  </div>
+
+  <h2>Avisos · toast · insignias · filas</h2>
+  <div class="mk-grid">
+    <div class="mk-caja"><h4>Avisos dentro de un cuerpo</h4>
+      <p class="aviso nota">📋 Presupuesto base listo.</p>
+      <div class="aviso valor"><span>📲</span><span>Desde hoy: anoten cada gasto en <b>Hoy</b> y vean en <b>Cómo vamos</b> si el mes va como lo planearon.</span></div>
+      <div class="aviso invitacion"><p>¿Quieres invitar a tu pareja para que revisen esto juntos?</p><div class="botones"><button class="btn btn-secundario chico">Compartir código</button><button class="btn btn-texto chico">Lo hago después</button></div></div>
+      <div class="aviso error"><b>No se pudo guardar.</b><span>Revisa tu conexión e intenta de nuevo. Lo que escribiste sigue aquí.</span></div>
+    </div>
+    <div class="mk-caja" style="padding:0;overflow:hidden"><h4 style="padding:16px 16px 0">Franjas bajo la barra superior</h4>
+      <div class="franja bien"><span class="t">Aún no tienen presupuesto</span><span>Ármenlo para ver si les alcanza el mes. Son pocas pantallas.</span><div class="botones"><button class="btn btn-primario chico">Armarlo</button><button class="btn btn-secundario chico">Después</button></div></div>
+      <div class="franja atencion"><span><b>Ana</b> armó el presupuesto del mes.</span><div class="tres-cifras"><div><span class="k">Ingresan</span><span class="v positivo">$8.500.000</span></div><div><span class="k">Se van</span><span class="v">$7.950.000</span></div><div><span class="k">Les queda</span><span class="v positivo">$550.000</span></div></div><span style="font-size:var(--texto-chico)">Reto que eligió Ana: «No nos ponemos de acuerdo»</span></div>
+      <div class="franja alerta">Sin conexión · 2 gastos pendientes de sincronizar</div>
+    </div>
+    <div class="mk-caja"><h4>Toast · solo éxito <span class="mk-cambio">CAMBIO</span></h4>
+      <div><span class="toast">✓ Gasto registrado</span></div>
+      <div><span class="toast">✓ Código copiado: K8M4XQ</span></div>
+      <p class="mk-nota" style="margin:0">Los errores van junto al campo o como aviso de error (D7). Se migra al tocar cada pantalla, fuera de DA-41.</p>
+      <h4>Insignias</h4>
+      <div class="botones"><span class="insignia">opcional</span><span class="insignia bien">✓ cumplido</span><span class="insignia atencion">92%</span><span class="insignia alerta">118%</span><span class="insignia fijo">fijo</span><span class="insignia extra">extra</span><span class="chip">Jaime</span></div>
+      <h4>Filas</h4>
+      <div>
+        <div class="fila-dato"><span class="ico">🧺</span><div class="info"><div class="k">Alimentación · Mercado</div><div class="t">D1 de la esquina</div></div><span class="v">$84.500</span><button class="btn-icono" aria-label="Borrar">×</button></div>
+        <div class="fila-accion"><span>Cambiar nuestro reto</span><span class="flecha">›</span></div>
+        <div class="fila-accion peligro"><span>Reconfigurar presupuesto 🧹</span><span class="flecha">›</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Pies (guía §3.3)</h2>
+  <div class="mk-grid">
+    <div class="mk-caja" style="padding:0;overflow:hidden"><h4 style="padding:16px 16px 0">De pregunta · una secundaria</h4><div class="pie pregunta"><button class="btn btn-primario ancho">Continuar →</button><button class="btn btn-texto">← Volver</button></div></div>
+    <div class="mk-caja" style="padding:0;overflow:hidden"><h4 style="padding:16px 16px 0">De pregunta · dos secundarias</h4><div class="pie pregunta"><button class="btn btn-primario ancho">Crear hogar</button><div class="pie-fila"><button class="btn btn-texto">← Volver</button><button class="btn btn-texto">Prefiero no decir</button></div></div></div>
+    <div class="mk-caja" style="padding:0;overflow:hidden"><h4 style="padding:16px 16px 0">De recorrido</h4><div class="pie recorrido"><button class="btn btn-texto">Saltar por ahora</button><button class="btn btn-primario">Continuar →</button></div></div>
+    <div class="mk-caja" style="padding:0;overflow:hidden"><h4 style="padding:16px 16px 0">De modal <span class="mk-cambio">CAMBIO</span></h4><div class="pie modal"><button class="btn btn-texto">Cancelar</button><button class="btn btn-primario">Guardar</button></div></div>
+  </div>
+</section>
+
+<!-- ═════════════════════════════ 3 · PANTALLAS ═════════════════════════════ -->
+<section class="mk-sec" id="pantallas">
+  <p>Pantallas reales de <code>v2-37</code> armadas solo con los componentes de la sección 2. Textos copiados del código. A 390 × 780; la ventana mide lo de DA-40.</p>
+  <div class="mk-tels">
+
+    <div class="mk-tel"><div class="mk-pantalla"><div class="velo">
+      <div class="ventana">
+        <div class="logo-crema"><img src="../../logo.png" alt="Organiza2"></div>
+        <div class="ventana-cuerpo centrado"><h2 class="titulo-pantalla">Bienvenido</h2><p class="subtitulo">¿Cómo quieres empezar?</p></div>
+        <div class="pie pregunta"><button class="btn btn-primario ancho">Crear mi hogar</button><button class="btn btn-secundario ancho">Tengo un código</button></div>
+      </div></div></div>
+      <p class="mk-pie-tel"><b>Bienvenido</b> <span class="mk-cambio">CAMBIO</span> El logo oficial sobre crema, como en <i>Ya eres parte</i>, en lugar de 🏠 (regla del logo; pendiente de la Fase 65).</p></div>
+
+    <div class="mk-tel"><div class="mk-pantalla"><div class="velo">
+      <div class="ventana">
+        <div class="rotulo">Crear hogar · 3 de 3</div>
+        <div class="ventana-cuerpo">
+          <h2 class="titulo-pantalla">¿Qué es lo que más les pesa hoy?</h2>
+          <p class="subtitulo">Empezamos por la plata del mes: es lo primero que Organiza2 les ayuda a ordenar.</p>
+          <div class="opciones" id="mk-retos"></div>
+        </div>
+        <div class="pie pregunta"><button class="btn btn-primario ancho" id="mk-crear" disabled>Crear hogar</button><div class="pie-fila"><button class="btn btn-texto">← Volver</button><button class="btn btn-texto">Prefiero no decir</button></div></div>
+      </div></div></div>
+      <p class="mk-pie-tel"><b>Crear hogar · 3 de 3</b> (En pareja). Toca un reto: el primario se habilita.</p></div>
+
+    <div class="mk-tel"><div class="mk-pantalla"><div class="velo">
+      <div class="ventana">
+        <div class="ventana-cab progreso"><div class="barra"><i style="width:40%"></i></div><span class="n-de-m">3 de 5</span></div>
+        <div class="ventana-cuerpo">
+          <div class="cabeza-ico">🧩</div>
+          <h2 class="titulo-pantalla">¿Qué más pagan cada mes?</h2>
+          <p class="subtitulo">Prendan lo que tengan y escriban cuánto. Lo que no aplique, déjenlo apagado.</p>
+          <div class="interruptores" id="mk-mas"></div>
+        </div>
+        <div class="pie recorrido"><button class="btn btn-texto">Saltar por ahora</button><button class="btn btn-primario">Continuar →</button></div>
+      </div></div></div>
+      <p class="mk-pie-tel"><b>¿Qué más pagan cada mes?</b> <span class="mk-cambio">CAMBIO</span> Pista de progreso visible, filas grises, descripciones en gris (D3).</p></div>
+
+    <div class="mk-tel"><div class="mk-pantalla"><div class="velo">
+      <div class="ventana">
+        <div class="ventana-cuerpo">
+          <div class="cabeza-ico">✅</div>
+          <h2 class="titulo-pantalla">Así queda el mes</h2>
+          <div class="tres-cifras"><div><span class="k">Ingresan</span><span class="v positivo">$8.500.000</span></div><div><span class="k">Se van</span><span class="v">$6.970.000</span></div><div><span class="k">Les queda</span><span class="v positivo">$1.530.000</span></div></div>
+          <div class="barra gruesa"><i style="width:82%"></i></div>
+          <span class="n-de-m" style="margin-top:-6px">82% comprometido</span>
+          <p class="aviso nota">📋 Presupuesto base listo.</p>
+          <div class="aviso valor"><span>📲</span><span>Desde hoy: anoten cada gasto en <b>Hoy</b> y vean en <b>Cómo vamos</b> si el mes va como lo planearon.</span></div>
+          <div class="aviso invitacion"><p>¿Quieres invitar a tu pareja para que revisen esto juntos?</p><div class="botones"><button class="btn btn-secundario chico">Compartir código</button><button class="btn btn-texto chico">Lo hago después</button></div></div>
+        </div>
+        <div class="pie recorrido"><button class="btn btn-texto">Cancelar</button><button class="btn btn-primario">Guardar y empezar →</button></div>
+      </div></div></div>
+      <p class="mk-pie-tel"><b>Resumen del onboarding</b>. El porcentaje pasa del gris de pistas al texto suave (D8).</p></div>
+
+    <div class="mk-tel"><div class="mk-pantalla app">
+      <div class="barra-sup"><span class="marca-app"><img src="../../icono-181.png" alt="">Organiza2</span><span class="conexion"><span class="punto"></span>Sincronizado <span class="chip">Jaime</span></span></div>
+      <div class="pestanas"><button class="on">✏️ Hoy</button><button>📊 Cómo vamos</button><button>📈 Análisis</button><button>⚙️ Config</button></div>
+      <div class="pagina">
+        <div class="nav-mes"><button class="btn-icono">←</button><span class="lbl">Jueves 17 de diciembre</span><button class="btn-icono">→</button></div>
+        <div class="seccion"><div class="seccion-cab"><span class="etiqueta-seccion">Registrar gasto</span></div>
+          <div style="display:flex;flex-direction:column;gap:var(--esp-2)">
+            <div class="campo-caja" style="background:var(--color-superficie)"><span class="pre">$</span><input placeholder="0" style="font-size:var(--texto-titulo);text-align:center"></div>
+            <div class="campo-caja texto"><input value="🧺 Alimentación" readonly></div>
+            <div class="campo-caja texto"><input value="Mercado" readonly></div>
+            <div class="campo-caja texto"><input placeholder="Nota (opcional)"></div>
+            <div style="display:flex;align-items:center;gap:var(--esp-2);font-size:var(--texto-cuerpo);color:var(--color-texto-suave)">¿Quién? <span class="chip">Jaime</span></div>
+            <button class="btn btn-primario ancho">+ Registrar</button>
+          </div></div>
+        <div class="seccion"><div class="seccion-cab"><span class="etiqueta-seccion">Gastos del día</span><span class="num">$96.500</span></div>
+          <div class="fila-dato"><span class="ico">🧺</span><div class="info"><div class="k">Alimentación · Mercado</div><div class="t">D1 de la esquina</div></div><span class="v">$84.500</span><button class="btn-icono">×</button></div>
+          <div class="fila-dato"><span class="ico">🚗</span><div class="info"><div class="k">Transporte · Parqueaderos</div><div class="t">Centro comercial</div></div><span class="v">$12.000</span><button class="btn-icono">×</button></div>
+        </div>
+      </div>
+      <div class="mk-toast-pos"><span class="toast">✓ Gasto registrado</span></div>
+    </div><p class="mk-pie-tel"><b>Hoy</b> <span class="mk-cambio">CAMBIO</span> Pestañas, flechas y × con área de 44 px (paso 7).</p></div>
+
+    <div class="mk-tel"><div class="mk-pantalla app">
+      <div class="barra-sup"><span class="marca-app"><img src="../../icono-181.png" alt="">Organiza2</span><span class="conexion"><span class="punto"></span>Sincronizado <span class="chip">Jaime</span></span></div>
+      <div class="pestanas"><button>✏️ Hoy</button><button class="on">📊 Cómo vamos</button><button>📈 Análisis</button><button>⚙️ Config</button></div>
+      <div class="pagina">
+        <div class="nav-mes"><button class="btn-icono">←</button><span class="lbl">Diciembre 2026</span><button class="btn-icono">→</button></div>
+        <div class="seccion cifra-disponible"><div class="v" style="color:var(--color-accion)">$1.240.000</div><div class="k">disponible este mes</div></div>
+        <div><div class="consumo-txt"><span>Gastado $5.730.000</span><span>de $6.970.000</span></div><div class="barra gruesa"><i style="width:82%"></i></div></div>
+        <div class="estado ahorro"><div class="estado-cab"><span class="estado-nom"><span class="ico">🐷</span>Ahorro del mes</span><span class="insignia atencion">faltan $200.000</span><span class="num">$400.000</span></div><div class="estado-det"><div class="barra sobre-bien"><i style="width:66%"></i></div></div></div>
+        <div class="estado alerta"><div class="estado-cab"><span class="estado-nom"><span class="ico">🚗</span>Transporte</span><span class="estado-val">$80.000 de más ▲</span></div><div class="estado-det"><div class="barra sobre-alerta"><i style="width:100%;background:var(--color-alerta)"></i></div><span>Gastado $580.000 de $500.000</span></div></div>
+        <div class="estado atencion"><div class="estado-cab"><span class="estado-nom"><span class="ico">🧺</span>Alimentación</span><span class="estado-val">quedan $45.000 ▲</span></div><div class="estado-det"><div class="barra sobre-atencion"><i style="width:95%;background:var(--color-atencion)"></i></div><span>Gastado $1.155.000 de $1.200.000</span></div></div>
+      </div>
+    </div><p class="mk-pie-tel"><b>Cómo vamos</b>. La cifra disponible en <code>--color-accion</code>; el ahorro faltante en atención <span class="mk-cambio">CAMBIO</span>.</p></div>
+
+    <div class="mk-tel"><div class="mk-pantalla"><div class="velo">
+      <div class="ventana modal">
+        <div class="ventana-cab titulo"><h3>Ingreso de Jaime</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
+        <div class="ventana-cuerpo"><div class="campo"><label>Monto mensual</label><div class="campo-caja es-foco"><span class="pre">$</span><input value="5.000.000"></div></div></div>
+        <div class="pie modal"><button class="btn btn-texto">Cancelar</button><button class="btn btn-primario">Guardar</button></div>
+      </div></div></div>
+      <p class="mk-pie-tel"><b>Modal de Config</b> <span class="mk-cambio">CAMBIO</span> Misma anatomía que la ventana. <i>Guardar</i> de ancho natural (hoy se estira a 240 px), ✕ con área de 44 px.</p></div>
+
+  </div>
+</section>
+
+<!-- ═════════════════════════════ 4 · CAMBIOS ═════════════════════════════ -->
+<section class="mk-sec" id="cambios">
+  <p>Todo lo que se ve distinto, con el paso de DA-41 donde entra. Los pasos 1 a 3 no cambian nada visible; si la comparación píxel a píxel encuentra una diferencia que no está en esta lista, es un error del paso.</p>
+  <table class="mk-tabla" style="margin-bottom:18px">
+    <tr><th>Paso</th><th>Cambia</th><th>Por qué</th></tr>
+    <tr><td>1 · Colores a tokens</td><td>Nada</td><td>Píxel a píxel = 0</td></tr>
+    <tr><td>2 · componentes.css</td><td>Nada</td><td>Píxel a píxel = 0</td></tr>
+    <tr><td>3 · Estilos del JS a clases</td><td>Nada</td><td>Píxel a píxel = 0</td></tr>
+    <tr><td>4 · Las 8 variables</td><td>A</td><td>D3</td></tr>
+    <tr><td>5 · Un color por rol</td><td>C, D, I</td><td>D4, D8</td></tr>
+    <tr><td>6 · Componentes unificados</td><td>B, E, F, G</td><td>D6, D8</td></tr>
+    <tr><td>7 · Escalas y área táctil</td><td>J</td><td>D5</td></tr>
+    <tr><td>Fuera de DA-41</td><td>H</td><td>D7, al tocar cada pantalla</td></tr>
+  </table>
+
+  <div class="mk-par"><div class="mk-par-tit">A · Fila de interruptor y barra de progreso<small>Paso 4. Hoy las variables <code>--color-background-secondary</code>, <code>--color-border-tertiary</code> y <code>--color-text-secondary</code> no existen: sin fondo, sin borde, pista invisible y descripción en negro (confirmado en Chrome).</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca">
+      <div><div class="hoy-prog"><i style="width:40%"></i></div><span class="hoy-stepn">3 de 5</span></div>
+      <div class="hoy-tog-row"><div class="hoy-tog-head"><div class="hoy-tog-left"><span style="font-size:18px">🚌</span><div><div class="hoy-tog-name">Transporte</div><div class="hoy-tog-desc">Pasajes, gasolina, apps</div></div></div><div class="hoy-sw on"></div></div></div>
+      <div class="hoy-tog-row"><div class="hoy-tog-head"><div class="hoy-tog-left"><span style="font-size:18px">📚</span><div><div class="hoy-tog-name">Educación</div><div class="hoy-tog-desc">Colegio, universidad, útiles</div></div></div><div class="hoy-sw"></div></div></div>
+    </div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca">
+      <div><div class="barra"><i style="width:40%"></i></div><span class="n-de-m">3 de 5</span></div>
+      <div class="interruptor"><div class="int-cabeza"><span class="ico">🚌</span><div class="txt"><div class="nom">Transporte</div><div class="des">Pasajes, gasolina, apps</div></div><div class="int-sw on"></div></div></div>
+      <div class="interruptor"><div class="int-cabeza"><span class="ico">📚</span><div class="txt"><div class="nom">Educación</div><div class="des">Colegio, universidad, útiles</div></div><div class="int-sw"></div></div></div>
+    </div></div></div>
+
+  <div class="mk-par"><div class="mk-par-tit">B · Botón primario<small>Paso 6. Hoy hay cinco clases (una sin uso); aquí tres de ellas tal como se ven en v2-37. Con la guía es una sola, con fondo en <code>--color-accion</code> (D8: blanco sobre el verde de marca da 3,39:1).</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca"><button class="hoy-btn-hogar">Crear mi hogar</button><div style="text-align:right"><button class="hoy-onb-pri">Continuar →</button></div><button class="hoy-btn-primary">+ Registrar</button></div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca"><button class="btn btn-primario ancho">Crear mi hogar</button><div style="text-align:right"><button class="btn btn-primario">Continuar →</button></div><button class="btn btn-primario ancho">+ Registrar</button></div></div></div>
+
+  <div class="mk-par"><div class="mk-par-tit">C · Un solo ámbar<small>Paso 5. Análisis y la insignia de mes usan otro ámbar que Cómo vamos (confirmado en código).</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca"><div>Semáforo de Análisis: <span class="hoy-chip-a">92%</span></div><div>Cómo vamos: <span class="hoy-chip-b">quedan $45.000</span></div></div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca"><div>Semáforo de Análisis: <span class="insignia atencion">92%</span></div><div>Cómo vamos: <span class="estado-val" style="color:var(--color-atencion-texto)">quedan $45.000</span></div></div></div></div>
+
+  <div class="mk-par"><div class="mk-par-tit">D · Ahorro faltante<small>Paso 5. Hoy la insignia usa el borde de alerta (salmón). Que falte ahorrar es atención, no alerta (guía §5, principio 8).</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena"><div style="background:#E1F5EE;border-radius:12px;display:flex;align-items:center;gap:10px;padding:12px 14px"><span style="font-size:18px">🐷</span><span style="font-size:14px;font-weight:600;color:#085041;flex:1">Ahorro del mes</span><span style="font-size:11px;background:#F0997B;color:#4A1B0C;padding:2px 8px;border-radius:20px">faltan $200.000</span></div></div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena"><div class="estado ahorro"><div class="estado-cab"><span class="estado-nom"><span class="ico">🐷</span>Ahorro del mes</span><span class="insignia atencion">faltan $200.000</span></div></div></div></div></div>
+
+  <div class="mk-par"><div class="mk-par-tit">E · Código del hogar<small>Paso 6. DM Mono (la regla dice que los códigos van en DM Mono) y texto verde en <code>--color-accion</code>.</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca"><div class="hoy-codigo">K8M4XQ</div></div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca"><div style="font:500 var(--texto-destacado) var(--fuente-numeros);letter-spacing:.2em;color:var(--color-accion);background:var(--color-marca-tinte);border-radius:var(--radio-control);padding:var(--esp-4);text-align:center">K8M4XQ</div></div></div></div>
+
+  <div class="mk-par"><div class="mk-par-tit">F · Pie del modal<small>Paso 6. Hoy <i>Guardar</i> usa <code>.btn-primary</code>, que tiene <code>width: 100%</code>, y se estira a 240 de 360 px; <i>Cancelar</i> usa la clase del onboarding.</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca"><div style="display:flex;gap:.6rem;align-items:center"><button style="background:none;border:none;color:#6B6B68;font-size:.83rem;padding:.5rem;margin-right:auto">Cancelar</button><button class="hoy-btn-primary" style="width:240px">Guardar</button></div></div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca" style="padding:0"><div class="pie modal" style="border:none"><button class="btn btn-texto">Cancelar</button><button class="btn btn-primario">Guardar</button></div></div></div></div>
+
+  <div class="mk-par"><div class="mk-par-tit">G · Bienvenido<small>Paso 6. Hoy 🏠 ocupa el lugar del logo (<code>.login-logo</code>); la regla dice que el logo nunca se reemplaza por un emoji. Pendiente desde la Fase 65.</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca" style="text-align:center"><div style="font-size:3rem">🏠</div><b style="font-size:1.2rem">Bienvenido</b></div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca" style="padding:0;overflow:hidden;text-align:center"><div class="logo-crema" style="padding:14px 0"><img src="../../logo.png" alt="Organiza2" style="width:72px;height:72px;border-radius:16px"></div><b style="font-size:var(--texto-titulo);padding-bottom:12px">Bienvenido</b></div></div></div>
+
+  <div class="mk-par"><div class="mk-par-tit">H · Error: del toast al campo<small>Fuera de DA-41 (D7): se cambia al tocar cada pantalla. Hoy el toast lleva errores y se va a los 2,5 s.</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca" style="align-items:center"><span class="hoy-toast">⚠️ Ingresa un monto</span><span class="hoy-toast">❌ Error al guardar. Intenta de nuevo.</span></div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca"><div class="campo con-error"><div class="campo-caja"><span class="pre">$</span><input placeholder="0"></div><span class="campo-error">⚠ Escribe cuánto fue el gasto.</span></div><div class="aviso error"><b>No se pudo guardar.</b><span>Revisa tu conexión e intenta de nuevo.</span></div></div></div></div>
+
+  <div class="mk-par"><div class="mk-par-tit">I · Grises<small>Paso 5. El gris de pistas da 2,79:1 y pasa a <code>--color-texto-suave</code>; el interruptor apagado da 1,97:1 y se oscurece hasta 3,1:1.</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca"><span style="font-size:.72rem;color:#9b9b97;text-align:right">82% comprometido</span><div class="hoy-sw" style="background:#B4B2A9"></div></div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca"><span class="n-de-m">82% comprometido</span><div class="int-sw"></div></div></div></div>
+
+  <div class="mk-par"><div class="mk-par-tit">J · Área táctil<small>Paso 7. Medido en Chrome sin DM Sans (±2 px): <i>← Volver</i> 31 px, pestañas 39, flechas de mes 36, ✏️ 16 × 13, ✕ 13 × 21, × de un gasto 17 × 23. La línea punteada marca el área que hoy recibe el toque.</small></div>
+    <div class="hoy"><h5>Hoy · v2-37</h5><div class="mk-escena blanca"><button class="hoy-volver">← Volver</button></div></div>
+    <div class="guia"><h5>Con la guía</h5><div class="mk-escena blanca"><button class="btn btn-texto ancho" style="outline:1px dashed #0F6E56">← Volver</button></div></div></div>
+</section>
+
+<script>
+function ver(id, b) {
+  document.querySelectorAll('.mk-sec').forEach(s => s.classList.toggle('on', s.id === id));
+  document.querySelectorAll('.mk-nav button').forEach(x => x.classList.toggle('on', x === b));
+  window.scrollTo(0, 0);
+}
+// Muestras de color: leen el valor real de cada variable
+const grupos = [
+  ['Marca y acción', [['--color-marca','barras, interruptor, selección, foco · nunca texto'],['--color-accion','botón primario y texto verde'],['--color-accion-presionado','primario presionado'],['--color-marca-tinte','fondo verde claro'],['--color-marca-suave','opción elegida, línea de valor'],['--color-marca-texto','texto sobre el tinte'],['--color-marca-borde','pista sobre el tinte']]],
+  ['Semáforo · atención', [['--color-atencion','barra'],['--color-atencion-tinte','fondo'],['--color-atencion-texto','texto'],['--color-atencion-borde','pista sobre el tinte']]],
+  ['Semáforo · alerta', [['--color-alerta','barra, borde de error'],['--color-alerta-tinte','fondo'],['--color-alerta-texto','texto y mensaje de error'],['--color-alerta-borde','pista sobre el tinte']]],
+  ['Neutros', [['--color-fondo','fondo de la app'],['--color-superficie','tarjetas, ventanas'],['--color-superficie-suave','filas de interruptor, notas'],['--color-crema','solo detrás del logo'],['--color-texto','texto'],['--color-texto-suave','el único gris de texto'],['--color-borde','campos, opciones'],['--color-linea','separadores, pistas'],['--color-apagado','interruptor apagado'],['--color-velo','detrás de una ventana']]],
+  ['Datos · solo Análisis', [['--dato-gastos','Tendencia'],['--dato-persona-1','¿Quién pagó? · 1'],['--dato-persona-2','¿Quién pagó? · 2'],['--dato-fijo-tinte','insignia fijo'],['--dato-extra-tinte','insignia extra']]]
+];
+const cs = getComputedStyle(document.documentElement);
+document.getElementById('mk-colores').innerHTML = grupos.map(([t, ts]) =>
+  `<div class="mk-caja"><h4>${t}</h4>${ts.map(([v, u]) => `<div class="mk-sw"><i style="background:var(${v})"></i><div><code>${v}</code><small>${u} · ${cs.getPropertyValue(v).trim()}</small></div></div>`).join('')}</div>`).join('');
+document.getElementById('mk-esp').innerHTML = [1,2,3,4,5,6].map(n => `<div style="display:flex;align-items:center;gap:8px;font-size:11px"><code style="width:52px">--esp-${n}</code><span style="height:10px;width:var(--esp-${n});background:var(--color-marca);border-radius:2px"></span></div>`).join('');
+document.getElementById('mk-rad').innerHTML = ['mini','control','tarjeta','ventana','pildora'].map(r => `<div style="text-align:center;font-size:10px"><div style="width:56px;height:40px;border:2px solid var(--color-marca);border-radius:var(--radio-${r})"></div><code>${r}</code></div>`).join('');
+
+// Interruptores (componentes y pantalla)
+const filas = [
+  { k:'t', ico:'🚌', nom:'Transporte', des:'Pasajes, gasolina, apps', monto:'Total al mes', ayuda:'todo junto — lo desglosas en Config', carro:true, on:true },
+  { k:'e', ico:'📚', nom:'Educación', des:'Colegio, universidad, útiles', monto:'Total al mes', ayuda:'lo desglosas en Config', on:false },
+  { k:'s', ico:'🛡️', nom:'Seguros e Impuestos', des:'SOAT, predial, pólizas', nota:'🛡️ Casi todos se pagan una vez al año. Los configuran en Config, cada uno en su mes.', on:true },
+  { k:'m', ico:'🐶', nom:'Mascotas', des:'Alimento, veterinario, vacunas', monto:'Total al mes', ayuda:'lo desglosas en Config', on:false }
+];
+let carro = true;
+function fila(f) {
+  let c = '';
+  if (f.on && f.nota) c = `<div class="nota">${f.nota}</div>`;
+  else if (f.on) c = `<div class="campo"><label style="font-size:var(--texto-chico)">${f.monto} <span class="insignia">${f.ayuda}</span></label><div class="campo-caja"><span class="pre">$</span><input placeholder="0" inputmode="decimal"></div></div>`;
+  if (f.on && f.carro) c += `<div class="segmento-fila"><span>¿Tienen carro o moto?</span><div class="segmento"><button class="${carro?'sel':''}" onclick="carro=true;pintar()">Sí</button><button class="${!carro?'sel':''}" onclick="carro=false;pintar()">No</button></div></div>`;
+  return `<div class="interruptor"><div class="int-cabeza" role="switch" aria-checked="${f.on}" tabindex="0" onclick="alternar('${f.k}')"><span class="ico">${f.ico}</span><div class="txt"><div class="nom">${f.nom}</div><div class="des">${f.des}</div></div><div class="int-sw${f.on?' on':''}"></div></div>${c}</div>`;
+}
+function alternar(k) { const f = filas.find(x => x.k === k); f.on = !f.on; pintar(); }
+function pintar() {
+  document.getElementById('mk-mas').innerHTML = filas.map(fila).join('');
+  document.getElementById('mk-ints').innerHTML = filas.slice(0, 2).map(fila).join('');
+}
+pintar();
+
+// Retos (En pareja)
+const retos = [['💸','No sé en qué se va el dinero','El mes acaba y no queda nada'],['🤝','No nos ponemos de acuerdo','Cada uno ve el dinero diferente'],['😓','Siempre llegamos muy justos','Siempre falta un poco'],['🏦','Queremos ahorrar pero no logramos','La plata siempre se gasta primero']];
+let reto = -1;
+function pintarRetos() {
+  document.getElementById('mk-retos').innerHTML = retos.map(([i, t, d], n) => `<button class="opcion${n===reto?' sel':''}" onclick="reto=${n};pintarRetos()"><span class="ico">${i}</span><span class="txt"><span class="tit">${t}</span><span class="des">${d}</span></span></button>`).join('');
+  document.getElementById('mk-crear').disabled = reto < 0;
+}
+pintarRetos();
+</script>
+</body>
+</html>

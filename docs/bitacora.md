@@ -2545,3 +2545,50 @@ Pendiente:
 - Siguen abiertos los de las Fases 65 y 66 (ronda de textos; `recalc()` y `rDisp`; limpieza de hogares de prueba; logo en *Bienvenido*; `perfilCompleto`; nodos `hist`, `historial` y `planeador`).
 
 ---
+
+## Sesión — Sistema de diseño: guía de UX/UI y DA-41 (17 dic 2026)
+
+**Origen:** pendiente de la Fase 69: los estilos no tienen un solo dueño. Sesión de diseño, sin código. Canario al arrancar: `CACHE_NAME` = `organiza2-v2-37` en el repo (por SHA `b43bd9b`) y en la copia local; `main` local igual a `origin/main`; la bitácora del repo es idéntica a la local salvo los finales de línea. `producto.md` ponía esta sesión después de validar el segundo miembro; Jaime la adelantó y esa validación sigue abierta.
+
+**Referencia:** la guía de VaEnCamino (`docs/ui_implementation_guide.md`, v1.63), que Jaime adjuntó a mitad de la sesión. Se leyeron completas las secciones 0 a 9.9 y 9.15 a 18; las 9.10 a 9.14 (pantallas propias de VaEnCamino) y el historial de versiones, solo por encima. Se usó como modelo de estructura, no de valores. Lecciones que se trajeron: la guía no copia valores (su v1.0 citó una paleta vieja); las escalas se sacan del uso (y el marco del mockup no cuenta: allá la "sombra estándar" era la del marco de navegador falso); los mockups son intención y jerarquía, no píxeles; el toast es solo para éxito; nada de diálogos nativos. No se trajo su desplegable propio: nació de un problema del `<select>` en Windows, y Organiza2 es de teléfono (*hipótesis*).
+
+**Hallazgos, confirmados en código (inventario de `v2-37`):**
+- **Ocho variables usadas que `base.css` no declara**, con 34 usos: `--color-text-primary`, `--color-text-secondary`, `--color-border-tertiary`, `--color-background-secondary`, `--color-border-secondary`, `--border-radius-md`, `--color-success` (esta con respaldo) y las de sus mismas familias. Vienen de mockups que sí las definían (`p4-lo-esencial.html`, `mascotas.html`). Comprobado en Chrome sin interfaz: la pista de la barra de progreso del onboarding es transparente; las filas de interruptor no tienen fondo ni borde; *n de m*, las descripciones de los interruptores y la versión del login salen en el negro del texto, no en gris. El último mockup aprobado (`entrada-reto-valor.html`) muestra las filas grises con borde y la pista visible: **la app no se ve como el mockup aprobado.**
+- **Literales:** unos 100 hex en los tres CSS de módulo (`finanzas.css` 61, `presupuesto.css` 31, `login.css` 7), 88 en el JavaScript (`analisis.js` 50, `finanzas.js` 24, `utils.js` 8, `presupuesto.js` 4, `daily.js` 2) y 11 en `index.html`. `style="…"`: 136 en el JavaScript y 27 en `index.html`, que la Fase 69 no había contado.
+- **42 tamaños de letra** (rem en el CSS, px en el JS); los más usados: .85rem (30), .75rem (19), 11px (17), .9rem (17), .7rem (15). **15 radios** (99px 25, 10px 20, 8px 15, 12px 9…). **5 duraciones** de transición. Tres sombras; la de las ventanas, escrita tres veces. `--radius` se usa una sola vez. Ningún `@media` y ningún `:focus-visible`; 9 reglas de hover sin `@media (hover: hover)`.
+- **Dos ámbar para el mismo estado:** *Cómo vamos* (`#FAEEDA` / `#854F0B`) frente a Análisis y la insignia de mes (`#FEF3C7` / `#92400E`). Dos verdes claros casi iguales (`#E1F5EE` y `#E8F5EF`).
+- **Cinco clases de botón primario** con medidas distintas: `.btn-primary`, `.onb-pri` (con su modificador `.sm`), `.btn-hogar-primary` sobre `.btn-google`, `.upd button` y `.btn-add`, esta última sin uso. En la sesión el asistente dijo "siete": fue un conteo apurado, corregido aquí. Los modales de Config usan `.onb-skip` para *Cancelar*, y *Guardar* (`.btn-primary`, con `width: 100%`) se estira a 240 de 360 px.
+- **Contraste (calculado):** blanco sobre `#1D9E75`, 3,39:1; `#1D9E75` como texto, 3,39:1; el gris de pistas `#9b9b97`, 2,79:1; la insignia *✓ cumplido*, 2,98:1; `#D85A30` como texto de error, 3,87:1; el interruptor apagado `#B4B2A9` sobre la fila, 1,97:1. Pasan los textos sobre tinte (entre 5,9 y 8,3:1) y `--color-muted` (5,35:1 sobre blanco).
+- **Área táctil**, medida en Chrome sin DM Sans (±2 px): pestañas 39 y 35 px, flechas de mes 36, *← Volver* 31, *Saltar* 33, *Sí/No* 26, ✏️ 16 × 13, ✕ del modal 13 × 21, × de un gasto 17 × 23. Pasan *Crear mi hogar* (44) y *+ Registrar* (45).
+- **Otros:** el código del hogar usa la monoespaciada genérica, no DM Mono; *Bienvenido* muestra 🏠 en el lugar del logo; `COLORS` (`utils.js`) está definida y nadie la usa; unas 38 clases de CSS no aparecen literales en ningún HTML ni JS (*hipótesis* de código muerto: podrían armarse concatenando texto); el toast lleva errores (❌, ⚠️) y hay cinco `alert()` (`app.js`, `hogar.js`); borrar un gasto no pide confirmación ni deja deshacer; los umbrales del semáforo están escritos en tres archivos.
+- **Bug, sin tocar:** la barra global de *Cómo vamos* nunca se pone roja: `pctProg` se recorta a 100 antes de compararlo con `> 100` (`finanzas.js`, `renderResumen`).
+
+**Cómo se decidió.** El asistente propuso D1 a D4. Jaime pidió primero ver la guía de VaEnCamino y después una comparación tema por tema ("qué tenemos frente a lo que aprendiste"). Con esa comparación, el asistente rehízo las recomendaciones y sumó D5 a D8. Jaime ratificó todas las recomendaciones (A en D1 a D7, B en D8):
+- **D1 — Dueño de las reglas visuales:** A, todo a `docs/ui_guide.md`, incluidas las tres reglas del skill; el skill, REGLAS_IA y `producto.md` §13 solo remiten. Frente a B (modelo VaEnCamino: identidad en el skill, implementación en la guía; dos documentos con reglas visuales) y C (identidad en REGLAS_IA, que tiene techo). El skill sigue cargando la guía, porque remite a ella cuando hay trabajo visual.
+- **D2 — Valores en la guía:** A, solo nombres y uso; los valores, en `base.css`. Frente a una tabla con valores.
+- **D3 — Las ocho variables:** A, manda el mockup aprobado, en un paso visible propio. Frente a conservar lo que se ve hoy o aplazar.
+- **D4 — Orden de la migración:** A, primero tres pasos idénticos y después cuatro visibles, cada uno con su bump. Frente a todo junto por componente o solo los idénticos.
+- **D5 — Escala de letra:** A, sacada del uso (7 pasos). Frente a un token por cada valor actual o una escala nueva. Lo mismo para espacio y radios.
+- **D6 — Nombres de clase:** A, neutrales en español. Frente a conservar los actuales. Por consistencia, el asistente extendió el español a los nombres de los tokens, incluidas las siete variables actuales, que se renombran en el paso 1.
+- **D7 — Errores:** A, el toast solo para éxito; los errores junto al campo o como aviso dentro de la pantalla; sin `alert()`. Como regla y deuda, fuera de los pasos de DA-41.
+- **D8 — Contraste del verde:** B, dos tokens: `--color-marca` sin texto encima y `--color-accion` (`#0F6E56`, ya en uso, 6,2:1 con blanco) para el botón primario y todo texto verde. Frente a oscurecer el verde de marca o dejarlo como deuda.
+
+**Entregables (documentación, sin código):**
+- `docs/ui_guide.md`: principios de UX desde la pregunta rectora, estructura de pantalla (dos marcos, ventana, tres pies, pestañas, capas), tokens por grupo sin valores, semáforo y ahorro, componentes con sus estados, logo e iconografía, tono, lo que no se hace, accesibilidad y checklist.
+- `docs/mockups/sistema-diseno.html`: los tokens propuestos para `base.css`, el prototipo de `componentes.css`, siete pantallas reales armadas solo con esos componentes (*Bienvenido*, *Crear hogar · 3 de 3*, *¿Qué más pagan?*, resumen del onboarding, Hoy, *Cómo vamos* y un modal de Config) y diez comparaciones entre hoy y la guía (A a J), cada una con su paso de DA-41. **Por aprobar.**
+- DA-41 en `docs/arquitectura.md`.
+- Redirecciones en el skill, REGLAS_IA (Parte II), `producto.md` (§10 y §13) y el README.
+
+**Propuestas que no fueron preguntas y se aprueban con el mockup:** el interruptor apagado más oscuro (de 1,97 a 3,1:1); el ahorro faltante en atención en vez de alerta; el logo en *Bienvenido*; el foco visible; el velo que solo cierra una ventana si no hay nada escrito; el × de un gasto con área de 44 px.
+
+**Evidencia (de mockup, no de campo):** renderizado en Chrome sin interfaz a 1280 y a 390 px de ancho, sin errores de JavaScript.
+
+**Pendientes.**
+- ~~Jaime: aprobar el mockup `docs/mockups/sistema-diseno.html`~~ — aprobado con la guía (Jaime, 17 dic): DA-41 queda ratificada.
+- ~~Actualizar el skill `organiza2`~~ — Jaime lo actualizó desde claude.ai; el asistente comprobó que la versión de la cuenta es idéntica a la propuesta. La copia del repo (`.claude/skills/organiza2/SKILL.md`) se reemplaza a mano, porque las herramientas remotas no pueden escribir en `.claude`.
+- ~~Jaime: pegar REGLAS_IA Parte II completa en las instrucciones de claude.ai~~ — hecho (17 dic). Y agregar a la tabla "Quién manda sobre qué" de la Parte I la fila: `| **Guía de UI** | Cómo se ve y se comporta la interfaz: principios de UX, estructura de pantalla, nombre y uso de los tokens, componentes y estados, iconografía, tono en pantalla. Los valores no: son del CSS | Cuando cambia un componente o una regla de interfaz |`.
+- Sesiones de código de DA-41, una por paso, en orden, cada una con su bump y su comparación píxel a píxel.
+- Fuera de DA-41: migrar los errores del toast y los `alert()` (D7); decidir si borrar un gasto se confirma o se puede deshacer; arreglar la barra global de *Cómo vamos*.
+- Siguen abiertos los de la Fase 69: ver *← Volver* centrado en el teléfono, validar el segundo miembro, y la sesión "Asesoría por reto".
+
+---

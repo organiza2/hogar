@@ -7,7 +7,7 @@ description: "Contexto del proyecto Organiza2: PWA para organizar la vida en par
 
 > Este Skill es dueno de tres cosas: **identidad breve**, **vocabulario** y **donde ir a mirar**.
 > No lleva criterio de trabajo (vive en `REGLAS_IA.md`), ni decisiones (`docs/arquitectura.md`),
-> ni estado (`docs/producto.md`), ni valores de diseno (los define el CSS).
+> ni estado (`docs/producto.md`), ni reglas visuales (`docs/ui_guide.md`), ni valores de diseno (los define el CSS).
 
 ## Que es
 
@@ -44,17 +44,10 @@ Deuda tecnica y bugs conocidos: `docs/bitacora.md`.
 
 ## Sistema de diseno
 
-**El CSS es el dueno de los valores. No hay una copia aqui que pueda quedar vieja.**
+**Dueno de las reglas visuales: `docs/ui_guide.md` (DA-41).** Principios de UX, estructura de pantalla, tokens (nombre y uso), componentes y sus estados, logo e iconografia (incluida la Regla de Branding), tono de los textos en pantalla y lo que no se hace. Este Skill no copia ninguna de esas reglas.
 
-- Tokens globales (color, radio, tipografia): `:root` en `css/base.css`
-- Los colores semanticos de estado no son tokens: hoy son literales en `css/finanzas.css` y `css/presupuesto.css`
+- Valores (color, letra, espacio, radio, sombra): `:root` en `css/base.css`
 - `admin.html` es standalone y define su propio `:root`
-
-Lo que el CSS no puede decir, y por eso vive aqui:
-
-- **DM Sans** para texto, **DM Mono** solo para numeros, montos y codigos de hogar. Nunca DM Mono para texto corrido
-- El **logo oficial** (`logo.png`, estilo 3D suave, tono crema) comunica identidad en login y onboarding. **Nunca reemplazarlo por un emoji**
-- Verde tranquilidad como color primario: la app transmite calma, no urgencia
 
 ## Donde ir a mirar
 
@@ -67,6 +60,7 @@ No asumir el estado del proyecto. Estos documentos cambian cada sesion; este Ski
 | Decisiones de arquitectura (DA) y funciones unicas | `docs/arquitectura.md` |
 | Vision, roadmap, estado del piloto, modelo de negocio | `docs/producto.md` |
 | Historial de sesiones, aprendizajes, deuda tecnica | `docs/bitacora.md` |
+| Reglas de interfaz: UX, componentes, tokens, tono en pantalla | `docs/ui_guide.md` |
 | Decisiones de diseno de junio 2026 (historico) | `docs/decisiones_junio2026.md` |
 | Puerta de entrada e indice | `README.md` |
 | Lo que la app hace de verdad | El codigo |
@@ -75,6 +69,4 @@ Repo: `github.com/organiza2/hogar` . App: `organiza2.github.io/hogar` . Firebase
 
 ## Al trabajar visualmente
 
-**Regla de Branding.** Si existe un activo oficial -- logo, SVG, PSD, mockup, manual de marca, landing, UI oficial -- se revisa primero el archivo fuente. Nunca redisenar desde una captura, nunca reconstruir un logo desde una imagen, nunca crear variantes sin validar el activo oficial.
-
-Los colores y la tipografia se leen del CSS, no se improvisan.
+Antes de disenar o tocar la interfaz, leer `docs/ui_guide.md` completa y el mockup aprobado de la pantalla en `docs/mockups/`. Los valores se leen del CSS, no se improvisan.

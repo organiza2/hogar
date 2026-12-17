@@ -54,6 +54,7 @@ HTML + CSS + JS Vanilla · Firebase Realtime Database · Firebase Auth (Google) 
 | Decisiones de arquitectura (DA) y funciones únicas | [`docs/arquitectura.md`](./docs/arquitectura.md) |
 | Visión, roadmap, estado del piloto, modelo de negocio | [`docs/producto.md`](./docs/producto.md) |
 | Historial de sesiones, aprendizajes, deuda técnica | [`docs/bitacora.md`](./docs/bitacora.md) |
+| Reglas de interfaz: UX, componentes, tokens, tono en pantalla | [`docs/ui_guide.md`](./docs/ui_guide.md) |
 | Decisiones de diseño de junio 2026 *(histórico)* | [`docs/decisiones_junio2026.md`](./docs/decisiones_junio2026.md) |
 | Auditoría técnica pre-piloto *(histórico)* | [`docs/auditoria_v2_3_junio2026.md`](./docs/auditoria_v2_3_junio2026.md) |
 | Lo que la app hace de verdad | El código |

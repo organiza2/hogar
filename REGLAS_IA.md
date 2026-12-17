@@ -32,9 +32,9 @@ Las decisiones ratificadas y su razonamiento viven en `docs/arquitectura.md` (DA
 
 ## Identidad visual — las reglas, no los valores
 
-**Los valores viven en `css/base.css` (`:root`).** Color, radio y tipografía están declarados ahí. No se duplican en ningún documento: un hex copiado miente el día que cambie el CSS, y miente en silencio. Los colores semánticos de estado hoy son literales en `css/finanzas.css` y `css/presupuesto.css`, no tokens.
+**Los valores viven en `css/base.css` (`:root`).** Color, letra, espacio, radio y sombra están declarados ahí. No se duplican en ningún documento: un hex copiado miente el día que cambie el CSS, y miente en silencio.
 
-Las reglas que el CSS no puede expresar —DM Mono solo para números, el logo oficial nunca sustituido por un emoji, la Regla de Branding— viven en `.claude/skills/organiza2/SKILL.md`, que es la capa que carga cuando efectivamente hay trabajo visual y la única disponible fuera de claude.ai.
+**Las reglas viven en `docs/ui_guide.md` (DA-41):** principios de UX, estructura de pantalla, nombre y uso de cada token, componentes y estados, la identidad que el CSS no puede expresar (DM Mono solo para números, el logo oficial nunca sustituido por un emoji, la Regla de Branding) y el tono de los textos en pantalla. El skill `.claude/skills/organiza2/SKILL.md` remite a ella cuando hay trabajo visual, también fuera de claude.ai.
 
 ## Convenciones propias del proyecto
 

@@ -1,0 +1,414 @@
+# 🎨 Organiza2 — Guía de UX/UI
+
+> **Dueño de:** cómo se ve y cómo se comporta la interfaz de Organiza2. Principios de UX, estructura de pantalla, nombres y uso de los tokens, componentes y sus estados, iconografía y logo, tono de los textos en pantalla y lo que no se hace. Desde DA-41 también es dueño de las reglas de identidad que vivían en `.claude/skills/organiza2/SKILL.md` (DM Mono solo para números, el logo oficial, la Regla de Branding).
+>
+> **No es dueño de:**
+> - los **valores**: viven en `:root` de `css/base.css`. Esta guía nombra cada token y dice para qué sirve; nunca copia un hex, un tamaño ni un radio. Un valor copiado aquí mentiría en silencio el día que cambie el CSS (lección de DA-25 frente a DA-28).
+> - lo que es y no es el producto (`docs/contexto_maestro.md`), el criterio de trabajo y la pregunta rectora (`REGLAS_IA.md`), las decisiones con su razonamiento (`docs/arquitectura.md`), el estado y los tickets (`docs/producto.md`), lo que pasó (`docs/bitacora.md`).
+> - la estructura de una pantalla concreta ya aprobada: es de su mockup en `docs/mockups/`.
+>
+> **Cambia** cuando cambia un componente o una regla de interfaz. Lo propone una sesión de diseño, lo aprueba un mockup.
+>
+> **Estado:** redactada en la sesión "Sistema de diseño" (17 dic 2026, DA-41), con las decisiones D1 a D8 ratificadas. Lo marcado como *propuesta del mockup* se aprueba con `docs/mockups/sistema-diseno.html`. El código todavía no la cumple: el orden de la migración está en DA-41.
+
+---
+
+## 0. Cómo leer esta guía
+
+**Jerarquía ante un conflicto** (la regla de conflicto de REGLAS_IA aplicada a la interfaz): el código gana sobre todo, una DA gana sobre esta guía, y un mockup aprobado gana sobre esta guía **en la estructura y la jerarquía de su pantalla**, no en los valores. Los mockups son intención visual y jerarquía, no especificación de píxeles: el espaciado, el radio y el tamaño exactos son de los tokens.
+
+Un conflicto no se resuelve inventando una variante: se señala y se ratifica antes de construir.
+
+**Taxonomía.** Igual que en el resto de la documentación, una afirmación sobre lo que la app hace hoy es *confirmada en código*, *confirmada en campo* o *hipótesis*. Las reglas de esta guía no llevan etiqueta: son decisiones, y su origen se cita (DA, Fase, mockup).
+
+---
+
+## 1. Antes de diseñar una pantalla
+
+Una pantalla nueva no es un diseño desde cero. La primera pregunta es **¿qué componente o patrón de esta guía ya resuelve esto?**
+
+| Pregunta | Qué resuelve |
+|---|---|
+| **Carga mental** | ¿Qué tiene que entender o recordar el hogar para usar esta pantalla? ¿Se puede quitar algo de eso? (la pregunta rectora, `REGLAS_IA.md`) |
+| **Pregunta** | ¿Qué única pregunta contesta o hace la pantalla? |
+| **Acción** | ¿Cuál es la única acción principal? |
+| **Patrón** | ¿Qué pantalla o componente existente se reutiliza? |
+| **Marco** | ¿Página de la app o ventana? (§3) |
+| **Estados** | Cargando · vacío · error · sin conexión · pendiente de sincronizar · hecho. Cada uno dibujado, no supuesto |
+| **Tipo de hogar** | ¿Cambia el texto en Solo, En pareja y Familia? (§8) |
+| **Teléfono** | ¿Cabe en 330 × 600 con el botón principal a la vista? |
+
+Después viene la Regla de Mockup (`REGLAS_IA.md`): mockup → iterar → aprobación → código. **Un patrón que combina dos o más componentes de una forma nueva se ratifica dibujado con datos reales, no leído en prosa.**
+
+---
+
+## 2. Principios de UX
+
+Todos salen de la pregunta rectora: **la carga mental se mide en lo que el hogar tiene que entender y recordar, no en lo que la app puede mostrar.**
+
+1. **Lo que va bien se calla.** La pantalla muestra lo que pide atención y resume el resto en una línea tranquila. *Cómo vamos* enseña solo las categorías en ámbar y en rojo, y debajo *El resto de categorías van bien*.
+2. **Color antes que cifra, y nunca color solo.** *Una mamá mira colores, no números* (`contexto_maestro.md`). El color responde *¿cómo vamos?* de un vistazo, y siempre va con una palabra que dice lo mismo (*de más*, *quedan*, *✓ cumplido*). Ningún estado depende solo del color.
+3. **Una pregunta y una acción principal por pantalla.** Es el invariante de `REGLAS_IA.md` llevado a la interfaz: a la vista hay un solo botón primario. Si aparecen dos, falta jerarquía.
+4. **El botón principal siempre se ve.** En una ventana, el pie queda fijo y lo que hace scroll es el cuerpo (DA-40). Nada obliga a buscar cómo seguir.
+5. **Nunca preguntar lo que la app ya sabe.** Se precarga lo que ya se contestó: el tipo de hogar, las categorías, el reto (DA-37). Se pregunta una vez y se reutiliza siempre.
+6. **Siempre hay una salida sin culpa.** *Saltar por ahora*, *Lo hago después*, *Prefiero no decir*. Dejar algo para después no se castiga ni se recuerda con reproche.
+7. **La app le habla al hogar, no a un usuario.** El texto cambia según el tipo de hogar y nombra a las personas (§8).
+8. **Calma, no urgencia.** El verde es el color de la casa. El rojo dice que algo se pasó; no es decoración ni alarma. El aviso de versión dice *Hay una versión nueva lista*, no *Tu versión está desactualizada* (Fase 48).
+9. **Registrar en segundos.** Lo diario (Hoy) se hace en menos de 10 segundos y con el mínimo de campos (`producto.md` §5). Lo que se configura una vez puede pedir más, pero va por partes.
+
+---
+
+## 3. Estructura de pantalla
+
+### 3.1 Dos marcos, y solo dos
+
+| Marco | Cuándo | Anatomía |
+|---|---|---|
+| **Página de la app** | Las cuatro pestañas (Hoy, Cómo vamos, Análisis, Config) | Barra superior fija → avisos de franja (recordatorio, segundo miembro, sin conexión) → pestañas fijas → cuerpo de una sola columna con ancho máximo `--pagina-ancho`, que hace scroll con la página |
+| **Ventana** | Entrada al hogar, onboarding, Reconfigurar, Actualizar, Cambiar el reto y los modales de Config | Velo sobre la app → ventana centrada de `--ventana-ancho` → **cabecera fija · cuerpo con scroll · pie fijo** (DA-40) |
+
+El **login** es la única excepción: es página completa con una tarjeta (logo arriba, sobre `--color-crema`; beneficios; *Entrar con Google*), no una ventana sobre la app (DA-40, punto 5).
+
+**No hay cortes por ancho (`@media`)** a propósito: Organiza2 es una app de teléfono, de una columna. En una pantalla grande, la columna y la ventana se centran con su ancho máximo. Si algún día hace falta un corte, es una decisión nueva.
+
+### 3.2 La ventana
+
+- **Medida:** una sola para todas las ventanas de recorrido: `--ventana-ancho` × `--ventana-alto`, que descuenta las barras del navegador del teléfono (DA-40). Los modales de Config usan el mismo ancho y **alto según el contenido**, con tope en `--ventana-alto`.
+- **Cabecera** (fija; puede faltar): la barra de progreso con *n de m* en un recorrido; el rótulo *Crear hogar · 2 de 3* en la entrada; o el título del modal con ✕ en Config.
+- **Cuerpo** (con scroll): ícono o logo → título → subtítulo → contenido. Si el cuerpo es corto y va centrado, se centra con márgenes automáticos, no con `justify-content: center`: así, si no cabe, el scroll todavía llega arriba (Fase 67).
+- **Pie** (fijo, con una línea encima): ver §3.3.
+- **Al repintar** la misma pantalla se conserva el scroll; una pantalla nueva arranca arriba (Fase 67).
+- **Cerrar:** la ✕ y *Cancelar* cierran. *Propuesta del mockup:* tocar el velo cierra solo si no hay nada escrito.
+
+### 3.3 Pies
+
+Tres variantes, cada una con su lugar. No se inventa una cuarta.
+
+| Pie | Dónde | Regla |
+|---|---|---|
+| **De pregunta** | Entrada al hogar | Botón primario a lo ancho. Debajo, centrada, la acción secundaria o *← Volver*. Si hay dos acciones secundarias, van en una fila: *← Volver* a la izquierda y la otra a la derecha (*Crear hogar · 3 de 3*; Fase 69) |
+| **De recorrido** | Onboarding, Reconfigurar, Actualizar, Cambiar el reto | Acción de texto a la izquierda (*Saltar por ahora* o *Cancelar*) y primario a la derecha, de ancho natural |
+| **De modal** | Modales de Config | Igual que el de recorrido: *Cancelar* a la izquierda y *Guardar* a la derecha, de ancho natural. *Cambio del mockup:* hoy *Guardar* se estira a todo el ancho que queda (confirmado en código) |
+
+### 3.4 Pestañas
+
+- **Pestañas de la app:** cuatro, fijas bajo la barra superior, con ícono y palabra. La actual lleva el texto y la raya inferior en `--color-marca`. Son navegación; no esconden algo a medio escribir.
+- **Sub-pestañas de Análisis:** botones de igual ancho; la elegida se rellena con `--color-accion`. Se usan solo para vistas hermanas de la misma pregunta.
+
+### 3.5 Capas
+
+Cada capa es un token `--capa-*`, nunca un número suelto. De abajo hacia arriba: pestañas · barra superior · entrada al hogar · onboarding · modales de Config · toast. El toast queda siempre encima de todo.
+
+---
+
+## 4. Tokens
+
+Todo valor de color, tamaño, espacio, radio, sombra, tiempo o capa se escribe como `var(--…)`. **Ningún hex fuera de `base.css`**: ni en otro CSS, ni en el JavaScript, ni en `style="…"`. Los nombres van en español, como las clases (D6).
+
+Las escalas se sacaron de lo que la app ya usa, agrupando por frecuencia; no se inventaron (inventario en la bitácora, sesión "Sistema de diseño"). **Si un caso real no cabe en la escala, se señala antes de romperla.**
+
+### 4.1 Color — marca y acción
+
+| Token | Rol | Uso |
+|---|---|---|
+| `--color-marca` | El verde de Organiza2 | Barras, semáforo en verde, interruptor prendido, borde de lo seleccionado, pestaña actual, foco. **Nunca para texto ni para el fondo de un botón con texto:** con blanco no llega al contraste mínimo (D8) |
+| `--color-accion` | Verde oscuro de acción | Fondo del botón primario; todo texto verde (la cifra disponible positiva, *Les queda*, el código del hogar) |
+| `--color-accion-presionado` | Primario presionado | Solo el estado presionado del botón primario |
+| `--color-sobre-accion` | Texto sobre la acción | Texto e íconos sobre `--color-accion` y sobre el toast |
+| `--color-marca-tinte` | Fondo verde claro | Ahorro, el aviso de presupuesto pendiente, las notas de Análisis |
+| `--color-marca-suave` | Velo verde muy claro | Fondo de una opción seleccionada, de la línea de valor y de la tarjeta del ahorro en el onboarding |
+| `--color-marca-texto` | Texto sobre el tinte verde | Siempre que el fondo sea `--color-marca-tinte` o `--color-marca-suave` |
+| `--color-marca-borde` | Borde sobre el tinte verde | Pista de la barra del ahorro y borde de su tarjeta |
+
+### 4.2 Color — semáforo
+
+Tres familias con los mismos cuatro tokens. **Se nombran por rol, no por color**, para que un cambio de color no obligue a renombrar.
+
+| Familia | Rol | `-` (base) | `-tinte` | `-texto` | `-borde` |
+|---|---|---|---|---|---|
+| **bien** | Va como se planeó | `--color-marca` | `--color-marca-tinte` | `--color-marca-texto` | `--color-marca-borde` |
+| **atención** | Cerca del límite, o falta algo que todavía se puede hacer | `--color-atencion` | `--color-atencion-tinte` | `--color-atencion-texto` | `--color-atencion-borde` |
+| **alerta** | Se pasó, o falló | `--color-alerta` | `--color-alerta-tinte` | `--color-alerta-texto` | `--color-alerta-borde` |
+
+- **Base:** barras, puntos e íconos. **Tinte:** fondo de la tarjeta o del aviso. **Texto:** todo texto sobre el tinte o sobre blanco. **Borde:** pista de una barra sobre el tinte, y bordes.
+- El texto **nunca** usa la base (`--color-alerta` como texto no llega a 4,5:1; D8). Los errores de campo van en `--color-alerta-texto`.
+- **Un solo ámbar.** Hoy conviven dos (confirmado en código: *Cómo vamos* frente a Análisis y la insignia de mes); el de *Cómo vamos* queda como `atención` (D4, paso visible).
+
+### 4.3 Color — neutros
+
+| Token | Uso |
+|---|---|
+| `--color-fondo` | Fondo de la página de la app y de los campos de monto |
+| `--color-superficie` | Tarjetas, secciones, ventanas |
+| `--color-superficie-suave` | Filas de interruptor y avisos neutros (el resumen del onboarding) |
+| `--color-crema` | Solo detrás del logo oficial (login, *Ya eres parte*, *Bienvenido*) |
+| `--color-texto` | Texto principal |
+| `--color-texto-suave` | Texto secundario: subtítulos, etiquetas, descripciones, pistas. **Es el único gris de texto** (el gris de pistas de hoy no llega al contraste; D8) |
+| `--color-borde` | Bordes de campos, de opciones y de tarjetas |
+| `--color-linea` | Separadores entre filas y pistas de barras |
+| `--color-apagado` | Interruptor apagado y controles inactivos (*propuesta del mockup:* más oscuro que hoy, para llegar a 3:1) |
+| `--color-velo` | Velo detrás de una ventana |
+
+### 4.4 Color — datos
+
+Solo en Análisis, para distinguir series y personas, nunca para estados.
+
+| Token | Uso |
+|---|---|
+| `--dato-gastos` | Serie de gastos en Tendencia |
+| `--dato-persona-1` … `--dato-persona-4` (cada uno con `-tinte` y `-texto`) | ¿Quién pagó?: un color por persona, en orden. Las personas 3 y 4 reusan los colores de bien y atención; eso está aceptado porque en esa vista no significan estado |
+| `--dato-fijo`, `--dato-extra` (con `-tinte` y `-texto`) | Insignias de ingreso fijo o extra en Config |
+
+**Excepción declarada:** los cuatro colores del logo de Google en *Entrar con Google* son de la marca de Google y se quedan literales dentro de su SVG.
+
+### 4.5 Tipografía
+
+| Token | Uso |
+|---|---|
+| `--fuente` | DM Sans: todo el texto |
+| `--fuente-numeros` | DM Mono: **solo** montos, cifras, porcentajes y el código del hogar. Nunca texto corrido. El código del hogar hoy usa la monoespaciada genérica (confirmado en código); pasa a esta fuente |
+
+| Escala | Uso |
+|---|---|
+| `--texto-mini` | Etiquetas en mayúscula de sección, *n de m*, insignias, el número de versión |
+| `--texto-chico` | Texto secundario: descripción de una opción, detalle de una tarjeta, notas, toasts |
+| `--texto-cuerpo` | Texto corriente: filas, subtítulos, botones de texto, avisos |
+| `--texto-campo` | Lo que se escribe en un campo y el botón primario. No baja de este tamaño: en el iPhone, un campo más chico hace zoom al tocarlo (*hipótesis*, conducta conocida de Safari) |
+| `--texto-titulo` | Título de pantalla o de ventana |
+| `--texto-destacado` | *¡Tu hogar está listo!* y el código del hogar |
+| `--texto-cifra` | La cifra disponible de *Cómo vamos*. Una sola por pantalla |
+
+**Pesos:** 400 texto, 500 cifras, 600 botones, etiquetas y nombres, 700 títulos.
+
+**Mayúsculas:** solo en etiquetas de sección cortas (*REGISTRAR GASTO*), siempre con peso 600 y `--texto-mini`. Los títulos y los botones van en oración normal (*Presupuesto base*, no *Presupuesto Base*).
+
+**Íconos y emojis:** `--icono` (fila, tarjeta) e `--icono-grande` (cabeza de pantalla). Son glifos, no texto, y no entran en la escala de letra.
+
+### 4.6 Espacio
+
+`--esp-1` a `--esp-6`, de menor a mayor. `--esp-1` es solo para separar un ícono de su texto o una insignia de su etiqueta. Entre bloques, nunca menos de `--esp-2`. El relleno de una ventana y de una sección es `--esp-5`.
+
+### 4.7 Forma, sombra, movimiento y medidas
+
+| Token | Uso |
+|---|---|
+| `--radio-mini` | Barras finas, insignias rectangulares |
+| `--radio-control` | Botones y campos |
+| `--radio-tarjeta` | Tarjetas, secciones, opciones, filas de interruptor, avisos |
+| `--radio-ventana` | Ventanas |
+| `--radio-pildora` | Píldoras: insignias redondas, chip de usuario, toast, Sí/No, interruptor |
+| `--sombra-tarjeta` | La tarjeta del login. Las secciones de la app van sin sombra, sobre `--color-fondo` |
+| `--sombra-ventana` | Toda ventana |
+| `--transicion` | Cambios de color, borde y fondo |
+| `--transicion-barra` | Barras que se llenan |
+| `--tactil` | Alto mínimo de todo lo que se toca (§10) |
+| `--opacidad-inactivo` | Botón deshabilitado o trabajando |
+| `--foco` | Anillo de foco de botones, campos, opciones e interruptores |
+| `--pagina-ancho`, `--ventana-ancho`, `--ventana-alto` | Los dos marcos de §3 |
+
+`prefers-reduced-motion` anula las transiciones.
+
+---
+
+## 5. Semáforo y ahorro
+
+**El semáforo es el lenguaje de estado de todo Organiza2.** No se diseña un segundo sistema para el mismo ciclo.
+
+| Estado | Familia | Qué dice el texto | Comportamiento en *Cómo vamos* |
+|---|---|---|---|
+| Va bien | bien | *quedan $X* (en el detalle) | La categoría no se muestra. Si no hay ninguna en problema: *El resto de categorías van bien* |
+| Cerca del límite | atención | *quedan $X* | Tarjeta abierta, con tinte, barra y *Gastado $X de $Y* |
+| Se pasó | alerta | *$X de más* | Tarjeta abierta, primero que las ámbar |
+| Sin presupuesto | neutro | *Gastado $X* | Sin barra |
+
+- **Los umbrales viven en el código**, no aquí: hoy están repetidos en `finanzas.js`, `analisis.js` y `presupuesto.js` (confirmado en código). DA-41, paso 3, los junta en una sola función. La guía fija el significado; el código, los números.
+- **La cifra disponible** va en `--color-accion` si es positiva y en `--color-alerta-texto` si es negativa.
+- **El ahorro va primero y aparte** (DA-19), con su propia tarjeta en el tinte verde: *✓ cumplido* en bien y *faltan $X* en **atención**, no en alerta. Que falte ahorrar no es pasarse; un rojo ahí sería un reproche (principio 8). *Cambio del mockup:* hoy ese faltante usa el borde de alerta (confirmado en código).
+- *Deuda anotada, sin decisión de diseño:* la barra global de *Cómo vamos* nunca llega a rojo, porque el porcentaje se recorta en 100 antes de compararlo (confirmado en código; bitácora, sesión "Sistema de diseño").
+
+---
+
+## 6. Componentes
+
+Cada componente vive **una sola vez** en `css/componentes.css` (DA-41). Una pantalla nueva no crea variantes: si necesita otro tamaño, usa un modificador, no una copia.
+
+### 6.1 Botón — `.btn`
+
+| Variante | Clase | Aspecto | Cuándo |
+|---|---|---|---|
+| Primario | `.btn-primario` | Fondo `--color-accion`, texto `--color-sobre-accion`, 600 | La acción principal. **Uno por pantalla** |
+| Secundario | `.btn-secundario` | Contorno `--color-borde`, fondo superficie, texto | Segunda acción con peso propio (*Tengo un código*, *Compartir código*) |
+| Texto | `.btn-texto` | Sin fondo ni borde, `--color-texto-suave` | *← Volver*, *Saltar por ahora*, *Cancelar*, *Lo hago después*, *Prefiero no decir* |
+| Peligro | `.btn-texto.peligro` | Como texto, en `--color-alerta-texto` | Acciones que borran o reinician (*Reconfigurar presupuesto*). **Nunca** un primario rojo |
+| Google | `.btn-google` | El de Google | **Solo** *Entrar con Google* |
+
+- **Tamaños:** normal (alto `--tactil`) y `.chico`, solo dentro de un aviso de franja (*Armarlo*, *Después*). El chico también conserva el área táctil (§10).
+- **Ancho:** `.ancho` en el pie de pregunta; ancho natural en el pie de recorrido y en el de modal.
+- **Estados:** normal · hover (solo con `@media (hover: hover)`) · presionado · foco (`:focus-visible`, anillo `--foco`) · deshabilitado (opacidad reducida, sin cursor de mano) · **trabajando** (deshabilitado y con el verbo en gerundio: *Creando…*, *Verificando…*, *Guardando…*).
+- **Texto:** un verbo que dice qué pasa. Avanzar lleva → (*Continuar →*, *Armar el presupuesto →*); volver lleva ← (*← Volver*). Nunca *Aceptar*, *Sí* ni *Confirmar*.
+- Hoy hay cinco clases de botón primario con medidas distintas, una sin uso (confirmado en código). DA-41 las lleva a esta sola en el paso 6.
+
+### 6.2 Campo — `.campo`
+
+- **Etiqueta siempre encima**, en oración normal, `--texto-cuerpo` 600. Nunca solo el placeholder. *Deuda:* el modal del nombre del hogar hoy no tiene etiqueta (confirmado en código).
+- **Opcional:** insignia `opcional` junto a la etiqueta. Lo que no la lleva es obligatorio.
+- **Ayuda:** una línea en `--texto-chico`, `--color-texto-suave`, dentro de la etiqueta o debajo (*arriendo o cuota, administración*).
+- **Tipos:**
+  - Monto: prefijo `$` y número en `--fuente-numeros`, `inputmode="decimal"`, fondo `--color-fondo`.
+  - Texto.
+  - Código del hogar: mayúsculas, `--fuente-numeros`, espaciado ancho, centrado.
+  - Lista: `<select>` nativo, que en el teléfono abre el selector del sistema (*hipótesis*: es más cómodo que uno propio; el problema que obligó a VaEnCamino a hacer uno propio era de Windows).
+- **Estados:** normal · foco (borde `--color-marca` y anillo `--foco`) · error (borde `--color-alerta`, mensaje debajo en `--color-alerta-texto`, que dice qué hacer: *Escribe el nombre del hogar*) · deshabilitado.
+- El error se quita al escribir en el campo.
+
+### 6.3 Tarjeta de opción — `.opcion`
+
+Para elegir **una** entre pocas (tipo de hogar, reto). Ícono (`--icono-grande` reducido) · título (600) · descripción debajo (`--texto-chico`, suave), alineados en todas las tarjetas.
+
+- **Estados:** normal (borde `--color-borde`) · hover · seleccionada (borde `--color-marca` y fondo `--color-marca-suave`) · foco.
+- La descripción va **debajo** del título, nunca a la derecha: a la derecha se parte en 330 px (DA-40, punto 6).
+- Es un botón: elegir no avanza de pantalla. Avanza el primario del pie, que está deshabilitado hasta que se elige.
+
+### 6.4 Interruptor — `.interruptor`
+
+Una fila en `--color-superficie-suave` con borde `--color-linea`: ícono · nombre (600) · descripción (suave) · interruptor a la derecha. **La cabeza de la fila entera es el toque.**
+
+- **Estados:** apagado (`--color-apagado`) · prendido (`--color-marca`) · foco.
+- **Con monto** (DA-39): al prenderse, abre su campo dentro de la misma fila; al apagarse lo cierra y conserva lo escrito.
+- Lleva `role="switch"` y `aria-checked`. *Deuda:* hoy es un `div` sin rol (confirmado en código).
+- Solo para un sí/no real que muestra u oculta algo.
+
+### 6.5 Selector Sí / No — `.segmento`
+
+Dos píldoras para una pregunta cerrada dentro de una fila (*¿Tienen carro o moto?*). La elegida, con borde `--color-marca`, fondo `--color-marca-suave` y texto `--color-accion`. Sin contestar cuenta como No (DA-39). Área táctil completa.
+
+### 6.6 Barras — `.barra`
+
+- **De progreso de un recorrido:** fina, pista `--color-linea`, relleno `--color-marca`, *n de m* a la derecha en `--texto-mini`. Hoy la pista no se ve, porque usa una variable que no existe (confirmado en código; D3).
+- **De consumo:** pista según la familia (`-borde` sobre tinte, `--color-linea` sobre blanco), relleno de la base de la familia, `--transicion-barra`. Nunca pasa del 100 % del ancho; el exceso lo dice el texto.
+
+### 6.7 Tarjetas
+
+| Tarjeta | Anatomía |
+|---|---|
+| **Sección** (`.seccion`) | Superficie, `--radio-tarjeta`, relleno `--esp-4`. Encabezado opcional: etiqueta en mayúscula a la izquierda y cifra a la derecha |
+| **Sección plegable** (Config) | Cabecera tocable con ícono, título y chevron. Abierta o cerrada; recuerda el estado mientras dure la sesión |
+| **Tres cifras** (resumen del onboarding y banner del segundo miembro) | *Ingresan · Se van · Les queda*, cada una con etiqueta arriba y cifra en `--fuente-numeros`, que se achica con el ancho para que quepa $10.000.000. *Les queda* en `--color-accion` o en `--color-alerta-texto` |
+| **Cifra disponible** (*Cómo vamos*) | Cifra `--texto-cifra` centrada, con *disponible este mes* debajo |
+
+### 6.8 Tarjeta de estado de *Cómo vamos* — patrón compuesto
+
+Es la pieza central del producto. Anatomía, en orden de peso:
+
+1. **Ícono y nombre** de la categoría (600), en el texto de su familia.
+2. **Valor protagonista** a la derecha, del mismo color: *$80.000 de más* o *quedan $45.000*. Uno solo por tarjeta.
+3. **Fondo** en el tinte de la familia. Sin degradados.
+4. **Detalle** al abrir: barra de consumo y *Gastado $X de $Y*.
+5. **Abierta o cerrada:** abierta en ámbar y rojo, cerrada en verde (con una mini barra en lugar del valor). Tocar alterna.
+
+El ahorro (§5) es la misma tarjeta con tinte verde y su insignia.
+
+### 6.9 Avisos
+
+| Aviso | Familia | Dónde | Anatomía |
+|---|---|---|---|
+| **Nota** | neutro | Dentro de un cuerpo (diagnóstico del resumen) | Fondo `--color-superficie-suave`, texto suave, `--radio-tarjeta` |
+| **Línea de valor** | bien | Resumen del onboarding completo (DA-40) | Acento lateral `--color-marca`, fondo `--color-marca-suave`, ícono y texto |
+| **Recordatorio** | bien | Franja bajo la barra superior (*Aún no tienen presupuesto*, DA-37) | Tinte verde, raya inferior de marca, título, frase y dos botones chicos |
+| **Segundo miembro** | atención | Franja (DA-37) | Tinte ámbar, raya inferior, texto, tres cifras, pregunta y botones |
+| **Versión nueva** | atención | Login (Fase 48) | Tinte ámbar, texto y un botón |
+| **Sin conexión** | alerta | Franja | Tinte de alerta, texto centrado y cuántos gastos quedan pendientes |
+| **Invitación** | neutro | Resumen del onboarding | Borde punteado, pregunta, *Compartir código* y *Lo hago después* |
+| **Error del sistema** | alerta | Dentro de la pantalla, encima del pie | Tinte de alerta, qué pasó y qué hacer. Reemplaza al toast de error y al `alert()` (D7) |
+
+### 6.10 Toast — `#toast`
+
+- **Solo para éxito** (D7): confirma algo que se guardó cuando la pantalla sigue en su lugar (*✓ Gasto registrado*, *✓ Código copiado*).
+- **Nunca** para un error que la persona tiene que resolver: ese va junto al campo (§6.2) o como aviso de error (§6.9).
+- Píldora oscura (`--color-texto` de fondo, texto `--color-sobre-accion`, `--texto-chico`) centrada abajo, en la capa más alta. Se va sola, sin botón de cerrar. `role="status"`.
+- **Texto:** ✓ y qué se guardó, sin otros emojis delante.
+- **Deuda:** hoy el toast lleva errores y avisos con ❌ y ⚠️, y hay cinco `alert()` (confirmado en código). Se migra al tocar cada pantalla (D7), fuera de los pasos de DA-41.
+
+### 6.11 Insignias y chips
+
+- **Insignia** (`.insignia`): `--texto-mini`, `--radio-pildora`, tinte y texto de su familia (*opcional*, *Jun*, *fijo*, *extra*, el porcentaje en Análisis). Nunca sustituye a una frase cuando hace falta explicar.
+- **Chip de usuario:** píldora en `--color-accion` con el nombre, en la barra superior y en *¿Quién?* de Hoy.
+
+### 6.12 Filas
+
+- **Fila de dato** (gasto del día, ítem de Config): ícono · texto con ellipsis · cifra en `--fuente-numeros` a la derecha. Separador `--color-linea`; la última fila sin separador.
+- **Fila de acción** (Config → *Configuración del hogar*): texto y › a la derecha; toda la fila es el toque. Las que reinician algo van en peligro.
+- **Borrar desde una fila** (× de un gasto): *propuesta del mockup:* el × con área táctil completa. Borrar un gasto hoy no pide confirmación ni deja deshacer (confirmado en código); qué hacer con eso es una decisión aparte.
+
+### 6.13 Barra superior y estado de conexión
+
+Barra fija, `--color-superficie` con línea inferior: ícono oficial y *Organiza2* a la izquierda; a la derecha, el punto de conexión (verde conectado, ámbar con pulso sincronizando, rojo sin conexión) con su palabra, el chip y *Salir*. El punto nunca va solo: siempre lleva su palabra.
+
+---
+
+## 7. Logo e iconografía
+
+- **El logo oficial** (`logo.png`, estilo 3D suave, tono crema) comunica la identidad en el login, *Bienvenido* y *Ya eres parte*, siempre sobre `--color-crema`. El ícono de la barra superior es `icono-181.png`. **Nunca se reemplazan por un emoji.** *Deuda:* *Bienvenido* hoy muestra 🏠 en ese lugar (confirmado en código); el mockup lo pasa al logo.
+- **Regla de Branding.** Si existe un activo oficial (logo, SVG, PSD, mockup, manual de marca, landing, UI oficial), se revisa primero el archivo fuente. Nunca se rediseña desde una captura, nunca se reconstruye un logo desde una imagen y nunca se crean variantes sin validar el activo oficial.
+- **Los emojis son la iconografía de la interfaz.** No se mezclan con una librería de íconos.
+  - Uno por categoría, de un solo catálogo (`ICONS`, `utils.js`); uno por tipo de hogar (`TIPOS_HOGAR`) y uno por reto (`RETOS`). Una pantalla no elige su propio emoji para una categoría.
+  - Uno, grande, en la cabeza de cada pantalla de un recorrido.
+  - Nunca son el único portador del significado: siempre van con texto.
+  - En los toasts, solo ✓.
+- **Flechas de navegación:** ← y → como texto dentro del botón; › al final de una fila de acción; ▾ / ▸ en lo plegable.
+
+---
+
+## 8. Tono de los textos en pantalla
+
+1. **Tú o ustedes según el tipo de hogar.** Solo habla de tú (*¿Con cuánto cuentas?*); En pareja y Familia, de ustedes (*¿Con cuánto cuentan?*). Nunca *usted*. Todo texto que cambia se escribe en las dos formas (`_tx`, `_txNuevo`).
+2. **Se nombra a las personas y al hogar.** *Reto que eligió Ana*, *Ya eres parte de «Ibarra Masso»*. Con quién se comparte el código: *tu pareja* (En pareja) o *quien organiza el hogar contigo* (Familia); en Solo, ni código ni invitación (DA-37).
+3. **Palabras de la casa, no de contador.** *Ingresan*, *Se van*, *Les queda*, *disponible*, *la plata del mes*. No *egresos*, *saldo*, *rubro*, *partida*.
+4. **Sin reproche y sin urgencia.** Se dice lo que hay y qué se puede hacer (*Pusieron ahorro en cero — configúrenlo aunque sea con poco para crear el hábito*). No *Error*, *Atención*, *Debe*, *Obligatorio*.
+5. **Una idea por frase.** Títulos en pregunta cuando se pide algo (*¿Qué más pagan cada mes?*); subtítulo de una línea que dice qué hacer.
+6. **Los botones dicen qué pasa** (§6.1), y **las salidas no culpan**: *Saltar por ahora*, *Lo hago después*, *Prefiero no decir*.
+7. **Errores:** qué pasó y qué hacer, sin códigos técnicos (*No se pudo guardar. Revisa tu conexión e intenta de nuevo.*).
+8. **Montos** con `$` y punto de miles (`fmt`). Los porcentajes, solo donde ayudan (*82 % comprometido*).
+9. **Los textos aprobados se anotan en la bitácora en el momento** (lección de `REGLAS_IA.md`).
+
+---
+
+## 9. Lo que no se hace
+
+- Colores, tamaños, espacios, radios o sombras escritos a mano fuera de `base.css`, incluidos el JavaScript y los `style="…"`.
+- Usar una variable que `base.css` no declara (hoy hay ocho, confirmado en código; D3).
+- Una variante de un componente para una sola pantalla, o una clase con nombre de otro contexto (`.onb-*` en Config, `.btn-google` como botón genérico).
+- Dos botones primarios a la vista, o un primario rojo.
+- Un segundo lenguaje de estado, o un estado que dependa solo del color.
+- Rojo para algo que todavía se puede hacer (eso es atención).
+- Toast de error, `alert()`, `confirm()` o `prompt()`.
+- DM Mono en texto corrido; una fuente nueva; una librería de íconos.
+- Un emoji en el lugar del logo.
+- Tablas densas, jerga contable, gráficos que necesitan explicación: Organiza2 no es una app financiera ni un ERP doméstico (`contexto_maestro.md`).
+- Degradados, sombras exageradas, efectos de vidrio, animaciones decorativas.
+- Hover que se queda pegado al tocar (todo hover va dentro de `@media (hover: hover)`).
+- Mostrar lo que va bien con el mismo peso que lo que pide atención.
+
+---
+
+## 10. Accesibilidad
+
+- **Área táctil:** todo lo que se toca mide al menos `--tactil` de alto real, con relleno incluido. Si el dibujo es más chico (✕, ✏️, ×), se envuelve en un área invisible de esa medida. Hoy no lo cumplen, entre otros, las pestañas, las flechas de mes, *← Volver*, *Saltar*, *Sí/No*, ✏️ y la ✕ de los modales (confirmado en código, medido sin DM Sans).
+- **Contraste:** 4,5:1 para texto y 3:1 para bordes y controles. Por eso existe `--color-accion` (D8).
+- **Foco visible** con `:focus-visible` en todo lo interactivo. Hoy no hay ninguno (confirmado en código).
+- **El color nunca es el único aviso** (§2, principio 2).
+- **Campos** con etiqueta asociada y error asociado al campo (`aria-describedby`, `aria-invalid`).
+- **Roles:** las ventanas llevan `role="dialog"`, el interruptor `role="switch"` y el toast `role="status"`.
+
+---
+
+## 11. Checklist antes de dar por terminada una pantalla
+
+- **Carga mental:** ¿hay algo que el hogar tenga que entender o recordar y que se pueda quitar?
+- **Una pregunta y un primario:** ¿se ve un solo botón primario, siempre a la vista?
+- **Tokens:** ¿cero hex, cero tamaños sueltos, cero variables que no existan? `grep -n "#[0-9A-Fa-f]\{3,6\}" css/*.css js/*.js index.html` solo debe encontrar `base.css` y el logo de Google.
+- **Componentes:** ¿se reutilizó lo de §6? ¿Alguna clase nueva duplica una existente?
+- **Estados:** ¿están dibujados el vacío, el error, sin conexión y *trabajando*?
+- **Texto:** ¿tú/ustedes en los tres tipos de hogar? ¿Las salidas sin culpa? ¿Los textos aprobados quedaron en la bitácora?
+- **Teléfono:** ¿se vio en 330 × 600 y en 390 × 780? ¿Todo lo tocable mide `--tactil`?
+- **Prueba final:** ¿esta pantalla podría ser de una app de bancos? Si sí, revisar el tono y la jerarquía.
