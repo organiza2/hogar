@@ -49,10 +49,13 @@ window.cerrarOnboarding = function() {
   document.getElementById('presupuestoModal').style.display = 'none';
 };
 
-// Actualizar mi hogar (Config): P1 → P1.5 y guarda tipo + categorías, sin tocar P2–P5.
-// Arranca en P1 sin pintar P1.5 antes: Educación se resuelve con el tipo que quede en P1 (DA-37).
+// Actualizar nuestro hogar (Config, DA-39): P1 → la lista de toggles sin montos, y guarda tipo y
+// los diez flags; no toca montos ni reto. Los toggles arrancan como el hogar los ve hoy
+// (getPerfilFlags), como en Reconfigurar: guardar sin tocarlos no oculta nada.
 window.abrirActualizarHogar = function() {
-  _onbData = Object.assign(_precargaHogar(), _flagsVisibles(), { _soloFlags: true, _conTipo: true });
+  const flags = getPerfilFlags();
+  _onbData = Object.assign(_precargaHogar(), { _soloFlags: true, _conTipo: true });
+  _FLAGS_PERFIL.forEach(k => { _onbData[k] = flags[k]; });
   _onbStep = 1;
   _renderStep();
   document.getElementById('presupuestoModal').style.display = 'flex';
@@ -102,6 +105,7 @@ function _renderStep() {
     case 42: inner.innerHTML = _tplMas(); break;
     case 43: inner.innerHTML = _tplAhorro(); break;
     case 44: inner.innerHTML = _tplAjustar(); break;
+    case 45: inner.innerHTML = _tplCategorias(); break; // Actualizar nuestro hogar
     default: inner.innerHTML = _tplResumen(); break;
   }
 }
@@ -391,23 +395,26 @@ const _AJUSTABLES = [
   { flag:'tieneVestuario',       key:'vestuario', icon:'👕', name:'Vestuario',                 desc:'Ropa, zapatos, uniformes',      campo:'Total al mes' }
 ];
 
-function _filaToggle(o) {
+// sinMonto: Actualizar nuestro hogar muestra solo el toggle (y el carro dentro de Transporte).
+function _filaToggle(o, sinMonto) {
   const on = _flagOn(o.flag);
   let cuerpo = '';
-  if (on && o.nota) {
+  if (sinMonto) {
+    // nada: sin monto ni nota
+  } else if (on && o.nota) {
     cuerpo = `<div class="onb-nota">🛡️ Casi todos se pagan una vez al año. ${_tx('Los configuras','Los configuran')} en Config, cada uno en su mes.</div>`;
   } else if (on) {
     cuerpo = `<div class="onb-toggle-monto">${_campo('o_' + o.key, o.key, o.campo, o.badge)}</div>`;
-    if (o.vehiculo) {
-      const v = _onbData.tieneVehiculo;
-      cuerpo += `
+  }
+  if (on && o.vehiculo) {
+    const v = _onbData.tieneVehiculo;
+    cuerpo += `
       <div class="onb-carro"><span>${_tx('¿Tienes carro o moto?','¿Tienen carro o moto?')}</span>
         <div class="onb-carro-opts">
           <button class="${v === true ? 'sel' : ''}" onclick="onbCarro(true)">Sí</button>
           <button class="${v === false ? 'sel' : ''}" onclick="onbCarro(false)">No</button>
         </div>
       </div>`;
-    }
   }
   return `
       <div class="onb-toggle-row con-monto">
@@ -495,6 +502,28 @@ function _tplAjustar() {
     <p class="onb-sub">${_tx('Si un mes aprieta, aquí es donde puedes recortar. Prende lo que uses.','Si un mes aprieta, aquí es donde pueden recortar. Prendan lo que usen.')}</p>
     <div class="onb-toggle-group">${_AJUSTABLES.map(_filaToggle).join('')}</div>
   </div>${_pie('Ver resumen →')}
+</div>`;
+}
+
+// Actualizar nuestro hogar (DA-39): los mismos toggles de las pantallas 4 y 6, sin montos.
+// Los montos se cambian en Config o en Reconfigurar.
+function _tplCategorias() {
+  const fila = o => _filaToggle(o, true);
+  return `
+<div class="onb-page">
+  <div class="onb-solo-header">${_tx('Actualizar mi hogar','Actualizar nuestro hogar')}</div>
+  <div class="onb-body">
+    <div class="onb-emoji">🏡</div>
+    <h2 class="onb-title">${_tx('¿Qué más pagas cada mes?','¿Qué más pagan cada mes?')}</h2>
+    <p class="onb-sub">${_tx('Lo que apagues no aparece en la app. Los montos los cambias en Config.','Lo que apaguen no aparece en la app. Los montos los cambian en Config.')}</p>
+    <div class="onb-toggle-group">${_COMPROMISOS.map(fila).join('')}</div>
+    <div class="onb-sep">Lo que se puede ajustar</div>
+    <div class="onb-toggle-group">${_AJUSTABLES.map(fila).join('')}</div>
+  </div>
+  <div class="onb-foot">
+    <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
+    <button class="onb-pri" onclick="onbNext()">Guardar cambios</button>
+  </div>
 </div>`;
 }
 
@@ -612,9 +641,8 @@ function _siguiente() {
 
 window.onbNext = function() {
   _leerCampos(_onbStep);
-  if (_onbStep === 1) {
-    _onbStep = 15; _renderStep(); return;
-  }
+  if (_onbStep === 1)  { _onbStep = 45; _renderStep(); return; }   // Actualizar nuestro hogar
+  if (_onbStep === 45) { guardarPresupuestoBase(); return; }
   if (_onbStep === 15) {
     if (_onbData._soloFlags) { guardarPresupuestoBase(); return; }
     _onbStep = _onbData._orig ? 3 : 2; _renderStep(); return; // Reconfigurar salta P2 (DA-37)
