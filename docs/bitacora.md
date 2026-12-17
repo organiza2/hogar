@@ -2510,7 +2510,7 @@ Pendiente:
 **Pendientes.**
 - Validar en campo con `v2-36`: la ventana única de la Fase 67 (incluido si el teclado tapa el pie en el nombre, *hipótesis*), *Crear hogar* con el reto en Solo, En pareja y Familia, *Prefiero no decir* y luego *Cambiar nuestro reto*, el onboarding desde Ingresos y la línea de valor.
 - Validar en campo *Reconfigurar*, *Actualizar* y el segundo miembro (sigue abierto).
-- `fix` pequeño: volver a guardar `.gitignore` en ASCII (`Set-Content -Encoding ascii`).
+- ~~`fix` pequeño: volver a guardar `.gitignore` en ASCII~~ — hecho en la misma sesión. Además de estar en UTF-16, sus dos reglas (`indexv*.html`, `indexv.*.html`) no tenían guion y no coincidían con ningún archivo. Quedó en ASCII con `index-v*.html` (copias de respaldo futuras) y `Claude outputs/` (carpeta de entregas, que un `git add .` habría subido) — Jaime, frente a solo cambiar la codificación. `index-v1.html` sigue en seguimiento: sacarlo de git es otra decisión.
 - Siguen abiertos los de las Fases 65 y 66 (ronda de textos, `recalc()` y `rDisp`, limpieza de hogares de prueba).
 
 ---
