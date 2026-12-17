@@ -24,12 +24,16 @@ async function getCodigoHogar(uid) {
   return snap.val(); // string o null
 }
 
-async function crearHogar(uid, nombre, tipo) {
+// reto: id del catálogo RETOS o null (Prefiero no decir). DA-40: va en la misma escritura que meta,
+// que la regla permite porque el nodo todavía no existe; retoPor como en guardarPresupuestoBase.
+async function crearHogar(uid, nombre, tipo, reto) {
   const codigoHogar = generarCodigo();
   const updates = {};
   const nombreCreador = (window.CURRENT_USER && window.CURRENT_USER.nombre) || 'Propietario';
   const emailCreador  = (window.CURRENT_USER && window.CURRENT_USER.email)  || '';
-  updates[`hogares/${codigoHogar}/meta`]            = { nombre: nombre.trim(), tipoHogar: tipo, creadoPor: uid, nombreCreador, creadoEn: Date.now() };
+  const meta = { nombre: nombre.trim(), tipoHogar: tipo, creadoPor: uid, nombreCreador, creadoEn: Date.now() };
+  if (reto) { meta.reto = reto; meta.retoPor = { uid, nombre: nombreCreador }; }
+  updates[`hogares/${codigoHogar}/meta`]            = meta;
   updates[`hogares/${codigoHogar}/miembros/${uid}`] = { rol: 'propietario', nombre: nombreCreador, email: emailCreador };
   updates[`hogares/${codigoHogar}/perfil`]          = { _init: true };
   updates[`usuarios/${uid}/codigoHogar`]            = codigoHogar;
@@ -74,9 +78,10 @@ async function loadHogar(codigoHogar) {
 
 // ── UI DE ONBOARDING ──────────────────────────────────────────────────────────
 
-// Tipo elegido en "Crear hogar · 1 de 2". crearHogar corre al final de la segunda pantalla,
-// con tipo y nombre juntos: no puede quedar un hogar sin tipo (DA-37).
+// Tipo elegido en "Crear hogar · 1 de 3" y reto en "3 de 3". crearHogar corre al final de la tercera
+// pantalla, con tipo, nombre y reto juntos: no puede quedar un hogar sin tipo (DA-37, DA-40).
 let _tipoNuevo = null;
+let _retoNuevo = null;
 let _creandoHogar = false; // evita dos hogares si se toca Enter mientras se crea
 
 // Singular / plural según el tipo elegido, como _tx() del onboarding
@@ -92,7 +97,7 @@ function ocultarOnboarding() {
 }
 
 function mostrarPaso(id) {
-  ['paso-decision', 'paso-crear', 'paso-crear-nombre', 'paso-unirse', 'paso-unido', 'paso-listo', 'paso-confirmacion'].forEach(p => {
+  ['paso-decision', 'paso-crear', 'paso-crear-nombre', 'paso-crear-reto', 'paso-unirse', 'paso-unido', 'paso-listo', 'paso-confirmacion'].forEach(p => {
     const el = document.getElementById(p);
     if (el) el.style.display = (p === id) ? (el.classList.contains('hogar-paso') ? 'flex' : 'block') : 'none';
   });
@@ -116,40 +121,72 @@ function _renderTiposCrear() {
   document.getElementById('btn-crear-tipo').disabled = !_tipoNuevo;
 }
 
+// Tarjetas del reto (DA-40): las opciones de retoOpciones (utils.js), según el tipo elegido
+function _renderRetosCrear() {
+  const el = document.getElementById('ob-retos');
+  if (!el) return;
+  el.innerHTML = retoOpciones(_tipoNuevo).map(o => `
+    <button class="onb-opt${_retoNuevo === o.id ? ' sel' : ''}" onclick="onbElegirReto('${o.id}')">
+      <span class="oi">${o.icon}</span><span class="ot"><span class="ol">${o.label}</span><span class="os">${o.sub}</span></span>
+    </button>`).join('');
+  document.getElementById('btn-crear-hogar').disabled = !_retoNuevo || _creandoHogar;
+}
+
 // ── HANDLERS (llamados desde onclick en el HTML) ──────────────────────────────
 
 window.onbCrear    = function() { mostrarPaso('paso-crear'); _renderTiposCrear(); };
 window.onbUnirse   = function() { mostrarPaso('paso-unirse'); document.getElementById('ob-codigo').focus(); };
 window.mostrarPaso = mostrarPaso;
 
-window.onbElegirTipo = function(t) { _tipoNuevo = t; _renderTiposCrear(); };
+// Un reto ya elegido que no es opción del tipo nuevo (sobregasto es solo para una persona) se descarta
+window.onbElegirTipo = function(t) {
+  _tipoNuevo = t;
+  if (_retoNuevo && !retoOpciones(t).some(o => o.id === _retoNuevo)) _retoNuevo = null;
+  _renderTiposCrear();
+};
+
+window.onbElegirReto = function(r) { _retoNuevo = r; _renderRetosCrear(); };
 
 window.onbTipoContinuar = function() {
   if (!_tipoNuevo) return;
   document.getElementById('ob-nombre-titulo').textContent = _txNuevo('¿Cómo se llama tu hogar?', '¿Cómo se llama su hogar?');
   document.getElementById('ob-nombre-sub').textContent    = _txNuevo('Así lo vas a ver en la app.', 'Así lo van a ver todos en la app.');
-  hogarError('ob-error-crear', '');
   mostrarPaso('paso-crear-nombre');
   window.onbNombreInput();
   document.getElementById('ob-nombre').focus();
 };
 
 window.onbNombreInput = function() {
-  if (_creandoHogar) return;
-  document.getElementById('btn-crear-hogar').disabled = !document.getElementById('ob-nombre').value.trim();
+  document.getElementById('btn-crear-nombre').disabled = !document.getElementById('ob-nombre').value.trim();
 };
 
-window.onbSubmitCrear = async function() {
+// "Continuar →" del nombre: lleva al reto (DA-40); el hogar todavía no se crea
+window.onbNombreContinuar = function() {
+  if (!document.getElementById('ob-nombre').value.trim()) return;
+  document.getElementById('ob-reto-titulo').textContent = _txNuevo('¿Qué es lo que más te pesa hoy?', '¿Qué es lo que más les pesa hoy?');
+  document.getElementById('ob-reto-sub').textContent    =
+    `Empezamos por la plata del mes: es lo primero que Organiza2 ${_txNuevo('te', 'les')} ayuda a ordenar.`;
+  hogarError('ob-error-crear', '');
+  mostrarPaso('paso-crear-reto');
+  _renderRetosCrear();
+};
+
+// sinReto: "Prefiero no decir" crea el hogar sin reto (DA-40); se elige después en "Cambiar nuestro reto"
+window.onbSubmitCrear = async function(sinReto) {
   if (_creandoHogar) return;
   const nombre = document.getElementById('ob-nombre').value.trim();
   const btn    = document.getElementById('btn-crear-hogar');
-  if (!nombre)     { hogarError('ob-error-crear', 'Ingresa un nombre para tu hogar.'); return; }
+  const reto   = sinReto ? null : _retoNuevo;
   if (!_tipoNuevo) { mostrarPaso('paso-crear'); _renderTiposCrear(); return; }
+  if (!nombre)     { mostrarPaso('paso-crear-nombre'); window.onbNombreInput(); return; }
+  if (!sinReto && !reto) return;
   hogarError('ob-error-crear', '');
   _creandoHogar = true;
-  btn.disabled = true; btn.textContent = 'Creando...';
+  btn.disabled = true;
+  document.getElementById('btn-crear-sin-reto').disabled = true;
+  if (!sinReto) btn.textContent = 'Creando...';
   try {
-    const codigo = await crearHogar(window.UID, nombre, _tipoNuevo);
+    const codigo = await crearHogar(window.UID, nombre, _tipoNuevo, reto);
     document.getElementById('listo-nombre').textContent       = nombre;
     document.getElementById('conf-codigo').textContent        = codigo;
     // DA-37: Solo no ve código (queda en Config); pareja y familia, con quién compartirlo
@@ -166,7 +203,8 @@ window.onbSubmitCrear = async function() {
   } finally {
     _creandoHogar = false;
     btn.textContent = 'Crear hogar';
-    window.onbNombreInput();
+    document.getElementById('btn-crear-sin-reto').disabled = false;
+    _renderRetosCrear();
   }
 };
 

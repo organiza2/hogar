@@ -75,10 +75,10 @@
           <button class="btn-google" onclick="onbUnirse()">Tengo un código</button>
         </div>
       </div>
-      <!-- DA-37: crear hogar en dos pantallas, una pregunta cada una -->
+      <!-- DA-37 y DA-40: crear hogar en tres pantallas, una pregunta cada una (tipo, nombre, reto) -->
       <div id="paso-crear" class="hogar-paso" style="display:none;">
         <div class="hogar-cuerpo">
-          <div class="hogar-paso-n">Crear hogar · 1 de 2</div>
+          <div class="hogar-paso-n">Crear hogar · 1 de 3</div>
           <h2 class="hogar-title">¿Cómo es tu hogar?</h2>
           <div id="ob-tipos" class="onb-opts"></div>
         </div>
@@ -89,15 +89,31 @@
       </div>
       <div id="paso-crear-nombre" class="hogar-paso" style="display:none;">
         <div class="hogar-cuerpo">
-          <div class="hogar-paso-n">Crear hogar · 2 de 2</div>
+          <div class="hogar-paso-n">Crear hogar · 2 de 3</div>
           <h2 id="ob-nombre-titulo" class="hogar-title"></h2>
           <p id="ob-nombre-sub" class="hogar-sub"></p>
-          <input id="ob-nombre" type="text" placeholder="Ej: Ibarra Masso" class="ob-input" oninput="onbNombreInput()" onkeydown="if(event.key==='Enter') onbSubmitCrear()"/>
+          <input id="ob-nombre" type="text" placeholder="Ej: Ibarra Masso" class="ob-input" oninput="onbNombreInput()" onkeydown="if(event.key==='Enter') onbNombreContinuar()"/>
+        </div>
+        <div class="hogar-pie">
+          <button id="btn-crear-nombre" class="btn-google btn-hogar-primary" onclick="onbNombreContinuar()" disabled>Continuar →</button>
+          <div class="hogar-pie-fila"><button onclick="mostrarPaso('paso-crear')" class="btn-volver">← Volver</button></div>
+        </div>
+      </div>
+      <!-- DA-40: el reto se pregunta al crear el hogar y se escribe en la misma escritura -->
+      <div id="paso-crear-reto" class="hogar-paso" style="display:none;">
+        <div class="hogar-cuerpo">
+          <div class="hogar-paso-n">Crear hogar · 3 de 3</div>
+          <h2 id="ob-reto-titulo" class="hogar-title"></h2>
+          <p id="ob-reto-sub" class="hogar-sub"></p>
+          <div id="ob-retos" class="onb-opts"></div>
           <p id="ob-error-crear" class="ob-error" style="display:none;"></p>
         </div>
         <div class="hogar-pie">
-          <button id="btn-crear-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitCrear()" disabled>Crear hogar</button>
-          <div class="hogar-pie-fila"><button onclick="mostrarPaso('paso-crear')" class="btn-volver">← Volver</button></div>
+          <button id="btn-crear-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitCrear(false)" disabled>Crear hogar</button>
+          <div class="hogar-pie-fila">
+            <button onclick="mostrarPaso('paso-crear-nombre')" class="btn-volver">← Volver</button>
+            <button id="btn-crear-sin-reto" onclick="onbSubmitCrear(true)" class="btn-volver">Prefiero no decir</button>
+          </div>
         </div>
       </div>
       <div id="paso-unirse" class="hogar-paso" style="display:none;">
