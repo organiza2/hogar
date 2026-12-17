@@ -1,5 +1,5 @@
 // js/presupuesto.js
-// Responsabilidad: onboarding Presupuesto Base (6 pantallas + resumen, DA-39)
+// Responsabilidad: onboarding Presupuesto Base (5 pantallas + resumen, DA-39 y DA-40)
 //                  y sección Presupuesto en tab Config.
 // Depende de: config.js (db), utils.js, firebase-paths.js, finanzas.js (D, curM, defD, save, recalc)
 // NUEVO en Etapa E (v2.2)
@@ -36,11 +36,13 @@ function _flagsVisibles() {
   return d;
 }
 
-// Onboarding completo (DA-39): arranca en el reto con el tipo de Crear hogar; P1 no se repite.
-// Lo abren "Armar el presupuesto", el recordatorio y Config → "Configurar presupuesto base".
+// Onboarding completo: arranca en Ingresos con el tipo de Crear hogar; P1 no se repite (DA-37).
+// DA-40: el reto ya no se pregunta aquí (se pregunta al crear el hogar y se cambia en "Cambiar nuestro
+// reto"), así que es el mismo recorrido de Reconfigurar. Lo abren "Armar el presupuesto", el recordatorio
+// y Config → "Configurar presupuesto base".
 function iniciarOnboarding() {
   _onbData = _precargaHogar();
-  _onbStep = 2;
+  _onbStep = 3;
   _renderStep();
   document.getElementById('presupuestoModal').style.display = 'flex';
 }
@@ -116,12 +118,10 @@ function _renderStep() {
 
 // ── BARRA DE PROGRESO ─────────────────────────────────────────────────────────
 
-// Onboarding completo (DA-39): reto = 1, ingresos = 2, lo esencial = 3 … lo que se puede ajustar = 6.
-// Reconfigurar no pasa por el reto (DA-37), así que su barra va de 1 a 5 (ingresos = 1).
+// DA-40: onboarding completo y Reconfigurar tienen el mismo recorrido, de 1 a 5 (ingresos = 1).
 function _prog(step) {
-  const reconf = !!_onbData._orig;
-  const n      = reconf ? step - 1 : step;
-  const total  = reconf ? 5 : 6;
+  const n     = step - 1;
+  const total = 5;
   const pct = Math.round((n / total) * 100);
   return `<div class="onb-prog"><div class="onb-prog-bar"><div class="onb-prog-fill" style="width:${pct}%"></div></div><span class="onb-step-n">${n} de ${total}</span></div>`;
 }
@@ -466,7 +466,7 @@ function _tplResumen() {
   if (inc > 0) {
     if (pct > 100) insight = `⚠️ Los gastos planeados superan los ingresos. ${_tx('Ajusta algún valor antes de guardar.','Ajusten algún valor antes de guardar.')}`;
     else if (pct > 90) insight = `📊 ${_tx('Estás muy ajustado.','Están muy ajustados.')} Cualquier gasto extra puede desequilibrar el mes.`;
-    else if (_onbData.reto === 'ahorro' && !_onbData.ahorro) insight = `💡 ${_tx('Pusiste ahorro en cero — configúralo aunque sea con poco para crear el hábito.','Pusieron ahorro en cero — configúrenlo aunque sea con poco para crear el hábito.')}`;
+    else if (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.reto === 'ahorro' && !_onbData.ahorro) insight = `💡 ${_tx('Pusiste ahorro en cero — configúralo aunque sea con poco para crear el hábito.','Pusieron ahorro en cero — configúrenlo aunque sea con poco para crear el hábito.')}`;
     else if (libre > inc * 0.2) insight = `🎉 Buen margen disponible. ${_tx('Registra los gastos diarios para ver la foto completa.','Registren los gastos diarios para ver la foto completa.')}`;
     else insight = `📋 Presupuesto base listo. ${_tx('Registra los gastos diarios para entender en qué se va el dinero.','Registren los gastos diarios para entender en qué se va el dinero.')}`;
   }
@@ -577,8 +577,6 @@ window.guardarPresupuestoBase = async function() {
       if (!esFlujoParcial) {
         updates['meta/presupuestoBase'] = true;
         updates['meta/configuradoPor']  = yo;
-        // Reconfigurar (_orig) no escribe el reto: no lo pregunta (DA-37)
-        if (_onbData.reto && !_onbData._orig) updates['meta/reto'] = _onbData.reto;
       }
       // Guardar tipoHogar: flujo completo, Reconfigurar o Actualizar mi hogar
       if ((conTipo || !esFlujoParcial) && _onbData.tipoHogar) {
@@ -737,7 +735,7 @@ function _aplicarOnbDataAD(T) {
 
 // ── RECORDATORIO "AÚN NO TIENEN PRESUPUESTO" (DA-37) ──────────────────────────
 // Reemplaza el banner "✨ Nueva función disponible". Lo ve cualquier miembro mientras falte
-// meta/presupuestoBase; abre el onboarding en el reto (DA-39). "Después" lo oculta hasta la próxima apertura.
+// meta/presupuestoBase; abre el onboarding en Ingresos (DA-40). "Después" lo oculta hasta la próxima apertura.
 // Llamado desde app.js en onHogarReady() y al guardar el presupuesto.
 
 function verificarRecordatorioPresupuesto() {
