@@ -313,6 +313,8 @@ El ahorro (§5) es la misma tarjeta con tinte verde y su insignia.
 
 ### 6.9 Avisos
 
+Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su contenido se limita a `--pagina-ancho`, centrado, como el cuerpo de la página. Sin ese límite, en una pantalla ancha las tres cifras del banner del segundo miembro se estiran a tarjetas de 600 px (confirmado en campo, 17 dic).
+
 | Aviso | Familia | Dónde | Anatomía |
 |---|---|---|---|
 | **Nota** | neutro | Dentro de un cuerpo (diagnóstico del resumen) | Fondo `--color-superficie-suave`, texto suave, `--radio-tarjeta` |

@@ -2629,3 +2629,49 @@ Pendiente:
 *Documentos:* la guía (estado, ventana que no se cierra si falla, pies, semáforo con la barra global, avisos, toast con Deshacer, borrar en el modal, lo que no se hace); el mockup (toast con Deshacer, aviso con Reintentar, *Hoy* sin ×, dos pantallas nuevas —*Editar gasto* y el login con error al abrir el hogar— y tres comparaciones más, K, L y M); DA-41 (paso 8, el `fix` previo y las decisiones D9 a D12); `producto.md` §10. Evidencia de mockup, no de campo: renderizado sin errores de JavaScript a 1280 y 390 px, y ningún pie, fila de cifras ni pestaña desborda en un teléfono de 330 px (ajustado el relleno de los botones de los pies, que con la escala nueva desbordaba en *Guardar y empezar →* y en el pie de *Editar gasto*).
 
 ---
+
+## Sesión — Validación de campo del segundo miembro y entrada de "ingresos por persona" (17 dic 2026)
+
+**Origen:** pendiente de la Fase 69. Jaime creó una tercera cuenta de Google (*Anny*) y se unió al hogar *Ibara España* (código `DTKRQH`, En pareja, reto *No nos ponemos de acuerdo*), creado por su cuenta de prueba. Versión `v2-37`.
+
+**Confirmado en campo (capturas de Jaime):**
+- *Unirse a un hogar* con el código bueno, y la pantalla *Ya eres parte de «Ibara España». Lo creó Jaime. Desde ahora ven los mismos gastos y el mismo presupuesto.*, con el logo y *Entrar →*.
+- El banner del segundo miembro: *Jaime armó el presupuesto del mes.*, *Ingresan $10.000.000 · Se van $2.600.000 · Les queda $7.400.000*, *Reto que eligió Jaime: «No nos ponemos de acuerdo»*, la pregunta y los dos botones.
+- *Tengo un ajuste* lleva a Config.
+- Config → *Mi hogar* muestra a los dos miembros y el mismo código.
+
+**Sin ver en campo:** *Se ve bien 👍* (con esta cuenta ya no se puede, porque el banner no vuelve después del ajuste), el código malo al unirse, y un gasto de Anny visto desde la cuenta de Jaime.
+
+**Observaciones de Jaime:**
+1. *Ya eres parte de «Ibara España»* debería decir *del hogar*. **Decisión (Jaime, A de la recomendación del asistente):** *Ya eres parte del hogar «X»*, en el paso 8 de DA-41, con los demás textos aprobados (sin bump propio).
+2. Con *Tengo un ajuste*, Anny llega a Config y no tiene dónde poner su ingreso. Jaime propuso que *Tengo un ajuste* abriera el onboarding.
+
+**Diagnóstico, confirmado en código (Corolario 3: la premisa era el destino del botón; la causa es otra):**
+- **Los ingresos no tienen dueño.** Al crear el hogar, la pantalla de Ingresos nombra los campos desde `perfil.miembros`, que en un hogar nuevo está vacío, así que pide y guarda *Ingreso principal* y *Segundo ingreso*.
+- **Config adivina de quién es cada ingreso por el texto.** `renderIngresosConfig` (`ui.js`) agrupa los ingresos fijos buscando el primer nombre de cada miembro dentro de la etiqueta. *Ingreso principal* no coincide con nadie y cae al bloque sin dueño; las secciones JAIME y ANNY quedan solo con *Agregar ingreso adicional*.
+- **El ingreso adicional no sirve para un sueldo:** pide *¿En qué mes aplica?*, así que es puntual, no mensual.
+- **Llevar a Anny al onboarding tampoco lo arregla.** En *Reconfigurar*, el campo del segundo ingreso escribe en la posición 1 de `income` (`setInc(1, …)`). Si solo había un ingreso, esa posición es *Otros ingresos*: el sueldo quedaría guardado como "otros ingresos". Y serían cinco pantallas para cambiar un número.
+- **Además, en pantalla ancha** el banner del segundo miembro ocupa todo el ancho, mientras las pestañas y el contenido miden 500 px. **Decisión (Jaime, A):** el contenido de las franjas se limita a `--pagina-ancho`; regla en la guía (§6.9) y en el paso 6 de DA-41.
+
+**Decisión de dónde tratarlo (Jaime, A de la recomendación del asistente):** como primer tema de la próxima sesión de diseño, junto con la Asesoría por reto, porque las dos tocan la cuenta del mes, Config → Ingresos y el resumen. Frente a una sesión propia "Segundo miembro" (dos diseños sobre las mismas pantallas) o solo cambiar el destino de *Tengo un ajuste* (deja el bug de *Otros ingresos*).
+
+**Criterios de entrada de la sesión, de Jaime.** Son la base del mockup; se ratifican con el mockup y la DA, no antes (Regla de Mockup). Jaime propuso que en Config cada quien viera solo su ingreso y, al final, la suma del hogar. El asistente planteó cuatro preguntas y Jaime respondió:
+1. **Visibles y editables.** Los ingresos de los dos se ven y los dos los pueden editar. No se ocultan: en un hogar de dos, el total menos lo mío da el del otro, y ocultarlos choca con la transparencia (`producto.md` §5) y con *no es mi presupuesto, es nuestro hogar* (`contexto_maestro.md`).
+2. **El segundo ingreso del onboarding es de la pareja.** En En pareja y Familia, el segundo ingreso que escribe quien crea el hogar es el de la otra persona, y pasa a ser suyo cuando se une.
+3. **Nombres:** *Ingresos fijos del hogar*, *Adicionales* y *Total* (no *Ingreso principal* para la suma). *Otros ingresos* desaparece: lo reemplazan los adicionales (bonos, primas, primas extralegales, ganancias ocasionales, rentas…).
+4. **Los adicionales cuentan solo en el mes donde se declaran** y suman al ingreso de ese mes: el presupuesto se lleva mes a mes.
+
+**Preguntas que quedan para la sesión:**
+- Cómo se muestra de quién es cada ingreso, y si editar el del otro deja rastro de quién lo cambió.
+- En Config, que es vista anual (DA-16, DA-18): de qué mes es el resumen con los adicionales y cómo se indica.
+- Familia con más de dos adultos. Hoy el onboarding pregunta dos ingresos.
+- Hogares que ya existen: cómo se asigna dueño a etiquetas como *Ingreso principal*, *Ingreso Jaime* (v1) y *Otros ingresos* con valor.
+- A dónde lleva *Tengo un ajuste* una vez que cada ingreso tenga dueño.
+- Qué ven el banner del segundo miembro y el resumen del onboarding (DA-36) con esto.
+
+**Pendientes.**
+- Próxima sesión de diseño: **ingresos por persona y Asesoría por reto**, con mockup y DA.
+- En campo, cuando haya ocasión: *Se ve bien 👍*, el código malo y el gasto compartido entre las dos cuentas.
+- Si el nombre *Ibara* fue un error al escribirlo, se corrige con el ✏️ de Config.
+
+---
