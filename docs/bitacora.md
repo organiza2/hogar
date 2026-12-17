@@ -2712,4 +2712,6 @@ Pendiente:
 - **B:** partir el ítem en *Arriendo* e *Hipoteca*; hay que migrar y no se sabe de qué es cada monto existente.
 - **C:** la hipoteca no cuenta en la carga; más simple, pero calla la deuda más grande de muchos hogares.
 
+**Decisión de Jaime (17 dic):** C, y extendida al carro. La hipoteca es un gasto fijo de Vivienda y la cuota del carro uno de Transporte; ninguna es *Deudas* ni se marca en el catálogo. *Deudas* queda en tarjetas, créditos de libre inversión y libranzas, y la carga es esa categoría ÷ ingresos fijos. Aviso: *Las cuotas de tarjetas y créditos se llevan el X % de lo que les entra…* Costo aceptado: los umbrales de 30 % y 40 % del Banco de la República miden todas las deudas; aplicados solo a las de consumo son *hipótesis* y avisan más tarde. DA-44 y la pestaña 7 del mockup actualizadas. Con esto no quedan puntos abiertos de la sesión.
+
 ---

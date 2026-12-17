@@ -462,7 +462,7 @@ body { font-family: var(--fuente); background: #ECEAE4; color: var(--color-texto
 
   <h2>Cómo se vería la deuda (propuesta D-D1 y D-D2, recomendadas)</h2>
   <div class="mk-tels">
-    <div class="mk-tel"><div class="mk-pantalla" id="t-deuda-onb"></div><p class="mk-pie-tel"><b>¿Qué más pagan cada mes?</b> <span class="mk-d">D-D1</span> Un interruptor más, <i>Deudas</i>, con su total al mes, como Transporte o Educación. La hipoteca y la cuota del carro siguen en Vivienda y Transporte (DA-12), pero la app sabe que son cuotas.</p></div>
+    <div class="mk-tel"><div class="mk-pantalla" id="t-deuda-onb"></div><p class="mk-pie-tel"><b>¿Qué más pagan cada mes?</b> <span class="mk-d">D-D1</span> Un interruptor más, <i>Deudas</i>, con su total al mes, como Transporte o Educación. La hipoteca y la cuota del carro siguen en Vivienda y Transporte como gastos fijos: no son <i>Deudas</i> (Jaime, 17 dic).</p></div>
     <div class="mk-tel"><div class="mk-pantalla" id="t-deuda-res"></div><p class="mk-pie-tel"><b>Resumen del onboarding</b> <span class="mk-d">D-D2</span> Las cuotas siguen dentro de <i>Se van</i> (se pagan sí o sí). Debajo de la cuenta, una línea dice qué parte de lo que entra se llevan, con el color del semáforo: hasta 30 % no aparece, de 30 a 40 % atención, más de 40 % alerta.</p></div>
     <div class="mk-tel"><div class="mk-pantalla" id="t-deuda-cv"></div><p class="mk-pie-tel"><b>Cómo vamos con el reto <i>justo</i> o <i>sobregasto</i></b> <span class="mk-d">D-D3</span> Si la carga pasa del 30 %, el bloque del reto suma la línea de las cuotas. Sin plan de pago todavía.</p></div>
   </div>
@@ -720,8 +720,8 @@ function comoVamos() {
       <div class="fila-dato"><span class="ico">🚗</span><div class="info"><div class="t">Transporte</div><div class="sub">tercer mes seguido</div></div><span class="v" style="color:var(--color-alerta-texto)">${fmt(130000)} de más</span></div>
       <div class="fila-dato"><span class="ico">🍿</span><div class="info"><div class="t">Salidas</div></div><span class="v" style="color:var(--color-alerta-texto)">${fmt(80000)} de más</span></div>
       <div class="aviso nota">Para diciembre: ${tx('súbele','súbanle')} ${fmt(130000)} a Transporte y ${tx('bájale','bájenle')} lo mismo a lo que se puede ajustar. <span class="insignia atencion">contenido por iterar</span></div>
-      <div class="fila-dato"><span class="ico">💳</span><div class="info"><div class="t">Cuotas de deudas</div><div class="sub">hipoteca, carro y créditos · aparece si pasan del 30&nbsp;%</div></div><span class="v">${fmt(3200000)}</span></div>
-      <div class="aviso atencion"><span>💳 Las cuotas se llevan el <b class="num" style="white-space:nowrap">32&nbsp;%</b> de lo que ${tx('te entra','les entra')}. Desde el 30&nbsp;% conviene no tomar créditos nuevos.</span></div>`],
+      <div class="fila-dato"><span class="ico">💳</span><div class="info"><div class="t">Cuotas de deudas</div><div class="sub">tarjetas y créditos · aparece si pasan del 30&nbsp;%</div></div><span class="v">${fmt(3200000)}</span></div>
+      <div class="aviso atencion"><span>💳 Las cuotas de tarjetas y créditos se llevan el <b class="num" style="white-space:nowrap">32&nbsp;%</b> de lo que ${tx('te entra','les entra')}. Desde el 30&nbsp;% conviene no tomar créditos nuevos.</span></div>`],
     cada:   ['👥', 'Lo de cada uno', S.unido ? `<div class="fila-dato"><div class="info"><div class="t">Jaime</div><div class="sub">aporta el 60 % · ha pagado el 55 %</div></div><span class="v">${fmt(2820000)}</span></div>
       <div class="fila-dato"><div class="info"><div class="t">Anny</div><div class="sub">aporta el 40 % · ha pagado el 45 %</div></div><span class="v">${fmt(2310000)}</span></div>
       <div class="aviso nota"><span>⚖️ Anny ha pagado ${fmt(258000)} más de lo que le toca según lo que aporta.</span></div>` :
@@ -769,7 +769,7 @@ function deudaOnb() {
 }
 function lineaCarga(pct) {
   const fam = pct > 40 ? 'error' : 'atencion';
-  return `<div class="aviso ${fam}"><span>💳 Las cuotas de deudas se llevan el <b class="num" style="white-space:nowrap">${pct}&nbsp;%</b> de lo que ${tx('te entra','les entra')}${pct > 40 ? '. Pasar del 40&nbsp;% deja poco margen para cualquier imprevisto.' : '. Desde el 30&nbsp;% conviene no tomar créditos nuevos.'}</span></div>`;
+  return `<div class="aviso ${fam}"><span>💳 Las cuotas de tarjetas y créditos se llevan el <b class="num" style="white-space:nowrap">${pct}&nbsp;%</b> de lo que ${tx('te entra','les entra')}${pct > 40 ? '. Pasar del 40&nbsp;% deja poco margen para cualquier imprevisto.' : '. Desde el 30&nbsp;% conviene no tomar créditos nuevos.'}</span></div>`;
 }
 function deudaRes() {
   return `<div class="velo"><div class="ventana">
@@ -784,7 +784,7 @@ function deudaRes() {
   </div></div>`;
 }
 function deudaCV() {
-  const cuerpo = cuenta('real') + `<div class="fila-dato"><span class="ico">💳</span><div class="info"><div class="t">Cuotas de deudas</div><div class="sub">hipoteca, carro y créditos</div></div><span class="v">${fmt(3200000)}</span></div>` + lineaCarga(32);
+  const cuerpo = cuenta('real') + `<div class="fila-dato"><span class="ico">💳</span><div class="info"><div class="t">Cuotas de deudas</div><div class="sub">tarjetas y créditos</div></div><span class="v">${fmt(3200000)}</span></div>` + lineaCarga(32);
   return barraSup('Jaime') + pestanas('m') + `<div class="pagina">
     <div class="nav-mes"><button class="btn-icono">←</button><span class="lbl">Diciembre 2026</span><button class="btn-icono">→</button></div>
     <div class="seccion cifra-disponible"><div class="v" style="color:var(--color-accion)">${fmt(6270000)}</div><div class="k">disponible este mes</div></div>
@@ -926,12 +926,12 @@ const DEC = [
   ['C','Sin meta acumulada; solo la meta del mes (como hoy).']],
   'La referencia de 3 a 6 meses supone que no hay deuda cara; con deuda, las fuentes recomiendan un colchón pequeño primero. Un mes es alcanzable y no reprocha. Necesita sumar el ahorro de varios meses (hoy cada mes va por separado): es trabajo de código nuevo, <i>hipótesis</i> de cuánto.'],
  ['D-D1','Dónde vive la deuda en el presupuesto','A',[
-  ['A','Una categoría nueva, <b>Deudas</b> (tarjetas, créditos de consumo, libranzas), opcional como Mascotas, con interruptor y total en <i>¿Qué más pagan cada mes?</i>. La hipoteca y la cuota del carro se quedan en Vivienda y Transporte (DA-12), marcadas en el catálogo como cuotas.'],
+  ['A','Una categoría nueva, <b>Deudas</b> (tarjetas, créditos de libre inversión, libranzas), opcional como Mascotas, con interruptor y total en <i>¿Qué más pagan cada mes?</i>. <b>Ajuste de Jaime (17 dic):</b> la hipoteca y la cuota del carro son gastos fijos de Vivienda y Transporte, no deudas; no se marcan en el catálogo.'],
   ['B','Todo a Deudas: también la hipoteca y la cuota del carro (cambia DA-12 y hay que migrar).'],
   ['C','Sin categoría: solo marcar como cuotas los ítems que ya existen.']],
-  'A deja la carga completa (todas las cuotas) sin mover lo que los hogares ya tienen. C no tiene dónde poner una tarjeta de crédito. Va con DA-10: <code>defD()</code>, <code>DAILY_ITEMS</code> y <code>migrateCategories</code> juntos.'],
+  'Así lo piensa una familia: la hipoteca es «lo de la casa», como el arriendo; y el carro, lo mismo. Sin pregunta nueva y sin tocar el catálogo de lo que ya existe. Costo: la carga queda más baja que la del Banco de la República para quien tiene casa o carro a crédito. C no tiene dónde poner una tarjeta de crédito. Va con DA-10: <code>defD()</code>, <code>DAILY_ITEMS</code> y <code>migrateCategories</code> juntos.'],
  ['D-D2','Cómo se ve la deuda en la cuenta del mes','A',[
-  ['A','Las cuotas siguen dentro de <i>Se van</i> (se pagan sí o sí). Debajo de la cuenta, la carga: cuotas ÷ ingresos fijos (la prima no cuenta, es temporal). Hasta 30 %, nada; de 30 a 40 %, aviso en atención; más de 40 %, en alerta. Umbrales del Banco de la República, en una sola función con los del semáforo (DA-41, paso 3).'],
+  ['A','Las cuotas siguen dentro de <i>Se van</i> (se pagan sí o sí). Debajo de la cuenta, la carga: la categoría <i>Deudas</i> ÷ ingresos fijos (la prima no cuenta, es temporal). Hasta 30 %, nada; de 30 a 40 %, aviso en atención; más de 40 %, en alerta. Umbrales del Banco de la República, que miden todas las deudas: aplicados solo a las de consumo son <i>hipótesis</i> y avisan más tarde; en una sola función con los del semáforo (DA-41, paso 3).'],
   ['B','Una fila propia en la cuenta: <i>Pagan deudas</i> después de <i>Primero ahorran</i> (seis filas).'],
   ['C','Solo en Análisis.']],
   'B junta en la cuenta lo obligatorio (la cuota mínima) con lo que se decide (el ahorro), y la hace más larga. Con A, lo que va bien se calla: un hogar con carga baja no ve nada nuevo.'],
