@@ -220,7 +220,7 @@ async function _entrarAlHogarNuevo() {
 // "Lo hago después": entra a Hoy sin presupuesto
 window.onbConfirmado = async function() { await _entrarAlHogarNuevo(); };
 
-// "Armar el presupuesto →": entra y abre el onboarding en P1.5 con el tipo ya puesto (DA-37)
+// "Armar el presupuesto →": entra y abre el onboarding en el reto con el tipo ya puesto (DA-37, DA-39)
 window.onbArmarPresupuesto = async function() {
   if (await _entrarAlHogarNuevo() && typeof iniciarOnboarding === 'function') iniciarOnboarding();
 };

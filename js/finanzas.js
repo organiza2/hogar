@@ -156,7 +156,7 @@ function getPerfilFlags() {
 }
 
 // Filtra ítems de una categoría según los flags del perfil.
-// flags opcional: el resumen del onboarding pasa los de P1.5, que aún no están guardados (DA-36).
+// flags opcional: el resumen del onboarding pasa los toggles elegidos, que aún no están guardados (DA-36).
 function filtrarItemsPorPerfil(catName, items, flags) {
   const f = flags || getPerfilFlags();
   return items.filter(item => {

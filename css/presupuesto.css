@@ -332,7 +332,7 @@
 /* fix: badge pegado al label en ingresos Config */
 .cfg-income-right { display: flex; align-items: center; gap: 6px; }
 
-/* ── P1.5 — Toggles de categorías ────────────────────────────────────────── */
+/* ── Toggles de categorías (DA-39: ¿Qué más pagan?, Lo que se puede ajustar, Actualizar) ── */
 .onb-toggle-group { display: flex; flex-direction: column; gap: .5rem; margin-bottom: .75rem; }
 .onb-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: .75rem 1rem; background: var(--color-background-secondary); border-radius: 10px; border: 0.5px solid var(--color-border-tertiary); }
 .onb-toggle-left { display: flex; align-items: center; gap: 10px; flex: 1; }
@@ -343,12 +343,6 @@
 .onb-toggle-sw.on { background: #1D9E75; }
 .onb-toggle-sw::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: white; top: 3px; left: 3px; transition: left .2s; }
 .onb-toggle-sw.on::after { left: 21px; }
-
-/* ── P1.5: lo que todo hogar tiene, sin toggle (DA-37) ── */
-.onb-incluido { background: #E8F5EF; border-radius: 10px; padding: .6rem .75rem; display: flex; flex-direction: column; gap: .4rem; }
-.onb-inc-t { font-size: .78rem; font-weight: 600; color: #0F6E56; }
-.onb-inc-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
-.onb-inc-chips span { background: #fff; border-radius: 999px; padding: .2rem .55rem; font-size: .74rem; color: #2C4A40; }
 
 /* fix: toggle sw como div en lugar de button */
 .onb-toggle-sw { pointer-events: none; }
@@ -392,7 +386,7 @@
 .cfg-modal-row-mt { margin-top: 10px; }
 .modal-hint { font-size: 11px; color: var(--color-muted); margin-top: 8px; }
 
-/* ── P4 / P5 — Lo esencial y lo que se puede ajustar (DA-35) ── */
+/* ── Separador (Actualizar nuestro hogar) y tarjeta del ahorro (DA-39) ── */
 .onb-sep {
   font-size: .72rem; font-weight: 600; color: var(--color-muted);
   text-transform: uppercase; letter-spacing: .04em; margin-top: .35rem;
@@ -403,10 +397,6 @@
   display: flex; flex-direction: column; gap: .35rem;
 }
 .onb-ahorro-card p { margin: 0; font-size: .75rem; color: var(--color-muted); line-height: 1.4; }
-.onb-fuera {
-  margin: 0; font-size: .74rem; color: var(--color-muted); line-height: 1.45;
-  border-top: 1px dashed var(--color-border); padding-top: .5rem;
-}
 
 /* ── Config: fila Mi/Nuestro reto (mockup mi-hogar-reto) ── */
 .cfg-info-row.cfg-reto { align-items: flex-start; gap: 1rem; }
