@@ -167,23 +167,27 @@ El tab responde una sola pregunta: **¿cómo vamos?** Diseñado para el usuario 
 
 ### Presupuesto Base — Onboarding 6 pantallas
 
+Onboarding directo a los montos (DA-39, `v2-34`). Mockup: `docs/mockups/onboarding-montos.html`.
+
 | Pantalla | Pregunta | Saltable |
 |----------|---------|---------|
-| P1 | ¿Cómo es su hogar? (Solo/En pareja/Familia). Solo en *Actualizar nuestro hogar*: al crear el hogar el tipo se pregunta en *Crear hogar* (DA-37) | No |
-| P1.5 | ¿Qué quieren presupuestar? — *✓ Incluido* (Vivienda y servicios, Alimentación, Transporte, Ahorro) sin toggle, y Vehículo, Servicio Doméstico, Educación, Seguros, Mascotas (apagados, DA-35; Educación prendida en Familia, DA-37). Aquí arranca el onboarding | No dentro del flujo |
-| P2 | ¿Cuál es su mayor reto? No aparece en *Reconfigurar* (DA-37) | Sí |
-| P3 | ¿Con cuánto cuentan este mes? | Sí |
-| P4 | Lo esencial — arriendo, servicios, mercado y transporte (totales donde aplica) y, según toggles, empleada, educación y mascotas | Sí |
-| P5 | Lo que se puede ajustar — entretenimiento, y el ahorro en un bloque aparte | Sí |
-| Resumen | Ingresan / Se van / Les queda + insight | — |
+| 1 · Reto | ¿Cuál es su mayor reto? Aquí arranca el onboarding. No aparece en *Reconfigurar* (DA-37) | Sí (*Prefiero no decir*) |
+| 2 · Ingresos | ¿Con cuánto cuentan este mes? | Sí |
+| 3 · Lo esencial | Vivienda, Servicios y Alimentación, con monto directo y sin toggle; iguales para los tres tipos de hogar | Sí |
+| 4 · ¿Qué más pagan cada mes? | Toggles que abren su monto: Transporte (con *¿tienen carro o moto?*), Servicio Doméstico, Educación, Salud y belleza, Seguros e Impuestos (sin monto, con la nota de pago anual, DA-23), Mascotas | Sí |
+| 5 · El ahorro | *Primero, lo de ustedes* — pantalla propia, antes de lo que se recorta (DA-19) | Sí |
+| 6 · Lo que se puede ajustar | Toggles que abren su monto: Entretenimiento y salidas, Regalos y celebraciones, Vestuario | Sí |
+| Resumen | Ingresan / Se van / Les queda + insight, calculado desde el presupuesto (DA-36) | — |
 
-Lenguaje conversacional, no financiero. *"Lo esencial"* en lugar de *"Gastos fijos"*. Seguros no va en P4: una línea explica que se configura en Config, cada uno en su mes (DA-23).
+Todo lo opcional arranca apagado en un hogar nuevo, también Educación en Familia. Apagado = la categoría no aparece en Hoy, Cómo vamos ni Config. En hogares existentes, los cinco flags nuevos sin el campo dejan la categoría visible. *Reconfigurar* va de Ingresos al Resumen (barra *1 de 5*) con los toggles como el hogar los ve hoy; *Actualizar nuestro hogar* es P1 (¿Cómo es su hogar?) y la lista de toggles sin montos.
 
-El reto de P2 para una persona, *Gasto más de lo que gano*, tiene id propio (`sobregasto`, DA-34).
+Lenguaje conversacional, no financiero. *"Lo esencial"* en lugar de *"Gastos fijos"*.
 
-**Onboarding directo a los montos (DA-39, ratificada, sin código):** reemplaza P1.5, P4 y P5. Recorrido: Reto → Ingresos → *Lo esencial* (Vivienda, Servicios, Alimentación, sin toggle) → *¿Qué más pagan cada mes?* (Transporte con *¿tienen carro o moto?*, Servicio Doméstico, Educación, Salud, Seguros, Mascotas) → *El ahorro* → *Lo que se puede ajustar* (Entretenimiento, Regalos, Vestuario) → Resumen. Lo opcional arranca apagado y, al prenderse, pide su monto ahí mismo. La tabla de arriba describe el código actual (`v2-33`) hasta que DA-39 se implemente. Mockup: `docs/mockups/onboarding-montos.html`.
+El reto para una persona, *Gasto más de lo que gano*, tiene id propio (`sobregasto`, DA-34).
 
-**Entrada al hogar (DA-37 y DA-38, `v2-32`, sin validar en campo):** *Crear hogar* pregunta el tipo y luego el nombre, celebra con *¡Tu hogar «X» está listo!* y ofrece *Armar el presupuesto →*, que abre el onboarding en P1.5 con el tipo puesto. Sin presupuesto, cualquier miembro ve el recordatorio *Aún no tienen presupuesto*. El código y la invitación dicen *tu pareja* o *quien organiza el hogar contigo*; Solo no los ve. *Reconfigurar presupuesto* no pasa por P2 (barra *1 de 3*). El nombre del hogar se edita en Config con ✏️.
+**En diseño (Fase 66, dirección acordada, sin mockup):** el reto pasa a *Crear hogar* y *Armar el presupuesto* entra directo a Ingresos (5 pantallas, como *Reconfigurar*); una línea de valor en el resumen; una sola medida para las ventanas de la entrada y del onboarding.
+
+**Entrada al hogar (DA-37 y DA-38, `v2-32`; *Crear hogar* validado en campo en Solo con `v2-34`, segundo miembro sin validar):** *Crear hogar* pregunta el tipo y luego el nombre, celebra con *¡Tu hogar «X» está listo!* y ofrece *Armar el presupuesto →*, que abre el onboarding en el reto con el tipo puesto (DA-39). Sin presupuesto, cualquier miembro ve el recordatorio *Aún no tienen presupuesto*. El código y la invitación dicen *tu pareja* o *quien organiza el hogar contigo*; Solo no los ve. *Reconfigurar presupuesto* no pasa por P2 (barra *1 de 3*). El nombre del hogar se edita en Config con ✏️.
 
 ### Categorías Oficiales v2.3
 
@@ -276,7 +280,7 @@ El piloto con 5–10 familias debe confirmar: onboarding sin fricción, modelo d
 | **v2.1** | Login Google · Hogar · Invitación · Migración Anny1130 · Finanzas modular | ✅ |
 | **v2.2** | Presupuesto Base · Onboarding · Resumen rediseñado · Login con logo | ✅ |
 | **v2.3** | Piloto 5–10 familias · Feedback real | ✅ Cerrado (Dic 2026) sin cumplir criterios — ver §11 |
-| **v2.4** | Afinar Finanzas. **Hecho:** P4 "Lo esencial" (DA-35) · reto `sobregasto` (DA-34) · cifras desde el presupuesto (DA-36) · "Mi reto / Nuestro reto" · Entrada al hogar en código (DA-37 y DA-38, Fase 65) · onboarding directo a los montos diseñado (DA-39). **Falta, en este orden:** código de DA-39 → validar en campo la entrada al hogar y el onboarding nuevo → diseño de la Asesoría por reto (§10.5) → retiro del código heredado | 🟡 En curso (`v2-33`, dic 2026) |
+| **v2.4** | Afinar Finanzas. **Hecho:** P4 "Lo esencial" (DA-35) · reto `sobregasto` (DA-34) · cifras desde el presupuesto (DA-36) · "Mi reto / Nuestro reto" · Entrada al hogar en código (DA-37 y DA-38, Fase 65) · onboarding directo a los montos (DA-39, Fase 66, recorrido completo validado en campo en Solo). **Falta, en este orden:** sesión de diseño (reto al crear el hogar, línea de valor en el resumen, una sola medida de ventana) y su código → validar en campo *Reconfigurar*, *Actualizar* y el segundo miembro → diseño de la Asesoría por reto (§10.5) → retiro del código heredado | 🟡 En curso (`v2-34`, dic 2026) |
 | **En paralelo** | Inscripción en Apple Developer como persona natural · decidir cuenta personal u organización en Google Play (sesión "Reordenamiento de la hoja de ruta") | 🔲 Sin iniciar — hace falta antes de v3.0 (DA-30) |
 | **v3.0** | Planeador MVP · Notificaciones remotas · App nativa iOS por TestFlight (DA-29, DA-30) | 🔲 Desbloqueado |
 | **v3.1** | App Android (DA-29) · prueba cerrada de Google Play | 🔲 |
@@ -296,7 +300,7 @@ Ideas surgidas del piloto, no ratificadas como DA ni pasadas por Regla de Mockup
 | % de ahorro sugerido según ingreso, editable por la familia | Finanzas | Feedback piloto, Sep 2026 | Pasa al estudio "Asesoría por reto" (reto *ahorro*). Sigue pendiente que "no cumplido" no lea como reproche (DA-19) |
 | Responsable por categoría del presupuesto, definido al planear | Finanzas | Feedback piloto, Sep 2026 — reformulado desde una propuesta tipo Splitwise, descartada tal cual | Pasa al estudio "Asesoría por reto" (reto *acuerdo*). Concepto del hogar compartido con el Planeador; se asigna en Config, se guarda en el hogar y cada miembro ve lo suyo. Solo con dos miembros. Sin saldos ni deudas |
 | Enlace `.ics` por evento de agenda, opcional, hacia calendario personal | Planeador | Feedback piloto, Sep 2026 — reemplaza una idea de sync OAuth descartada por romper el stack | Se decide en el mockup del Planeador |
-| Toggles para categorías hoy universales (Vestuario, Salud y Belleza, Regalos…) en P1.5 o en *Reconfigurar* | Finanzas | Propuesta de Jaime, sesión "Diseño de la entrada al hogar" (Dic 2026), sin evidencia de campo | Segunda familia que lo pida sin que se le sugiera. Choca con DA-35 (lo universal no lleva toggle): pide flags nuevos, cambiar `filtrarCategoriasPorPerfil` y decidir qué ven los hogares existentes |
+| ~~Toggles para categorías hoy universales (Vestuario, Salud y Belleza, Regalos…) en P1.5 o en *Reconfigurar*~~ | Finanzas | Propuesta de Jaime, sesión "Diseño de la entrada al hogar" (Dic 2026), sin evidencia de campo | **Ratificado y en código con DA-39 (`v2-34`), sin la segunda familia:** cinco flags nuevos (Transporte, Salud, Entretenimiento, Regalos, Vestuario), sin el campo = visible para no cambiar a los hogares existentes |
 
 **Descartado en la misma sesión, con motivo — no reabrir sin evidencia nueva:**
 - Ahorro como macro-categoría separada con % fijo forzado antes de todo lo demás — contradicho por el Excel del propio usuario que lo propuso.

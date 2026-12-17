@@ -2373,3 +2373,53 @@ Pendiente:
 - Siguen abiertos los de la Fase 65 (`perfilCompleto`, `acuerdoPresupuesto`, telemetría de hogares de prueba, logo en *Bienvenido*).
 
 ---
+
+## Fase 66 — Onboarding directo a los montos en código (DA-39) (16 dic 2026)
+
+**Origen:** pendiente de la sesión "Arreglos de `v2-33` y diseño del onboarding directo a los montos". Sesión de código, sin rediseño. Canario al arrancar: `CACHE_NAME` = `organiza2-v2-33` en el repo (por SHA `e3c0306`) y en la copia local.
+
+**Commits** (uno por paso, en el orden ratificado):
+1. `ab67166` — `refactor`: `categoriaVisible(nombre, flags)` en `finanzas.js`, regla única de visibilidad de categorías. La usan `filtrarCategoriasPorPerfil` (Config, Cómo vamos, Análisis) y los dos selectores de Hoy, que tenían su propia copia del filtro.
+2. `ef0bca4` — Cinco flags nuevos en `getPerfilFlags`: `tieneTransporte`, `tieneSalud`, `tieneEntretenimiento`, `tieneRegalos`, `tieneVestuario`, leídos con `!== false` (sin el campo = visible).
+3. `d98e788` — Montos en el presupuesto: `_flagOn` y `_flagsOnb` con los diez flags; `_aplicarOnbDataAD`, `_leerDActual` y el resumen con los totales nuevos.
+4. `81482dc` — Onboarding nuevo: Reto → Ingresos → Lo esencial → ¿Qué más pagan? → El ahorro → Lo que se puede ajustar → Resumen (barra *1 de 6*); guarda los diez flags; CSS de las filas del mockup.
+5. `18748ce` — *Reconfigurar* desde Ingresos por el recorrido nuevo, sin reto, barra *1 de 5*.
+6. `fa38bd2` — *Actualizar nuestro hogar*: P1 → la lista de toggles sin montos.
+7. `86c666b` — `fix` del paso 6 (ver Hallazgos).
+8. `e0b2a0c` — `refactor`: se retiran `_tpl15`, `_tpl4`, `_tpl5`, `onbToggle`, la rama del paso 15 y `.onb-incluido`, `.onb-inc-*`, `.onb-fuera`; comentarios que nombraban P1.5 al día.
+9. `e52ea70` — bump a `organiza2-v2-34`.
+
+**Decisiones de la sesión (Jaime aceptó las recomendaciones del asistente).**
+- **Un solo filtro de categorías** (1B) en lugar de sumar los flags en tres copias.
+- **Precarga según por dónde se entra** (2A): el onboarding completo precarga los diez flags con `=== true` (todo apagado en un hogar nuevo); *Reconfigurar* y *Actualizar nuestro hogar* precargan con `getPerfilFlags`, como el hogar los ve hoy, para que guardar sin tocar nada no oculte categorías. Frente a precargar siempre apagado (B) o migrar datos (C).
+- **El toggle de Salud se llama *Salud y belleza*** (3B): apagarlo oculta toda la categoría *Salud y Belleza*, gimnasio y peluquería incluidos (confirmado en código).
+- **Reparto de los totales nuevos** (4): Salud → Droguería; Regalos → Regalos; Vestuario → Ropa; Entretenimiento → Salidas, como antes. En *Reconfigurar* se precarga la suma (Salud: Prepagada + Droguería + Cita Médica + Cita Pediátrica; Regalos: + Celebraciones; Vestuario: + Zapatos + Uniformes) y, si cambia, los demás quedan en 0, como Servicios y Educación.
+- ***¿Carro o moto?* sin contestar = No, y sin Transporte no hay vehículo** (5): `tieneVehiculo` se guarda en `false`.
+- ***Actualizar nuestro hogar* sin mockup propio** (6A): reusa las filas del mockup sin monto; Jaime la aprobó con capturas antes del commit.
+- **Desvío del asistente frente a lo propuesto:** los cinco flags nuevos se ocultan en `categoriaVisible` solo con `=== false`, no con `!f.flag`. El resumen del onboarding pasaba un objeto con solo los cinco flags viejos y, con `!f.flag`, el paso 2 habría sacado esas categorías de sus cifras (confirmado en código).
+
+**Hallazgos.**
+- **`filtrarCategoriasPorPerfil`, `getPerfilFlags` y `defD` viven en `finanzas.js`, no en `utils.js`**, confirmado en código. `daily.js` repetía el filtro dos veces; quedó en `categoriaVisible`.
+- **Desfase en la precarga del vehículo, confirmado en código y corregido en el paso 5:** `cambiarTipoHogar` precargaba con `=== true` y `_leerDActual` leía con `!== false`; en un hogar sin el campo, *Reconfigurar* movía el total de transporte de ítem sin que nadie lo tocara. Anterior a esta sesión.
+- **Bug del asistente en el paso 6, confirmado en código:** `_filaToggle` recibió el parámetro `sinMonto` y las pantallas 4 y 6 la llamaban con `.map(_filaToggle)`; `map` le pasaba la posición como segundo argumento y solo la primera fila de cada pantalla abría su monto. Se detectó al volver a correr las pruebas de los pasos 4 y 5 durante el barrido; en el paso 6 solo se había probado *Actualizar*. Corregido en `86c666b`, antes del deploy. **Desde aquí, cada paso corre las pruebas de todos los flujos, no solo las del flujo que toca.**
+- **`recalc()` calcula `rDisp` sobre todas las categorías, también las ocultas**, confirmado en código; anterior a esta sesión. Con los flags nuevos podría sumar presupuesto de categorías apagadas. Que esa cifra se vea en alguna pantalla es *hipótesis*.
+- **Los campos de monto muestran el número sin separador de miles** (*2000000*); el mockup sí lo formatea. Anterior a esta sesión.
+
+**Evidencia.** Cada paso se probó en Chrome sin conexión con Firebase simulado: las 243 combinaciones de los cinco flags viejos dan lo mismo que antes; onboarding completo (En pareja, Solo, Familia) con montos, flags y reto en Firebase; *Reconfigurar* sin tocar nada (presupuesto idéntico) y con cambios (vehículo No, Salud, Vestuario apagado, ahorro), con las cifras sumadas a mano; *Actualizar* sin tocar montos; *Cambiar reto*. Es evidencia de código. El código en `main` (`e52ea70`) es el probado.
+
+**Confirmado en campo (Jaime, `v2-34`, cuenta de prueba `jaimeand78`, hogar Solo *Ibarra España*):** *Crear hogar* → *¡Tu hogar está listo!* → *Ahora, tu presupuesto del mes* → reto → las seis pantallas → resumen. Toggles apagados al arrancar, *Salud y belleza* abre su monto, textos en singular, resumen 10.000.000 / 6.000.000 / 4.000.000 (suma correcta). Para volver a crear un hogar con esa cuenta se borró `usuarios/<uid>/codigoHogar`; su hogar anterior, **Z62SMU, es de la cuenta de prueba** (Jaime) y quedó sin enlace.
+
+**Observaciones de campo (Jaime) y dirección acordada para la próxima sesión** (recomendaciones del asistente aceptadas por Jaime; pendientes de mockup):
+1. **Las ventanas cambian de ancho y alto entre pantallas.** Causa, confirmada en código: la entrada al hogar usa `.login-card` (360 px, alto según contenido) y el onboarding `#onbInner` (420 px, mínimo 440 px, crece con el contenido). Dirección: una sola medida para la entrada y el onboarding, alto fijo con el pie siempre abajo y scroll por dentro. Es un `fix` de medidas, sin cambio de textos ni pantallas, con su propio bump.
+2. **Después de *Armar el presupuesto* sale el reto**, que no es lo que la pantalla prometió. Dirección: preguntar el reto al crear el hogar, después del nombre y antes de *¡está listo!*; *Armar el presupuesto* entra directo a Ingresos y el onboarding queda en 5 pantallas, el mismo recorrido de *Reconfigurar*. A favor, confirmado en código: el reto ya vive aparte del presupuesto (`meta/reto`, *Cambiar nuestro reto*, *Reconfigurar* lo salta). **Roce abierto:** los cinco retos son de plata y, en la entrada, hacen sentir a Organiza2 como app financiera (invariante); se resuelve en el diseño, con el texto de la pregunta.
+3. **En ningún lado se dice para qué sirve Organiza2.** Confirmado en código: hoy el reto solo se muestra en Config, en el banner del segundo miembro y en un mensaje del resumen. Dirección: una línea en el resumen, ligada a lo que la app ya hace (registrar y ver cómo va el mes), sin prometer lo que dependa de la *Asesoría por reto* (§10.5), que no está diseñada. Una pantalla de bienvenida se descartó por carga mental.
+
+**Pendientes.**
+- **Sesión de diseño** con mockup para los puntos 2 y 3 (cambian DA-37 y DA-39); el punto 1 como `fix` en esa misma sesión o en una de código.
+- Validar en campo con `v2-34`: *Reconfigurar* en un hogar real sin los flags nuevos (no debe perder categorías), *Actualizar* apagando una categoría (desaparece de Hoy, Cómo vamos y Config), unirse con otra cuenta (pantalla *Ya eres parte*, banner), ✏️ del nombre.
+- Ronda de textos: separador de miles en los campos; textos de *Actualizar* escritos por el asistente (*¿Qué más pagan cada mes?* y *Lo que apaguen no aparece en la app. Los montos los cambian en Config.*); la etiqueta de Servicios dice *celular* pero el total va a Agua y Energía y *Reconfigurar* no suma Telefonía.
+- `recalc()` y `rDisp` sobre categorías ocultas (*hipótesis* de impacto).
+- Limpieza de hogares de prueba: Z62SMU, *Ibarra España* y los de la Fase 65.
+- Siguen abiertos los de la Fase 65 (`perfilCompleto`, `acuerdoPresupuesto`, telemetría de hogares de prueba, logo en *Bienvenido*).
+
+---
