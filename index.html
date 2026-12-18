@@ -293,6 +293,12 @@
     <div id="pc" class="pg">
       <div class="pg-inner">
 
+        <!-- Versión nueva: el mismo aviso del login, para quien ya tiene la sesión abierta (Fase 73) -->
+        <div id="updConfig" class="upd" style="display:none">
+          <div class="upd-txt"><strong>Hay una versión nueva lista.</strong> Toca para aplicarla.</div>
+          <button onclick="location.reload()">Actualizar</button>
+        </div>
+
         <!-- Mi Hogar -->
         <div class="plegable" id="cfg-sec-hogar">
           <div class="plegable-cab" onclick="cfgToggle('hogar')">
@@ -341,6 +347,9 @@
         <div class="plegable">
           <button class="cfg-signout-btn" onclick="signOutUser()">Cerrar sesión</button>
         </div>
+
+        <!-- Versión: la escribe _pintarVersion, igual que la del login -->
+        <div id="cfgVersion" class="cfg-version">v2.3</div>
 
       </div>
     </div>
@@ -530,34 +539,35 @@
           .filter(n => !isNaN(n))
           .sort((a, b) => b - a);
         if (builds.length) {
-          document.getElementById('appVersion').textContent = 'v2.3 · build ' + builds[0];
+          ['appVersion', 'cfgVersion'].forEach(id => {
+            document.getElementById(id).textContent = 'v2.3 · build ' + builds[0];
+          });
         }
       }).catch(() => {});
     }
 
     function _avisarActualizacion() {
-      const b = document.getElementById('updBanner');
-      if (b) b.style.display = 'flex';
+      ['updBanner', 'updConfig'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.style.display = 'flex';
+      });
     }
 
+    // Una sola vez y antes de registrar el SW: la version nueva se instala con la app abierta,
+    // y leerla despues mostraria el numero nuevo con el codigo viejo todavia corriendo (Fase 73).
+    _pintarVersion();
+
     if ('serviceWorker' in navigator) {
+      // Con skipWaiting() y clients.claim() el SW nuevo toma el control solo; lo unico que falta
+      // es recargar la pagina para que corra el codigo nuevo. Se escucha desde el arranque y no
+      // con updatefound, que podia dispararse antes de tener quien lo oyera. En la primera visita
+      // no habia SW: tomar el control no es una version nueva (Fase 73).
+      if (navigator.serviceWorker.controller) {
+        navigator.serviceWorker.addEventListener('controllerchange', _avisarActualizacion);
+      }
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
-          .then(reg => {
-            _pintarVersion();
-            reg.update().catch(() => {});
-            // Con skipWaiting() el SW nuevo se activa solo; lo unico que falta
-            // es recargar la pagina para que corra el codigo nuevo.
-            reg.addEventListener('updatefound', () => {
-              const nuevo = reg.installing;
-              if (!nuevo) return;
-              nuevo.addEventListener('statechange', () => {
-                if (nuevo.state === 'activated' && navigator.serviceWorker.controller) {
-                  _avisarActualizacion();
-                }
-              });
-            });
-          })
+          .then(reg => { reg.update().catch(() => {}); })
           .catch(err => console.warn('SW registro fallido:', err));
       });
     }

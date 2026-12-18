@@ -129,6 +129,13 @@
 }
 .cfg-signout-btn:hover { color: var(--color-texto); }
 
+/* Aviso de versión nueva, arriba, y versión, al final (Fase 73) */
+#updConfig { margin-bottom: .75rem; }
+.cfg-version {
+  font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: .02em;
+  color: var(--color-texto-suave); text-align: center; margin-top: 1rem;
+}
+
 /* Modal de categoría: lista de frecuencia o mes */
 .cfg-freq-sel {
   border: 1px solid var(--color-borde); border-radius: 8px;
