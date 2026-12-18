@@ -95,7 +95,7 @@ Un pie cabe en una sola línea a 330 px, sin partir el texto de un botón. Por e
 
 ### 3.4 Pestañas
 
-- **Pestañas de la app:** cuatro, fijas bajo la barra superior, con ícono y palabra. La actual lleva el texto y la raya inferior en `--color-marca`. Son navegación; no esconden algo a medio escribir.
+- **Pestañas de la app:** cuatro, fijas bajo la barra superior, con ícono y palabra. La actual lleva el texto en `--color-accion` y la raya inferior en `--color-marca`. Son navegación; no esconden algo a medio escribir.
 - **Sub-pestañas de Análisis:** botones de igual ancho; la elegida se rellena con `--color-accion`. Se usan solo para vistas hermanas de la misma pregunta.
 
 ### 3.5 Capas

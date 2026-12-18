@@ -2980,12 +2980,17 @@ Pendiente:
 2. **Texto en el color base,** contra la guía (§4.1 y §4.2). En verde de marca: *Organiza2* en la barra superior, la pestaña actual, las cifras positivas del resumen y del banner, el nombre en *¡Tu hogar está listo!*, el código en Config, *editar* de una categoría, los meses y el botón secundario. En rojo base: las cifras negativas del resumen y del banner, la pista de la nota obligatoria y *Dom* y *Sáb* en Hormiga. También *✓ cumplido* sobre verde (2,98:1).
 3. La guía se contradice en la pestaña actual: §3.4 pide texto en `--color-marca`; §4.1 y el mockup, en `--color-accion`.
 
-**Propuesta del asistente, sin ratificar:** llevar los tres a la guía en un paso 5b, solo de color y con su propio bump, antes del paso 6.
+**Decisión (Jaime, A):** un paso 5b, solo de color y con su propio bump, antes del paso 6. Frente a meterlos en el paso 6 (mezcla color con medidas) o dejarlos como deuda. Pasó a DA-41, a la guía (§3.4, la pestaña actual) y a la sección 4 del mockup, como comparación O, **por aprobar**.
+
+**Detalles del asistente en la comparación O, por revisar.**
+- Suma dos que no estaban en la lista: el chip de usuario y la sub-pestaña elegida de Análisis, con texto blanco sobre el verde de marca (3,39:1). La guía (§3.4 y §6.11) ya los pide en `--color-accion`.
+- Saca uno: el botón secundario verde. El paso 6 lo reemplaza entero, y cambiarlo ahora serían dos cambios a la vista.
+- *✓ cumplido* va sobre `--color-marca-borde`, no sobre el tinte: la tarjeta del ahorro ya es de ese tinte y la insignia no se vería.
 
 **Pendientes.**
 - Validar `v2-45` en el teléfono: Semáforo de Análisis (tarjeta *Presupuesto*, ahorro), *Cómo vamos* con el ahorro incompleto, Hormiga, Config (*Mi hogar*, *Configuración del hogar*) e interruptores apagados en *Reconfigurar*.
 - El aviso de versión nueva en Config, tercera vez: saldrá todavía con el ámbar viejo, porque lo pinta `v2-44`.
-- Jaime: decidir el paso 5b.
-- Siguiente sesión de código: el paso 5b si se ratifica; si no, DA-41, paso 6. Se compara contra `v2-45`.
+- Jaime: aprobar el dibujo de la comparación O.
+- Siguiente sesión de código: DA-41, paso 5b, con la O aprobada y `v2-45` validado en el teléfono. Se compara contra `v2-45`.
 
 ---
