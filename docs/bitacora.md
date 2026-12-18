@@ -2852,3 +2852,39 @@ Pendiente:
 - Siguiente sesión de código: DA-41, paso 3. Se compara contra `v2-41`.
 
 ---
+
+## Fase 74 — DA-41, paso 3: estilos a clases y una sola función del semáforo (`v2-42`) (17 dic 2026)
+
+**Origen:** siguiente paso de DA-41. Canario al arrancar: `organiza2-v2-41` en el repo (`4659688`) y en la copia local, con el código y los documentos vivos idénticos salvo finales de línea.
+
+**Qué cambió.** `refactor` en los cinco CSS, `index.html`, `analisis.js`, `auth.js`, `daily.js`, `finanzas.js`, `hogar.js`, `presupuesto.js`, `ui.js` y `utils.js`; bump a `organiza2-v2-42`. Nada debe verse distinto.
+- **Estilos a clases.** El JavaScript y `index.html` ya no escriben estilos. Queda solo el ancho de las barras (`style="width:…%"`, 11 usos), porque es un dato; el mockup aprobado lo hace igual.
+- **Mostrar y ocultar** pasa a una clase, `.oculto` (`base.css`). El `display` de cada elemento vive ahora en su regla: `.velo`, `#hogarScreen`, `#presupuestoModal` y `#rTodoBien` lo tenían solo en el JavaScript.
+- **Una sola función del semáforo:** `estadoSemaforo(gastado, limite)` en `utils.js` devuelve el porcentaje y el estado, y el estado es la clase que da el color. La usan *Cómo vamos* (categorías y barra global), el Semáforo de Análisis y el resumen del onboarding. Antes los umbrales estaban escritos en siete lugares de tres archivos.
+- **Nombres del mockup** donde la pieza ya existía allí: `.estado`, `.estado-cab`, `.estado-nom`, `.estado-val`, `.estado-det`, `.consumo-txt`, `.todo-bien`, `.barra.gruesa` y `.barra.sobre-*`. Con las medidas de hoy; se unifican en los pasos 6 y 7.
+
+**Detalles del asistente, por revisar.**
+- Nombres que el mockup no traía: `.barra.consumo`, `.barra.mini` (en el mockup, `.mini-barra`), `.estado-lado`, `.estado-ico`, `.estado-chev`, `.estado-gasto` y los prefijos `.ahorro-*`, `.an-*`, `.ten-*`, `.hor-*`, `.who-*`, `.persona-1` a `.persona-4` y `.con-mes`.
+- `toggleResCat` buscaba el chevron por su estilo en línea (`span[style*="opacity"]`). Al pasar a clases habría dejado de girar sin dar error; ahora busca `.estado-chev`.
+- El umbral de 90 % del diagnóstico del resumen (*Están muy ajustados*) se quedó en `presupuesto.js`: elige una frase, no un color.
+
+**Evidencia (simulada, no de campo), `v2-41` contra `v2-42`:**
+- 26 flujos y 210 capturas en cada tamaño, 390 × 780 y 330 × 600: los de las Fases 71 y 72, más las tarjetas en verde y sin presupuesto (hoy no se muestran; se forzaron), cinco personas en *¿Quién pagó?*, y los estados *Cargando* y error de Análisis.
+- A 390: 0 píxeles distintos. A 330: dos capturas con ±1 en 255 en un botón, que salen igual comparando `v2-41` consigo misma (es el redondeo de Chrome de la Fase 71).
+- En los dos tamaños: 0 diferencias en estilos calculados, posición y texto de 109.884 elementos, bases simuladas iguales y ningún error de JavaScript.
+- `estadoSemaforo` contra las reglas viejas: 72.024 casos, 0 distintos.
+- *Control:* con una letra alterada en medio píxel, la prueba lo detecta.
+- *Mejora frente a las fases anteriores:* esta vez con DM Sans y DM Mono reales. El Service Worker sigue apagado en la prueba.
+
+**Para el paso 4:** quedan 5 variables sin declarar con 19 usos (una, `--color-success`, tiene valor de respaldo). Bajaron por juntar reglas repetidas, no por resolverlas.
+
+**Hallazgos, sin ratificar.**
+1. **El redondeo del semáforo** (pendiente de la Fase 70): si se pasan por menos de 0,5 %, el porcentaje da 100 y queda en ámbar, con la cifra en rojo. Se conservó a propósito para dar diferencia 0. Ahora es un cambio en un solo lugar. El asistente propone que pasarse sea `gastado > limite`, sin redondear, en el paso 5.
+2. **El ahorro en Análisis → Semáforo se mide como un gasto** (confirmado en código y visto en la prueba): ahorrar lo planeado sale en ámbar, y ahorrar de más, en rojo. *Cómo vamos* no tiene el problema, porque lo muestra aparte. Contradice la guía (§5). El asistente propone corregirlo en el paso 5.
+3. En `docs/` del repo hay cuatro copias viejas (`arquitectura-1.md`, `bitacora-1.md`, `producto-1.md` y `ui_guide-1.md`). El asistente propone borrarlas.
+
+**Pendientes.**
+- Validar en el teléfono: *Cómo vamos* (abrir y cerrar una tarjeta), las cuatro vistas de Análisis, los modales de Config y *Editar gasto*. El aviso *Hay una versión nueva lista* en Config debería salir con este bump (pendiente de la Fase 73).
+- Siguiente sesión de código: DA-41, paso 4 (las variables sin declarar, D3). Es el primer paso visible: se compara con la sección 4 del mockup.
+
+---

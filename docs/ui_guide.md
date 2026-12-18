@@ -108,6 +108,8 @@ Cada capa es un token `--capa-*`, nunca un número suelto. De abajo hacia arriba
 
 Todo valor de color, tamaño, espacio, radio, sombra, tiempo o capa se escribe como `var(--…)`. **Ningún hex fuera de `base.css`**: ni en otro CSS, ni en el JavaScript, ni en `style="…"`. Los nombres van en español, como las clases (D6).
 
+**El JavaScript no escribe estilos: pone y quita clases** (DA-41, paso 3). Mostrar u ocultar es `.oculto` (`base.css`); lo que se abre y se cierra, `.plegado`. La única excepción es el **ancho de una barra** (`style="width:…%"`), porque es un dato y no un valor de diseño.
+
 Las escalas se sacaron de lo que la app ya usa, agrupando por frecuencia; no se inventaron (inventario en la bitácora, sesión "Sistema de diseño"). **Si un caso real no cabe en la escala, se señala antes de romperla.**
 
 ### 4.1 Color — marca y acción
@@ -224,7 +226,7 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 | Se pasó | alerta | *$X de más* | Tarjeta abierta, primero que las ámbar |
 | Sin presupuesto | neutro | *Gastado $X* | Sin barra |
 
-- **Los umbrales viven en el código**, no aquí: hoy están repetidos en `finanzas.js`, `analisis.js` y `presupuesto.js` (confirmado en código). DA-41, paso 3, los junta en una sola función. La guía fija el significado; el código, los números.
+- **Los umbrales viven en el código**, no aquí: en una sola función, `estadoSemaforo` (`utils.js`), que devuelve el estado. Ese estado es la clase CSS (`.bien`, `.atencion`, `.alerta`, `.neutro`) que da el color. La guía fija el significado; el código, los números.
 - **La cifra disponible** va en `--color-accion` si es positiva y en `--color-alerta-texto` si es negativa.
 - **El ahorro va primero y aparte** (DA-19), con su propia tarjeta en el tinte verde: *✓ cumplido* en bien y *faltan $X* en **atención**, no en alerta. Que falte ahorrar no es pasarse; un rojo ahí sería un reproche (principio 8).
 - **La barra global** de *Cómo vamos* sigue las mismas tres familias que las categorías, rojo incluido. El ancho se recorta en 100 %; el color, no (D11).
@@ -417,7 +419,7 @@ Barra fija, `--color-superficie` con línea inferior: ícono oficial y *Organiza
 
 - **Carga mental:** ¿hay algo que el hogar tenga que entender o recordar y que se pueda quitar?
 - **Una pregunta y un primario:** ¿se ve un solo botón primario, siempre a la vista?
-- **Tokens:** ¿cero hex, cero tamaños sueltos, cero variables que no existan? `grep -n "#[0-9A-Fa-f]\{3,6\}" css/*.css js/*.js index.html` solo debe encontrar `base.css`, el logo de Google y `theme-color` (los `&#…;` que salgan son caracteres, no colores).
+- **Tokens:** ¿cero hex, cero tamaños sueltos, cero variables que no existan? `grep -n "#[0-9A-Fa-f]\{3,6\}" css/*.css js/*.js index.html` solo debe encontrar `base.css`, el logo de Google y `theme-color` (los `&#…;` que salgan son caracteres, no colores). `grep -n "style=\|\.style" js/*.js index.html` solo debe encontrar anchos de barra.
 - **Componentes:** ¿se reutilizó lo de §6? ¿Alguna clase nueva duplica una existente?
 - **Estados:** ¿están dibujados el vacío, el error, sin conexión y *trabajando*?
 - **Texto:** ¿tú/ustedes en los tres tipos de hogar? ¿Las salidas sin culpa? ¿Los textos aprobados quedaron en la bitácora?
