@@ -2886,7 +2886,29 @@ Pendiente:
 5. **El logo de la barra superior se parte en dos líneas a 330 px** (viene de la Fase 73). Causa, confirmada en código: `.marca-app` se puede encoger y no tiene nada que impida el salto de línea; el estado de conexión, el nombre y *Salir* le quitan el espacio. Evitar el salto no basta: algo de la barra tiene que ceder a ese ancho. Propuesta: verlo en el paso 6, con mockup antes.
 
 **Pendientes.**
-- Validar en el teléfono: *Cómo vamos* (abrir y cerrar una tarjeta), las cuatro vistas de Análisis, los modales de Config y *Editar gasto*. El aviso *Hay una versión nueva lista* en Config debería salir con este bump (pendiente de la Fase 73).
-- Siguiente sesión de código: DA-41, paso 4 (las variables sin declarar, D3). Es el primer paso visible: se compara con la sección 4 del mockup.
+- **Aviso de versión nueva, confirmado en campo (capturas de Jaime, iPhone, 18 dic):** con `build 41` todavía al final de Config salió arriba *Hay una versión nueva lista*; después de *Actualizar*, `build 42` y sin aviso. Es la primera vez que se ve en Safari de iPhone. Como el error de la Fase 73 era intermitente, una observación no lo cierra: se vuelve a mirar en los próximos bumps.
+- **Config en `v2-42`, visto en esas capturas:** el final de *Presupuesto base*, *Configuración del hogar* y *Cerrar sesión*, igual que en `v2-41`.
+- Sin ver en campo todavía en `v2-42`: *Cómo vamos* (abrir y cerrar una tarjeta), Semáforo, Tendencia y Hormiga de Análisis, los modales de Config y *Editar gasto*. ¿Quién pagó? se ve bien (capturas de Jaime), y ahí encontró el error de la Fase 75.
+- Siguiente sesión de código, después de la Fase 75: DA-41, paso 4 (las variables sin declarar, D3). Es el primer paso visible: se compara con la sección 4 del mockup.
+
+---
+
+## Fase 75 — ¿Quién pagó? se quedaba pegado al cambiar de mes (`v2-43`) (18 dic 2026)
+
+**Origen:** Jaime, validando `v2-42` en su iPhone: en Análisis → ¿Quién pagó?, al pasar a noviembre y a octubre cambiaba el título, pero las cifras seguían siendo las de diciembre (tres capturas).
+
+**Causa, confirmada en código y reproducida en la prueba simulada:** las flechas de mes llaman a `renderAnalisis()`, que repintaba Semáforo, Tendencia y Hormiga, pero nunca ¿Quién pagó?. Esa vista solo se calculaba al tocar su botón. **No viene del paso 3 de DA-41:** `v2-41` falla igual. La prueba de la Fase 74 no lo detectó porque tocaba el botón de cada vista después de cambiar de mes, y porque comparar dos versiones no encuentra un error que está en las dos.
+
+**Qué cambió.** Una línea en `analisis.js`: `renderAnalisis()` también llama a `renderQuienPago()`. Bump a `organiza2-v2-43`. Va antes del paso 4, para que la base de comparación nazca correcta.
+
+**Evidencia (simulada, no de campo).**
+- Las cuatro vistas, tres meses atrás y de vuelta, sin tocar su botón: en `v2-42`, ¿Quién pagó? repite diciembre en los cuatro meses; en `v2-43` cada mes muestra lo suyo, también uno sin gastos y al tocar las flechas rápido. Las otras tres vistas ya cambiaban bien.
+- `v2-42` contra `v2-43` a 390 × 780: de 222 capturas cambian tres, las de ¿Quién pagó? en otro mes. Ningún error de JavaScript. El recorrido por meses quedó como flujo de la prueba.
+
+**Hallazgo en esas capturas, sin ratificar:** las flechas de mes y de día salen azules en el iPhone. Confirmado en código: `.mb` no declara color, y Safari usa el suyo para el texto de los botones. El mockup de DA-41 las pone en `--color-texto`. El asistente propone corregirlo en el paso 6.
+
+**Pendientes.**
+- Validar en el teléfono: ¿Quién pagó? al cambiar de mes, y lo que falta de la Fase 74.
+- Siguiente sesión de código: DA-41, paso 4. Se compara contra `v2-43`.
 
 ---
