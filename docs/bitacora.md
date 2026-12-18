@@ -2946,3 +2946,46 @@ Pendiente:
 - Siguiente sesión de código: DA-41, paso 5. Se compara contra `v2-44`.
 
 ---
+
+## Fase 77 — DA-41, paso 5: un color por rol (`v2-45`) (18 dic 2026)
+
+**Origen:** siguiente paso de DA-41. Canario al arrancar: `organiza2-v2-44` en el repo (`d2f4aa7`) y en la copia local, con el código y los documentos vivos idénticos salvo finales de línea.
+
+**Qué cambió.** `refactor` en los cinco CSS; `fix` en `utils.js`, `finanzas.js` y `analisis.js`; bump a `organiza2-v2-45`.
+- **C, un solo ámbar:** la insignia del Semáforo de Análisis, el banner del segundo miembro y el aviso de versión nueva (login y Config) usan la familia de atención. También la cuarta persona de *¿Quién pagó?*.
+- **Un solo verde claro:** el recordatorio de presupuesto, la caja del código y el aviso de instalar en iPhone.
+- **D, ahorro faltante** en atención. **I, grises:** las pistas en `--color-texto-suave` y el interruptor apagado más oscuro (3,12:1 sobre la fila; antes 1,97:1).
+- **N, grises y líneas:** la versión del login y la flecha › en gris; separadores en *Mi hogar*, en *Configuración del hogar* y entre las cifras de Hormiga; la pista de sus barras, visible.
+- **La tarjeta *Presupuesto* de Análisis,** neutra. **El texto de error** del login, de *Crear hogar* y de *Unirse*, en `--color-alerta-texto` (6,96:1; antes 3,87:1).
+- **Pasarse es `gastado > límite`, sin redondear,** en `estadoSemaforo`: vale en *Cómo vamos* (categorías y barra global), en Análisis y en el resumen del onboarding. De paso se corrige que una categoría pasada por menos de 0,5 % dijera *quedan $-2.000*; ahora dice *$2.000 de más*.
+- **El ahorro en el Semáforo de Análisis** deja de medirse como un gasto: función nueva `estadoAhorro` (`utils.js`), que también usa *Cómo vamos*.
+- Se borraron 13 de los 24 tokens provisionales de la Fase 71.
+
+**Detalles del asistente, por revisar.**
+- En Análisis, la línea del ahorro decía *$200.000 disponible* o *$-150.000 disponible*. Pasó a *faltan $X* y *✓ cumplido*, los textos de la guía (§5) y de *Cómo vamos*.
+- Consecuencia de la regla: a comienzo de mes, con el ahorro en cero, el Semáforo de Análisis lo muestra en ámbar, no en verde.
+- El banner del segundo miembro y el aviso de versión entraron en *un solo ámbar*: la comparación C dibuja solo el Semáforo, pero DA-41 y la guía (§6.9) piden una familia para todos.
+- La insignia de mes en ámbar que nombra la comparación C ya no existe: era una clase sin uso (`.mbadge`), borrada en el paso 2.
+- La línea bajo el recuadro verde de Hormiga, que se quitó en la Fase 76, no volvió: la comparación N no la dibuja.
+
+**Evidencia (simulada, no de campo), `v2-44` contra `v2-45`:**
+- 218 capturas a 390 × 780 y 218 a 330 × 600: login con aviso y error, alta en los tres tipos de hogar, onboarding, unirse, banner, recordatorio, las cuatro pestañas en nueve hogares de prueba, Análisis en tres meses, modales, *Actualizar*, *Cambiar el reto*, *Reconfigurar*, sin conexión e iPhone.
+- Estilos calculados de 17.820 elementos por tamaño: todas las diferencias están en lo listado arriba, las mismas en los dos tamaños. Lo demás solo se corre, por el alto de las líneas nuevas o por textos y tarjetas que cambian. Bases simuladas iguales y ningún error de JavaScript nuevo.
+- `estadoSemaforo` contra la versión anterior: 26.411 casos; cambian 58, todos pasados del límite con el porcentaje redondeado a 100. La barra global y el resumen del onboarding en ese borde, vistos en pantalla.
+- *Ruido:* `v2-44` contra sí misma a 390 da 0 diferencias de estilo y 3 capturas con diferencias de repintado.
+- *Límites:* DM Sans real, pero sin DM Mono (salió la monoespaciada genérica en las dos versiones); Service Worker apagado.
+
+**Hallazgo, confirmado en código: colores que DA-41 no asigna a ningún paso.** Se dejaron como en `v2-44`.
+1. **Nueve tokens provisionales** cuyo destino es lectura del asistente y quedó por confirmar (Fase 71): las líneas entre filas (Hoy, Semáforo, Tendencia, Hormiga), la pista de las barras de Tendencia, los puntos grises, el fondo del toast, el velo de la entrada, dos velos verdes y dos textos verdes oscuros. Los otros dos salen con el × en el paso 8.
+2. **Texto en el color base,** contra la guía (§4.1 y §4.2). En verde de marca: *Organiza2* en la barra superior, la pestaña actual, las cifras positivas del resumen y del banner, el nombre en *¡Tu hogar está listo!*, el código en Config, *editar* de una categoría, los meses y el botón secundario. En rojo base: las cifras negativas del resumen y del banner, la pista de la nota obligatoria y *Dom* y *Sáb* en Hormiga. También *✓ cumplido* sobre verde (2,98:1).
+3. La guía se contradice en la pestaña actual: §3.4 pide texto en `--color-marca`; §4.1 y el mockup, en `--color-accion`.
+
+**Propuesta del asistente, sin ratificar:** llevar los tres a la guía en un paso 5b, solo de color y con su propio bump, antes del paso 6.
+
+**Pendientes.**
+- Validar `v2-45` en el teléfono: Semáforo de Análisis (tarjeta *Presupuesto*, ahorro), *Cómo vamos* con el ahorro incompleto, Hormiga, Config (*Mi hogar*, *Configuración del hogar*) e interruptores apagados en *Reconfigurar*.
+- El aviso de versión nueva en Config, tercera vez: saldrá todavía con el ámbar viejo, porque lo pinta `v2-44`.
+- Jaime: decidir el paso 5b.
+- Siguiente sesión de código: el paso 5b si se ratifica; si no, DA-41, paso 6. Se compara contra `v2-45`.
+
+---
