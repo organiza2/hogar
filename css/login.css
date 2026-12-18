@@ -66,7 +66,7 @@
 }
 
 .login-error {
-  color: var(--color-alerta);
+  color: var(--color-alerta-texto);
   font-size: .85rem;
   margin-top: .25rem;
   text-align: center;
@@ -86,10 +86,10 @@
   font-size: 1.5rem; font-family: monospace; letter-spacing: .2em;
   text-align: center; text-transform: uppercase;
 }
-.ob-error { color: var(--color-alerta); font-size: .85rem; margin-bottom: .5rem; }
+.ob-error { color: var(--color-alerta-texto); font-size: .85rem; margin-bottom: .5rem; }
 .conf-codigo-box {
   font-size: 2rem; font-weight: 700; font-family: monospace;
-  letter-spacing: .2em; color: var(--color-marca); background: var(--prov-marca-tinte-2);
+  letter-spacing: .2em; color: var(--color-marca); background: var(--color-marca-tinte);
   border-radius: 10px; padding: 1rem; margin: .75rem 0; cursor: pointer;
 }
 
@@ -125,7 +125,7 @@
 .login-version {
   font-family: 'DM Mono', monospace;
   font-size: .7rem;
-  color: var(--color-texto);
+  color: var(--color-texto-suave);
   text-align: center;
   letter-spacing: .02em;
   margin-top: -.35rem;

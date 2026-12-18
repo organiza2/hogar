@@ -257,30 +257,30 @@
   padding: .6rem 1rem; font-size: .8rem; color: var(--color-alerta-texto); text-align: center; }
 .offline-banner.on { display: block; }
 /* Recordatorio "Aún no tienen presupuesto" (DA-37) */
-.rec-pres { background: var(--prov-marca-tinte-2); border-bottom: 2px solid var(--color-marca); padding: .75rem .9rem; display: flex; flex-direction: column; gap: .45rem; }
+.rec-pres { background: var(--color-marca-tinte); border-bottom: 2px solid var(--color-marca); padding: .75rem .9rem; display: flex; flex-direction: column; gap: .45rem; }
 .rec-pres-t { font-size: .88rem; font-weight: 700; color: var(--color-accion); }
 .rec-pres-b { font-size: .82rem; color: var(--prov-recordatorio-texto); line-height: 1.45; }
 .rec-pres-btns { display: flex; gap: .4rem; }
 /* Segundo miembro (DA-37) */
 .banner-m2 {
-  background: var(--prov-segundo-tinte); border-bottom: 2px solid var(--color-atencion);
+  background: var(--color-atencion-tinte); border-bottom: 2px solid var(--color-atencion);
   padding: .75rem .9rem; display: flex; flex-direction: column; gap: .5rem;
 }
-.banner-m2-txt { font-size: .85rem; color: var(--prov-segundo-texto); line-height: 1.45; }
-.m2-reto { font-size: .78rem; color: var(--prov-segundo-texto); }
-.m2-q    { font-size: .85rem; font-weight: 600; color: var(--prov-segundo-texto); }
+.banner-m2-txt { font-size: .85rem; color: var(--color-atencion-texto); line-height: 1.45; }
+.m2-reto { font-size: .78rem; color: var(--color-atencion-texto); }
+.m2-q    { font-size: .85rem; font-weight: 600; color: var(--color-atencion-texto); }
 .banner-m2-btns { display: flex; gap: .4rem; }
 /* Versión nueva (Fase 48) */
 .upd {
   display: flex;
   align-items: center;
   gap: .6rem;
-  background: var(--prov-version-tinte);
-  border: 1px solid var(--prov-version-borde);
+  background: var(--color-atencion-tinte);
+  border: 1px solid var(--color-atencion-borde);
   border-radius: 10px;
   padding: .6rem .75rem;
 }
-.upd-txt { flex: 1; font-size: .78rem; color: var(--prov-version-texto); line-height: 1.35; }
+.upd-txt { flex: 1; font-size: .78rem; color: var(--color-atencion-texto); line-height: 1.35; }
 .upd button {
   border: none;
   background: var(--color-marca);
@@ -307,7 +307,7 @@
 .onb-inv p { margin: 0; font-size: .875rem; font-weight: 600; color: var(--color-texto); }
 /* Instalar en iPhone */
 #pwab {
-  background: var(--prov-marca-tinte-2);
+  background: var(--color-marca-tinte);
   padding: .75rem 1rem;
   font-size: .8rem;
   text-align: center;
@@ -363,10 +363,11 @@
 .ditem-del:hover { color: var(--color-alerta); }
 .ditem.pending { opacity: .55; cursor: default; }
 /* Fila de acción: Config → Configuración del hogar */
-.fila-accion { display: flex; align-items: center; justify-content: space-between; padding: .75rem 0; cursor: pointer; }
+.fila-accion { display: flex; align-items: center; justify-content: space-between; padding: .75rem 0; border-bottom: 0.5px solid var(--color-linea); cursor: pointer; }
+.fila-accion:last-child { border-bottom: none; }
 .fila-accion-txt { font-size: 14px; color: var(--color-texto); }
 .fila-accion.peligro .fila-accion-txt { color: var(--color-alerta-texto); }
-.fila-accion .flecha { font-size: 16px; color: var(--color-texto); }
+.fila-accion .flecha { font-size: 16px; color: var(--color-texto-suave); }
 
 /* ── BARRA SUPERIOR Y PESTAÑAS ── */
 .barra-sup {

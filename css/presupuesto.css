@@ -38,7 +38,7 @@
 .onb-rv { font-size: min(.9rem, calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--color-texto); }
 .onb-rv.g { color: var(--color-marca); }
 .onb-rv.r { color: var(--color-alerta); }
-.onb-comprometido { font-size: .72rem; color: var(--prov-texto-pista); display: block; text-align: right; margin-top: .2rem; }
+.onb-comprometido { font-size: .72rem; color: var(--color-texto-suave); display: block; text-align: right; margin-top: .2rem; }
 .onb-inv-btns { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 /* ── BANNER MIEMBRO 2 ── */
@@ -56,7 +56,8 @@
 /* ── CONFIG ── */
 
 /* Hogar info */
-.cfg-info-row { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; padding: .5rem 0; }
+.cfg-info-row { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; padding: .5rem 0; border-bottom: 0.5px solid var(--color-linea); }
+.cfg-info-row:last-of-type { border-bottom: none; }
 .cfg-info-row.arriba { align-items: flex-start; }
 .cfg-info-lbl { color: var(--color-texto-suave); }
 .cfg-info-val { font-weight: 600; color: var(--color-texto); }

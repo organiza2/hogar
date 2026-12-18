@@ -26,7 +26,6 @@ body { padding-bottom: 80px; }
   color: var(--color-texto-suave); margin-bottom: .3rem; font-weight: 500; }
 .cv { font-size: 1.2rem; font-weight: 500; font-family: 'DM Mono', monospace; }
 .g  { color: var(--color-accion); } .r { color: var(--color-alerta-texto); }
-.card-blue  { background: var(--prov-info-tinte); } .card-blue  .cl { color: var(--prov-info-etiqueta); } .card-blue  .cv { color: var(--prov-info-texto); }
 
 /* ── CAMPO DE HOY ────────────────────────────────────────────────────────────── */
 
@@ -52,7 +51,7 @@ body { padding-bottom: 80px; }
   border-radius: 10px; font-size: .9rem; font-family: var(--font); outline: none; width: 100%; }
 .daily-who { display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
 .who-label { color: var(--color-texto-suave); }
-.dia-vacio { text-align: center; color: var(--prov-texto-pista); font-size: .85rem; padding: 1.5rem 0; }
+.dia-vacio { text-align: center; color: var(--color-texto-suave); font-size: .85rem; padding: 1.5rem 0; }
 
 /* ── ANÁLISIS ────────────────────────────────────────────────────────────────── */
 
@@ -77,14 +76,14 @@ body { padding-bottom: 80px; }
 .sem-dot.neutro   { background: var(--prov-gris-inactivo); }
 .sem-cat { flex: 1; font-size: .9rem; }
 .sem-val { font-size: .85rem; font-family: 'DM Mono', monospace; font-weight: 500; }
-.sem-sub { font-size: .75rem; color: var(--prov-texto-pista); }
+.sem-sub { font-size: .75rem; color: var(--color-texto-suave); }
 .sem-der { text-align: right; }
 .sem-pct { margin-top: 2px; }
 .sem-insignia { font-size: .7rem; border-radius: 99px; padding: 1px 6px; }
 .sem-insignia.bien     { background: var(--color-marca-tinte); color: var(--color-marca-texto); }
-.sem-insignia.atencion { background: var(--prov-atencion-tinte-2); color: var(--prov-atencion-texto-2); }
+.sem-insignia.atencion { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
 .sem-insignia.alerta   { background: var(--color-alerta-tinte); color: var(--color-alerta-texto); }
-.sem-vacio { font-size: .85rem; color: var(--prov-texto-pista); padding: 1rem 0; }
+.sem-vacio { font-size: .85rem; color: var(--color-texto-suave); padding: 1rem 0; }
 .sem-vacio.corto { padding: .5rem 0; }
 
 /* Tendencia */
@@ -130,8 +129,9 @@ body { padding-bottom: 80px; }
 .hor-nota-fila { display: flex; align-items: flex-start; gap: .6rem; }
 .hor-nota-ico { font-size: 1.4rem; flex-shrink: 0; }
 .hor-nota-txt { font-size: .85rem; color: var(--color-marca-texto); line-height: 1.5; }
-.hor-cifras { display: grid; grid-template-columns: 1fr 1fr 1fr; }
-.hor-cifra { padding: .6rem 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.hor-cifras { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: .5px solid var(--color-linea); }
+.hor-cifra { padding: .6rem 0; display: flex; flex-direction: column; align-items: center; gap: 2px; border-right: .5px solid var(--color-linea); }
+.hor-cifra:last-child { border-right: none; }
 .hor-cifra-v { font-size: .95rem; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--color-texto); }
 .hor-cifra-k { font-size: .7rem; color: var(--color-texto-suave); }
 .hor-umbral { padding: .4rem .75rem .25rem; display: flex; justify-content: flex-end; }
@@ -139,7 +139,7 @@ body { padding-bottom: 80px; }
 .hor-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
 .hor-cat { font-size: .88rem; color: var(--color-texto); }
 .hor-veces { font-size: .75rem; color: var(--color-texto-suave); }
-.hor-barra { height: 5px; background: transparent; border-radius: 3px; overflow: hidden; }
+.hor-barra { height: 5px; border-radius: 3px; overflow: hidden; }
 .hor-barra .barra-relleno { height: 100%; border-radius: 3px; }
 
 /* ¿Quién pagó? */
@@ -195,7 +195,7 @@ body { padding-bottom: 80px; }
 .ahorro-nom    { font-size: 14px; font-weight: 600; color: var(--color-marca-texto); flex: 1; }
 .ahorro-insignia { font-size: 11px; padding: 2px 8px; border-radius: 20px; }
 .ahorro-insignia.cumplido { background: var(--color-marca); color: var(--color-marca-tinte); }
-.ahorro-insignia.falta    { background: var(--color-alerta-borde); color: var(--prov-ahorro-falta-texto); }
+.ahorro-insignia.falta    { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
 .ahorro-cifras { text-align: right; margin-left: 4px; }
 .ahorro-val    { font-size: 14px; font-weight: 600; color: var(--color-accion); }
 .ahorro-meta   { font-size: 11px; color: var(--color-marca-texto); }
