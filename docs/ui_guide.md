@@ -342,7 +342,7 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 
 ### 6.11 Insignias y chips
 
-- **Insignia** (`.insignia`): `--texto-mini`, `--radio-pildora`, tinte y texto de su familia (*opcional*, *Jun*, *fijo*, *extra*, el porcentaje en Análisis). Nunca sustituye a una frase cuando hace falta explicar.
+- **Insignia** (`.insignia`): `--texto-mini`, `--radio-pildora`, tinte y texto de su familia (*opcional*, *Jun*, *fijo*, *extra*, el porcentaje en Análisis). Sobre una tarjeta de su mismo tinte, el fondo es el `-borde` de la familia (*✓ cumplido* en el ahorro). Nunca sustituye a una frase cuando hace falta explicar.
 - **Chip de usuario:** píldora en `--color-accion` con el nombre, en la barra superior y en *¿Quién?* de Hoy.
 
 ### 6.12 Filas

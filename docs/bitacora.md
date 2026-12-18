@@ -2980,17 +2980,40 @@ Pendiente:
 2. **Texto en el color base,** contra la guía (§4.1 y §4.2). En verde de marca: *Organiza2* en la barra superior, la pestaña actual, las cifras positivas del resumen y del banner, el nombre en *¡Tu hogar está listo!*, el código en Config, *editar* de una categoría, los meses y el botón secundario. En rojo base: las cifras negativas del resumen y del banner, la pista de la nota obligatoria y *Dom* y *Sáb* en Hormiga. También *✓ cumplido* sobre verde (2,98:1).
 3. La guía se contradice en la pestaña actual: §3.4 pide texto en `--color-marca`; §4.1 y el mockup, en `--color-accion`.
 
-**Decisión (Jaime, A):** un paso 5b, solo de color y con su propio bump, antes del paso 6. Frente a meterlos en el paso 6 (mezcla color con medidas) o dejarlos como deuda. Pasó a DA-41, a la guía (§3.4, la pestaña actual) y a la sección 4 del mockup, como comparación O, **por aprobar**.
+**Decisión (Jaime, A):** un paso 5b, solo de color y con su propio bump, antes del paso 6. Frente a meterlos en el paso 6 (mezcla color con medidas) o dejarlos como deuda. Pasó a DA-41, a la guía (§3.4, la pestaña actual) y a la sección 4 del mockup, como comparación O. Dibujo de la O aprobado (Jaime, 18 dic).
 
-**Detalles del asistente en la comparación O, por revisar.**
+**Detalles del asistente en la comparación O, aprobados con el dibujo.**
 - Suma dos que no estaban en la lista: el chip de usuario y la sub-pestaña elegida de Análisis, con texto blanco sobre el verde de marca (3,39:1). La guía (§3.4 y §6.11) ya los pide en `--color-accion`.
 - Saca uno: el botón secundario verde. El paso 6 lo reemplaza entero, y cambiarlo ahora serían dos cambios a la vista.
 - *✓ cumplido* va sobre `--color-marca-borde`, no sobre el tinte: la tarjeta del ahorro ya es de ese tinte y la insignia no se vería.
 
 **Pendientes.**
-- Validar `v2-45` en el teléfono: Semáforo de Análisis (tarjeta *Presupuesto*, ahorro), *Cómo vamos* con el ahorro incompleto, Hormiga, Config (*Mi hogar*, *Configuración del hogar*) e interruptores apagados en *Reconfigurar*.
-- El aviso de versión nueva en Config, tercera vez: saldrá todavía con el ámbar viejo, porque lo pinta `v2-44`.
-- Jaime: aprobar el dibujo de la comparación O.
-- Siguiente sesión de código: DA-41, paso 5b, con la O aprobada y `v2-45` validado en el teléfono. Se compara contra `v2-45`.
+- **Paso 5 de DA-41, validado en campo (nueve capturas de Jaime, iPhone, hogar SNBDPA, `build 45`, 18 dic):** la tarjeta *Presupuesto* neutra; el ahorro en ámbar con *faltan $500.000*, en el Semáforo y en *Cómo vamos*; las líneas y la pista de Hormiga; las líneas de *Mi hogar* y de *Configuración del hogar*; las flechas › en gris, y el interruptor apagado más oscuro en *Reconfigurar*. DM Mono real.
+- **Sin ver en campo:** *✓ cumplido*, una categoría pasada por menos de 0,5 %, el texto de error, el banner del segundo miembro y el aviso de versión nueva con los colores nuevos.
+- *Saltar por ahora* volvió a salir gris en una pantalla de *Reconfigurar* y negro en otra, como en la Fase 76. Sigue siendo *hipótesis* que es el hover pegado; va en el paso 6.
+- Siguiente: DA-41, paso 5b (Fase 78).
+
+---
+
+## Fase 78 — DA-41, paso 5b: los colores que no tenían paso (`v2-46`) (18 dic 2026)
+
+**Origen:** hallazgo y decisión de la Fase 77, en la misma sesión. Base: `organiza2-v2-45` en `main` (`969cb41`).
+
+**Qué cambió.** `refactor` en los cinco CSS; bump a `organiza2-v2-46`. Es la comparación O del mockup, solo color:
+- **Texto verde** a `--color-accion`: *Organiza2* en la barra superior, la pestaña actual, las cifras positivas del resumen y del banner, el nombre en *¡Tu hogar está listo!*, el código en Config, *editar* de una categoría y los meses. El chip y la sub-pestaña elegida, con ese fondo.
+- **Texto rojo** a `--color-alerta-texto`: las cifras negativas del resumen y del banner, la nota obligatoria, y *Dom* y *Sáb* en Hormiga.
+- ***✓ cumplido*** sobre `--color-marca-borde` con `--color-marca-texto` (6,31:1; antes 2,98:1). La regla quedó en la guía (§6.11).
+- **Nueve tokens provisionales** a su token definitivo. Quedan dos, los del ×, para el paso 8.
+
+**Sigue en el verde de marca, a propósito:** el código grande al crear el hogar y los botones (paso 6).
+
+**Evidencia (simulada, no de campo), `v2-45` contra `v2-46`:**
+- Los mismos flujos de la Fase 77: 218 capturas a 390 × 780 y 218 a 330 × 600. Estilos calculados de 17.820 elementos por tamaño: solo cambian colores, todos de la lista de arriba y los mismos en los dos tamaños. Ningún elemento se movió; textos y bases simuladas iguales; ningún error de JavaScript nuevo.
+- *Límites:* sin DM Mono real y con el Service Worker apagado.
+
+**Pendientes.**
+- Validar `v2-46` en el teléfono: la barra superior, las pestañas, la sub-pestaña elegida, los puntos grises del Semáforo, *Dom* y *Sáb* en Hormiga, y el código en Config.
+- **Hallazgo en las capturas de `build 45`, confirmado en la imagen:** en Config, *Ingresos* no muestra la línea entre su título y el contenido; *Mi hogar*, *Presupuesto base* y *Configuración del hogar*, sí. Las cuatro usan la misma regla (confirmado en código) y en la prueba simulada sale. *Hipótesis:* Safari no pinta una línea de .5 px cuando cae en media posición, y las líneas nuevas de *Mi hogar* corrieron lo que sigue. Propuesta, sin ratificar: verlo en el paso 6, junto con la doble línea de *Presupuesto base*.
+- Siguiente sesión de código: DA-41, paso 6, con el mockup del logo de la barra superior antes. Se compara contra `v2-46`.
 
 ---
