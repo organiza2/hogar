@@ -125,7 +125,7 @@
 .login-version {
   font-family: 'DM Mono', monospace;
   font-size: .7rem;
-  color: var(--color-text-secondary);
+  color: var(--color-texto);
   text-align: center;
   letter-spacing: .02em;
   margin-top: -.35rem;

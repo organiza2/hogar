@@ -62,7 +62,7 @@ body { padding-bottom: 80px; }
 .an-nada { font-size: .85rem; color: var(--color-texto-suave); }
 .seccion.an-vacio { padding: 1.5rem; text-align: center; }
 .an-vacio-ico { font-size: 2rem; margin-bottom: .5rem; }
-.an-vacio-tit { font-size: .9rem; font-weight: 500; color: var(--color-text-primary); }
+.an-vacio-tit { font-size: .9rem; font-weight: 500; color: var(--color-texto); }
 .an-vacio-sub { font-size: .8rem; color: var(--color-texto-suave); margin-top: .25rem; }
 .an-clave { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-texto-suave); }
 
@@ -126,21 +126,20 @@ body { padding-bottom: 80px; }
   padding: .5rem 0; border-bottom: 1px solid var(--prov-linea-fila); font-size: .85rem; }
 .hor-item:last-child { border-bottom: none; }
 .hor-val { font-family: 'DM Mono', monospace; font-weight: 500; margin-left: .75rem; }
-.hor-nota { background: var(--color-marca-tinte); padding: .75rem 1rem; border-bottom: .5px solid var(--color-border-tertiary); }
+.hor-nota { background: var(--color-marca-tinte); padding: .75rem 1rem; }
 .hor-nota-fila { display: flex; align-items: flex-start; gap: .6rem; }
 .hor-nota-ico { font-size: 1.4rem; flex-shrink: 0; }
 .hor-nota-txt { font-size: .85rem; color: var(--color-marca-texto); line-height: 1.5; }
-.hor-cifras { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: .5px solid var(--color-border-tertiary); }
-.hor-cifra { padding: .6rem 0; display: flex; flex-direction: column; align-items: center; gap: 2px; border-right: .5px solid var(--color-border-tertiary); }
-.hor-cifra:last-child { border-right: none; }
-.hor-cifra-v { font-size: .95rem; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--color-text-primary); }
+.hor-cifras { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.hor-cifra { padding: .6rem 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.hor-cifra-v { font-size: .95rem; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--color-texto); }
 .hor-cifra-k { font-size: .7rem; color: var(--color-texto-suave); }
 .hor-umbral { padding: .4rem .75rem .25rem; display: flex; justify-content: flex-end; }
 .hor-info { flex: 1; }
 .hor-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
-.hor-cat { font-size: .88rem; color: var(--color-text-primary); }
+.hor-cat { font-size: .88rem; color: var(--color-texto); }
 .hor-veces { font-size: .75rem; color: var(--color-texto-suave); }
-.hor-barra { height: 5px; border-radius: 3px; overflow: hidden; }
+.hor-barra { height: 5px; background: transparent; border-radius: 3px; overflow: hidden; }
 .hor-barra .barra-relleno { height: 100%; border-radius: 3px; }
 
 /* ¿Quién pagó? */

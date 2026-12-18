@@ -22,10 +22,12 @@
   /* Neutros */
   --color-fondo:            #F5F5F5;
   --color-superficie:       #FFFFFF;
+  --color-superficie-suave: #F7F6F3;
   --color-crema:            #FAF8F4;
   --color-texto:            #1A1A1A;
   --color-texto-suave:      #6B6B68;
   --color-borde:            #E0E0E0;
+  --color-linea:            #ECEBE6;
   --color-apagado:          #B4B2A9;  /* DA-41, paso 5: se oscurece para llegar a 3:1 */
   --color-velo:             rgba(0,0,0,.55);
   /* Datos (solo Análisis y las insignias de ingreso en Config) */
