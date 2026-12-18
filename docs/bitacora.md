@@ -2733,17 +2733,20 @@ Pendiente:
 
 **Conclusión:** el código y los datos coinciden, no hay bug que corregir. **Confirmado en campo (captura de Jaime, 17 dic):** al entrar de nuevo como Anny, el banner vuelve con las mismas cifras y los dos botones. Que la primera vez no se hubiera recargado la app es la explicación que encaja con todo, pero no quedó registrado. Corrige la sesión "Validación de campo del segundo miembro": *Se ve bien 👍* sí se puede probar con esa cuenta.
 
+***Se ve bien 👍*, confirmado en Firebase (segunda exportación de Jaime, 17 dic):** Anny quedó con `acuerdoPresupuesto: true` y `configuradoPor` sigue siendo Jaime. Que el banner ya no salga al recargar está confirmado en código, no visto en campo.
+
 **Hallazgo aparte, confirmado en código, sin tocar:** `acuerdoPresupuesto` nunca se borra. Quien ya dijo *Se ve bien* no vuelve a ver el banner aunque la otra persona reconfigure todo el presupuesto. Por decidir si es lo que se quiere.
 
 **2. `fix`: la barra global llega a rojo (D11, opción A).** En `renderResumen` (`finanzas.js`) el porcentaje se recortaba a 100 antes de compararlo con `> 100`. Ahora se recorta solo el ancho, no el color. Bump a `organiza2-v2-38`, en su propio commit.
 - *Prueba simulada, no de campo:* `renderResumen` de `v2-37` y de `v2-38` en 11 casos. Solo cambian los que pasan del 100 % (101 %, 160 % y 130 % sin presupuesto), de ámbar a rojo; el resto de la pantalla sale idéntico.
+- **Confirmado en campo (captura de Jaime, 17 dic):** en DTKRQH, *Gastado $2.700.000 de $2.600.000* (104 %), la barra sale roja y llena, igual que la de Vivienda.
 - **Alcance:** el ahorro sigue dentro de la barra; sacarlo es de DA-43.
 - **Límite que queda:** si se pasan por menos de 0,5 %, el redondeo da 100 y la barra sigue ámbar con la cifra grande ya en rojo. Las categorías hacen lo mismo; se revisa en el paso 3 de DA-41 (función única del semáforo).
 
 **Pendientes.**
-- En campo: *Se ve bien 👍* con la cuenta de Anny.
-- En campo: la barra global en rojo con un mes pasado del presupuesto.
+- En campo: que el banner no vuelva al recargar como Anny, y un gasto de Anny visto desde la cuenta de Jaime.
 - Decidir si reconfigurar el presupuesto debe volver a pedir el acuerdo.
+- Decidir cómo se escriben las cifras negativas: hoy salen *$-100.000*, con el signo después del peso (visto en la captura; `fmt` en `utils.js`). La guía no lo define.
 - Siguiente sesión de código: DA-41, paso 1.
 
 ---
