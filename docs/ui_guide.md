@@ -249,7 +249,7 @@ Cada componente vive **una sola vez** en `css/componentes.css` (DA-41). Una pant
 - **Ancho:** `.ancho` en el pie de pregunta; ancho natural en el pie de recorrido y en el de modal.
 - **Estados:** normal · hover (solo con `@media (hover: hover)`) · presionado · foco (`:focus-visible`, anillo `--foco`) · deshabilitado (opacidad reducida, sin cursor de mano) · **trabajando** (deshabilitado y con el verbo en gerundio: *Creando…*, *Verificando…*, *Guardando…*).
 - **Texto:** un verbo que dice qué pasa. Avanzar lleva → (*Continuar →*, *Armar el presupuesto →*); volver lleva ← (*← Volver*). Nunca *Aceptar*, *Sí* ni *Confirmar*.
-- Hoy hay cinco clases de botón primario con medidas distintas, una sin uso (confirmado en código). DA-41 las lleva a esta sola en el paso 6.
+- Hoy hay cuatro clases de botón primario con medidas distintas (confirmado en código; la quinta, sin uso, se borró en el paso 2). DA-41 las lleva a esta sola en el paso 6.
 
 ### 6.2 Campo — `.campo`
 

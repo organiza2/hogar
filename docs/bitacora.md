@@ -2781,8 +2781,37 @@ Pendiente:
 3. `theme-color` es la segunda excepción a *ningún hex fuera de `base.css`*, junto al logo de Google.
 
 **Pendientes.**
-- Validar `v2-39` en el teléfono: que se vea igual que `v2-38`.
-- Al tocar `base.css` en el paso 2, corregir el comentario de `--prov-info-*`: todavía dice *por decidir*, y ya se decidió (tarjeta neutra). No se corrige ahora porque un cambio de CSS pide bump.
+- Validar en el teléfono: pasa a la Fase 72 (`v2-40` trae también este paso).
+- ~~Corregir el comentario de `--prov-info-*` en `base.css`~~ Corregido en la Fase 72.
 - Siguiente sesión de código: DA-41, paso 2.
+
+---
+
+## Fase 72 — DA-41, paso 2: `componentes.css` (`v2-40`) (17 dic 2026)
+
+**Origen:** siguiente paso de DA-41, en la misma sesión que la Fase 71 (Jaime: "continuemos"). Base: `v2-39` en `main` (`66ef765`), idéntica a la copia local.
+
+**Qué cambió.** `refactor` en los cuatro CSS, `css/componentes.css` (nuevo, después de `base.css` y antes de los demás), `index.html`, `analisis.js`, `hogar.js`, `offline.js`, `presupuesto.js` y `ui.js`; el archivo nuevo entra a la lista del Service Worker y el bump es `organiza2-v2-40`. Nada debe verse distinto.
+- **Una sola ventana:** `.ventana`, `.ventana-pagina`, `.ventana-cuerpo` y `.pie` (`.pregunta` o `.recorrido`) reemplazan las dos copias de DA-40, la de la entrada al hogar y la del onboarding.
+- **Renombradas, con los nombres del mockup:** opción, interruptor, Sí/No, campo, progreso, sección, plegable, fila de acción, barra superior, pestañas y velo. Solo las clases que ya eran un único componente.
+- **Movidas sin renombrar,** porque tienen variantes con medidas distintas y unificarlas cambia lo que se ve (paso 6): botones, modales de Config, avisos, insignias y la fila de gasto.
+- **Borradas:** las siete reglas de la entrada al hogar repetidas en `finanzas.css` (iguales a las de `login.css`, comprobado), 60 selectores con clases sin uso, `.cfg-sec-plain` (no agregaba nada) y dos tokens provisionales que solo usaban esas clases. Ninguna clase se arma concatenando prefijos: el JavaScript solo agrega estados enteros (confirmado en código).
+
+**Detalles del asistente, por revisar.**
+- Los nombres que el mockup no traía: `.ventana-pagina`, `.campos`, `.int-datos`, `.int-monto`, `.barra-relleno`, `.seccion-cifra`, `.plegable-cab`, `.plegable-tit`, `.plegable-cuerpo`, `.chevron`, `.chevron-cerrado`, `.plegado`, `.fila-accion-txt`, `.marca-app-img`, `.conexion-txt`, `.pestana`, `.subpestanas` y `.subpestana`.
+- El onboarding separa su contenido .05rem más que la entrada al hogar. Se conservó con una regla propia en `presupuesto.css`, hasta el paso 7.
+- La flecha y el día de Hoy, y las tarjetas de cifras, siguen en su pantalla: DA-41 no las lista como componente compartido o las reemplaza DA-43.
+
+**Evidencia (simulada, no de campo), `v2-39` contra `v2-40`:**
+- 164 capturas a 390 × 780 y 164 a 330 × 600. Además de los flujos de la Fase 71: foco en un campo, botones y opciones con el puntero encima, y las secciones de Config plegadas. 0 píxeles distintos, 0 propiedades calculadas distintas en los elementos visibles (todas, no solo el color), bases simuladas iguales y ningún error de JavaScript.
+- *Cascada:* mover reglas invirtió el orden de 5.115 pares de igual peso; ninguno compite en un mismo elemento con otro resultado.
+- *Control:* con el radio de un componente alterado en 1 px, la prueba lo detecta.
+- *Ruido:* una de las cuatro corridas a 390 dio una captura distinta (3 px de alto en el subrayado de una pestaña), con estilos calculados iguales y dos pruebas a la vez. No se repitió; *hipótesis*: repintado a medias por carga.
+- *Equivalencia aceptada:* al fundir las ventanas, la de la entrada pasó de `text-align: left` a heredar `start`, que en español es lo mismo.
+- *Límites:* los de la Fase 71 (sin DM Mono y con el Service Worker apagado).
+
+**Pendientes.**
+- Validar `v2-40` en el teléfono: que se vea igual que `v2-38`.
+- Siguiente sesión de código: DA-41, paso 3 (estilos del JavaScript y de `index.html` a clases, y la función única del semáforo).
 
 ---
