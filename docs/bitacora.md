@@ -3047,3 +3047,41 @@ Pendiente:
 - Siguiente sesión de código: DA-41, paso 6, con el mockup de la barra superior antes (Fase 78). Se compara contra `v2-47`.
 
 ---
+
+## Fase 80 — DA-41, paso 6: componentes unificados y barra superior (`v2-48`) (18 dic 2026)
+
+**Origen:** siguiente paso de DA-41, con el mockup de la barra superior antes (Fase 78). Canario al arrancar: `organiza2-v2-47` en el repo y en la copia local, el mismo commit (`16b3a25`).
+
+**Mockup de la barra superior, aprobado por Jaime (18 dic):** `docs/mockups/barra-superior.html`, hecho con las pantallas y el CSS de `v2-47`. Medido a 330 px: quitar el símbolo no bastaba (322 px con *Jaime*, 336 con *Carolina*); algo más tenía que ceder.
+- **Marca:** símbolo y palabra. Frente a solo la palabra, que era la idea inicial: sin *Salir* y sin la palabra del estado, el símbolo cabe (226 px con *Jaime*, 263 con *Maximiliano*).
+- **Sale *Salir*:** *Cerrar sesión* ya estaba al final de Config.
+- **El estado es solo el punto,** junto al nombre. Excepción declarada a *nunca color solo* (guía, §6.13).
+- **Fondo crema** en la app, la barra y las pestañas. Frente al gris, que separa un poco más las tarjetas (1,09:1 contra 1,06:1). El crema deja de ser solo para detrás del logo (guía, §4.3).
+- ***¿Quién pagó?*:** ícono arriba y dos líneas, con los cuatro botones iguales.
+
+**Qué cambió.**
+- **Un solo botón, `.btn`** (primario, secundario, texto, chico), en lugar de ocho clases. El primario va en `--color-accion` y mide `--tactil`. `.btn-google` queda solo para *Entrar con Google*.
+- **Modales de Config y *Editar gasto*:** usan `.ventana.modal` y el pie de la guía. El cuerpo hace scroll y el pie queda fijo: en `v2-47`, a 330 × 600, *Listo* quedaba fuera de la vista en una categoría larga.
+- **Código del hogar** en DM Mono, también al escribirlo; **logo oficial** en *Bienvenido*.
+- **Foco visible** en botones, campos y listas; **hover** solo con puntero.
+- **Franjas** con el contenido limitado a `--pagina-ancho`.
+- **Barras en cero,** vacías en Tendencia y en los días de Hormiga. Un valor mayor que cero conserva su mínimo, para que se vea.
+- **Flechas** de mes y de día, y el *No* de Sí / No, en `--color-texto`.
+- **Config:** sin la doble línea al final de *Presupuesto base*. La línea bajo el título de cada sección pasa de .5 px a 1 px, en `--color-linea`.
+
+**Detalles del asistente, por confirmar en campo.**
+- En los pies de recorrido y de modal, el primario lleva letra de .9rem, la que ya tenía: con 1rem, *Guardar y empezar →* se desborda a 330 px.
+- *Tengo un ajuste* y *Compartir código* pasan de contorno verde a neutro; *Después* y *Lo hago después*, de contorno a texto (guía, §6.1).
+- El login también va en crema.
+- **No entraron:** las insignias y los avisos a una sola clase. Los comentarios del CSS los ponían en este paso, pero cambian lo que se ve y la sección 4 del mockup no los dibuja. Propuesta, sin ratificar: verlos con el paso 7.
+
+**Evidencia (simulada, no de campo), `v2-47` contra `v2-48`:**
+- 45 pantallas y estados, a 390 × 780, 330 × 600 y 1280 × 800: cambian solo los textos esperados (*Salir*, el estado, 🏠 y los saltos de línea de las sub-pestañas). Escrituras simuladas iguales, ningún error de JavaScript, ningún botón cortado y ningún pie fuera de la vista.
+- *Límites:* Chrome, no Safari, y Service Worker apagado. DM Sans y DM Mono reales.
+
+**Pendientes.**
+- **Por validar en campo:** la línea de *Ingresos* en el iPhone; que *Saltar por ahora* ya no quede negro (confirmaría la hipótesis del hover pegado); cómo se ven las tarjetas sobre el crema, y la franja de la hora y la batería, que puede quedar de otro color encima de la barra (*hipótesis*).
+- El recuadro del símbolo se nota apenas sobre el crema, porque es un degradado. Va en la sesión de íconos y logo.
+- Siguiente sesión de código: DA-41, paso 7. Se compara contra `v2-48`.
+
+---

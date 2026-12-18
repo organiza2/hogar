@@ -96,7 +96,7 @@ Un pie cabe en una sola línea a 330 px, sin partir el texto de un botón. Por e
 ### 3.4 Pestañas
 
 - **Pestañas de la app:** cuatro, fijas bajo la barra superior, con ícono y palabra. La actual lleva el texto en `--color-accion` y la raya inferior en `--color-marca`. Son navegación; no esconden algo a medio escribir.
-- **Sub-pestañas de Análisis:** botones de igual ancho; la elegida se rellena con `--color-accion`. Se usan solo para vistas hermanas de la misma pregunta.
+- **Sub-pestañas de Análisis:** botones de igual ancho, con el ícono en su propia línea; *¿Quién pagó?* va siempre en dos líneas. La elegida se rellena con `--color-accion`. Se usan solo para vistas hermanas de la misma pregunta.
 
 ### 3.5 Capas
 
@@ -143,10 +143,10 @@ Tres familias con los mismos cuatro tokens. **Se nombran por rol, no por color**
 
 | Token | Uso |
 |---|---|
-| `--color-fondo` | Fondo de la página de la app y de los campos de monto |
+| `--color-fondo` | Fondo de los campos de monto y de las cajas de datos dentro de una tarjeta. Ya no es el fondo de la página (Fase 80) |
 | `--color-superficie` | Tarjetas, secciones, ventanas |
 | `--color-superficie-suave` | Filas de interruptor y avisos neutros (el resumen del onboarding) |
-| `--color-crema` | Solo detrás del logo oficial (login, *Ya eres parte*, *Bienvenido*) |
+| `--color-crema` | Fondo de la app: la página, la barra superior, las pestañas y el login. También va detrás del logo oficial (login, *Ya eres parte*, *Bienvenido*). Lo blanco son las tarjetas y los botones (Fase 80) |
 | `--color-texto` | Texto principal |
 | `--color-texto-suave` | Texto secundario: subtítulos, etiquetas, descripciones, pistas. **Es el único gris de texto** (el gris de pistas de hoy no llega al contraste; D8) |
 | `--color-borde` | Bordes de campos, de opciones y de tarjetas |
@@ -171,7 +171,7 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 | Token | Uso |
 |---|---|
 | `--fuente` | DM Sans: todo el texto |
-| `--fuente-numeros` | DM Mono: **solo** montos, cifras, porcentajes y el código del hogar. Nunca texto corrido. El código del hogar hoy usa la monoespaciada genérica (confirmado en código); pasa a esta fuente |
+| `--fuente-numeros` | DM Mono: **solo** montos, cifras, porcentajes y el código del hogar. Nunca texto corrido. |
 
 | Escala | Uso |
 |---|---|
@@ -202,7 +202,7 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 | `--radio-tarjeta` | Tarjetas, secciones, opciones, filas de interruptor, avisos |
 | `--radio-ventana` | Ventanas |
 | `--radio-pildora` | Píldoras: insignias redondas, chip de usuario, toast, Sí/No, interruptor |
-| `--sombra-tarjeta` | La tarjeta del login. Las secciones de la app van sin sombra, sobre `--color-fondo` |
+| `--sombra-tarjeta` | La tarjeta del login. Las secciones de la app van sin sombra, sobre `--color-crema` |
 | `--sombra-ventana` | Toda ventana |
 | `--transicion` | Cambios de color, borde y fondo |
 | `--transicion-barra` | Barras que se llenan |
@@ -248,10 +248,9 @@ Cada componente vive **una sola vez** en `css/componentes.css` (DA-41). Una pant
 | Google | `.btn-google` | El de Google | **Solo** *Entrar con Google* |
 
 - **Tamaños:** normal (alto `--tactil`) y `.chico`, solo dentro de un aviso, de franja o en el cuerpo (*Armarlo*, *Después*, *Usar $1.000.000*; G4, DA-43). El chico también conserva el área táctil (§10).
-- **Ancho:** `.ancho` en el pie de pregunta; ancho natural en el pie de recorrido y en el de modal.
+- **Ancho:** `.ancho` en el pie de pregunta; ancho natural en el pie de recorrido y en el de modal, donde el primario lleva además la letra un poco más chica: con `--texto-campo`, *Guardar y empezar →* no cabe junto a *Cancelar* en 330 px.
 - **Estados:** normal · hover (solo con `@media (hover: hover)`) · presionado · foco (`:focus-visible`, anillo `--foco`) · deshabilitado (opacidad reducida, sin cursor de mano) · **trabajando** (deshabilitado y con el verbo en gerundio: *Creando…*, *Verificando…*, *Guardando…*).
 - **Texto:** un verbo que dice qué pasa. Avanzar lleva → (*Continuar →*, *Armar el presupuesto →*); volver lleva ← (*← Volver*). Nunca *Aceptar*, *Sí* ni *Confirmar*.
-- Hoy hay cuatro clases de botón primario con medidas distintas (confirmado en código; la quinta, sin uso, se borró en el paso 2). DA-41 las lleva a esta sola en el paso 6.
 
 ### 6.2 Campo — `.campo`
 
@@ -353,13 +352,15 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 
 ### 6.13 Barra superior y estado de conexión
 
-Barra fija, `--color-superficie` con línea inferior: ícono oficial y *Organiza2* a la izquierda; a la derecha, el punto de conexión (verde conectado, ámbar con pulso sincronizando, rojo sin conexión) con su palabra, el chip y *Salir*. El punto nunca va solo: siempre lleva su palabra.
+Barra fija, sobre `--color-crema` con línea inferior: ícono oficial y *Organiza2* a la izquierda, en una sola línea; a la derecha, el punto de conexión y el chip con el nombre, que se corta con puntos suspensivos si no cabe. *Cerrar sesión* vive solo al final de Config.
+
+**El punto va sin palabra** (Fase 80). Es la excepción declarada a *nunca color solo* (§2): gris conectando, verde al día, ámbar con pulso guardando, ámbar quieto con pendientes, rojo sin conexión. Los dos estados que importan, pendientes y sin conexión, los dice con palabras la franja (§6.9), y el lector de pantalla lee el estado en todos.
 
 ---
 
 ## 7. Logo e iconografía
 
-- **El logo oficial** (`logo.png`, estilo 3D suave, tono crema) comunica la identidad en el login, *Bienvenido* y *Ya eres parte*, siempre sobre `--color-crema`. El ícono de la barra superior es `icono-181.png`. **Nunca se reemplazan por un emoji.** *Deuda:* *Bienvenido* hoy muestra 🏠 en ese lugar (confirmado en código); el mockup lo pasa al logo.
+- **El logo oficial** (`logo.png`, estilo 3D suave, tono crema) comunica la identidad en el login, *Bienvenido* y *Ya eres parte*, siempre sobre `--color-crema`. El ícono de la barra superior es `icono-181.png`. **Nunca se reemplazan por un emoji.**
 - **Regla de Branding.** Si existe un activo oficial (logo, SVG, PSD, mockup, manual de marca, landing, UI oficial), se revisa primero el archivo fuente. Nunca se rediseña desde una captura, nunca se reconstruye un logo desde una imagen y nunca se crean variantes sin validar el activo oficial.
 - **Los emojis son la iconografía de la interfaz.** No se mezclan con una librería de íconos.
   - Uno por categoría, de un solo catálogo (`ICONS`, `utils.js`); uno por tipo de hogar (`TIPOS_HOGAR`) y uno por reto (`RETOS`). Una pantalla no elige su propio emoji para una categoría.
@@ -408,7 +409,7 @@ Barra fija, `--color-superficie` con línea inferior: ícono oficial y *Organiza
 
 - **Área táctil:** todo lo que se toca mide al menos `--tactil` de alto real, con relleno incluido. Si el dibujo es más chico (✕, ✏️, ×), se envuelve en un área invisible de esa medida. Hoy no lo cumplen, entre otros, las pestañas, las flechas de mes, *← Volver*, *Saltar*, *Sí/No*, ✏️ y la ✕ de los modales (confirmado en código, medido sin DM Sans).
 - **Contraste:** 4,5:1 para texto y 3:1 para bordes y controles. Por eso existe `--color-accion` (D8).
-- **Foco visible** con `:focus-visible` en todo lo interactivo. Hoy no hay ninguno (confirmado en código).
+- **Foco visible** con `:focus-visible` en todo lo interactivo. Lo tienen los botones, los campos y las listas. *Deuda:* lo que se toca y no es un botón (interruptores, filas de acción, cabeceras plegables, filas de gasto) no recibe foco con el teclado (confirmado en código).
 - **El color nunca es el único aviso** (§2, principio 2).
 - **Campos** con etiqueta asociada y error asociado al campo (`aria-describedby`, `aria-invalid`).
 - **Roles:** las ventanas llevan `role="dialog"`, el interruptor `role="switch"` y el toast `role="status"`.
