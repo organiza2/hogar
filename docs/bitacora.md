@@ -2913,3 +2913,34 @@ Pendiente:
 - Siguiente sesión de código: DA-41, paso 4. Se compara contra `v2-43`.
 
 ---
+
+## Fase 76 — DA-41, paso 4: las variables sin declarar (`v2-44`) (18 dic 2026)
+
+**Origen:** siguiente paso de DA-41, el primero visible. Canario al arrancar: `organiza2-v2-43` en el repo (`01787a5`) y en la copia local, con el código y los documentos vivos idénticos salvo finales de línea.
+
+**Qué cambió.** `refactor` en los cinco CSS; bump a `organiza2-v2-44`. Ya no queda ninguna variable usada sin declarar en los CSS, el JavaScript ni `index.html`.
+- **Lo que se ve distinto, la comparación A del mockup:** las filas de interruptor llevan fondo y borde; la pista de la barra de progreso se ve; *n de m* y las descripciones de los interruptores pasan a gris. Aparece en el onboarding, en *Reconfigurar* y en *Actualizar nuestro hogar*.
+- `base.css` declara dos tokens de la guía que faltaban: `--color-superficie-suave` y `--color-linea`.
+- El borde de la fila se quedó en .5 px, como en el código y en `entrada-reto-valor.html` (D3). El mockup del sistema lo dibuja de 1 px; el grosor, el radio y los pesos son de los pasos 6 y 7.
+
+**Hallazgo, confirmado en código: cinco usos fuera de la sección 4.** Las mismas variables se usaban también donde la sección 4 no lista ningún cambio. Se resolvieron para que se vean igual que en `v2-43`; la guía ya pide otra cosa para ellos:
+1. La versión del login y la flecha › de *Configuración del hogar* siguen en el color del texto.
+2. Los separadores de *Mi hogar* y de *Configuración del hogar* nunca se vieron; se quitaron sus reglas.
+3. Los separadores de la cabecera de Hormiga, igual.
+4. La pista de las barras de Hormiga sigue transparente, ahora de forma explícita.
+
+**Evidencia (simulada, no de campo), `v2-43` contra `v2-44`:**
+- 264 capturas a 390 × 780 y 271 a 330 × 600, con DM Sans y DM Mono reales: login, alta en los tres tipos de hogar, onboarding, unirse, banner, recordatorio, las cuatro pestañas, Análisis en cuatro meses, modales, *Actualizar*, *Cambiar el reto*, *Reconfigurar* y sin conexión.
+- Estilos calculados: solo cambian las filas de interruptor, sus descripciones, la pista de progreso y *n de m*. Fuera de ahí, 0 elementos distintos. Textos y bases simuladas iguales; ningún error de JavaScript.
+- *Prueba cruzada:* `v2-43` con solo la comparación A encima da la misma imagen que `v2-44`, salvo el ruido que sigue.
+- *Ruido:* a 390, una captura de Config sale con 54 píxeles a ±1 de 255, también comparando `v2-43` consigo misma (redondeo de Chrome, visto en las Fases 71 y 74).
+- *Control:* con el color de la flecha › alterado en 1 de 255, la prueba lo detecta.
+- *Límite:* el Service Worker estaba apagado.
+
+**Pendientes.**
+- Validar en el teléfono: *Actualizar nuestro hogar* (filas) y *Reconfigurar* (barra de progreso), sin guardar.
+- **Por decidir (Jaime):** los cinco usos de arriba. El asistente propone que pasen a lo que pide la guía en el paso 5, con una comparación nueva en la sección 4 del mockup.
+- Mirar otra vez el aviso de versión nueva en Config con este bump (pendiente de la Fase 74).
+- Siguiente sesión de código: DA-41, paso 5. Se compara contra `v2-44`.
+
+---

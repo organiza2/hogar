@@ -289,7 +289,7 @@ Dos píldoras para una pregunta cerrada dentro de una fila (*¿Tienen carro o mo
 
 ### 6.6 Barras — `.barra`
 
-- **De progreso de un recorrido:** fina, pista `--color-linea`, relleno `--color-marca`, *n de m* a la derecha en `--texto-mini`. Hoy la pista no se ve, porque usa una variable que no existe (confirmado en código; D3).
+- **De progreso de un recorrido:** fina, pista `--color-linea`, relleno `--color-marca`, *n de m* a la derecha en `--texto-mini`.
 - **De consumo:** pista según la familia (`-borde` sobre tinte, `--color-linea` sobre blanco), relleno de la base de la familia, `--transicion-barra`. Nunca pasa del 100 % del ancho; el exceso lo dice el texto.
 
 ### 6.7 Tarjetas
@@ -387,7 +387,7 @@ Barra fija, `--color-superficie` con línea inferior: ícono oficial y *Organiza
 ## 9. Lo que no se hace
 
 - Colores, tamaños, espacios, radios o sombras escritos a mano fuera de `base.css`, incluidos el JavaScript y los `style="…"`.
-- Usar una variable que `base.css` no declara (hoy hay ocho, confirmado en código; D3).
+- Usar una variable que `base.css` no declara (D3).
 - Una variante de un componente para una sola pantalla, o una clase con nombre de otro contexto (`.onb-*` en Config, `.btn-google` como botón genérico).
 - Dos botones primarios a la vista, o un primario rojo.
 - Un segundo lenguaje de estado, o un estado que dependa solo del color.
