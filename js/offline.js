@@ -89,5 +89,6 @@ async function syncOfflineQueue() {
 
 // ── EVENTOS DE CONECTIVIDAD ───────────────────────────────────────────────────
 
-window.addEventListener('online',  () => { updateOfflineUI(); syncOfflineQueue(); });
+// Sin gastos pendientes nadie más vuelve a pintar el estado: el punto se quedaba en rojo (Fase 82)
+window.addEventListener('online',  () => { updateOfflineUI(); if (!oqSize()) setSS('ok'); syncOfflineQueue(); });
 window.addEventListener('offline', () => { updateOfflineUI(); });
