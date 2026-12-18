@@ -3100,7 +3100,24 @@ Pendiente:
 - **Sobre la prueba:** con la densidad simulada de Playwright (`device_scale_factor`), Chrome dibuja .5 px como 1 px, así que las capturas de las fases anteriores no mostraban estas líneas como el iPhone. Para verlas finas hay que abrir Chrome con `--force-device-scale-factor=3`. Ni así reproduce la pérdida: esa solo se ve en Safari.
 
 **Pendientes.**
-- **Por validar en campo:** en Config, el borde de abajo de *Ingresos* y el de *Agregar ingreso adicional* de los dos; en el modal de una categoría, la línea bajo el título. Y que las líneas, ahora más marcadas, no pesen.
-- Siguiente sesión de código: DA-41, paso 7. Se compara contra `v2-49`.
+- **Validado en campo (capturas de Jaime, iPhone, hogar SNBDPA, 18 dic, medido en los píxeles):** salen las tres líneas que faltaban: el borde de abajo de *Ingresos*, el de *Agregar ingreso adicional* de Anny y la línea bajo el título del modal de Vivienda. También se vio la franja *Sin conexión* con el punto rojo, pendiente de la Fase 80.
+- **Hallazgo en esas capturas, confirmado en campo, en código y reproducido en Chrome: al volver la conexión, el punto se queda en rojo.** Pasa cuando no hay gastos pendientes: la franja se va, pero nadie vuelve a pintar el estado (`updateOfflineUI` solo conoce *sin conexión* y *pendientes*, y `syncOfflineQueue` sale antes de tiempo con la cola vacía). Con un gasto pendiente sí vuelve a verde. Es solo visual: no pierde datos. No viene de la Fase 80, `v2-47` falla igual con la palabra *Sin conexión*; pero sin la palabra el rojo queda sin explicación, y contradice la guía (§6.13). **Decisión (Jaime, A, 18 dic):** un `fix` propio, `v2-50`, antes del paso 7 (Fase 82). Frente a dejarlo para el paso 8.
+- Siguiente: el `fix` del punto (Fase 82).
+
+---
+
+## Fase 82 — El punto se quedaba en rojo al volver la conexión (`v2-50`) (18 dic 2026)
+
+**Origen:** hallazgo en las capturas de la Fase 81, al probar el modo avión. `fix` propio, antes del paso 7 de DA-41 (decisión de Jaime). Base: `organiza2-v2-49` en `main` (`6dab4d3`).
+
+**Qué cambió**, una línea en `js/offline.js`; bump a `organiza2-v2-50`: al volver la conexión sin gastos pendientes, se pinta *Sincronizado* (`setSS('ok')`). La cola y la sincronización no se tocan.
+
+**Evidencia (simulada, no de campo), `v2-49` contra `v2-50`:**
+- Cortar y devolver la red. Sin gastos pendientes: en `v2-49` el punto se queda en rojo, también al cambiar de pestaña; en `v2-50` vuelve a verde. Con un gasto pendiente: verde en las dos, y el gasto se escribe una sola vez.
+- Los 45 pasos de la Fase 80 a 390 × 780 y 330 × 600: textos y escrituras iguales, ningún error de JavaScript. Las escrituras se comparan esperando 1 s después de guardar: `save` tiene un retardo de 800 ms y, sin esa espera, la prueba daba una diferencia falsa.
+
+**Pendientes.**
+- **Por validar en campo:** modo avión y de vuelta, sin registrar nada: el punto pasa de rojo a verde y la franja se va. Y lo mismo registrando un gasto sin conexión.
+- Siguiente sesión de código: DA-41, paso 7. Se compara contra `v2-50`.
 
 ---
