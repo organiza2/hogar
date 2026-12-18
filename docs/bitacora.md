@@ -2939,9 +2939,9 @@ Pendiente:
 
 **Pendientes.**
 - **Paso 4 de DA-41, validado en campo (capturas de Jaime, iPhone, `build 44`, 18 dic):** en *Reconfigurar*, la pista de la barra se ve, *1 de 5* y *3 de 5* salen en gris, y las filas de *¿Qué más pagan cada mes?* llevan fondo, borde y descripción en gris. *Cambiar el reto*, la primera pantalla de *Actualizar* y Config, igual que antes. Sin captura: las filas dentro de *Actualizar*, que usan el mismo componente.
-- **Hallazgo en esas capturas:** el *No* de *¿Tienen carro o moto?* sale azul. Confirmado en código: `.segmento button` no declara color, la misma causa de las flechas de mes (Fase 75). Revisados todos los botones, son los dos únicos casos que se ven. **Por decidir (Jaime):** el asistente propone corregirlo en el paso 6, junto a las flechas.
+- **Hallazgo en esas capturas:** el *No* de *¿Tienen carro o moto?* sale azul. Confirmado en código: `.segmento button` no declara color, la misma causa de las flechas de mes (Fase 75). Revisados todos los botones, son los dos únicos casos que se ven. **Decisión (Jaime, 18 dic):** se corrige en el paso 6, junto a las flechas. Pasó a DA-41.
 - *Saltar por ahora* sale negro en una captura y gris en otra. *Hipótesis:* el hover se queda pegado después de tocar, porque la regla no va dentro de `@media (hover: hover)`; el paso 6 ya lo corrige.
-- **Decisión (Jaime, A):** los cinco usos de arriba pasan a lo que pide la guía en el paso 5. Frente a meterlos en el paso 4 o dejarlos como están. Pasó a DA-41 y a la sección 4 del mockup, como comparación N. **El dibujo de la N está por aprobar.**
+- **Decisión (Jaime, A):** los cinco usos de arriba pasan a lo que pide la guía en el paso 5. Frente a meterlos en el paso 4 o dejarlos como están. Pasó a DA-41 y a la sección 4 del mockup, como comparación N. Dibujo de la N aprobado (Jaime, 18 dic).
 - **Aviso de versión nueva en Config, segunda vez confirmado en campo (capturas de Jaime, iPhone, 18 dic):** salió arriba de Config, y después quedó `build 44`. Se vuelve a mirar en el próximo bump.
 - Siguiente sesión de código: DA-41, paso 5. Se compara contra `v2-44`.
 
