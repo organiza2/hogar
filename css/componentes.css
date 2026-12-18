@@ -52,7 +52,7 @@
   display: flex; align-items: center; justify-content: space-between;
   flex-shrink: 0;
   padding: 1rem 1.25rem .75rem;
-  border-bottom: 0.5px solid var(--color-borde);
+  border-bottom: 1px solid var(--color-borde);
 }
 .cfg-modal-title { font-size: 1rem; font-weight: 700; color: var(--color-texto); }
 .cfg-modal-close { border: none; background: none; cursor: pointer; font-size: 1rem; color: var(--color-texto-suave); padding: 0; }
@@ -141,7 +141,7 @@
 
 /* ── INTERRUPTOR (DA-39: al prenderse abre su monto) ── */
 .interruptores { display: flex; flex-direction: column; gap: .5rem; margin-bottom: .75rem; }
-.interruptor { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: .5rem; padding: .75rem 1rem; background: var(--color-superficie-suave); border-radius: 10px; border: 0.5px solid var(--color-linea); }
+.interruptor { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: .5rem; padding: .75rem 1rem; background: var(--color-superficie-suave); border-radius: 10px; border: 1px solid var(--color-linea); }
 .int-cabeza { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
 .int-datos { display: flex; align-items: center; gap: 10px; flex: 1; }
 .int-cabeza .ico { font-size: 18px; flex-shrink: 0; }
@@ -191,7 +191,7 @@
 .seccion-cifra { font-size: .85rem; font-weight: 500; font-family: 'DM Mono', monospace; }
 /* Plegable: las secciones de Config */
 .plegable {
-  border: 0.5px solid var(--color-borde);
+  border: 1px solid var(--color-borde);
   border-radius: 12px;
   overflow: hidden;
   margin-bottom: .5rem;
@@ -207,7 +207,7 @@
 .chevron { font-size: .75rem; color: var(--color-texto-suave); transition: transform .2s; }
 .chevron-cerrado { transform: rotate(-90deg); }
 .plegable-cuerpo {
-  border-top: 1px solid var(--color-linea); /* 1px: la de .5px desaparecía en el iPhone según su posición (Fase 78) */
+  border-top: 1px solid var(--color-linea); /* nunca menos de 1px: Safari pierde las de .5px según su posición (Fase 81) */
   padding: .75rem 1rem;
   display: flex; flex-direction: column; gap: .5rem;
 }
@@ -306,7 +306,7 @@
 .cfg-freq-badge {
   font-size: .65rem; background: var(--color-fondo); color: var(--color-texto-suave);
   padding: 1px 5px; border-radius: 4px; margin-left: .3rem;
-  border: 0.5px solid var(--color-borde);
+  border: 1px solid var(--color-borde);
 }
 .cfg-freq-badge.con-mes { border-color: var(--color-marca); color: var(--color-accion); }
 .cfg-income-badge { font-size: .65rem; padding: 1px 6px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
@@ -330,7 +330,7 @@
 @media (hover: hover) { .ditem-del:hover { color: var(--color-alerta); } }
 .ditem.pending { opacity: .55; cursor: default; }
 /* Fila de acción: Config → Configuración del hogar */
-.fila-accion { display: flex; align-items: center; justify-content: space-between; padding: .75rem 0; border-bottom: 0.5px solid var(--color-linea); cursor: pointer; }
+.fila-accion { display: flex; align-items: center; justify-content: space-between; padding: .75rem 0; border-bottom: 1px solid var(--color-linea); cursor: pointer; }
 .fila-accion:last-child { border-bottom: none; }
 .fila-accion-txt { font-size: 14px; color: var(--color-texto); }
 .fila-accion.peligro .fila-accion-txt { color: var(--color-alerta-texto); }
