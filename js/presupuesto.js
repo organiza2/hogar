@@ -44,11 +44,11 @@ function iniciarOnboarding() {
   _onbData = _precargaHogar();
   _onbStep = 3;
   _renderStep();
-  document.getElementById('presupuestoModal').style.display = 'flex';
+  document.getElementById('presupuestoModal').classList.remove('oculto');
 }
 
 window.cerrarOnboarding = function() {
-  document.getElementById('presupuestoModal').style.display = 'none';
+  document.getElementById('presupuestoModal').classList.add('oculto');
 };
 
 // Actualizar nuestro hogar (Config, DA-39): P1 → la lista de toggles sin montos, y guarda tipo y
@@ -60,7 +60,7 @@ window.abrirActualizarHogar = function() {
   _FLAGS_PERFIL.forEach(k => { _onbData[k] = flags[k]; });
   _onbStep = 1;
   _renderStep();
-  document.getElementById('presupuestoModal').style.display = 'flex';
+  document.getElementById('presupuestoModal').classList.remove('oculto');
 };
 
 // Abre solo P2 — cambia la meta/reto del hogar
@@ -72,7 +72,7 @@ window.cambiarMeta = function() {
   };
   _onbStep = 2;
   _renderStep();
-  document.getElementById('presupuestoModal').style.display = 'flex';
+  document.getElementById('presupuestoModal').classList.remove('oculto');
 };
 
 // Reconfigurar presupuesto 🧹 (DA-39) — Ingresos → Lo esencial → ¿Qué más? → Ahorro → Lo que se
@@ -88,7 +88,7 @@ window.cambiarTipoHogar = function() {
   _FLAGS_PERFIL.forEach(k => { _onbData[k] = flags[k]; });
   _onbStep = 3;
   _renderStep();
-  document.getElementById('presupuestoModal').style.display = 'flex';
+  document.getElementById('presupuestoModal').classList.remove('oculto');
 };
 
 // ── RENDER PASO ───────────────────────────────────────────────────────────────
@@ -456,7 +456,7 @@ function _tplResumen() {
   const incOnb = (_onbData.inc1 || 0) + (_onbData.inc2 || 0);
   const incluyeMas = gastos !== sumaOnb || inc !== incOnb;
   const libre  = inc - gastos;
-  const pct    = inc > 0 ? Math.round((gastos / inc) * 100) : 0;
+  const { pct, estado } = estadoSemaforo(gastos, inc); // la misma regla de Cómo vamos
 
   // DA-40: el onboarding completo suma una línea de valor y el diagnóstico pierde su segunda frase para
   // no repetirla; Reconfigurar no lleva la línea y conserva el diagnóstico entero (Jaime, D1 de la Fase 68).
@@ -464,7 +464,7 @@ function _tplResumen() {
   const registra = (uno, varios) => completo ? '' : ' ' + _tx(uno, varios);
   let insight = '';
   if (inc > 0) {
-    if (pct > 100) insight = `⚠️ Los gastos planeados superan los ingresos. ${_tx('Ajusta algún valor antes de guardar.','Ajusten algún valor antes de guardar.')}`;
+    if (estado === 'alerta') insight = `⚠️ Los gastos planeados superan los ingresos. ${_tx('Ajusta algún valor antes de guardar.','Ajusten algún valor antes de guardar.')}`;
     else if (pct > 90) insight = `📊 ${_tx('Estás muy ajustado.','Están muy ajustados.')} Cualquier gasto extra puede desequilibrar el mes.`;
     else if (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.reto === 'ahorro' && !_onbData.ahorro) insight = `💡 ${_tx('Pusiste ahorro en cero — configúralo aunque sea con poco para crear el hábito.','Pusieron ahorro en cero — configúrenlo aunque sea con poco para crear el hábito.')}`;
     else if (libre > inc * 0.2) insight = `🎉 Buen margen disponible.${registra('Registra los gastos diarios para ver la foto completa.','Registren los gastos diarios para ver la foto completa.')}`;
@@ -483,15 +483,15 @@ function _tplResumen() {
   const invHtml  = miembros < 2 && quien ? `
   <div class="onb-inv">
     <p>¿Quieres invitar a ${quien} para que revisen esto juntos?</p>
-    <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+    <div class="onb-inv-btns">
       <button class="onb-sec" onclick="mostrarCodigoInv()">Compartir código</button>
-      <button class="onb-ghost" onclick="this.closest('.onb-inv').style.display='none'">Lo hago después</button>
+      <button class="onb-ghost" onclick="this.closest('.onb-inv').classList.add('oculto')">Lo hago después</button>
     </div>
   </div>` : '';
 
   return `
 <div class="ventana-pagina">
-  <div class="ventana-cuerpo" style="padding-top:1.5rem;">
+  <div class="ventana-cuerpo onb-resumen">
     <div class="onb-emoji">✅</div>
     <h2 class="onb-title">Así queda el mes</h2>
     ${inc > 0 ? `
@@ -501,9 +501,9 @@ function _tplResumen() {
       <div class="onb-res-card"><span class="onb-rl">${_tx('Te queda','Les queda')}</span><span class="onb-rv ${libre >= 0 ? 'g' : 'r'}">${fmt(libre)}</span></div>
     </div>
     ${pct > 0 ? `<div class="onb-bar-wrap">
-      <div class="onb-bar-fill" style="width:${Math.min(pct,100)}%;background:${pct>100?'var(--color-alerta)':pct>85?'var(--color-atencion)':'var(--color-marca)'};"></div>
+      <div class="onb-bar-fill ${estado}" style="width:${Math.min(pct,100)}%"></div>
     </div>
-    <span style="font-size:.72rem;color:var(--prov-texto-pista);display:block;text-align:right;margin-top:.2rem;">${pct}% comprometido</span>` : ''}
+    <span class="onb-comprometido">${pct}% comprometido</span>` : ''}
     ${incluyeMas ? `<p class="onb-res-nota">${_tx('Incluye todo tu presupuesto, no solo lo de estas pantallas.','Incluye todo su presupuesto, no solo lo de estas pantallas.')}</p>` : ''}
     ${insight ? `<p class="onb-insight">${insight}</p>` : ''}
     ` : `<p class="onb-sub">Saltaron los números — pueden configurarlos desde ⚙️ Config en cualquier momento.</p>`}
@@ -747,7 +747,7 @@ function verificarRecordatorioPresupuesto() {
   const el   = document.getElementById('recordatorioPresupuesto');
   const meta = window.HOGAR && window.HOGAR.meta;
   if (!el || !meta) return;
-  if (meta.presupuestoBase) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  if (meta.presupuestoBase) { el.classList.add('oculto'); el.innerHTML = ''; return; }
   const uno = meta.tipoHogar === 'soltero';
   const t   = (a, b) => uno ? a : b;
   el.innerHTML = `
@@ -756,7 +756,7 @@ function verificarRecordatorioPresupuesto() {
     <div class="rec-pres-b">${t('Ármalo para ver si te alcanza el mes.', 'Ármenlo para ver si les alcanza el mes.')} Son pocas pantallas.</div>
     <div class="rec-pres-btns">
       <button class="onb-pri sm" onclick="iniciarOnboarding()">Armarlo ahora →</button>
-      <button class="onb-ghost sm" onclick="document.getElementById('recordatorioPresupuesto').style.display='none'">Después</button>
+      <button class="onb-ghost sm" onclick="document.getElementById('recordatorioPresupuesto').classList.add('oculto')">Después</button>
     </div>
   </div>`;
   // Quien se unió lee quién creó el hogar; el nombre va como texto, no como HTML.
@@ -764,7 +764,7 @@ function verificarRecordatorioPresupuesto() {
   el.querySelector('.rec-pres-t').textContent = creador
     ? `${meta.nombreCreador} creó el hogar, pero aún no tienen presupuesto`
     : t('Aún no tienes presupuesto', 'Aún no tienen presupuesto');
-  el.style.display = 'block';
+  el.classList.remove('oculto');
 }
 
 // ── BANNER MIEMBRO 2 ──────────────────────────────────────────────────────────
@@ -778,7 +778,7 @@ let _bannerM2 = null; // { autor, reto, retoYo, retoAutor, tipoHogar } mientras 
 function renderBannerMiembro2() {
   const banner = document.getElementById('bannerMiembro2');
   if (!banner) return;
-  if (!_bannerM2) { banner.style.display = 'none'; return; }
+  if (!_bannerM2) { banner.classList.add('oculto'); return; }
   if (!D || !D.income) return; // sin presupuesto cargado todavía: renderAll lo vuelve a llamar
   const { inc, gastos } = _totalesPresupuesto(D);
   const libre = inc - gastos;
@@ -802,7 +802,7 @@ function renderBannerMiembro2() {
       <button class="onb-sec sm" onclick="bannerAjuste()">Tengo un ajuste</button>
     </div>
   </div>`;
-  banner.style.display = 'block';
+  banner.classList.remove('oculto');
 }
 
 window.bannerAcuerdo = async function() {
@@ -813,13 +813,13 @@ window.bannerAcuerdo = async function() {
     catch(e) { console.error(e); }
   }
   _bannerM2 = null;
-  document.getElementById('bannerMiembro2').style.display = 'none';
+  document.getElementById('bannerMiembro2').classList.add('oculto');
   toast('✅ ¡Están sincronizados!');
 };
 
 window.bannerAjuste = function() {
   _bannerM2 = null;
-  document.getElementById('bannerMiembro2').style.display = 'none';
+  document.getElementById('bannerMiembro2').classList.add('oculto');
   if (typeof go === 'function') go('c');
   toast('💬 Ajusta los valores en Config > Presupuesto');
 };
@@ -866,7 +866,7 @@ async function renderConfigPresupuesto() {
   if (!tieneBudget) {
     el.innerHTML = `
     <p class="cfg-empty">No hay presupuesto configurado todavía.</p>
-    <button class="btn-primary" style="margin-top:.5rem;" onclick="iniciarOnboarding()">
+    <button class="btn-primary" onclick="iniciarOnboarding()">
       Configurar presupuesto base
     </button>`;
     return;
@@ -905,7 +905,7 @@ async function renderConfigPresupuesto() {
     const itemRows = items.map((r, ri) => {
       const tieneMes = r.months && r.months.length;
       const mesBadge = tieneMes
-        ? `<span class="cfg-freq-badge" style="border-color:var(--color-marca);color:var(--color-marca);">${MESES_CORTO[r.months[0]]}</span>`
+        ? `<span class="cfg-freq-badge con-mes">${MESES_CORTO[r.months[0]]}</span>`
         : '';
       const freqBadge = !tieneMes && r.frecuencia && r.frecuencia !== 'mensual'
         ? `<span class="cfg-freq-badge">${r.frecuencia}</span>` : '';
@@ -929,7 +929,7 @@ async function renderConfigPresupuesto() {
       </div>
       <div class="cfg-cat-body plegado" id="cfg-cat-body-${ci}">
         ${itemRows}
-        <div style="display:flex;justify-content:flex-end;padding-top:6px;">
+        <div class="cfg-cat-accion">
           <button class="cfg-edit-cat-btn" onclick="abrirModalCategoria(${ci})">✏️ Editar categoría</button>
         </div>
       </div>
@@ -985,7 +985,7 @@ window.abrirModalCategoria = function(ci) {
     const tieneMes  = r.months && r.months.length;
     const mesActual = tieneMes ? r.months[0] : null;
     const control = tieneMes
-      ? `<select class="cfg-freq-sel" style="border-color:var(--color-marca);background:var(--color-marca-suave);color:var(--color-marca);"
+      ? `<select class="cfg-freq-sel con-mes"
            onchange="updMesModal(${ci},'${r.label}',this.value)">
            ${MESES.map((m, idx) => `<option value="${idx}"${idx === mesActual ? ' selected' : ''}>${m}</option>`).join('')}
          </select>`
@@ -994,9 +994,9 @@ window.abrirModalCategoria = function(ci) {
          </select>`;
     return `
     <div class="cfg-modal-row">
-      <label class="cfg-modal-lbl">${r.label}${tieneMes ? ` <span style="font-size:10px;color:var(--color-marca);">(${MESES[r.months[0]]})</span>` : ''}</label>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <div class="campo-caja" style="flex:1;"><span class="pre">$</span>
+      <label class="cfg-modal-lbl">${r.label}${tieneMes ? ` <span class="cfg-modal-mes">(${MESES[r.months[0]]})</span>` : ''}</label>
+      <div class="cfg-modal-monto">
+        <div class="campo-caja"><span class="pre">$</span>
           <input type="text" inputmode="decimal"
             value="${r.budget || ''}" placeholder="0"
             oninput="updBudgetModal(${ci},'${r.label}',this.value)" />
@@ -1010,7 +1010,7 @@ window.abrirModalCategoria = function(ci) {
   if (!modal) return;
   document.getElementById('cfgCatModalTitle').textContent = cat.name;
   document.getElementById('cfgCatModalBody').innerHTML = rows;
-  modal.style.display = 'flex';
+  modal.classList.remove('oculto');
 };
 
 // Helper: obtener o crear ítem en D por label
@@ -1051,7 +1051,7 @@ window.updMesModal = function(ci, label, val) {
 
 window.cerrarModalCategoria = function() {
   const modal = document.getElementById('cfgCatModal');
-  if (modal) modal.style.display = 'none';
+  if (modal) modal.classList.add('oculto');
   renderConfigPresupuesto();
   if (typeof renderIngresosConfig === 'function') renderIngresosConfig();
 };
@@ -1080,12 +1080,12 @@ window.abrirModalIngresoExtra = function(quien) {
   document.getElementById('cfgIngExtraMonto').value  = '';
   document.getElementById('cfgIngExtraMes').value    = String(curM);
   document.getElementById('cfgIngExtraTitulo').textContent = `Ingreso adicional — ${quien.charAt(0).toUpperCase() + quien.slice(1).toLowerCase()}`;
-  modal.style.display = 'flex';
+  modal.classList.remove('oculto');
 };
 
 window.cerrarModalIngresoExtra = function() {
   const modal = document.getElementById('cfgIngExtraModal');
-  if (modal) modal.style.display = 'none';
+  if (modal) modal.classList.add('oculto');
 };
 
 window.guardarModalIngresoExtra = async function() {
@@ -1139,12 +1139,12 @@ window.abrirModalIngreso = function(i) {
   document.getElementById('cfgIngModalTitle').textContent = inc.label;
   document.getElementById('cfgIngInput').value = inc.value || '';
   document.getElementById('cfgIngIndex').value = i;
-  modal.style.display = 'flex';
+  modal.classList.remove('oculto');
 };
 
 window.cerrarModalIngreso = function() {
   const modal = document.getElementById('cfgIngModal');
-  if (modal) modal.style.display = 'none';
+  if (modal) modal.classList.add('oculto');
 };
 
 window.guardarModalIngreso = function() {

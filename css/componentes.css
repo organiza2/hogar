@@ -39,6 +39,7 @@
   position: fixed; inset: 0;
   background: var(--color-velo);
   z-index: 310;
+  display: flex;
   align-items: center; justify-content: center;
   padding: 1rem; box-sizing: border-box;
 }
@@ -187,10 +188,24 @@
 /* ── BARRAS ── */
 .progreso { padding: .75rem 1.25rem .25rem; }
 .barra { height: 4px; background: var(--color-border-tertiary); border-radius: 2px; }
-.barra-relleno { height: 4px; background: var(--color-marca); border-radius: 2px; transition: width .3s ease; }
+.barra-relleno { height: 4px; background: var(--color-marca); border-radius: 2px; }
+.progreso .barra-relleno { transition: width .3s ease; }
 .n-de-m { display: block; font-size: .7rem; color: var(--color-text-secondary); text-align: right; margin-top: 4px; }
 .onb-bar-wrap { height: 7px; background: var(--color-borde); border-radius: 4px; overflow: hidden; position: relative; }
-.onb-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transition: width .4s; }
+.onb-bar-fill { background: var(--color-marca); position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transition: width .4s; }
+
+/* De consumo: cuánto se ha gastado de lo planeado. El ancho es un dato y es lo único que escribe el
+   JavaScript; el color es la clase del estado (estadoSemaforo, utils.js). .sobre-*: pista sobre un tinte */
+.barra.consumo { background: var(--color-borde); border-radius: 99px; overflow: hidden; }
+.barra.consumo .barra-relleno { height: 100%; border-radius: 99px; }
+.barra.gruesa { height: 7px; }
+.barra.mini   { width: 60px; }
+.barra.sobre-bien     { background: var(--color-marca-borde); }
+.barra.sobre-atencion { background: var(--color-atencion-borde); }
+.barra.sobre-alerta   { background: var(--color-alerta-borde); }
+.barra-relleno.atencion, .onb-bar-fill.atencion { background: var(--color-atencion); }
+.barra-relleno.alerta,   .onb-bar-fill.alerta   { background: var(--color-alerta); }
+.consumo-txt { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-texto-suave); margin-bottom: 5px; }
 
 /* ── TARJETAS ── */
 .seccion { background: var(--color-superficie); border-radius: 14px; padding: 1rem; margin-bottom: .75rem; }
@@ -221,6 +236,21 @@
   display: flex; flex-direction: column; gap: .5rem;
 }
 .plegado { display: none !important; }
+/* Estado de una categoría en Cómo vamos: la clase del estado da el fondo y el texto */
+.estado { background: var(--color-superficie); border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: none; }
+.estado-cab  { display: flex; align-items: center; justify-content: space-between; }
+.estado-lado { display: flex; align-items: center; gap: 8px; }
+.estado-ico  { font-size: 18px; }
+.estado-nom  { font-size: 14px; font-weight: 600; color: var(--color-texto); }
+.estado-val  { font-size: 12px; font-weight: 600; }
+.estado-chev { font-size: 11px; color: var(--color-texto); opacity: .6; }
+.estado-det  { margin-top: 8px; }
+.estado-det .barra { margin-bottom: 6px; }
+.estado-gasto { font-size: 12px; color: var(--color-texto-suave); }
+.estado.atencion { background: var(--color-atencion-tinte); }
+.estado.alerta   { background: var(--color-alerta-tinte); }
+.estado.atencion :is(.estado-nom, .estado-val, .estado-chev, .estado-gasto) { color: var(--color-atencion-texto); }
+.estado.alerta   :is(.estado-nom, .estado-val, .estado-chev, .estado-gasto) { color: var(--color-alerta-texto); }
 
 /* ── AVISOS (pasan a .franja y .aviso en el paso 6 de DA-41) ── */
 .offline-banner { display: none; background: var(--color-alerta-tinte); border-bottom: 1px solid var(--color-alerta-borde);
@@ -311,6 +341,7 @@
   padding: 1px 5px; border-radius: 4px; margin-left: .3rem;
   border: 0.5px solid var(--color-borde);
 }
+.cfg-freq-badge.con-mes { border-color: var(--color-marca); color: var(--color-marca); }
 .cfg-income-badge { font-size: .65rem; padding: 1px 6px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
 .cfg-income-badge.fijo  { background: var(--dato-fijo-tinte); color: var(--dato-fijo-texto); }
 .cfg-income-badge.extra { background: var(--dato-extra-tinte); color: var(--dato-extra-texto); }

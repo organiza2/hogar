@@ -41,26 +41,26 @@ function updateUserChip(firebaseUser) {
   if (!chip) return;
   const firstName = (firebaseUser.displayName || 'Usuario').split(' ')[0];
   chip.textContent = firstName;
-  chip.style.display = 'inline-flex';
+  chip.classList.remove('oculto');
 }
 
 function showLoginScreen() {
   const screen = document.getElementById('loginScreen');
-  if (screen) screen.style.display = 'flex';
+  if (screen) screen.classList.remove('oculto');
   const app = document.getElementById('appShell');
-  if (app) app.style.display = 'none';
+  if (app) app.classList.add('oculto');
 }
 
 function hideLoginScreen() {
   const screen = document.getElementById('loginScreen');
-  if (screen) screen.style.display = 'none';
+  if (screen) screen.classList.add('oculto');
   const app = document.getElementById('appShell');
-  if (app) app.style.display = 'block';
+  if (app) app.classList.remove('oculto');
 }
 
 function showLoginError(msg) {
   const el = document.getElementById('loginError');
-  if (el) { el.textContent = msg; el.style.display = 'block'; }
+  if (el) { el.textContent = msg; el.classList.remove('oculto'); }
 }
 
 window.loginWithGoogle = loginWithGoogle;

@@ -124,6 +124,18 @@ function fmt(n) {
   return '$' + Math.round(n || 0).toLocaleString('es-CO');
 }
 
+// ── SEMÁFORO — DA-41 ──────────────────────────────────────────────────────────
+// ÚNICO lugar con los umbrales: hasta 85 % va bien, hasta 100 % atención, más de 100 % alerta.
+// estado es a la vez la clase CSS que da el color (.bien, .atencion, .alerta, .neutro).
+// pct va sin recortar en 100: quien pinta una barra recorta el ancho, no el color (D11).
+// Sin límite (categoría sin presupuesto): pct -1 y estado neutro.
+
+function estadoSemaforo(gastado, limite) {
+  if (!(limite > 0)) return { pct: -1, estado: 'neutro' };
+  const pct = Math.round((gastado / limite) * 100);
+  return { pct, estado: pct > 100 ? 'alerta' : pct > 85 ? 'atencion' : 'bien' };
+}
+
 // ── ÍTEMS DE CATEGORÍA ────────────────────────────────────────────────────────
 
 // DA-2: planItems() es la única forma correcta de obtener ítems de una categoría

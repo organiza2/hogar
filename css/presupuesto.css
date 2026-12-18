@@ -4,7 +4,7 @@
 
 /* ── MODAL ── */
 #presupuestoModal {
-  display: none;
+  display: flex;
   position: fixed;
   inset: 0;
   background: var(--color-velo);
@@ -16,6 +16,7 @@
 }
 /* El cuerpo separa .05rem más que el de la entrada al hogar; se iguala en el paso 7 de DA-41 */
 #onbInner .ventana-cuerpo { gap: .65rem; }
+#onbInner .onb-resumen { padding-top: 1.5rem; }
 
 /* ── CABECERA CORTA (Cambiar el reto, Actualizar) ── */
 .onb-solo-header { padding: 1rem 1.25rem .5rem; font-size: .85rem; font-weight: 600; color: var(--color-text-primary); }
@@ -37,10 +38,10 @@
 .onb-rv { font-size: min(.9rem, calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--color-texto); }
 .onb-rv.g { color: var(--color-marca); }
 .onb-rv.r { color: var(--color-alerta); }
+.onb-comprometido { font-size: .72rem; color: var(--prov-texto-pista); display: block; text-align: right; margin-top: .2rem; }
+.onb-inv-btns { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 /* ── BANNER MIEMBRO 2 ── */
-#bannerMiembro2 { display: none; }
-
 /* Cifras del mes en el banner (DA-37, calculadas como DA-36) */
 .m2-row  { display: flex; gap: .35rem; container-type: inline-size; }
 .m2-card { flex: 1; min-width: 0; background: var(--color-superficie); border-radius: 8px; padding: .4rem .3rem; text-align: center; }
@@ -57,6 +58,7 @@
 /* Hogar info */
 .cfg-info-row { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; padding: .5rem 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
 .cfg-info-row:last-of-type { border-bottom: none; }
+.cfg-info-row.arriba { align-items: flex-start; }
 .cfg-info-lbl { color: var(--color-texto-suave); }
 .cfg-info-val { font-weight: 600; color: var(--color-texto); }
 .cfg-info-right { display: flex; align-items: center; gap: .5rem; } /* valor + ✏️ (Nombre, DA-37) */
@@ -108,6 +110,7 @@
 .cfg-item-right { display: flex; align-items: center; gap: .4rem; }
 .cfg-item-val { font-family: 'DM Mono', monospace; color: var(--color-texto); font-size: .78rem; }
 
+.cfg-cat-accion { display: flex; justify-content: flex-end; padding-top: 6px; }
 .cfg-edit-cat-btn { border: none; background: none; cursor: pointer; font-size: .75rem; color: var(--color-marca); padding: 0; }
 
 /* Footer presupuesto */
@@ -142,6 +145,10 @@
   background: var(--color-fondo); color: var(--color-texto);
   font-size: .78rem; padding: .3rem .4rem; flex-shrink: 0;
 }
+.cfg-freq-sel.con-mes { border-color: var(--color-marca); background: var(--color-marca-suave); color: var(--color-marca); }
+.cfg-modal-monto { display: flex; gap: 6px; align-items: center; }
+.cfg-modal-monto .campo-caja { flex: 1; }
+.cfg-modal-mes { font-size: 10px; color: var(--color-marca); }
 
 /* ── Ingresos Config — agrupación por miembro ─────────────────────────────── */
 .cfg-member-section { padding: 0 1rem; margin-bottom: .5rem; }

@@ -88,18 +88,18 @@ let _creandoHogar = false; // evita dos hogares si se toca Enter mientras se cre
 function _txNuevo(uno, varios) { return _tipoNuevo === 'soltero' ? uno : varios; }
 
 function mostrarOnboarding() {
-  document.getElementById('hogarScreen').style.display = 'flex';
+  document.getElementById('hogarScreen').classList.remove('oculto');
   mostrarPaso('paso-decision');
 }
 
 function ocultarOnboarding() {
-  document.getElementById('hogarScreen').style.display = 'none';
+  document.getElementById('hogarScreen').classList.add('oculto');
 }
 
 function mostrarPaso(id) {
   ['paso-decision', 'paso-crear', 'paso-crear-nombre', 'paso-crear-reto', 'paso-unirse', 'paso-unido', 'paso-listo', 'paso-confirmacion'].forEach(p => {
     const el = document.getElementById(p);
-    if (el) el.style.display = (p === id) ? 'flex' : 'none'; // todas son .hogar-paso (DA-40)
+    if (el) el.classList.toggle('oculto', p !== id);
   });
 }
 
@@ -107,7 +107,7 @@ function hogarError(id, msg) {
   const el = document.getElementById(id);
   if (!el) return;
   el.textContent = msg;
-  el.style.display = msg ? 'block' : 'none';
+  el.classList.toggle('oculto', !msg);
 }
 
 // Tarjetas de tipo: las mismas de P1 (catálogo TIPOS_HOGAR en utils.js)
@@ -191,7 +191,7 @@ window.onbSubmitCrear = async function(sinReto) {
     document.getElementById('conf-codigo').textContent        = codigo;
     // DA-37: Solo no ve código (queda en Config); pareja y familia, con quién compartirlo
     const quien = conQuienSeComparte(_tipoNuevo);
-    document.getElementById('conf-compartir').style.display   = quien ? 'block' : 'none';
+    document.getElementById('conf-compartir').classList.toggle('oculto', !quien);
     document.getElementById('conf-compartir-txt').textContent = quien ? `Comparte este código con ${quien}:` : '';
     document.getElementById('conf-siguiente').textContent     = _txNuevo('Ahora, tu presupuesto del mes', 'Ahora, el presupuesto del mes');
     document.getElementById('conf-siguiente-sub').textContent =

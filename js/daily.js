@@ -118,8 +118,8 @@ function updateNoteRequired() {
   const isOtros = itemSel.value === 'Otros';
   noteEl.placeholder = isOtros ? '¿Qué fue? (obligatorio)' : 'Nota (opcional)';
   if (hintEl) {
-    hintEl.style.display = isOtros ? 'block' : 'none';
-    hintEl.textContent   = isOtros ? '⚠️ Agrega una nota para poder analizarlo después' : '';
+    hintEl.classList.toggle('oculto', !isOtros);
+    hintEl.textContent = isOtros ? '⚠️ Agrega una nota para poder analizarlo después' : '';
   }
 }
 
@@ -224,7 +224,7 @@ function renderDailyList(items) {
   const list = document.getElementById('dList');
   if (!list) return;
   if (!items.length) {
-    list.innerHTML = '<div style="text-align:center;color:var(--prov-texto-pista);font-size:.85rem;padding:1.5rem 0;">Sin gastos registrados hoy 🎉</div>';
+    list.innerHTML = '<div class="dia-vacio">Sin gastos registrados hoy 🎉</div>';
     return;
   }
   list.innerHTML = items.map(item => {
@@ -261,7 +261,7 @@ window.editDaily = function(id) {
   populateEditItemSel(item.category, item.item);
   document.getElementById('deNote').value = item.note || '';
 
-  document.getElementById('dailyEditModal').style.display = 'flex';
+  document.getElementById('dailyEditModal').classList.remove('oculto');
 };
 
 function populateEditCatSel(selectedCat) {
@@ -315,13 +315,13 @@ function updateEditNoteRequired() {
   const isOtros = itemSel.value === 'Otros';
   noteEl.placeholder = isOtros ? '¿Qué fue? (obligatorio)' : 'Nota (opcional)';
   if (hintEl) {
-    hintEl.style.display = isOtros ? 'block' : 'none';
-    hintEl.textContent   = isOtros ? '⚠️ Agrega una nota para poder analizarlo después' : '';
+    hintEl.classList.toggle('oculto', !isOtros);
+    hintEl.textContent = isOtros ? '⚠️ Agrega una nota para poder analizarlo después' : '';
   }
 }
 
 window.cerrarModalEditDaily = function() {
-  document.getElementById('dailyEditModal').style.display = 'none';
+  document.getElementById('dailyEditModal').classList.add('oculto');
   editingDailyId = null;
 };
 

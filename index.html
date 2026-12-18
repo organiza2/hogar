@@ -50,8 +50,8 @@
           </svg>
           Entrar con Google
         </button>
-        <p id="loginError" class="login-error" style="display:none"></p>
-        <div id="updBanner" class="upd" style="display:none">
+        <p id="loginError" class="login-error oculto"></p>
+        <div id="updBanner" class="upd oculto">
           <div class="upd-txt"><strong>Hay una versión nueva lista.</strong> Toca para aplicarla.</div>
           <button onclick="location.reload()">Actualizar</button>
         </div>
@@ -61,7 +61,7 @@
   </div>
 
   <!-- ── ONBOARDING HOGAR ── -->
-  <div id="hogarScreen" style="display:none;">
+  <div id="hogarScreen" class="oculto">
     <div class="ventana">
       <!-- DA-40: cada pantalla es cuerpo con scroll + pie fijo; el pie lleva el botón principal a lo
            ancho y, debajo, ← Volver o la acción secundaria, centrados. Solo cuando hay dos (Crear hogar
@@ -78,7 +78,7 @@
         </div>
       </div>
       <!-- DA-37 y DA-40: crear hogar en tres pantallas, una pregunta cada una (tipo, nombre, reto) -->
-      <div id="paso-crear" class="ventana-pagina" style="display:none;">
+      <div id="paso-crear" class="ventana-pagina oculto">
         <div class="ventana-cuerpo">
           <div class="hogar-paso-n">Crear hogar · 1 de 3</div>
           <h2 class="hogar-title">¿Cómo es tu hogar?</h2>
@@ -89,7 +89,7 @@
           <button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button>
         </div>
       </div>
-      <div id="paso-crear-nombre" class="ventana-pagina" style="display:none;">
+      <div id="paso-crear-nombre" class="ventana-pagina oculto">
         <div class="ventana-cuerpo">
           <div class="hogar-paso-n">Crear hogar · 2 de 3</div>
           <h2 id="ob-nombre-titulo" class="hogar-title"></h2>
@@ -102,13 +102,13 @@
         </div>
       </div>
       <!-- DA-40: el reto se pregunta al crear el hogar y se escribe en la misma escritura -->
-      <div id="paso-crear-reto" class="ventana-pagina" style="display:none;">
+      <div id="paso-crear-reto" class="ventana-pagina oculto">
         <div class="ventana-cuerpo">
           <div class="hogar-paso-n">Crear hogar · 3 de 3</div>
           <h2 id="ob-reto-titulo" class="hogar-title"></h2>
           <p id="ob-reto-sub" class="hogar-sub"></p>
           <div id="ob-retos" class="opciones"></div>
-          <p id="ob-error-crear" class="ob-error" style="display:none;"></p>
+          <p id="ob-error-crear" class="ob-error oculto"></p>
         </div>
         <div class="pie pregunta">
           <button id="btn-crear-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitCrear(false)" disabled>Crear hogar</button>
@@ -118,13 +118,13 @@
           </div>
         </div>
       </div>
-      <div id="paso-unirse" class="ventana-pagina" style="display:none;">
+      <div id="paso-unirse" class="ventana-pagina oculto">
         <div class="ventana-cuerpo">
           <h2 class="hogar-step-title">Unirse a un hogar</h2>
           <label class="ob-label">Código del hogar</label>
           <input id="ob-codigo" type="text" placeholder="Ej: K8M4XQ" maxlength="6" class="ob-input ob-codigo"
             oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter') onbSubmitUnirse()"/>
-          <p id="ob-error-unirse" class="ob-error" style="display:none;"></p>
+          <p id="ob-error-unirse" class="ob-error oculto"></p>
         </div>
         <div class="pie pregunta">
           <button id="btn-unirse-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitUnirse()">Unirme</button>
@@ -132,7 +132,7 @@
         </div>
       </div>
       <!-- DA-37: quien se une ve a qué hogar entró, una sola vez -->
-      <div id="paso-unido" class="ventana-pagina paso-conf" style="display:none;">
+      <div id="paso-unido" class="ventana-pagina paso-conf oculto">
         <div class="login-hero"><img src="./logo.png" alt="Organiza2"/></div>
         <div class="ventana-cuerpo centrado">
           <h2 class="hogar-title">Ya eres parte de<br>«<span id="unido-nombre"></span>»</h2>
@@ -142,7 +142,7 @@
           <button class="btn-google btn-hogar-primary" onclick="onbEntrarUnido()">Entrar →</button>
         </div>
       </div>
-      <div id="paso-listo" class="ventana-pagina" style="display:none;">
+      <div id="paso-listo" class="ventana-pagina oculto">
         <div class="ventana-cuerpo centrado paso-listo">
           <div class="paso-conf-emoji">🎉</div>
           <h1 class="paso-listo-title">¡Tu hogar<br><span id="listo-nombre"></span><br>está listo!</h1>
@@ -151,7 +151,7 @@
           <button class="btn-google btn-hogar-primary" onclick="mostrarPaso('paso-confirmacion')">Continuar →</button>
         </div>
       </div>
-      <div id="paso-confirmacion" class="ventana-pagina paso-conf" style="display:none;">
+      <div id="paso-confirmacion" class="ventana-pagina paso-conf oculto">
         <div class="ventana-cuerpo centrado">
           <div id="conf-compartir">
             <p id="conf-compartir-txt" class="paso-conf-sub"></p>
@@ -171,7 +171,7 @@
   </div>
 
   <!-- ── APP SHELL ── -->
-  <div id="appShell" style="display:none">
+  <div id="appShell" class="oculto">
 
     <!-- Topbar -->
     <div class="barra-sup">
@@ -182,15 +182,15 @@
       <div class="conexion">
         <span class="punto" id="sdot"></span>
         <span class="conexion-txt" id="slbl">Conectando...</span>
-        <span id="uChip" class="chip" style="display:none"></span>
+        <span id="uChip" class="chip oculto"></span>
         <button onclick="signOutUser()" class="btn-logout">Salir</button>
       </div>
     </div>
 
     <!-- Banner miembro 2 -->
-    <div id="bannerMiembro2" style="display:none;"></div>
+    <div id="bannerMiembro2" class="oculto"></div>
     <!-- Recordatorio "Aún no tienen presupuesto" (DA-37) -->
-    <div id="recordatorioPresupuesto" style="display:none;"></div>
+    <div id="recordatorioPresupuesto" class="oculto"></div>
 
     <!-- Banner offline -->
     <div id="offlineBanner" class="offline-banner"></div>
@@ -218,7 +218,7 @@
             <select id="dCat" class="inp inp-select" onchange="onDailyCatChange()"></select>
             <select id="dItem" class="inp inp-select" onchange="onDailyItemChange()"></select>
             <input id="dNote" type="text" placeholder="Nota (opcional)" class="inp inp-note"/>
-            <div id="dNoteHint" class="daily-note-hint" style="display:none;"></div>
+            <div id="dNoteHint" class="daily-note-hint oculto"></div>
             <div class="daily-who">
               <span class="who-label">¿Quién?</span>
               <span id="dWhoChip" class="chip"></span>
@@ -257,13 +257,13 @@
         <div id="rProgreso"></div>
 
         <!-- Ahorro fijo — siempre visible si tiene presupuesto -->
-        <div id="rAhorro" style="display:none;"></div>
+        <div id="rAhorro" class="oculto"></div>
 
         <!-- Categorías semáforo — solo rojos y amarillos -->
         <div id="resumenCats"></div>
 
         <!-- Todo bien — aparece si no hay rojos ni amarillos -->
-        <div id="rTodoBien" style="display:none;"></div>
+        <div id="rTodoBien" class="oculto"></div>
 
       </div>
     </div>
@@ -294,7 +294,7 @@
       <div class="pg-inner">
 
         <!-- Versión nueva: el mismo aviso del login, para quien ya tiene la sesión abierta (Fase 73) -->
-        <div id="updConfig" class="upd" style="display:none">
+        <div id="updConfig" class="upd oculto">
           <div class="upd-txt"><strong>Hay una versión nueva lista.</strong> Toca para aplicarla.</div>
           <button onclick="location.reload()">Actualizar</button>
         </div>
@@ -357,7 +357,7 @@
   </div><!-- /appShell -->
 
   <!-- Modal editar categoría -->
-  <div id="cfgCatModal" class="velo" style="display:none;">
+  <div id="cfgCatModal" class="velo oculto">
     <div class="cfg-modal-inner">
       <div class="cfg-modal-hdr">
         <span id="cfgCatModalTitle" class="cfg-modal-title"></span>
@@ -371,7 +371,7 @@
   </div>
 
   <!-- Modal editar ingreso -->
-  <div id="cfgIngModal" class="velo" style="display:none;">
+  <div id="cfgIngModal" class="velo oculto">
     <div class="cfg-modal-inner">
       <div class="cfg-modal-hdr">
         <span id="cfgIngModalTitle" class="cfg-modal-title"></span>
@@ -394,7 +394,7 @@
   </div>
 
   <!-- Modal nombre del hogar (DA-37) -->
-  <div id="cfgNombreModal" class="velo" style="display:none;">
+  <div id="cfgNombreModal" class="velo oculto">
     <div class="cfg-modal-inner">
       <div class="cfg-modal-hdr">
         <span class="cfg-modal-title">Nombre del hogar</span>
@@ -412,7 +412,7 @@
   </div>
 
   <!-- Modal agregar ingreso adicional -->
-  <div id="cfgIngExtraModal" class="velo" style="display:none;">
+  <div id="cfgIngExtraModal" class="velo oculto">
     <div class="cfg-modal-inner">
       <div class="cfg-modal-hdr">
         <span id="cfgIngExtraTitulo" class="cfg-modal-title"></span>
@@ -458,7 +458,7 @@
   </div>
 
   <!-- ── MODAL EDITAR GASTO DIARIO ── -->
-  <div id="dailyEditModal" class="velo" style="display:none;">
+  <div id="dailyEditModal" class="velo oculto">
     <div class="cfg-modal-inner">
       <div class="cfg-modal-hdr">
         <span class="cfg-modal-title">Editar gasto</span>
@@ -482,7 +482,7 @@
         <div class="cfg-modal-row cfg-modal-row-mt">
           <label class="cfg-modal-lbl">Nota</label>
           <input type="text" id="deNote" placeholder="Nota (opcional)" class="modal-text-input" />
-          <div id="deNoteHint" class="daily-note-hint" style="display:none;"></div>
+          <div id="deNoteHint" class="daily-note-hint oculto"></div>
         </div>
       </div>
       <div class="cfg-modal-foot">
@@ -496,12 +496,12 @@
   <div id="toast"></div>
 
   <!-- PWA Banner iOS -->
-  <div id="pwab" style="display:none;">
+  <div id="pwab" class="oculto">
     📱 <strong>Instalar en iPhone:</strong> Safari → botón compartir ⬆️ → "Agregar a pantalla de inicio"
   </div>
 
   <!-- Modal Presupuesto Base -->
-  <div id="presupuestoModal" class="velo" style="display:none;">
+  <div id="presupuestoModal" class="velo oculto">
     <div id="onbInner" class="ventana"></div>
   </div>
 
@@ -549,7 +549,7 @@
     function _avisarActualizacion() {
       ['updBanner', 'updConfig'].forEach(id => {
         const b = document.getElementById(id);
-        if (b) b.style.display = 'flex';
+        if (b) b.classList.remove('oculto');
       });
     }
 

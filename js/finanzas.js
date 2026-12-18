@@ -30,7 +30,7 @@ function updateWhoChip() {
   const c = document.getElementById('uChip');
   if (!c) return;
   c.textContent = user;
-  c.style.display = user ? 'inline-flex' : 'none';
+  c.classList.toggle('oculto', !user);
   const dw = document.getElementById('dWhoChip');
   if (dw) dw.textContent = user;
 }
@@ -376,15 +376,12 @@ function renderResumen() {
   const base  = tBud > 0 ? tBud : tInc;
   const avail = base - tExp;
 
-  const dispColor = avail >= 0 ? 'var(--color-accion)' : 'var(--color-alerta-texto)';
-
   // Categorías con datos — usando cats filtradas
   const catsData = cats.map(c => {
     const items = planItems(c);
     const act   = items.reduce((s, r) => s + (r.value || 0), 0) + (dailyTotals[c.name] || 0);
     const bud   = items.reduce((s, r) => s + calcPresupuestoBase(r, curM), 0);
-    const pct   = bud > 0 ? Math.round((act / bud) * 100) : -1;
-    return { name: c.name, act, bud, pct };
+    return { name: c.name, act, bud, ...estadoSemaforo(act, bud) }; // pct y estado
   }).filter(c => c.act > 0 || c.bud > 0);
 
   // Icono de categoría
@@ -403,87 +400,65 @@ function renderResumen() {
       const cumplido = ahorroData.act >= ahorroData.bud;
       const pctBar   = Math.min(Math.round((ahorroData.act / ahorroData.bud) * 100), 100);
       const badge    = cumplido
-        ? `<span style="font-size:11px;background:var(--color-marca);color:var(--color-marca-tinte);padding:2px 8px;border-radius:20px;">✓ cumplido</span>`
-        : `<span style="font-size:11px;background:var(--color-alerta-borde);color:var(--prov-ahorro-falta-texto);padding:2px 8px;border-radius:20px;">faltan ${fmt(ahorroData.bud - ahorroData.act)}</span>`;
-      ahorroEl.style.display = 'block';
+        ? `<span class="ahorro-insignia cumplido">✓ cumplido</span>`
+        : `<span class="ahorro-insignia falta">faltan ${fmt(ahorroData.bud - ahorroData.act)}</span>`;
+      ahorroEl.classList.remove('oculto');
       ahorroEl.innerHTML = `
-        <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;">
-          <span style="font-size:18px;">🐷</span>
-          <span style="font-size:14px;font-weight:600;color:var(--color-marca-texto);flex:1;">Ahorro del mes</span>
+        <div class="ahorro-cab">
+          <span class="ahorro-ico">🐷</span>
+          <span class="ahorro-nom">Ahorro del mes</span>
           ${badge}
-          <div style="text-align:right;margin-left:4px;">
-            <div style="font-size:14px;font-weight:600;color:var(--color-accion);">${fmt(ahorroData.act)}</div>
-            <div style="font-size:11px;color:var(--color-marca-texto);">de ${fmt(ahorroData.bud)}</div>
+          <div class="ahorro-cifras">
+            <div class="ahorro-val">${fmt(ahorroData.act)}</div>
+            <div class="ahorro-meta">de ${fmt(ahorroData.bud)}</div>
           </div>
         </div>
-        <div style="height:4px;background:var(--color-marca-borde);margin:0 14px 12px;border-radius:99px;overflow:hidden;">
-          <div style="width:${pctBar}%;height:100%;background:var(--color-marca);border-radius:99px;"></div>
+        <div class="barra consumo sobre-bien">
+          <div class="barra-relleno" style="width:${pctBar}%"></div>
         </div>`;
     } else {
-      ahorroEl.style.display = 'none';
+      ahorroEl.classList.add('oculto');
     }
   }
 
   // ── SEMÁFORO CATEGORÍAS (sin Ahorro) ─────────────────────────────────────────
+  // El color de toda la tarjeta sale de la clase del estado (componentes.css)
   const tarjeta = (c) => {
-    const rojo     = c.pct > 100;
-    const amarillo = c.pct > 85 && c.pct <= 100;
-    const verde    = c.pct >= 0 && c.pct <= 85;
-
-    let bg, textColor, barColor, barBg, badge, detailText;
-
-    if (rojo) {
-      bg = 'var(--color-alerta-tinte)'; textColor = 'var(--color-alerta-texto)'; barColor = 'var(--color-alerta)'; barBg = 'var(--color-alerta-borde)';
-      badge = fmt(c.act - c.bud) + ' de más';
-      detailText = `<p style="font-size:12px;color:${textColor};margin:0;">Gastado ${fmt(c.act)} de ${fmt(c.bud)}</p>`;
-    } else if (amarillo) {
-      bg = 'var(--color-atencion-tinte)'; textColor = 'var(--color-atencion-texto)'; barColor = 'var(--color-atencion)'; barBg = 'var(--color-atencion-borde)';
-      badge = 'quedan ' + fmt(c.bud - c.act);
-      detailText = `<p style="font-size:12px;color:${textColor};margin:0;">Gastado ${fmt(c.act)} de ${fmt(c.bud)}</p>`;
-    } else if (verde && c.bud > 0) {
-      bg = 'var(--color-superficie)'; textColor = 'var(--color-texto)'; barColor = 'var(--color-marca)'; barBg = 'var(--color-borde)';
-      badge = '';
-      detailText = `<p style="font-size:12px;color:var(--color-texto-suave);margin:0;">Gastado ${fmt(c.act)} de ${fmt(c.bud)} · quedan ${fmt(c.bud - c.act)}</p>`;
-    } else {
-      bg = 'var(--color-superficie)'; textColor = 'var(--color-texto)'; barColor = 'var(--color-marca)'; barBg = 'var(--color-borde)';
-      badge = '';
-      detailText = `<p style="font-size:12px;color:var(--color-texto-suave);margin:0;">Gastado ${fmt(c.act)}</p>`;
-    }
+    const abierto = c.estado === 'alerta' || c.estado === 'atencion';
+    const badge   = c.estado === 'alerta'   ? fmt(c.act - c.bud) + ' de más'
+                  : c.estado === 'atencion' ? 'quedan ' + fmt(c.bud - c.act) : '';
+    const detalle = c.estado === 'neutro' ? `Gastado ${fmt(c.act)}`
+      : `Gastado ${fmt(c.act)} de ${fmt(c.bud)}` + (abierto ? '' : ` · quedan ${fmt(c.bud - c.act)}`);
 
     const pctBar  = c.bud > 0 ? Math.min(c.pct, 100) : 0;
-    const abierto = rojo || amarillo;
     const chevron = abierto ? '▲' : '▼';
-    const miniBar = !abierto ? `
-      <div style="width:60px;height:4px;background:${barBg};border-radius:99px;overflow:hidden;">
-        <div style="width:${pctBar}%;height:100%;background:${barColor};border-radius:99px;"></div>
-      </div>` : '';
+    const barra   = extra => `
+        <div class="barra consumo${extra}">
+          <div class="barra-relleno ${c.estado}" style="width:${pctBar}%"></div>
+        </div>`;
 
     return `
-    <div class="res-cat" style="background:${bg};border-radius:12px;padding:12px 14px;cursor:pointer;"
-      onclick="toggleResCat(this)">
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:18px;">${icon(c.name)}</span>
-          <span style="font-size:14px;font-weight:600;color:${textColor};">${displayName(c.name)}</span>
+    <div class="estado ${c.estado}" onclick="toggleResCat(this)">
+      <div class="estado-cab">
+        <div class="estado-lado">
+          <span class="estado-ico">${icon(c.name)}</span>
+          <span class="estado-nom">${displayName(c.name)}</span>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          ${badge ? `<span style="font-size:12px;color:${textColor};font-weight:600;">${badge}</span>` : miniBar}
-          <span style="font-size:11px;color:${textColor};opacity:.6;">${chevron}</span>
+        <div class="estado-lado">
+          ${badge ? `<span class="estado-val">${badge}</span>` : barra(' mini')}
+          <span class="estado-chev">${chevron}</span>
         </div>
       </div>
-      <div class="res-detail" style="display:${abierto ? 'block' : 'none'};margin-top:8px;">
-        ${c.bud > 0 ? `
-        <div style="height:4px;background:${barBg};border-radius:99px;margin-bottom:6px;overflow:hidden;">
-          <div style="width:${pctBar}%;height:100%;background:${barColor};border-radius:99px;"></div>
-        </div>` : ''}
-        ${detailText}
+      <div class="estado-det${abierto ? '' : ' plegado'}">
+        ${c.bud > 0 ? barra(abierto ? ' sobre-' + c.estado : '') : ''}
+        <p class="estado-gasto">${detalle}</p>
       </div>
     </div>`;
   };
 
   const catsNoAhorro = catsData.filter(c => !c.name.includes('Ahorro'));
-  const rojos        = catsNoAhorro.filter(c => c.pct > 100);
-  const amarillos    = catsNoAhorro.filter(c => c.pct > 85 && c.pct <= 100);
+  const rojos        = catsNoAhorro.filter(c => c.estado === 'alerta');
+  const amarillos    = catsNoAhorro.filter(c => c.estado === 'atencion');
   const conProblema  = [...rojos, ...amarillos];
 
   const el = document.getElementById('resumenCats');
@@ -492,15 +467,14 @@ function renderResumen() {
   // ── BARRA DE PROGRESO ─────────────────────────────────────────────────────────
   const progEl = document.getElementById('rProgreso');
   if (progEl && base > 0) {
-    const pctProg  = Math.round((tExp / base) * 100); // sin recortar: el color necesita saber si pasó de 100 (D11)
-    const barColor = pctProg > 100 ? 'var(--color-alerta)' : pctProg > 85 ? 'var(--color-atencion)' : 'var(--color-marca)';
+    const { pct, estado } = estadoSemaforo(tExp, base);
     progEl.innerHTML = `
-      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-texto-suave);margin-bottom:5px;">
+      <div class="consumo-txt">
         <span>Gastado ${fmt(tExp)}</span>
         <span>de ${fmt(base)}</span>
       </div>
-      <div style="height:7px;background:var(--color-borde);border-radius:99px;overflow:hidden;">
-        <div style="width:${Math.min(pctProg, 100)}%;height:100%;background:${barColor};border-radius:99px;"></div>
+      <div class="barra consumo gruesa">
+        <div class="barra-relleno ${estado}" style="width:${Math.min(pct, 100)}%"></div>
       </div>`;
   } else if (progEl) {
     progEl.innerHTML = '';
@@ -510,29 +484,27 @@ function renderResumen() {
   const todoBienEl = document.getElementById('rTodoBien');
   if (todoBienEl) {
     if (conProblema.length === 0 && catsData.length > 0) {
-      todoBienEl.style.display = 'flex';
+      todoBienEl.classList.remove('oculto');
       todoBienEl.innerHTML = `
-        <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:var(--color-superficie);border:0.5px solid var(--color-borde);">
-          <span style="font-size:16px;">✅</span>
-          <span style="font-size:13px;color:var(--color-texto-suave);">El resto de categorías van bien</span>
+        <div class="todo-bien">
+          <span class="todo-bien-ico">✅</span>
+          <span class="todo-bien-txt">El resto de categorías van bien</span>
         </div>`;
     } else {
-      todoBienEl.style.display = 'none';
+      todoBienEl.classList.add('oculto');
     }
   }
 
   // ── CABECERA ──────────────────────────────────────────────────────────────────
   const dEl = document.getElementById('rDisp');
-  if (dEl) { dEl.textContent = fmt(avail); dEl.style.color = dispColor; }
+  if (dEl) { dEl.textContent = fmt(avail); dEl.className = 'r-disp-val ' + (avail >= 0 ? 'g' : 'r'); }
 }
 
 // Toggle expand/colapsar tarjeta de categoría en Resumen
 window.toggleResCat = function(el) {
-  const detail  = el.querySelector('.res-detail');
-  const chevron = el.querySelector('span[style*="opacity"]');
-  const open    = detail.style.display !== 'none';
-  detail.style.display = open ? 'none' : 'block';
-  if (chevron) chevron.textContent = open ? '▼' : '▲';
+  const chevron = el.querySelector('.estado-chev');
+  const cerrado = el.querySelector('.estado-det').classList.toggle('plegado');
+  if (chevron) chevron.textContent = cerrado ? '▼' : '▲';
 };
 
 // ── FIN finanzas.js ───────────────────────────────────────────────────────────

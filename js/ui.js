@@ -153,7 +153,7 @@ function renderConfigHogar() {
       <span class="cfg-info-val cfg-code">${codigo}</span>
     </div>
     ${miembros.length ? `
-    <div class="cfg-info-row" style="align-items:flex-start;">
+    <div class="cfg-info-row arriba">
       <span class="cfg-info-lbl">Miembros</span>
       <div class="cfg-members-row">${chips}</div>
     </div>` : ''}
@@ -168,13 +168,13 @@ window.abrirModalNombre = function() {
   const input = document.getElementById('cfgNombreInput');
   if (!modal || !input || !window.HOGAR) return;
   input.value = window.HOGAR.meta.nombre || '';
-  modal.style.display = 'flex';
+  modal.classList.remove('oculto');
   input.focus();
 };
 
 window.cerrarModalNombre = function() {
   const modal = document.getElementById('cfgNombreModal');
-  if (modal) modal.style.display = 'none';
+  if (modal) modal.classList.add('oculto');
 };
 
 window.guardarModalNombre = function() {
@@ -306,6 +306,6 @@ function renderConfigHogarAcciones() {
 function checkPWA() {
   if (navigator.userAgent.match(/iPhone|iPad/) && !navigator.standalone) {
     const el = document.getElementById('pwab');
-    if (el) el.style.display = 'block';
+    if (el) el.classList.remove('oculto');
   }
 }

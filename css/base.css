@@ -107,3 +107,7 @@ button {
   border: none;
   font-family: var(--font);
 }
+
+/* Mostrar y ocultar (DA-41, paso 3). El display de cada elemento vive en su regla; el JavaScript solo
+   pone o quita esta clase. Gana siempre, como el estilo en línea al que reemplaza. */
+.oculto { display: none !important; }

@@ -52,19 +52,40 @@ body { padding-bottom: 80px; }
   border-radius: 10px; font-size: .9rem; font-family: var(--font); outline: none; width: 100%; }
 .daily-who { display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
 .who-label { color: var(--color-texto-suave); }
+.dia-vacio { text-align: center; color: var(--prov-texto-pista); font-size: .85rem; padding: 1.5rem 0; }
 
 /* ── ANÁLISIS ────────────────────────────────────────────────────────────────── */
 
 .an-pg { display: none; }
 .an-pg.on { display: block; }
+.an-cargando { padding: 1rem 0; text-align: center; font-size: .85rem; color: var(--color-texto-suave); }
+.an-nada { font-size: .85rem; color: var(--color-texto-suave); }
+.seccion.an-vacio { padding: 1.5rem; text-align: center; }
+.an-vacio-ico { font-size: 2rem; margin-bottom: .5rem; }
+.an-vacio-tit { font-size: .9rem; font-weight: 500; color: var(--color-text-primary); }
+.an-vacio-sub { font-size: .8rem; color: var(--color-texto-suave); margin-top: .25rem; }
+.an-clave { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-texto-suave); }
 
 /* Semáforo */
 .sem-row { display: flex; align-items: center; gap: .75rem; padding: .6rem 0;
   border-bottom: 1px solid var(--prov-linea-fila); }
 .sem-row:last-child { border-bottom: none; }
 .sem-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.sem-dot.bien     { background: var(--color-marca); }
+.sem-dot.atencion { background: var(--color-atencion); }
+.sem-dot.alerta   { background: var(--color-alerta); }
+.sem-dot.neutro   { background: var(--prov-gris-inactivo); }
 .sem-cat { flex: 1; font-size: .9rem; }
 .sem-val { font-size: .85rem; font-family: 'DM Mono', monospace; font-weight: 500; }
+.sem-sub { font-size: .75rem; color: var(--prov-texto-pista); }
+.sem-der { text-align: right; }
+.sem-pct { margin-top: 2px; }
+.sem-insignia { font-size: .7rem; border-radius: 99px; padding: 1px 6px; }
+.sem-insignia.bien     { background: var(--color-marca-tinte); color: var(--color-marca-texto); }
+.sem-insignia.atencion { background: var(--prov-atencion-tinte-2); color: var(--prov-atencion-texto-2); }
+.sem-insignia.alerta   { background: var(--color-alerta-tinte); color: var(--color-alerta-texto); }
+.sem-vacio { font-size: .85rem; color: var(--prov-texto-pista); padding: 1rem 0; }
+.sem-vacio.corto { padding: .5rem 0; }
 
 /* Tendencia */
 .ten-row { display: flex; align-items: center; gap: .5rem; padding: .5rem 0;
@@ -72,22 +93,86 @@ body { padding-bottom: 80px; }
 .ten-row:last-child { border-bottom: none; }
 .ten-mes { min-width: 60px; color: var(--color-texto-suave); }
 .ten-bar-wrap { flex: 1; height: 10px; background: var(--prov-pista); border-radius: 99px; overflow: hidden; }
+.ten-bar-wrap.ingresos { background: transparent; border: 0.5px solid var(--color-marca); }
 .ten-bar { height: 100%; border-radius: 99px; background: var(--color-marca); }
+.ten-bar.gastos { background: var(--dato-gastos); }
+.ten-bar.alerta { background: var(--color-alerta); }
+.ten-ingresos { height: 100%; }
 .ten-val { min-width: 80px; text-align: right; font-family: 'DM Mono', monospace; font-weight: 500; }
+.ten-val.actual { color: var(--color-accion); }
+.ten-val.alerta { color: var(--color-alerta-texto); }
+.ten-row.actual { font-weight: 600; }
+.ten-row.actual .ten-mes { color: var(--color-texto); }
+.ten-mes.finde { color: var(--color-alerta); font-weight: 500; }
+.ten-barras { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.ten-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: .75rem; }
+.ten-cifra { background: var(--color-fondo); border-radius: 10px; padding: .6rem .75rem; border: 0.5px solid var(--color-borde); }
+.ten-cifra-k { font-size: 11px; color: var(--color-texto-suave); margin-bottom: 2px; }
+.ten-cifra-v { font-size: 14px; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--color-texto); }
+.ten-delta { font-size: 11px; margin-top: 2px; }
+.ten-cifra-v.baja, .ten-delta.baja { color: var(--color-accion); }
+.ten-cifra-v.sube, .ten-delta.sube { color: var(--color-alerta-texto); }
+.ten-leyenda { display: flex; gap: 12px; margin-bottom: .65rem; }
+.ten-clave-color { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.ten-clave-color.gastos   { background: var(--dato-gastos); }
+.ten-clave-color.actual   { background: var(--color-marca); }
+.ten-clave-color.ingresos { border: 1.5px solid var(--color-marca); }
+.ten-nota { background: var(--color-marca-tinte); border-radius: 10px; padding: .55rem .75rem; display: flex; gap: .5rem; align-items: flex-start; margin-top: .75rem; }
+.ten-nota-ico { font-size: 1rem; flex-shrink: 0; }
+.ten-nota-txt { font-size: .82rem; color: var(--color-marca-texto); line-height: 1.5; }
 
 /* Hormiga */
 .hor-item { display: flex; justify-content: space-between; align-items: center;
   padding: .5rem 0; border-bottom: 1px solid var(--prov-linea-fila); font-size: .85rem; }
 .hor-item:last-child { border-bottom: none; }
-.hor-val { font-family: 'DM Mono', monospace; font-weight: 500; }
+.hor-val { font-family: 'DM Mono', monospace; font-weight: 500; margin-left: .75rem; }
+.hor-nota { background: var(--color-marca-tinte); padding: .75rem 1rem; border-bottom: .5px solid var(--color-border-tertiary); }
+.hor-nota-fila { display: flex; align-items: flex-start; gap: .6rem; }
+.hor-nota-ico { font-size: 1.4rem; flex-shrink: 0; }
+.hor-nota-txt { font-size: .85rem; color: var(--color-marca-texto); line-height: 1.5; }
+.hor-cifras { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: .5px solid var(--color-border-tertiary); }
+.hor-cifra { padding: .6rem 0; display: flex; flex-direction: column; align-items: center; gap: 2px; border-right: .5px solid var(--color-border-tertiary); }
+.hor-cifra:last-child { border-right: none; }
+.hor-cifra-v { font-size: .95rem; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--color-text-primary); }
+.hor-cifra-k { font-size: .7rem; color: var(--color-texto-suave); }
+.hor-umbral { padding: .4rem .75rem .25rem; display: flex; justify-content: flex-end; }
+.hor-info { flex: 1; }
+.hor-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+.hor-cat { font-size: .88rem; color: var(--color-text-primary); }
+.hor-veces { font-size: .75rem; color: var(--color-texto-suave); }
+.hor-barra { height: 5px; border-radius: 3px; overflow: hidden; }
+.hor-barra .barra-relleno { height: 100%; border-radius: 3px; }
+
+/* ¿Quién pagó? */
+.who-fila { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.who-avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+.who-info { flex: 1; }
+.who-cab { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; color: var(--color-texto); margin-bottom: 4px; }
+.who-barra { height: 6px; }
+.who-esperado { display: flex; justify-content: space-between; font-size: 11px; color: var(--color-texto-suave); padding-top: 8px; border-top: 0.5px solid var(--color-borde); margin-top: 4px; }
+.who-veredicto { border-radius: 10px; padding: 10px 14px; margin-bottom: .75rem; font-size: 13px; line-height: 1.5; }
+.who-veredicto.bien     { background: var(--color-marca-tinte); color: var(--color-marca-texto); }
+.who-veredicto.atencion { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
+.who-leyenda { display: flex; gap: 12px; margin-bottom: 12px; }
+.who-clave-color { width: 8px; height: 8px; border-radius: 2px; }
+.who-cat { margin-bottom: 12px; }
+.who-cat-nom { font-size: 13px; color: var(--color-texto); margin-bottom: 5px; }
+.who-cat-fila { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.who-cat-barra { flex: 1; height: 5px; }
+.who-cat-monto { font-size: 11px; color: var(--color-texto-suave); min-width: 52px; text-align: right; }
+.who-clave-color.persona-1, .barra-relleno.persona-1 { background: var(--dato-persona-1); }
+.who-clave-color.persona-2, .barra-relleno.persona-2 { background: var(--dato-persona-2); }
+.who-clave-color.persona-3, .barra-relleno.persona-3 { background: var(--dato-persona-3); }
+.who-clave-color.persona-4, .barra-relleno.persona-4 { background: var(--dato-persona-4); }
+.who-avatar.persona-1 { background: var(--dato-persona-1-tinte); color: var(--dato-persona-1-texto); }
+.who-avatar.persona-2 { background: var(--dato-persona-2-tinte); color: var(--dato-persona-2-texto); }
+.who-avatar.persona-3 { background: var(--dato-persona-3-tinte); color: var(--dato-persona-3-texto); }
+.who-avatar.persona-4 { background: var(--dato-persona-4-tinte); color: var(--dato-persona-4-texto); }
 
 /* ── RESUMEN — disponible grande ─────────────────────────────────────────────── */
 .r-disp-val { font-size:2.2rem; font-weight:500; font-family:'DM Mono',monospace; margin:0; }
 .r-disp-val.g { color:var(--color-accion); }
 .r-disp-val.r { color:var(--color-alerta-texto); }
-
-/* ── RESUMEN — tarjetas de categoría ─────────────────────────────────────────── */
-.res-cat { transition: none; }
 
 /* ── MODAL DEL ONBOARDING: debajo de los demás velos ── */
 
@@ -100,3 +185,19 @@ body { padding-bottom: 80px; }
 #rProgreso     { margin-bottom: .75rem; }
 #rAhorro       { background: var(--color-marca-tinte); border: 0.5px solid var(--color-marca-borde); border-radius: 12px; margin-bottom: .75rem; }
 #resumenCats   { display: flex; flex-direction: column; gap: 8px; margin-bottom: .75rem; }
+#rTodoBien     { display: flex; }
+.todo-bien     { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px; background: var(--color-superficie); border: 0.5px solid var(--color-borde); }
+.todo-bien-ico { font-size: 16px; }
+.todo-bien-txt { font-size: 13px; color: var(--color-texto-suave); }
+
+/* Ahorro del mes, dentro de #rAhorro */
+.ahorro-cab    { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.ahorro-ico    { font-size: 18px; }
+.ahorro-nom    { font-size: 14px; font-weight: 600; color: var(--color-marca-texto); flex: 1; }
+.ahorro-insignia { font-size: 11px; padding: 2px 8px; border-radius: 20px; }
+.ahorro-insignia.cumplido { background: var(--color-marca); color: var(--color-marca-tinte); }
+.ahorro-insignia.falta    { background: var(--color-alerta-borde); color: var(--prov-ahorro-falta-texto); }
+.ahorro-cifras { text-align: right; margin-left: 4px; }
+.ahorro-val    { font-size: 14px; font-weight: 600; color: var(--color-accion); }
+.ahorro-meta   { font-size: 11px; color: var(--color-marca-texto); }
+#rAhorro .barra { margin: 0 14px 12px; }
