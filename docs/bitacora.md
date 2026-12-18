@@ -2878,10 +2878,12 @@ Pendiente:
 
 **Para el paso 4:** quedan 5 variables sin declarar con 19 usos (una, `--color-success`, tiene valor de respaldo). Bajaron por juntar reglas repetidas, no por resolverlas.
 
-**Hallazgos, sin ratificar.**
+**Hallazgos y decisiones.** Jaime ratificó las cinco propuestas del asistente (18 dic 2026). La 1, la 2, la 4 y la 5 pasaron a DA-41; la 2, también a la guía (§5).
 1. **El redondeo del semáforo** (pendiente de la Fase 70): si se pasan por menos de 0,5 %, el porcentaje da 100 y queda en ámbar, con la cifra en rojo. Se conservó a propósito para dar diferencia 0. Ahora es un cambio en un solo lugar. El asistente propone que pasarse sea `gastado > limite`, sin redondear, en el paso 5.
 2. **El ahorro en Análisis → Semáforo se mide como un gasto** (confirmado en código y visto en la prueba): ahorrar lo planeado sale en ámbar, y ahorrar de más, en rojo. *Cómo vamos* no tiene el problema, porque lo muestra aparte. Contradice la guía (§5). El asistente propone corregirlo en el paso 5.
-3. En `docs/` del repo hay cuatro copias viejas (`arquitectura-1.md`, `bitacora-1.md`, `producto-1.md` y `ui_guide-1.md`). El asistente propone borrarlas.
+3. En `docs/` del repo hay cuatro copias viejas (`arquitectura-1.md`, `bitacora-1.md`, `producto-1.md` y `ui_guide-1.md`). Son idénticas a los documentos del commit `fd4c3db`, así que borrarlas no pierde nada. Se borran en el commit de estas decisiones.
+4. **La doble línea al final de *Presupuesto base*** (viene de la Fase 72). Causa, confirmada en código: `.cfg-cat-item:last-of-type` nunca se cumple, porque después de la última categoría viene el pie, que también es un `div`. La última fila conserva su línea y el pie trae la suya. Propuesta: verla en el paso 6.
+5. **El logo de la barra superior se parte en dos líneas a 330 px** (viene de la Fase 73). Causa, confirmada en código: `.marca-app` se puede encoger y no tiene nada que impida el salto de línea; el estado de conexión, el nombre y *Salir* le quitan el espacio. Evitar el salto no basta: algo de la barra tiene que ceder a ese ancho. Propuesta: verlo en el paso 6, con mockup antes.
 
 **Pendientes.**
 - Validar en el teléfono: *Cómo vamos* (abrir y cerrar una tarjeta), las cuatro vistas de Análisis, los modales de Config y *Editar gasto*. El aviso *Hay una versión nueva lista* en Config debería salir con este bump (pendiente de la Fase 73).

@@ -228,7 +228,7 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 
 - **Los umbrales viven en el código**, no aquí: en una sola función, `estadoSemaforo` (`utils.js`), que devuelve el estado. Ese estado es la clase CSS (`.bien`, `.atencion`, `.alerta`, `.neutro`) que da el color. La guía fija el significado; el código, los números.
 - **La cifra disponible** va en `--color-accion` si es positiva y en `--color-alerta-texto` si es negativa.
-- **El ahorro va primero y aparte** (DA-19), con su propia tarjeta en el tinte verde: *✓ cumplido* en bien y *faltan $X* en **atención**, no en alerta. Que falte ahorrar no es pasarse; un rojo ahí sería un reproche (principio 8).
+- **El ahorro va primero y aparte** (DA-19), con su propia tarjeta en el tinte verde: *✓ cumplido* en bien y *faltan $X* en **atención**, no en alerta. Que falte ahorrar no es pasarse; un rojo ahí sería un reproche (principio 8). Vale también en Análisis: ahorrar lo planeado, o más, va en bien. *Deuda:* hoy el Semáforo de Análisis lo mide como un gasto (confirmado en código); se corrige en el paso 5 de DA-41.
 - **La barra global** de *Cómo vamos* sigue las mismas tres familias que las categorías, rojo incluido. El ancho se recorta en 100 %; el color, no (D11).
 
 ---
