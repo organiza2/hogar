@@ -211,6 +211,8 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 | `--foco` | Anillo de foco de botones, campos, opciones e interruptores |
 | `--pagina-ancho`, `--ventana-ancho`, `--ventana-alto` | Los dos marcos de §3 |
 
+**Ninguna línea baja de 1 px.** Safari pierde las de .5 px según dónde caigan en la pantalla (Fase 81).
+
 `prefers-reduced-motion` anula las transiciones.
 
 ---

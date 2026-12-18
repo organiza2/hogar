@@ -3080,8 +3080,27 @@ Pendiente:
 - *Límites:* Chrome, no Safari, y Service Worker apagado. DM Sans y DM Mono reales.
 
 **Pendientes.**
-- **Por validar en campo:** la línea de *Ingresos* en el iPhone; que *Saltar por ahora* ya no quede negro (confirmaría la hipótesis del hover pegado); cómo se ven las tarjetas sobre el crema, y la franja de la hora y la batería, que puede quedar de otro color encima de la barra (*hipótesis*).
+- **Paso 6 de DA-41, validado en campo (capturas de Jaime, iPhone, hogar SNBDPA, 18 dic):** la barra nueva; el crema en *Hoy*, Análisis y Config, con las tarjetas distinguibles; *¿Quién pagó?* en dos líneas y los cuatro botones iguales; las flechas sin azul; el primario en verde oscuro; el pie fijo con *Listo* en el modal de Vivienda; y la línea bajo *Ingresos*, sin el aviso de versión encima. La franja de la hora y la batería toma el mismo crema (medido en la captura): la hipótesis contraria queda descartada. El aviso de versión nueva salió sobre `build 47`; las capturas no muestran el número 48, y la versión se reconoce por la barra.
+- *Saltar por ahora* sale gris en dos pantallas seguidas de *Reconfigurar*. Es compatible con la hipótesis del hover pegado, sin confirmarla: las capturas no dicen qué botón se tocó.
+- **Sin ver en campo:** *Cómo vamos*, Semáforo, Tendencia y Hormiga con las barras en cero, *Bienvenido* con el logo, el código al crear el hogar, el *No* de Sí / No, las franjas, *Guardando*, *Sin conexión* y el login.
+- **Hallazgo en esas capturas, confirmado en campo (medido en los píxeles): faltan otras tres líneas de .5 px.** El borde de abajo de la tarjeta *Ingresos*, el borde de abajo de *Agregar ingreso adicional* de Anny (el de Jaime sí sale) y la línea bajo el título del modal de Vivienda. Las líneas que pasaron a 1 px en esta fase salen todas. No es de una sección: es del grosor de .5 px, que el CSS usa en bordes y separadores de Config, modales, interruptores y Análisis (confirmado en código). Por qué Safari las pierde sigue siendo *hipótesis* (caen en media posición). **Decisión (Jaime, A, 18 dic):** pasarlas todas a 1 px en un `fix` propio, `v2-49`, antes del paso 7 (Fase 81). Frente a meterlo en el paso 7, mezclado con medidas, o dejarlo así.
 - El recuadro del símbolo se nota apenas sobre el crema, porque es un degradado. Va en la sesión de íconos y logo.
-- Siguiente sesión de código: DA-41, paso 7. Se compara contra `v2-48`.
+- Siguiente: el `fix` de las líneas finas (Fase 81).
+
+---
+
+## Fase 81 — Las líneas de .5 px que Safari pierde (`v2-49`) (18 dic 2026)
+
+**Origen:** hallazgo en las capturas de la Fase 80. `fix` propio, antes del paso 7 de DA-41 (decisión de Jaime). Base: `organiza2-v2-48` en `main` (`8ec49bb`).
+
+**Qué cambió**, solo en CSS (`componentes.css`, `finanzas.css`, `presupuesto.css`); bump a `organiza2-v2-49`: las 20 líneas de .5 px pasan a 1 px, con el mismo color. Son los bordes y separadores de Config, de los modales, de los interruptores, de *Cómo vamos* y de Análisis. La regla quedó en la guía (§4.7): ninguna línea baja de 1 px.
+
+**Evidencia (simulada, no de campo), `v2-48` contra `v2-49`:**
+- Los 45 pasos de la Fase 80 a 390 × 780 y 330 × 600, con densidad 3 real. Estilos calculados de unos 5.100 elementos por tamaño: de los comparados, solo cambia el grosor de esas líneas. No queda ninguna menor de 1 px, ningún pie se sale y no hay errores de JavaScript. El contenido se corre por el grosor: 23 px como máximo, al final de Config.
+- **Sobre la prueba:** con la densidad simulada de Playwright (`device_scale_factor`), Chrome dibuja .5 px como 1 px, así que las capturas de las fases anteriores no mostraban estas líneas como el iPhone. Para verlas finas hay que abrir Chrome con `--force-device-scale-factor=3`. Ni así reproduce la pérdida: esa solo se ve en Safari.
+
+**Pendientes.**
+- **Por validar en campo:** en Config, el borde de abajo de *Ingresos* y el de *Agregar ingreso adicional* de los dos; en el modal de una categoría, la línea bajo el título. Y que las líneas, ahora más marcadas, no pesen.
+- Siguiente sesión de código: DA-41, paso 7. Se compara contra `v2-49`.
 
 ---
