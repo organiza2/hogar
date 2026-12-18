@@ -183,7 +183,7 @@
 .segmento-fila { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .8rem; color: var(--color-texto); }
 .segmento { display: flex; gap: .3rem; }
 .segmento button { background: var(--color-superficie); border: 1.5px solid var(--color-borde); border-radius: 999px; padding: .25rem .8rem; font-size: .78rem; }
-.segmento button.sel { border-color: var(--color-marca); background: var(--prov-marca-suave-08); color: var(--color-accion); font-weight: 600; }
+.segmento button.sel { border-color: var(--color-marca); background: var(--color-marca-suave); color: var(--color-accion); font-weight: 600; }
 
 /* ── BARRAS ── */
 .progreso { padding: .75rem 1.25rem .25rem; }
@@ -259,7 +259,7 @@
 /* Recordatorio "Aún no tienen presupuesto" (DA-37) */
 .rec-pres { background: var(--color-marca-tinte); border-bottom: 2px solid var(--color-marca); padding: .75rem .9rem; display: flex; flex-direction: column; gap: .45rem; }
 .rec-pres-t { font-size: .88rem; font-weight: 700; color: var(--color-accion); }
-.rec-pres-b { font-size: .82rem; color: var(--prov-recordatorio-texto); line-height: 1.45; }
+.rec-pres-b { font-size: .82rem; color: var(--color-marca-texto); line-height: 1.45; }
 .rec-pres-btns { display: flex; gap: .4rem; }
 /* Segundo miembro (DA-37) */
 .banner-m2 {
@@ -294,7 +294,7 @@
   flex-shrink: 0;
 }
 /* Línea de valor del onboarding completo (DA-40), nota e invitación */
-.onb-valor { display: flex; gap: .6rem; align-items: flex-start; border-left: 3px solid var(--color-marca); background: var(--prov-marca-suave-06); border-radius: 0 10px 10px 0; padding: .6rem .8rem; font-size: .84rem; line-height: 1.45; color: var(--prov-valor-texto); }
+.onb-valor { display: flex; gap: .6rem; align-items: flex-start; border-left: 3px solid var(--color-marca); background: var(--color-marca-suave); border-radius: 0 10px 10px 0; padding: .6rem .8rem; font-size: .84rem; line-height: 1.45; color: var(--color-marca-texto); }
 .onb-valor .vi { font-size: 1.1rem; line-height: 1.2; }
 .onb-insight {
   font-size: .83rem; color: var(--color-texto-suave); background: var(--color-fondo);
@@ -316,7 +316,7 @@
 
 /* ── TOAST ── */
 #toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
-  background: var(--prov-toast); color: var(--color-sobre-accion); padding: .6rem 1.2rem; border-radius: 99px;
+  background: var(--color-texto); color: var(--color-sobre-accion); padding: .6rem 1.2rem; border-radius: 99px;
   font-size: .85rem; font-weight: 500; opacity: 0; pointer-events: none;
   transition: opacity .25s; z-index: 999; white-space: nowrap; }
 #toast.on { opacity: 1; }
@@ -329,7 +329,7 @@
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: 600;
-  background: var(--color-marca);
+  background: var(--color-accion);
   color: var(--color-sobre-accion);
 }
 .onb-badge {
@@ -341,7 +341,7 @@
   padding: 1px 5px; border-radius: 4px; margin-left: .3rem;
   border: 0.5px solid var(--color-borde);
 }
-.cfg-freq-badge.con-mes { border-color: var(--color-marca); color: var(--color-marca); }
+.cfg-freq-badge.con-mes { border-color: var(--color-marca); color: var(--color-accion); }
 .cfg-income-badge { font-size: .65rem; padding: 1px 6px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
 .cfg-income-badge.fijo  { background: var(--dato-fijo-tinte); color: var(--dato-fijo-texto); }
 .cfg-income-badge.extra { background: var(--dato-extra-tinte); color: var(--dato-extra-texto); }
@@ -350,7 +350,7 @@
 
 /* ── FILAS ── */
 .ditem { display: flex; align-items: center; gap: .5rem; padding: .6rem 0;
-  border-bottom: 1px solid var(--prov-linea-fila); cursor: pointer; }
+  border-bottom: 1px solid var(--color-linea); cursor: pointer; }
 .ditem:last-child { border-bottom: none; }
 .ditem-icon { font-size: 1.1rem; }
 .ditem-info { flex: 1; min-width: 0; }
@@ -385,7 +385,7 @@
 .marca-app {
   font-weight: 700;
   font-size: 1.1rem;
-  color: var(--color-marca);
+  color: var(--color-accion);
 }
 .marca-app-img {
   height: 24px; width: 24px;
@@ -408,7 +408,7 @@
 .btn-logout:hover {
   background: var(--color-fondo);
 }
-.punto { width: 8px; height: 8px; border-radius: 50%; background: var(--prov-gris-inactivo); }
+.punto { width: 8px; height: 8px; border-radius: 50%; background: var(--color-apagado); }
 .punto.ok      { background: var(--color-marca); }
 .punto.wait    { background: var(--color-atencion); animation: pulse 1s infinite; }
 .punto.offline { background: var(--color-alerta); }
@@ -421,10 +421,10 @@
 .pestana { flex: 1; padding: .65rem .5rem; font-size: .75rem; font-weight: 500;
   color: var(--color-texto-suave); border: none; background: none; cursor: pointer;
   border-bottom: 2px solid transparent; white-space: nowrap; font-family: var(--font); }
-.pestana.on { color: var(--color-marca); border-bottom-color: var(--color-marca); font-weight: 600; }
+.pestana.on { color: var(--color-accion); border-bottom-color: var(--color-marca); font-weight: 600; }
 /* Sub-pestañas de Análisis */
 .subpestanas { display: flex; gap: .4rem; margin-bottom: 1rem; }
 .subpestana { flex: 1; padding: .5rem; font-size: .8rem; font-weight: 500;
   border: 1.5px solid var(--color-borde); border-radius: 8px;
   background: var(--color-superficie); cursor: pointer; font-family: var(--font); color: var(--color-texto-suave); }
-.subpestana.on { background: var(--color-marca); color: var(--color-sobre-accion); border-color: var(--color-marca); }
+.subpestana.on { background: var(--color-accion); color: var(--color-sobre-accion); border-color: var(--color-accion); }

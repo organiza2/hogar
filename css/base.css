@@ -49,20 +49,9 @@
   --dato-extra-tinte:       #F1EFE8;
   --dato-extra-texto:       #5F5E5A;
 
-  /* PROVISIONALES (DA-41, paso 1). Colores de v2-38 sin token aprobado en la guía: están aquí
-     para que ningún color viva fuera de este archivo sin cambiar lo que se ve. No usar en código
-     nuevo. Cada uno se borra cuando sus usos pasan al token de la derecha. */
-  --prov-marca-suave-06:     rgba(29,158,117,.06);  /* --color-marca-suave */
-  --prov-marca-suave-08:     rgba(29,158,117,.08);  /* --color-marca-suave */
-  --prov-valor-texto:        #0F4D3C;               /* --color-marca-texto */
-  --prov-recordatorio-texto: #2C4A40;               /* --color-marca-texto */
+  /* PROVISIONALES (DA-41, paso 1): los dos que quedan. No usar en código nuevo. */
   --prov-borrar:             #E24B4A;               /* sale con el × de la fila (paso 8) */
   --prov-gris-borrar:        #DDDDDD;               /* sale con el × de la fila (paso 8) */
-  --prov-gris-inactivo:      #CCCCCC;               /* --color-apagado */
-  --prov-pista:              #F0EDE8;               /* --color-linea */
-  --prov-linea-fila:         #F5F3EE;               /* --color-linea */
-  --prov-toast:              #1A1A18;               /* --color-texto */
-  --prov-velo-entrada:       rgba(0,0,0,.5);        /* --color-velo */
 
   --radius:          12px;
   --shadow:          0 2px 8px rgba(0,0,0,0.08);

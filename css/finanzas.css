@@ -67,13 +67,13 @@ body { padding-bottom: 80px; }
 
 /* Semáforo */
 .sem-row { display: flex; align-items: center; gap: .75rem; padding: .6rem 0;
-  border-bottom: 1px solid var(--prov-linea-fila); }
+  border-bottom: 1px solid var(--color-linea); }
 .sem-row:last-child { border-bottom: none; }
 .sem-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .sem-dot.bien     { background: var(--color-marca); }
 .sem-dot.atencion { background: var(--color-atencion); }
 .sem-dot.alerta   { background: var(--color-alerta); }
-.sem-dot.neutro   { background: var(--prov-gris-inactivo); }
+.sem-dot.neutro   { background: var(--color-apagado); }
 .sem-cat { flex: 1; font-size: .9rem; }
 .sem-val { font-size: .85rem; font-family: 'DM Mono', monospace; font-weight: 500; }
 .sem-sub { font-size: .75rem; color: var(--color-texto-suave); }
@@ -88,10 +88,10 @@ body { padding-bottom: 80px; }
 
 /* Tendencia */
 .ten-row { display: flex; align-items: center; gap: .5rem; padding: .5rem 0;
-  border-bottom: 1px solid var(--prov-linea-fila); font-size: .85rem; }
+  border-bottom: 1px solid var(--color-linea); font-size: .85rem; }
 .ten-row:last-child { border-bottom: none; }
 .ten-mes { min-width: 60px; color: var(--color-texto-suave); }
-.ten-bar-wrap { flex: 1; height: 10px; background: var(--prov-pista); border-radius: 99px; overflow: hidden; }
+.ten-bar-wrap { flex: 1; height: 10px; background: var(--color-linea); border-radius: 99px; overflow: hidden; }
 .ten-bar-wrap.ingresos { background: transparent; border: 0.5px solid var(--color-marca); }
 .ten-bar { height: 100%; border-radius: 99px; background: var(--color-marca); }
 .ten-bar.gastos { background: var(--dato-gastos); }
@@ -102,7 +102,7 @@ body { padding-bottom: 80px; }
 .ten-val.alerta { color: var(--color-alerta-texto); }
 .ten-row.actual { font-weight: 600; }
 .ten-row.actual .ten-mes { color: var(--color-texto); }
-.ten-mes.finde { color: var(--color-alerta); font-weight: 500; }
+.ten-mes.finde { color: var(--color-alerta-texto); font-weight: 500; }
 .ten-barras { flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .ten-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: .75rem; }
 .ten-cifra { background: var(--color-fondo); border-radius: 10px; padding: .6rem .75rem; border: 0.5px solid var(--color-borde); }
@@ -122,7 +122,7 @@ body { padding-bottom: 80px; }
 
 /* Hormiga */
 .hor-item { display: flex; justify-content: space-between; align-items: center;
-  padding: .5rem 0; border-bottom: 1px solid var(--prov-linea-fila); font-size: .85rem; }
+  padding: .5rem 0; border-bottom: 1px solid var(--color-linea); font-size: .85rem; }
 .hor-item:last-child { border-bottom: none; }
 .hor-val { font-family: 'DM Mono', monospace; font-weight: 500; margin-left: .75rem; }
 .hor-nota { background: var(--color-marca-tinte); padding: .75rem 1rem; }
@@ -194,7 +194,7 @@ body { padding-bottom: 80px; }
 .ahorro-ico    { font-size: 18px; }
 .ahorro-nom    { font-size: 14px; font-weight: 600; color: var(--color-marca-texto); flex: 1; }
 .ahorro-insignia { font-size: 11px; padding: 2px 8px; border-radius: 20px; }
-.ahorro-insignia.cumplido { background: var(--color-marca); color: var(--color-marca-tinte); }
+.ahorro-insignia.cumplido { background: var(--color-marca-borde); color: var(--color-marca-texto); }
 .ahorro-insignia.falta    { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
 .ahorro-cifras { text-align: right; margin-left: 4px; }
 .ahorro-val    { font-size: 14px; font-weight: 600; color: var(--color-accion); }

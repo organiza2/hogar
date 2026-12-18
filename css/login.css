@@ -96,7 +96,7 @@
 /* ── OVERLAY ONBOARDING HOGAR ── */
 #hogarScreen {
   position: fixed; inset: 0;
-  background: var(--prov-velo-entrada);
+  background: var(--color-velo);
   z-index: 200;
   display: flex;
   align-items: center; justify-content: center;
@@ -117,7 +117,7 @@
 .hogar-paso-n          { font-size: .72rem; color: var(--color-texto-suave); }
 .paso-listo            { gap: 1.2rem; }
 .paso-listo-title      { font-size: 1.6rem; line-height: 1.25; font-weight: 700; margin: 0; }
-.paso-listo-title span { color: var(--color-marca); }
+.paso-listo-title span { color: var(--color-accion); }
 .hogar-sep             { border-top: 1px solid var(--color-borde); margin: .5rem 0; }
 .hogar-siguiente       { font-size: .95rem; font-weight: 700; text-align: center; margin: 0; }
 

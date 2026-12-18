@@ -36,8 +36,8 @@
 .onb-rl { font-size: .7rem; color: var(--color-texto-suave); text-align: center; }
 /* La cifra se achica con el ancho de la fila (cqw) para que $10.000.000 quepa en tres tarjetas */
 .onb-rv { font-size: min(.9rem, calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--color-texto); }
-.onb-rv.g { color: var(--color-marca); }
-.onb-rv.r { color: var(--color-alerta); }
+.onb-rv.g { color: var(--color-accion); }
+.onb-rv.r { color: var(--color-alerta-texto); }
 .onb-comprometido { font-size: .72rem; color: var(--color-texto-suave); display: block; text-align: right; margin-top: .2rem; }
 .onb-inv-btns { display: flex; gap: .5rem; flex-wrap: wrap; }
 
@@ -47,11 +47,11 @@
 .m2-card { flex: 1; min-width: 0; background: var(--color-superficie); border-radius: 8px; padding: .4rem .3rem; text-align: center; }
 .m2-k    { font-size: .66rem; color: var(--color-texto-suave); display: block; }
 .m2-v    { font-size: min(.8rem, calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: 'DM Mono', monospace; }
-.m2-v.g  { color: var(--color-marca); }
-.m2-v.r  { color: var(--color-alerta); }
+.m2-v.g  { color: var(--color-accion); }
+.m2-v.r  { color: var(--color-alerta-texto); }
 
 /* ── TAB HOY — hint nota obligatoria ── */
-.daily-note-hint { font-size: .77rem; color: var(--color-alerta); padding: .1rem .2rem; }
+.daily-note-hint { font-size: .77rem; color: var(--color-alerta-texto); padding: .1rem .2rem; }
 
 /* ── CONFIG ── */
 
@@ -62,7 +62,7 @@
 .cfg-info-lbl { color: var(--color-texto-suave); }
 .cfg-info-val { font-weight: 600; color: var(--color-texto); }
 .cfg-info-right { display: flex; align-items: center; gap: .5rem; } /* valor + ✏️ (Nombre, DA-37) */
-.cfg-code { font-family: 'DM Mono', monospace; color: var(--color-marca); letter-spacing: .08em; }
+.cfg-code { font-family: 'DM Mono', monospace; color: var(--color-accion); letter-spacing: .08em; }
 .cfg-members-row { display: flex; gap: .4rem; flex-wrap: wrap; }
 .cfg-member-chip {
   display: flex; align-items: center; gap: .35rem;
@@ -111,7 +111,7 @@
 .cfg-item-val { font-family: 'DM Mono', monospace; color: var(--color-texto); font-size: .78rem; }
 
 .cfg-cat-accion { display: flex; justify-content: flex-end; padding-top: 6px; }
-.cfg-edit-cat-btn { border: none; background: none; cursor: pointer; font-size: .75rem; color: var(--color-marca); padding: 0; }
+.cfg-edit-cat-btn { border: none; background: none; cursor: pointer; font-size: .75rem; color: var(--color-accion); padding: 0; }
 
 /* Footer presupuesto */
 .cfg-bud-footer {
@@ -145,10 +145,10 @@
   background: var(--color-fondo); color: var(--color-texto);
   font-size: .78rem; padding: .3rem .4rem; flex-shrink: 0;
 }
-.cfg-freq-sel.con-mes { border-color: var(--color-marca); background: var(--color-marca-suave); color: var(--color-marca); }
+.cfg-freq-sel.con-mes { border-color: var(--color-marca); background: var(--color-marca-suave); color: var(--color-accion); }
 .cfg-modal-monto { display: flex; gap: 6px; align-items: center; }
 .cfg-modal-monto .campo-caja { flex: 1; }
-.cfg-modal-mes { font-size: 10px; color: var(--color-marca); }
+.cfg-modal-mes { font-size: 10px; color: var(--color-accion); }
 
 /* ── Ingresos Config — agrupación por miembro ─────────────────────────────── */
 .cfg-member-section { padding: 0 1rem; margin-bottom: .5rem; }
@@ -190,7 +190,7 @@
   text-transform: uppercase; letter-spacing: .04em; margin-top: .35rem;
 }
 .onb-ahorro-card {
-  border: 1.5px solid var(--color-marca); background: var(--prov-marca-suave-06);
+  border: 1.5px solid var(--color-marca); background: var(--color-marca-suave);
   border-radius: 12px; padding: .7rem .8rem;
   display: flex; flex-direction: column; gap: .35rem;
 }
