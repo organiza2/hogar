@@ -2909,7 +2909,7 @@ Pendiente:
 
 **Pendientes.**
 - **¿Quién pagó? al cambiar de mes, confirmado en campo (capturas de Jaime, iPhone, 18 dic):** diciembre, noviembre y octubre muestran cada uno sus cifras y sus categorías, y en los tres la suma por categoría da el total del balance. Cierra el error.
-- Sin ver en campo todavía, de la Fase 74: *Cómo vamos* (abrir y cerrar una tarjeta), Semáforo, Tendencia y Hormiga, los modales de Config y *Editar gasto*.
+- **Paso 3 de DA-41, validado en campo (Jaime, iPhone, 18 dic, `v2-43`):** lo que faltaba de la Fase 74 —*Cómo vamos*, Semáforo, Tendencia y Hormiga, los modales de Config y *Editar gasto*— funciona bien, según su reporte, sin capturas.
 - Siguiente sesión de código: DA-41, paso 4. Se compara contra `v2-43`.
 
 ---
