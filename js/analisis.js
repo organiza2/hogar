@@ -23,6 +23,7 @@ async function renderAnalisis() {
   renderSemaforo();
   await renderTendencia();
   await renderHormiga();
+  await renderQuienPago();
   if (!document.querySelector('.subpestana.on')) goAn('sem');
 }
 
