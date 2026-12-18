@@ -2733,7 +2733,9 @@ Pendiente:
 
 **Conclusión:** el código y los datos coinciden, no hay bug que corregir. **Confirmado en campo (captura de Jaime, 17 dic):** al entrar de nuevo como Anny, el banner vuelve con las mismas cifras y los dos botones. Que la primera vez no se hubiera recargado la app es la explicación que encaja con todo, pero no quedó registrado. Corrige la sesión "Validación de campo del segundo miembro": *Se ve bien 👍* sí se puede probar con esa cuenta.
 
-***Se ve bien 👍*, confirmado en Firebase (segunda exportación de Jaime, 17 dic):** Anny quedó con `acuerdoPresupuesto: true` y `configuradoPor` sigue siendo Jaime. Que el banner ya no salga al recargar está confirmado en código, no visto en campo.
+***Se ve bien 👍*, confirmado en Firebase (segunda exportación de Jaime, 17 dic):** Anny quedó con `acuerdoPresupuesto: true` y `configuradoPor` sigue siendo Jaime. Al entrar de nuevo como Anny, el banner ya no sale: confirmado en campo (captura de Jaime, 17 dic).
+
+**Gasto compartido, confirmado en campo (capturas de Jaime, 17 dic):** el gasto de $2.700.000 que registró Anny aparece en *Hoy* desde la cuenta de Jaime (*Vivienda · Anny · 07:34 p. m.*), y *Cómo vamos* le muestra las mismas cifras y la misma barra roja.
 
 **Hallazgo aparte, confirmado en código, sin tocar:** `acuerdoPresupuesto` nunca se borra. Quien ya dijo *Se ve bien* no vuelve a ver el banner aunque la otra persona reconfigure todo el presupuesto. Por decidir si es lo que se quiere.
 
@@ -2744,7 +2746,6 @@ Pendiente:
 - **Límite que queda:** si se pasan por menos de 0,5 %, el redondeo da 100 y la barra sigue ámbar con la cifra grande ya en rojo. Las categorías hacen lo mismo; se revisa en el paso 3 de DA-41 (función única del semáforo).
 
 **Pendientes.**
-- En campo: que el banner no vuelva al recargar como Anny, y un gasto de Anny visto desde la cuenta de Jaime.
 - Decidir si reconfigurar el presupuesto debe volver a pedir el acuerdo.
 - Decidir cómo se escriben las cifras negativas: hoy salen *$-100.000*, con el signo después del peso (visto en la captura; `fmt` en `utils.js`). La guía no lo define.
 - Siguiente sesión de código: DA-41, paso 1.
