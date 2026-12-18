@@ -3117,7 +3117,8 @@ Pendiente:
 - Los 45 pasos de la Fase 80 a 390 × 780 y 330 × 600: textos y escrituras iguales, ningún error de JavaScript. Las escrituras se comparan esperando 1 s después de guardar: `save` tiene un retardo de 800 ms y, sin esa espera, la prueba daba una diferencia falsa.
 
 **Pendientes.**
-- **Por validar en campo:** modo avión y de vuelta, sin registrar nada: el punto pasa de rojo a verde y la franja se va. Y lo mismo registrando un gasto sin conexión.
+- **Validado en campo (capturas de Jaime, iPhone, 18 dic):** modo avión y de vuelta, sin gastos pendientes: el punto pasa de rojo a verde y la franja se va.
+- **Sin ver en campo:** lo mismo con un gasto registrado sin conexión. Ese camino no cambió y en la prueba simulada sigue bien.
 - Siguiente sesión de código: DA-41, paso 7. Se compara contra `v2-50`.
 
 ---
