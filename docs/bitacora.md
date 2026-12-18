@@ -2731,7 +2731,7 @@ Pendiente:
 
 *Prueba con el código de `v2-37` y esa exportación (simulada, no de campo):* Anny entra y ve el banner; toca *Tengo un ajuste*, desaparece sin escribir nada; recarga y vuelve. Jaime no lo ve.
 
-**Conclusión:** el código y los datos coinciden, no hay bug que corregir. *Hipótesis* por cerrar en campo: no se recargó la app después del ajuste. Se comprueba cerrando la app por completo y entrando como Anny. Si el banner no vuelve, la causa sería un error al leer, que solo sale en la consola. Corrige la sesión "Validación de campo del segundo miembro": *Se ve bien 👍* sí se puede probar con esa cuenta.
+**Conclusión:** el código y los datos coinciden, no hay bug que corregir. **Confirmado en campo (captura de Jaime, 17 dic):** al entrar de nuevo como Anny, el banner vuelve con las mismas cifras y los dos botones. Que la primera vez no se hubiera recargado la app es la explicación que encaja con todo, pero no quedó registrado. Corrige la sesión "Validación de campo del segundo miembro": *Se ve bien 👍* sí se puede probar con esa cuenta.
 
 **Hallazgo aparte, confirmado en código, sin tocar:** `acuerdoPresupuesto` nunca se borra. Quien ya dijo *Se ve bien* no vuelve a ver el banner aunque la otra persona reconfigure todo el presupuesto. Por decidir si es lo que se quiere.
 
@@ -2741,7 +2741,7 @@ Pendiente:
 - **Límite que queda:** si se pasan por menos de 0,5 %, el redondeo da 100 y la barra sigue ámbar con la cifra grande ya en rojo. Las categorías hacen lo mismo; se revisa en el paso 3 de DA-41 (función única del semáforo).
 
 **Pendientes.**
-- En campo: recargar como Anny y ver si vuelve el banner; después, *Se ve bien 👍*.
+- En campo: *Se ve bien 👍* con la cuenta de Anny.
 - En campo: la barra global en rojo con un mes pasado del presupuesto.
 - Decidir si reconfigurar el presupuesto debe volver a pedir el acuerdo.
 - Siguiente sesión de código: DA-41, paso 1.
