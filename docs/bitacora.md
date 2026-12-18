@@ -2762,9 +2762,9 @@ Pendiente:
 - Se borró `COLORS` (`utils.js`): nadie la usaba (confirmado en código).
 - `--color-apagado` y `--dato-persona-4-texto` tienen ya su nombre definitivo, con el valor de `v2-38`; el paso 5 les cambia el valor.
 
-**Tokens provisionales (detalle del asistente, por revisar).** 26 colores de `v2-38` no tienen token en la guía. Unificarlos rompía la diferencia 0; dejarlos sueltos incumplía *ningún hex fuera de `base.css`*. Quedaron en un bloque `--prov-*` de `base.css`, cada uno con su destino al lado. Los destinos que DA-41 no nombra son lectura del asistente de la guía: se confirman al llegar al paso.
+**Tokens provisionales (ratificados por Jaime, 17 dic).** 26 colores de `v2-38` no tienen token en la guía. Unificarlos rompía la diferencia 0; dejarlos sueltos incumplía *ningún hex fuera de `base.css`*. Quedaron en un bloque `--prov-*` de `base.css`, cada uno con su destino al lado. Los destinos que DA-41 no nombra son lectura del asistente de la guía: se confirman al llegar al paso.
 
-**Lo que sigue fuera de `base.css`, a propósito:** las sombras (no son color: paso 7), los colores de Google y `theme-color` en `index.html`, porque un `<meta>` no lee variables. Este último no está entre las excepciones de DA-41.
+**Lo que sigue fuera de `base.css`, a propósito:** las sombras (no son color: paso 7), los colores de Google y `theme-color` en `index.html`, porque un `<meta>` no lee variables. Este último no estaba entre las excepciones de DA-41; quedó declarado en esta sesión.
 
 **Evidencia (simulada, no de campo):**
 - *Por texto:* cambiando cada token por su valor, los nueve archivos quedan idénticos a `v2-38` (sin contar `COLORS`). Cubre también las reglas que ninguna pantalla muestra.
@@ -2775,10 +2775,14 @@ Pendiente:
 
 **Hallazgo para el paso 4, confirmado en código:** las variables usadas sin declarar son siete, con 31 usos; DA-41 dice ocho y 34. Siguen sin declarar, para no cambiar lo que se ve.
 
+**Decisiones (Jaime ratificó las tres recomendaciones del asistente, 17 dic).** Pasaron a DA-41 y a la guía (§4.4, §6.7 y la lista de revisión).
+1. El bloque `--prov-*` se queda como puente hasta que cada color pase a su token.
+2. La tarjeta *Presupuesto* de Análisis deja el azul y queda neutra en el paso 5: es un dato, no un estado.
+3. `theme-color` es la segunda excepción a *ningún hex fuera de `base.css`*, junto al logo de Google.
+
 **Pendientes.**
 - Validar `v2-39` en el teléfono: que se vea igual que `v2-38`.
-- Antes del paso 5, decidir el color de la tarjeta azul *Presupuesto* de Análisis: la guía no le define familia.
-- Decidir si `theme-color` queda como segunda excepción declarada en DA-41 y en la guía (§4.4).
+- Al tocar `base.css` en el paso 2, corregir el comentario de `--prov-info-*`: todavía dice *por decidir*, y ya se decidió (tarjeta neutra). No se corrige ahora porque un cambio de CSS pide bump.
 - Siguiente sesión de código: DA-41, paso 2.
 
 ---

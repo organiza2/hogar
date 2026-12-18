@@ -162,7 +162,7 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 | `--dato-persona-1` … `--dato-persona-4` (cada uno con `-tinte` y `-texto`) | ¿Quién pagó?: un color por persona, en orden. Las personas 3 y 4 reusan los colores de bien y atención; eso está aceptado porque en esa vista no significan estado |
 | `--dato-fijo`, `--dato-extra` (con `-tinte` y `-texto`) | Insignias de ingreso fijo o extra en Config |
 
-**Excepción declarada:** los cuatro colores del logo de Google en *Entrar con Google* son de la marca de Google y se quedan literales dentro de su SVG.
+**Excepciones declaradas, solo dos:** los cuatro colores del logo de Google en *Entrar con Google*, que son de la marca de Google y se quedan literales dentro de su SVG; y el `theme-color` de `index.html`, porque un `<meta>` no lee variables. Este último repite el valor de `--color-marca`: si cambia uno, se cambia el otro.
 
 ### 4.5 Tipografía
 
@@ -299,6 +299,8 @@ Dos píldoras para una pregunta cerrada dentro de una fila (*¿Tienen carro o mo
 | **La cuenta del mes** (`.cuenta`; resumen del onboarding, banner del segundo miembro, *Cómo vamos*, total de Config → Ingresos) | Filas etiqueta · cifra en `--fuente-numeros`, sobre `--color-fondo`. Las restas en `--color-texto-suave` con «−»; un subtotal con separador `--color-linea` (*Para gastar*); el total al final con separador `--color-borde`, en `--color-accion` o `--color-alerta-texto`. La etiqueta puede llevar una línea chica debajo (de quién es cada ingreso). No achica la letra: en filas, $12.000.000 cabe a 330 px. **Reemplaza a *Tres cifras*** (G1, DA-43) |
 | **Cifra disponible** (*Cómo vamos*) | Cifra `--texto-cifra` centrada, con *disponible este mes* debajo |
 
+Las cuatro cifras de arriba en Análisis usan la misma tarjeta, sobre `--color-superficie`. **Presupuesto va neutra**, con la etiqueta en `--color-texto-suave` y la cifra en `--color-texto`: es un dato, no un estado, y no lleva familia de color.
+
 ### 6.8 Tarjeta de estado de *Cómo vamos* — patrón compuesto
 
 Es la pieza central del producto. Anatomía, en orden de peso:
@@ -415,7 +417,7 @@ Barra fija, `--color-superficie` con línea inferior: ícono oficial y *Organiza
 
 - **Carga mental:** ¿hay algo que el hogar tenga que entender o recordar y que se pueda quitar?
 - **Una pregunta y un primario:** ¿se ve un solo botón primario, siempre a la vista?
-- **Tokens:** ¿cero hex, cero tamaños sueltos, cero variables que no existan? `grep -n "#[0-9A-Fa-f]\{3,6\}" css/*.css js/*.js index.html` solo debe encontrar `base.css` y el logo de Google.
+- **Tokens:** ¿cero hex, cero tamaños sueltos, cero variables que no existan? `grep -n "#[0-9A-Fa-f]\{3,6\}" css/*.css js/*.js index.html` solo debe encontrar `base.css`, el logo de Google y `theme-color` (los `&#…;` que salgan son caracteres, no colores).
 - **Componentes:** ¿se reutilizó lo de §6? ¿Alguna clase nueva duplica una existente?
 - **Estados:** ¿están dibujados el vacío, el error, sin conexión y *trabajando*?
 - **Texto:** ¿tú/ustedes en los tres tipos de hogar? ¿Las salidas sin culpa? ¿Los textos aprobados quedaron en la bitácora?
