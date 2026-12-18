@@ -2810,7 +2810,12 @@ Pendiente:
 - *Equivalencia aceptada:* al fundir las ventanas, la de la entrada pasó de `text-align: left` a heredar `start`, que en español es lo mismo.
 - *Límites:* los de la Fase 71 (sin DM Mono y con el Service Worker apagado).
 
+**Después del push (466dc6d, 17 dic).**
+- Jaime mandó una captura de Config en un navegador de escritorio: sin nada roto a la vista. La captura no muestra la versión, así que no cierra la validación. Se repitió la prueba simulada a 634 × 912: 164 capturas, 0 diferencias.
+- **Decisión (Jaime, A), desde su pregunta «¿el ahorro deberíamos sumarlo en el presupuesto?»:** no se suma con los gastos. El pie de *Presupuesto base* tendrá *Primero ahorran* y *Gastos*, cada uno con mes y año. Pasó a DA-43, punto 7; se construye con ella, con mockup antes.
+
 **Pendientes.**
+- La doble línea bajo la última categoría de *Presupuesto base* ya existía (la fila conserva su separador y el pie trae el suyo). El asistente propuso corregirla en el paso 6; sin ratificar.
 - Validar `v2-40` en el teléfono: que se vea igual que `v2-38`.
 - Siguiente sesión de código: DA-41, paso 3 (estilos del JavaScript y de `index.html` a clases, y la función única del semáforo).
 
