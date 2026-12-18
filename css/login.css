@@ -8,13 +8,13 @@
   justify-content: center;
   min-height: 100vh;
   background: var(--color-crema);
-  padding: 1rem;
+  padding: var(--esp-4);
 }
 
 .login-card {
   background: var(--color-superficie);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra-tarjeta);
   width: 100%;
   max-width: 360px;
   overflow: hidden;
@@ -26,7 +26,7 @@
 /* ── Parte superior con logo ── */
 .login-hero {
   background: var(--color-crema);
-  padding: 2rem 1.5rem 1.5rem;
+  padding: var(--esp-6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -35,60 +35,61 @@
 .login-hero img {
   width: 130px;
   height: 130px;
-  border-radius: 22px;
+  border-radius: var(--radio-ventana);
 }
 
 /* ── Parte inferior con beneficios y botón ── */
 .login-body {
-  padding: 1.25rem 1.5rem 1.75rem;
+  padding: var(--esp-5) var(--esp-6) var(--esp-6);
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--esp-4);
 }
 
 .login-benefits {
   display: flex;
   flex-direction: column;
-  gap: .55rem;
+  gap: var(--esp-2);
 }
 
 .login-benefit {
   display: flex;
   align-items: center;
-  gap: .65rem;
-  font-size: .875rem;
+  gap: var(--esp-3);
+  font-size: var(--texto-cuerpo);
   color: var(--color-texto-suave);
 }
 
 .login-benefit-icon {
-  font-size: 1rem;
+  font-size: var(--icono);
   flex-shrink: 0;
 }
 
 .login-error {
   color: var(--color-alerta-texto);
-  font-size: .85rem;
-  margin-top: .25rem;
+  font-size: var(--texto-cuerpo);
+  margin-top: var(--esp-1);
   text-align: center;
 }
 
 /* ── Estilos del onboarding de hogar (crear/unirse) ── */
-.ob-label { font-size: .85rem; font-weight: 600; display: block; margin-bottom: .4rem; }
+.ob-label { font-size: var(--texto-cuerpo); font-weight: 600; display: block; margin-bottom: var(--esp-2); }
 .ob-input {
-  width: 100%; padding: .7rem; border: 1.5px solid var(--color-borde);
-  border-radius: 8px; font-size: 1rem; font-family: var(--font);
-  margin-bottom: 1rem; outline: none; box-sizing: border-box;
+  width: 100%; padding: var(--esp-3); border: 1.5px solid var(--color-borde);
+  border-radius: var(--radio-control); font-size: var(--texto-campo); font-family: var(--fuente);
+  margin-bottom: var(--esp-4); outline: none; box-sizing: border-box;
+  min-height: var(--tactil);
 }
 .ob-input:focus { border-color: var(--color-marca); }
 .ob-codigo {
-  font-size: 1.5rem; font-family: 'DM Mono', monospace; letter-spacing: .2em;
+  font-size: var(--texto-destacado); font-family: var(--fuente-numeros); letter-spacing: .2em;
   text-align: center; text-transform: uppercase;
 }
-.ob-error { color: var(--color-alerta-texto); font-size: .85rem; margin-bottom: .5rem; }
+.ob-error { color: var(--color-alerta-texto); font-size: var(--texto-cuerpo); margin-bottom: var(--esp-2); }
 .conf-codigo-box {
-  font-size: 1.6rem; font-weight: 500; font-family: 'DM Mono', monospace;
+  font-size: var(--texto-destacado); font-weight: 500; font-family: var(--fuente-numeros);
   letter-spacing: .2em; color: var(--color-accion); background: var(--color-marca-tinte);
-  border-radius: 10px; padding: 1rem; margin: .75rem 0; cursor: pointer;
+  border-radius: var(--radio-control); padding: var(--esp-4); margin: var(--esp-3) 0; cursor: pointer;
 }
 
 /* ── OVERLAY ONBOARDING HOGAR ── */
@@ -98,32 +99,32 @@
   z-index: 200;
   display: flex;
   align-items: center; justify-content: center;
-  padding: 1rem;
+  padding: var(--esp-4);
 }
 
-.hogar-title           { text-align: center; font-size: 1.2rem; }
-.hogar-sub             { text-align: center; color: var(--color-texto-suave); font-size: .9rem; }
-.hogar-step-title      { font-size: 1.2rem; margin-bottom: 1rem; }
+.hogar-title           { text-align: center; font-size: var(--texto-titulo); }
+.hogar-sub             { text-align: center; color: var(--color-texto-suave); font-size: var(--texto-cuerpo); }
+.hogar-step-title      { font-size: var(--texto-titulo); margin-bottom: var(--esp-4); }
 
 .paso-conf             { text-align: center; }
-.paso-conf-emoji       { font-size: 2.5rem; margin-bottom: .5rem; }
-.paso-conf-sub         { color: var(--color-texto-suave); font-size: .9rem; margin: .5rem 0; }
-.paso-conf-hint        { font-size: .75rem; color: var(--color-texto-suave); margin-bottom: .75rem; }
+.paso-conf-emoji       { font-size: var(--icono-grande); margin-bottom: var(--esp-2); }
+.paso-conf-sub         { color: var(--color-texto-suave); font-size: var(--texto-cuerpo); margin: var(--esp-2) 0; }
+.paso-conf-hint        { font-size: var(--texto-chico); color: var(--color-texto-suave); margin-bottom: var(--esp-3); }
 
 /* ── Crear hogar en dos pantallas y "Tu hogar está listo" (DA-37) ── */
-.hogar-paso-n          { font-size: .72rem; color: var(--color-texto-suave); }
-.paso-listo            { gap: 1.2rem; }
-.paso-listo-title      { font-size: 1.6rem; line-height: 1.25; font-weight: 700; margin: 0; }
+.hogar-paso-n          { font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.paso-listo            { gap: var(--esp-5); }
+.paso-listo-title      { font-size: var(--texto-destacado); line-height: 1.25; font-weight: 700; margin: 0; }
 .paso-listo-title span { color: var(--color-accion); }
-.hogar-sep             { border-top: 1px solid var(--color-borde); margin: .5rem 0; }
-.hogar-siguiente       { font-size: .95rem; font-weight: 700; text-align: center; margin: 0; }
+.hogar-sep             { border-top: 1px solid var(--color-borde); margin: var(--esp-2) 0; }
+.hogar-siguiente       { font-size: var(--texto-campo); font-weight: 700; text-align: center; margin: 0; }
 
 /* ── VERSIÓN Y AVISO DE ACTUALIZACIÓN (Fase 48) ── */
 .login-version {
-  font-family: 'DM Mono', monospace;
-  font-size: .7rem;
+  font-family: var(--fuente-numeros);
+  font-size: var(--texto-mini);
   color: var(--color-texto-suave);
   text-align: center;
   letter-spacing: .02em;
-  margin-top: -.35rem;
+  margin-top: calc(-1 * var(--esp-1));
 }

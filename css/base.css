@@ -54,9 +54,33 @@
   --prov-borrar:             #E24B4A;               /* sale con el × de la fila (paso 8) */
   --prov-gris-borrar:        #DDDDDD;               /* sale con el × de la fila (paso 8) */
 
-  --radius:          12px;
-  --shadow:          0 2px 8px rgba(0,0,0,0.08);
-  --font:            'DM Sans', sans-serif;
+  /* Letra */
+  --fuente:          'DM Sans', sans-serif;
+  --fuente-numeros:  'DM Mono', monospace;
+  --texto-mini:      .7rem;
+  --texto-chico:     .78rem;
+  --texto-cuerpo:    .875rem;
+  --texto-campo:     1rem;      /* lo que se escribe: más chico, el iPhone hace zoom al tocarlo */
+  --texto-titulo:    1.15rem;
+  --texto-destacado: 1.6rem;
+  --texto-cifra:     2.2rem;
+  --icono:           1.125rem;
+  --icono-grande:    2rem;
+  /* Espacio */
+  --esp-1:           .25rem;
+  --esp-2:           .5rem;
+  --esp-3:           .75rem;
+  --esp-4:           1rem;
+  --esp-5:           1.25rem;
+  --esp-6:           1.5rem;
+  /* Forma y sombra */
+  --radio-mini:      4px;
+  --radio-control:   10px;
+  --radio-tarjeta:   12px;
+  --radio-ventana:   16px;
+  --radio-pildora:   999px;
+  --sombra-tarjeta:  0 2px 8px rgba(0,0,0,.08);
+  --sombra-ventana:  0 8px 32px rgba(0,0,0,.2);
   --foco:            0 0 0 3px rgba(29,158,117,.35);
   --tactil:          44px;
   --pagina-ancho:    500px;
@@ -77,7 +101,7 @@
 }
 
 body {
-  font-family: var(--font);
+  font-family: var(--fuente);
   background: var(--color-crema);
   color: var(--color-texto);
   min-height: 100vh;
@@ -87,7 +111,7 @@ body {
 button {
   cursor: pointer;
   border: none;
-  font-family: var(--font);
+  font-family: var(--fuente);
 }
 
 /* Mostrar y ocultar (DA-41, paso 3). El display de cada elemento vive en su regla; el JavaScript solo
