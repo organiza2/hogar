@@ -2751,3 +2751,34 @@ Pendiente:
 - Siguiente sesión de código: DA-41, paso 1.
 
 ---
+
+## Fase 71 — DA-41, paso 1: los colores pasan a tokens (`v2-39`) (17 dic 2026)
+
+**Origen:** siguiente paso de `producto.md` §10. Canario al arrancar: `organiza2-v2-38` en el repo (`2a3244f`) y en la copia local; los archivos revisados (código, guía y documentos vivos), idénticos al repo salvo finales de línea.
+
+**Qué cambió.** `refactor` en los cuatro CSS y en `analisis.js`, `daily.js`, `finanzas.js`, `presupuesto.js` y `utils.js`; bump a `organiza2-v2-39`. Nada debe verse distinto.
+- Las siete variables de color llevan el nombre de la guía (`--color-primary` → `--color-marca`, `--color-bg` → `--color-fondo`, `--color-surface` → `--color-superficie`, `--color-text` → `--color-texto`, `--color-muted` → `--color-texto-suave`, `--color-border` → `--color-borde`, `--color-error` → `--color-alerta`).
+- Los colores escritos a mano en los CSS de módulo y en el JavaScript pasan a `var(--…)`. `base.css` declara solo los tokens que ya tienen uso; los demás de la guía entran en el paso que los necesite.
+- Se borró `COLORS` (`utils.js`): nadie la usaba (confirmado en código).
+- `--color-apagado` y `--dato-persona-4-texto` tienen ya su nombre definitivo, con el valor de `v2-38`; el paso 5 les cambia el valor.
+
+**Tokens provisionales (detalle del asistente, por revisar).** 26 colores de `v2-38` no tienen token en la guía. Unificarlos rompía la diferencia 0; dejarlos sueltos incumplía *ningún hex fuera de `base.css`*. Quedaron en un bloque `--prov-*` de `base.css`, cada uno con su destino al lado. Los destinos que DA-41 no nombra son lectura del asistente de la guía: se confirman al llegar al paso.
+
+**Lo que sigue fuera de `base.css`, a propósito:** las sombras (no son color: paso 7), los colores de Google y `theme-color` en `index.html`, porque un `<meta>` no lee variables. Este último no está entre las excepciones de DA-41.
+
+**Evidencia (simulada, no de campo):**
+- *Por texto:* cambiando cada token por su valor, los nueve archivos quedan idénticos a `v2-38` (sin contar `COLORS`). Cubre también las reglas que ninguna pantalla muestra.
+- *En Chrome, con Firebase simulado:* 150 capturas a 390 × 780 y 150 a 330 × 600 (login, alta en los tres tipos de hogar, onboarding, segundo miembro, recordatorio, las cuatro pestañas con el semáforo en sus estados, Reconfigurar, Actualizar, Cambiar el reto, modales de Config, *Editar gasto* y sin conexión). 0 píxeles distintos, 0 colores calculados distintos, las 13 bases simuladas iguales y ningún error de JavaScript, en dos corridas.
+- *Controles:* `v2-38` contra sí misma da 0 píxeles distintos; con un solo color alterado en 1 de 255, la prueba lo detecta.
+- *Límites:* DM Mono no estaba disponible en la prueba (salió la monoespaciada genérica en las dos versiones), y el Service Worker estaba apagado.
+- Las primeras corridas dieron diferencias que eran de la prueba (transiciones, toast y redondeo de ±1 de Chrome). Para los pasos 2 y 3: congelar animaciones, rasterizar sin GPU y comparar primero la versión vieja contra sí misma.
+
+**Hallazgo para el paso 4, confirmado en código:** las variables usadas sin declarar son siete, con 31 usos; DA-41 dice ocho y 34. Siguen sin declarar, para no cambiar lo que se ve.
+
+**Pendientes.**
+- Validar `v2-39` en el teléfono: que se vea igual que `v2-38`.
+- Antes del paso 5, decidir el color de la tarjeta azul *Presupuesto* de Análisis: la guía no le define familia.
+- Decidir si `theme-color` queda como segunda excepción declarada en DA-41 y en la guía (§4.4).
+- Siguiente sesión de código: DA-41, paso 2.
+
+---
