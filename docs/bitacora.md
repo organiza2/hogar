@@ -3143,7 +3143,7 @@ Pendiente:
 **Detalles del asistente, por confirmar en campo.**
 - Las etiquetas en mayúscula (*REGISTRAR GASTO*) bajan de 12 a 11 px: la guía las pone en `--texto-mini`. El primer dibujo de la comparación P las traía en 12,5; ya está corregido.
 - El logo del login y de *Bienvenido* usa `--radio-ventana`: esquinas de 22 a 16 px.
-- Las claves de color de Tendencia y *¿Quién pagó?* pasan de cuadrito a punto.
+- Las claves de color pasan de cuadrito a punto en *¿Quién pagó?* y a cuadrito redondeado en Tendencia.
 
 **Evidencia (simulada, no de campo), `v2-50` contra `v2-51`:**
 - 37 pantallas y estados a 390 × 780 y 330 × 600. Colores, fuente, peso, textos y escrituras iguales en todos los elementos; ningún error de JavaScript; ningún botón ni pie cortado.
@@ -3152,8 +3152,28 @@ Pendiente:
 - *Límites:* Chrome, no Safari; Service Worker apagado; datos inventados. No se volvió a probar a 1280 px.
 
 **Pendientes.**
-- **Validar en campo:** Config completa, *Ingresos* con un ingreso extra, *Editar categoría*, *Sí / No* en *¿Qué más pagan?*, *Editar gasto*, el ✏️ y la ✕ al primer toque, y si el iPhone deja de hacer zoom al tocar categoría, ítem y nota (*hipótesis*).
+- **Validado en campo (capturas de Jaime, iPhone, hogar SNBDPA, 18 dic, medido en los píxeles):** 44 px en pestañas, flechas, nota, montos, botones y *Sí / No*; *Ingresos* sin la doble sangría; *Editar categoría*; las leyendas de Tendencia y *¿Quién pagó?*; ninguna línea perdida. Con la nota activa y el teclado abierto, la pantalla no hace zoom. El ✏️ y la ✕ responden al primer toque (Jaime). *Todo muy legible, mucho mejor* (Jaime).
+- **Hallazgo en esas capturas, confirmado en campo: las listas no llegan a 44 px.** La de frecuencia mide 29 (27 en `v2-50`) y la de ítem en *Hoy*, 39 (40 en `v2-50`). Safari no respeta `min-height` en un `<select>`; Chrome sí, y por eso la prueba simulada no lo vio. **Decisión (Jaime, A, 18 dic):** un `fix` propio, `v2-52`, antes del paso 7b (Fase 84).
+- **Hallazgo de Jaime:** en *Ingresos*, el *Total* lleva la cifra pegada a la etiqueta, a la izquierda, y no alineada a la derecha como las demás. Viene de antes. Va en el mismo `fix`.
+- **Sin ver en campo:** la fila de un ingreso extra, *Editar gasto*, *Cómo vamos*, Semáforo, Hormiga, el login y la entrada al hogar.
 - **Tokens que la guía nombra y ningún paso asigna,** confirmado en código: `--transicion`, `--transicion-barra`, `--capa-*` y `--opacidad-inactivo`, y la anulación con `prefers-reduced-motion`. Propuesta, sin ratificar: un paso propio sin cambios a la vista, o con el paso 8.
-- Siguiente: validar `v2-51`; después, el paso 7b, con su comparación en el mockup antes del código.
+- Siguiente: el `fix` de las listas (Fase 84).
+
+---
+
+## Fase 84 — El alto de las listas en Safari y el total de *Ingresos* (`v2-52`) (18 dic 2026)
+
+**Origen:** hallazgos en las capturas de la Fase 83. `fix` propio, antes del paso 7b de DA-41 (decisión de Jaime). Base: `organiza2-v2-51` en `main` (`4718181`).
+
+**Qué cambió**, en `base.css`, `presupuesto.css` y `ui.js`; bump a `organiza2-v2-52`:
+- **Listas:** `select { height: var(--tactil); }`, una sola vez en `base.css`. Que Safari respete `height` donde no respeta `min-height` es *hipótesis* hasta verlo en el teléfono.
+- **DM Sans** en las listas y los campos de texto de los modales: usaban la letra del sistema, porque no tenían fuente declarada (confirmado en código).
+- **Total de *Ingresos*:** la etiqueta a la izquierda y la cifra a la derecha, bajo las cifras que suma. Pasa de *Total:* a *Total*, como *Total mes*.
+
+**Evidencia (simulada, no de campo), `v2-51` contra `v2-52`:** las 37 pantallas de la Fase 83 a 390 × 780 y 330 × 600. Escrituras iguales; el único texto que cambia es *Total*; ningún error de JavaScript ni corte nuevo. La cifra del total termina en el mismo píxel que las de arriba. *Límite:* Chrome no reproduce la falla de las listas, así que esta prueba no confirma su arreglo.
+
+**Pendientes.**
+- **Validar en campo:** el alto de las listas en *Hoy*, *Editar categoría* y *Editar gasto*, y el total de *Ingresos*. Si las listas siguen bajas, la salida es quitarles el aspecto del sistema (`appearance: none`) y dibujar la flecha.
+- Siguiente: el paso 7b de DA-41, con su comparación en el mockup antes del código. Se compara contra `v2-52`.
 
 ---

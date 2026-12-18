@@ -178,7 +178,7 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 | `--texto-mini` | Etiquetas en mayúscula de sección, *n de m*, insignias, el número de versión |
 | `--texto-chico` | Texto secundario: descripción de una opción, detalle de una tarjeta, notas, toasts |
 | `--texto-cuerpo` | Texto corriente: filas, subtítulos, botones de texto, avisos |
-| `--texto-campo` | Lo que se escribe en un campo y el botón primario. No baja de este tamaño: en el iPhone, un campo más chico hace zoom al tocarlo (*hipótesis*, conducta conocida de Safari) |
+| `--texto-campo` | Lo que se escribe en un campo y el botón primario. No baja de este tamaño: en el iPhone, un campo más chico hace zoom al tocarlo (con este tamaño no lo hace, confirmado en campo, Fase 83) |
 | `--texto-titulo` | Título de pantalla o de ventana |
 | `--texto-destacado` | *¡Tu hogar está listo!*, el código del hogar y el monto al registrar un gasto en Hoy |
 | `--texto-cifra` | La cifra disponible de *Cómo vamos*. Una sola por pantalla |
@@ -409,7 +409,7 @@ Barra fija, sobre `--color-crema` con línea inferior: ícono oficial y *Organiz
 
 ## 10. Accesibilidad
 
-- **Área táctil:** todo lo que se toca mide al menos `--tactil` de alto real, con relleno incluido. Si el dibujo es más chico (✕, ✏️, ×), se envuelve en un área invisible de esa medida. Esa área sale del flujo con márgenes negativos, para no separar lo que la rodea (✏️, ✕). *Deuda:* no lo cumplen los × de borrar un gasto y un ingreso extra, a propósito: salen en el paso 8, y agrandar un borrado que no se puede deshacer sería peor (Fase 83).
+- **Área táctil:** todo lo que se toca mide al menos `--tactil` de alto real, con relleno incluido. En una lista (`<select>`) el alto va con `height`: Safari no respeta `min-height` (Fase 84). Si el dibujo es más chico (✕, ✏️, ×), se envuelve en un área invisible de esa medida. Esa área sale del flujo con márgenes negativos, para no separar lo que la rodea (✏️, ✕). *Deuda:* no lo cumplen los × de borrar un gasto y un ingreso extra, a propósito: salen en el paso 8, y agrandar un borrado que no se puede deshacer sería peor (Fase 83).
 - **Contraste:** 4,5:1 para texto y 3:1 para bordes y controles. Por eso existe `--color-accion` (D8).
 - **Foco visible** con `:focus-visible` en todo lo interactivo. Lo tienen los botones, los campos y las listas. *Deuda:* lo que se toca y no es un botón (interruptores, filas de acción, cabeceras plegables, filas de gasto) no recibe foco con el teclado (confirmado en código).
 - **El color nunca es el único aviso** (§2, principio 2).
