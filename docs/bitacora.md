@@ -2905,10 +2905,11 @@ Pendiente:
 - Las cuatro vistas, tres meses atrás y de vuelta, sin tocar su botón: en `v2-42`, ¿Quién pagó? repite diciembre en los cuatro meses; en `v2-43` cada mes muestra lo suyo, también uno sin gastos y al tocar las flechas rápido. Las otras tres vistas ya cambiaban bien.
 - `v2-42` contra `v2-43` a 390 × 780: de 222 capturas cambian tres, las de ¿Quién pagó? en otro mes. Ningún error de JavaScript. El recorrido por meses quedó como flujo de la prueba.
 
-**Hallazgo en esas capturas, sin ratificar:** las flechas de mes y de día salen azules en el iPhone. Confirmado en código: `.mb` no declara color, y Safari usa el suyo para el texto de los botones. El mockup de DA-41 las pone en `--color-texto`. El asistente propone corregirlo en el paso 6.
+**Hallazgo en esas capturas:** las flechas de mes y de día salen azules en el iPhone. Confirmado en código: `.mb` no declara color, y Safari usa el suyo para el texto de los botones. El mockup de DA-41 las pone en `--color-texto`. **Decisión (Jaime, 18 dic):** se corrige en el paso 6. Pasó a DA-41.
 
 **Pendientes.**
-- Validar en el teléfono: ¿Quién pagó? al cambiar de mes, y lo que falta de la Fase 74.
+- **¿Quién pagó? al cambiar de mes, confirmado en campo (capturas de Jaime, iPhone, 18 dic):** diciembre, noviembre y octubre muestran cada uno sus cifras y sus categorías, y en los tres la suma por categoría da el total del balance. Cierra el error.
+- Sin ver en campo todavía, de la Fase 74: *Cómo vamos* (abrir y cerrar una tarjeta), Semáforo, Tendencia y Hormiga, los modales de Config y *Editar gasto*.
 - Siguiente sesión de código: DA-41, paso 4. Se compara contra `v2-43`.
 
 ---
