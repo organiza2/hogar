@@ -224,7 +224,7 @@ function renderDailyList(items) {
   const list = document.getElementById('dList');
   if (!list) return;
   if (!items.length) {
-    list.innerHTML = '<div style="text-align:center;color:#9b9b97;font-size:.85rem;padding:1.5rem 0;">Sin gastos registrados hoy 🎉</div>';
+    list.innerHTML = '<div style="text-align:center;color:var(--prov-texto-pista);font-size:.85rem;padding:1.5rem 0;">Sin gastos registrados hoy 🎉</div>';
     return;
   }
   list.innerHTML = items.map(item => {

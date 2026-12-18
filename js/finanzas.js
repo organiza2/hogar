@@ -376,7 +376,7 @@ function renderResumen() {
   const base  = tBud > 0 ? tBud : tInc;
   const avail = base - tExp;
 
-  const dispColor = avail >= 0 ? '#0F6E56' : '#993C1D';
+  const dispColor = avail >= 0 ? 'var(--color-accion)' : 'var(--color-alerta-texto)';
 
   // Categorías con datos — usando cats filtradas
   const catsData = cats.map(c => {
@@ -403,21 +403,21 @@ function renderResumen() {
       const cumplido = ahorroData.act >= ahorroData.bud;
       const pctBar   = Math.min(Math.round((ahorroData.act / ahorroData.bud) * 100), 100);
       const badge    = cumplido
-        ? `<span style="font-size:11px;background:#1D9E75;color:#E1F5EE;padding:2px 8px;border-radius:20px;">✓ cumplido</span>`
-        : `<span style="font-size:11px;background:#F0997B;color:#4A1B0C;padding:2px 8px;border-radius:20px;">faltan ${fmt(ahorroData.bud - ahorroData.act)}</span>`;
+        ? `<span style="font-size:11px;background:var(--color-marca);color:var(--color-marca-tinte);padding:2px 8px;border-radius:20px;">✓ cumplido</span>`
+        : `<span style="font-size:11px;background:var(--color-alerta-borde);color:var(--prov-ahorro-falta-texto);padding:2px 8px;border-radius:20px;">faltan ${fmt(ahorroData.bud - ahorroData.act)}</span>`;
       ahorroEl.style.display = 'block';
       ahorroEl.innerHTML = `
         <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;">
           <span style="font-size:18px;">🐷</span>
-          <span style="font-size:14px;font-weight:600;color:#085041;flex:1;">Ahorro del mes</span>
+          <span style="font-size:14px;font-weight:600;color:var(--color-marca-texto);flex:1;">Ahorro del mes</span>
           ${badge}
           <div style="text-align:right;margin-left:4px;">
-            <div style="font-size:14px;font-weight:600;color:#0F6E56;">${fmt(ahorroData.act)}</div>
-            <div style="font-size:11px;color:#085041;">de ${fmt(ahorroData.bud)}</div>
+            <div style="font-size:14px;font-weight:600;color:var(--color-accion);">${fmt(ahorroData.act)}</div>
+            <div style="font-size:11px;color:var(--color-marca-texto);">de ${fmt(ahorroData.bud)}</div>
           </div>
         </div>
-        <div style="height:4px;background:#9FE1CB;margin:0 14px 12px;border-radius:99px;overflow:hidden;">
-          <div style="width:${pctBar}%;height:100%;background:#1D9E75;border-radius:99px;"></div>
+        <div style="height:4px;background:var(--color-marca-borde);margin:0 14px 12px;border-radius:99px;overflow:hidden;">
+          <div style="width:${pctBar}%;height:100%;background:var(--color-marca);border-radius:99px;"></div>
         </div>`;
     } else {
       ahorroEl.style.display = 'none';
@@ -433,21 +433,21 @@ function renderResumen() {
     let bg, textColor, barColor, barBg, badge, detailText;
 
     if (rojo) {
-      bg = '#FAECE7'; textColor = '#993C1D'; barColor = '#D85A30'; barBg = '#F0997B';
+      bg = 'var(--color-alerta-tinte)'; textColor = 'var(--color-alerta-texto)'; barColor = 'var(--color-alerta)'; barBg = 'var(--color-alerta-borde)';
       badge = fmt(c.act - c.bud) + ' de más';
       detailText = `<p style="font-size:12px;color:${textColor};margin:0;">Gastado ${fmt(c.act)} de ${fmt(c.bud)}</p>`;
     } else if (amarillo) {
-      bg = '#FAEEDA'; textColor = '#854F0B'; barColor = '#BA7517'; barBg = '#FAC775';
+      bg = 'var(--color-atencion-tinte)'; textColor = 'var(--color-atencion-texto)'; barColor = 'var(--color-atencion)'; barBg = 'var(--color-atencion-borde)';
       badge = 'quedan ' + fmt(c.bud - c.act);
       detailText = `<p style="font-size:12px;color:${textColor};margin:0;">Gastado ${fmt(c.act)} de ${fmt(c.bud)}</p>`;
     } else if (verde && c.bud > 0) {
-      bg = 'var(--color-surface)'; textColor = 'var(--color-text)'; barColor = '#1D9E75'; barBg = 'var(--color-border)';
+      bg = 'var(--color-superficie)'; textColor = 'var(--color-texto)'; barColor = 'var(--color-marca)'; barBg = 'var(--color-borde)';
       badge = '';
-      detailText = `<p style="font-size:12px;color:var(--color-muted);margin:0;">Gastado ${fmt(c.act)} de ${fmt(c.bud)} · quedan ${fmt(c.bud - c.act)}</p>`;
+      detailText = `<p style="font-size:12px;color:var(--color-texto-suave);margin:0;">Gastado ${fmt(c.act)} de ${fmt(c.bud)} · quedan ${fmt(c.bud - c.act)}</p>`;
     } else {
-      bg = 'var(--color-surface)'; textColor = 'var(--color-text)'; barColor = '#1D9E75'; barBg = 'var(--color-border)';
+      bg = 'var(--color-superficie)'; textColor = 'var(--color-texto)'; barColor = 'var(--color-marca)'; barBg = 'var(--color-borde)';
       badge = '';
-      detailText = `<p style="font-size:12px;color:var(--color-muted);margin:0;">Gastado ${fmt(c.act)}</p>`;
+      detailText = `<p style="font-size:12px;color:var(--color-texto-suave);margin:0;">Gastado ${fmt(c.act)}</p>`;
     }
 
     const pctBar  = c.bud > 0 ? Math.min(c.pct, 100) : 0;
@@ -493,13 +493,13 @@ function renderResumen() {
   const progEl = document.getElementById('rProgreso');
   if (progEl && base > 0) {
     const pctProg  = Math.round((tExp / base) * 100); // sin recortar: el color necesita saber si pasó de 100 (D11)
-    const barColor = pctProg > 100 ? '#D85A30' : pctProg > 85 ? '#BA7517' : '#1D9E75';
+    const barColor = pctProg > 100 ? 'var(--color-alerta)' : pctProg > 85 ? 'var(--color-atencion)' : 'var(--color-marca)';
     progEl.innerHTML = `
-      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-muted);margin-bottom:5px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-texto-suave);margin-bottom:5px;">
         <span>Gastado ${fmt(tExp)}</span>
         <span>de ${fmt(base)}</span>
       </div>
-      <div style="height:7px;background:var(--color-border);border-radius:99px;overflow:hidden;">
+      <div style="height:7px;background:var(--color-borde);border-radius:99px;overflow:hidden;">
         <div style="width:${Math.min(pctProg, 100)}%;height:100%;background:${barColor};border-radius:99px;"></div>
       </div>`;
   } else if (progEl) {
@@ -512,9 +512,9 @@ function renderResumen() {
     if (conProblema.length === 0 && catsData.length > 0) {
       todoBienEl.style.display = 'flex';
       todoBienEl.innerHTML = `
-        <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:var(--color-surface);border:0.5px solid var(--color-border);">
+        <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:var(--color-superficie);border:0.5px solid var(--color-borde);">
           <span style="font-size:16px;">✅</span>
-          <span style="font-size:13px;color:var(--color-muted);">El resto de categorías van bien</span>
+          <span style="font-size:13px;color:var(--color-texto-suave);">El resto de categorías van bien</span>
         </div>`;
     } else {
       todoBienEl.style.display = 'none';

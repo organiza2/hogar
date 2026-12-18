@@ -2,13 +2,81 @@
    Responsabilidad: variables globales, reset, tipografía, colores base. */
 
 :root {
-  --color-primary:   #1D9E75;
-  --color-bg:        #F5F5F5;
-  --color-surface:   #FFFFFF;
-  --color-text:      #1A1A1A;
-  --color-muted:     #6B6B68;
-  --color-border:    #E0E0E0;
-  --color-error:     #D85A30;
+  /* Marca y acción. Los nombres y el uso de cada token: docs/ui_guide.md, sección 4 */
+  --color-marca:            #1D9E75;
+  --color-accion:           #0F6E56;
+  --color-sobre-accion:     #FFFFFF;
+  --color-marca-tinte:      #E1F5EE;
+  --color-marca-suave:      rgba(29,158,117,.07);
+  --color-marca-texto:      #085041;
+  --color-marca-borde:      #9FE1CB;
+  /* Semáforo: atención y alerta (bien = familia de marca) */
+  --color-atencion:         #BA7517;
+  --color-atencion-tinte:   #FAEEDA;
+  --color-atencion-texto:   #854F0B;
+  --color-atencion-borde:   #FAC775;
+  --color-alerta:           #D85A30;
+  --color-alerta-tinte:     #FAECE7;
+  --color-alerta-texto:     #993C1D;
+  --color-alerta-borde:     #F0997B;
+  /* Neutros */
+  --color-fondo:            #F5F5F5;
+  --color-superficie:       #FFFFFF;
+  --color-crema:            #FAF8F4;
+  --color-texto:            #1A1A1A;
+  --color-texto-suave:      #6B6B68;
+  --color-borde:            #E0E0E0;
+  --color-apagado:          #B4B2A9;  /* DA-41, paso 5: se oscurece para llegar a 3:1 */
+  --color-velo:             rgba(0,0,0,.55);
+  /* Datos (solo Análisis y las insignias de ingreso en Config) */
+  --dato-gastos:            #534AB7;
+  --dato-persona-1:         #378ADD;
+  --dato-persona-1-tinte:   #E6F1FB;
+  --dato-persona-1-texto:   #0C447C;
+  --dato-persona-2:         #D4537E;
+  --dato-persona-2-tinte:   #FBEAF0;
+  --dato-persona-2-texto:   #72243E;
+  --dato-persona-3:         var(--color-marca);
+  --dato-persona-3-tinte:   var(--color-marca-tinte);
+  --dato-persona-3-texto:   var(--color-marca-texto);
+  --dato-persona-4:         var(--color-atencion);
+  --dato-persona-4-tinte:   var(--color-atencion-tinte);
+  --dato-persona-4-texto:   #633806;  /* DA-41, paso 5: pasa a --color-atencion-texto */
+  --dato-fijo-tinte:        #E6F1FB;
+  --dato-fijo-texto:        #185FA5;
+  --dato-extra-tinte:       #F1EFE8;
+  --dato-extra-texto:       #5F5E5A;
+
+  /* PROVISIONALES (DA-41, paso 1). Colores de v2-38 sin token aprobado en la guía: están aquí
+     para que ningún color viva fuera de este archivo sin cambiar lo que se ve. No usar en código
+     nuevo. Cada uno se borra cuando sus usos pasan al token de la derecha. */
+  --prov-marca-tinte-2:      #E8F5EF;               /* --color-marca-tinte */
+  --prov-marca-suave-06:     rgba(29,158,117,.06);  /* --color-marca-suave */
+  --prov-marca-suave-08:     rgba(29,158,117,.08);  /* --color-marca-suave */
+  --prov-valor-texto:        #0F4D3C;               /* --color-marca-texto */
+  --prov-recordatorio-texto: #2C4A40;               /* --color-marca-texto */
+  --prov-atencion-tinte-2:   #FEF3C7;               /* --color-atencion-tinte */
+  --prov-atencion-texto-2:   #92400E;               /* --color-atencion-texto */
+  --prov-ahorro-falta-texto: #4A1B0C;               /* --color-atencion-texto (y su fondo, a atención) */
+  --prov-segundo-tinte:      #FFF8E1;               /* --color-atencion-tinte */
+  --prov-segundo-texto:      #5A3E0A;               /* --color-atencion-texto */
+  --prov-version-tinte:      #FDF4E7;               /* --color-atencion-tinte */
+  --prov-version-borde:      #F0DCBE;               /* --color-atencion-borde */
+  --prov-version-texto:      #8A5716;               /* --color-atencion-texto */
+  --prov-borrar:             #E24B4A;               /* sale con el × de la fila (paso 8) */
+  --prov-gris-borrar:        #DDDDDD;               /* sale con el × de la fila (paso 8) */
+  --prov-texto-pista:        #9B9B97;               /* --color-texto-suave */
+  --prov-gris-inactivo:      #CCCCCC;               /* --color-apagado */
+  --prov-pista:              #F0EDE8;               /* --color-linea */
+  --prov-pista-2:            #EEEEEE;               /* --color-linea */
+  --prov-linea-fila:         #F5F3EE;               /* --color-linea */
+  --prov-superficie-2:       #F9F8F5;               /* --color-superficie-suave */
+  --prov-toast:              #1A1A18;               /* --color-texto */
+  --prov-velo-entrada:       rgba(0,0,0,.5);        /* --color-velo */
+  --prov-info-tinte:         #EEF4FF;               /* tarjeta Presupuesto de Análisis: */
+  --prov-info-etiqueta:      #1E40AF;               /* la guía no le define destino,    */
+  --prov-info-texto:         #1E3A8A;               /* por decidir antes del paso 5     */
+
   --radius:          12px;
   --shadow:          0 2px 8px rgba(0,0,0,0.08);
   --font:            'DM Sans', sans-serif;
@@ -30,8 +98,8 @@
 
 body {
   font-family: var(--font);
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--color-fondo);
+  color: var(--color-texto);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
@@ -49,8 +117,8 @@ button {
   justify-content: space-between;
   padding: 0 1rem;
   height: 52px;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--color-superficie);
+  border-bottom: 1px solid var(--color-borde);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -59,7 +127,7 @@ button {
 .app-title {
   font-weight: 700;
   font-size: 1.1rem;
-  color: var(--color-primary);
+  color: var(--color-marca);
 }
 
 .topbar-right {
@@ -76,21 +144,21 @@ button {
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: 600;
-  background: var(--color-primary);
-  color: white;
+  background: var(--color-marca);
+  color: var(--color-sobre-accion);
 }
 
 /* Botón logout */
 .btn-logout {
   background: none;
-  color: var(--color-muted);
+  color: var(--color-texto-suave);
   font-size: 0.85rem;
   padding: 4px 8px;
   border-radius: 6px;
 }
 
 .btn-logout:hover {
-  background: var(--color-bg);
+  background: var(--color-fondo);
 }
 
 /* ── TOPBAR LOGO ── */
@@ -103,9 +171,9 @@ button {
 
 /* ── BANNER PWA iOS ── */
 #pwab {
-  background: #E8F5EF;
+  background: var(--prov-marca-tinte-2);
   padding: .75rem 1rem;
   font-size: .8rem;
   text-align: center;
-  color: #085041;
+  color: var(--color-marca-texto);
 }

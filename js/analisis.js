@@ -69,7 +69,7 @@ function renderSemaforo() {
 }
 
 function _renderSemaforoConData(sem, data, totals, mes) {
-  if (!data.categories) { sem.innerHTML = '<div style="font-size:.85rem;color:#9b9b97;padding:1rem 0;">Sin datos este mes</div>'; return; }
+  if (!data.categories) { sem.innerHTML = '<div style="font-size:.85rem;color:var(--prov-texto-pista);padding:1rem 0;">Sin datos este mes</div>'; return; }
   const tInc = data.income ? data.income.reduce((s, r) => s + (r.value || 0), 0) : 0;
   // A3: aplicar filtro de perfil — mismo comportamiento que renderResumen
   const _catsF = filtrarCategoriasPorPerfil(data.categories);
@@ -96,22 +96,22 @@ function _renderSemaforoConData(sem, data, totals, mes) {
       <div class="sec-hdr"><span class="sec-title">Por categoría</span></div>
       ${cats.map(c => {
         const pct = c.bud > 0 ? Math.round((c.act / c.bud) * 100) : 0;
-        const dot = c.bud > 0 ? (pct > 100 ? '#D85A30' : pct > 85 ? '#BA7517' : '#1D9E75') : '#ccc';
+        const dot = c.bud > 0 ? (pct > 100 ? 'var(--color-alerta)' : pct > 85 ? 'var(--color-atencion)' : 'var(--color-marca)') : 'var(--prov-gris-inactivo)';
         const badge = c.bud > 0
-          ? `<span style="font-size:.7rem;background:${pct>100?'#FAECE7':pct>85?'#FEF3C7':'#E1F5EE'};
-              color:${pct>100?'#993C1D':pct>85?'#92400E':'#085041'};border-radius:99px;padding:1px 6px;">${pct}%</span>`
+          ? `<span style="font-size:.7rem;background:${pct>100?'var(--color-alerta-tinte)':pct>85?'var(--prov-atencion-tinte-2)':'var(--color-marca-tinte)'};
+              color:${pct>100?'var(--color-alerta-texto)':pct>85?'var(--prov-atencion-texto-2)':'var(--color-marca-texto)'};border-radius:99px;padding:1px 6px;">${pct}%</span>`
           : '';
         return `<div class="sem-row">
           <div class="sem-dot" style="background:${dot};"></div>
           <div class="sem-cat">${ICONS[c.name] || '📁'} ${c.name}<br>
-            <span style="font-size:.75rem;color:#9b9b97;">${c.bud > 0 ? fmt(c.bud - c.act) + ' disponible' : 'Sin presupuesto'}</span>
+            <span style="font-size:.75rem;color:var(--prov-texto-pista);">${c.bud > 0 ? fmt(c.bud - c.act) + ' disponible' : 'Sin presupuesto'}</span>
           </div>
           <div style="text-align:right;">
             <div class="sem-val">${fmt(c.act)}</div>
             <div style="margin-top:2px;">${badge}</div>
           </div>
         </div>`;
-      }).join('') || '<div style="font-size:.85rem;color:#9b9b97;padding:.5rem 0;">Sin datos este mes</div>'}
+      }).join('') || '<div style="font-size:.85rem;color:var(--prov-texto-pista);padding:.5rem 0;">Sin datos este mes</div>'}
     </div>`;
 }
 
@@ -121,7 +121,7 @@ async function renderTendencia() {
   const el = document.getElementById('an-ten');
   if (!el) return;
 
-  el.innerHTML = `<div style="padding:1rem 0;text-align:center;font-size:.85rem;color:var(--color-muted);">Cargando...</div>`;
+  el.innerHTML = `<div style="padding:1rem 0;text-align:center;font-size:.85rem;color:var(--color-texto-suave);">Cargando...</div>`;
 
   // Construir lista de 6 meses hacia atrás desde curMx
   const meses = [];
@@ -171,20 +171,20 @@ async function renderTendencia() {
 
   // Tarjetas resumen
   const deltaHtml = promedio > 0
-    ? `<div style="font-size:11px;margin-top:2px;color:${delta <= 0 ? '#0F6E56' : '#993C1D'};">
+    ? `<div style="font-size:11px;margin-top:2px;color:${delta <= 0 ? 'var(--color-accion)' : 'var(--color-alerta-texto)'};">
         ${delta <= 0 ? '▼' : '▲'} ${Math.abs(delta)}% vs promedio
        </div>`
     : '';
 
   const tarjetas = `
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:.75rem;">
-    <div style="background:var(--color-bg);border-radius:10px;padding:.6rem .75rem;border:0.5px solid var(--color-border);">
-      <div style="font-size:11px;color:var(--color-muted);margin-bottom:2px;">Promedio 5 meses</div>
-      <div style="font-size:14px;font-weight:500;font-family:'DM Mono',monospace;color:var(--color-text);">${promedio > 0 ? fmt(promedio) : '—'}</div>
+    <div style="background:var(--color-fondo);border-radius:10px;padding:.6rem .75rem;border:0.5px solid var(--color-borde);">
+      <div style="font-size:11px;color:var(--color-texto-suave);margin-bottom:2px;">Promedio 5 meses</div>
+      <div style="font-size:14px;font-weight:500;font-family:'DM Mono',monospace;color:var(--color-texto);">${promedio > 0 ? fmt(promedio) : '—'}</div>
     </div>
-    <div style="background:var(--color-bg);border-radius:10px;padding:.6rem .75rem;border:0.5px solid var(--color-border);">
-      <div style="font-size:11px;color:var(--color-muted);margin-bottom:2px;">Este mes</div>
-      <div style="font-size:14px;font-weight:500;font-family:'DM Mono',monospace;color:${delta <= 0 ? '#0F6E56' : '#993C1D'};">${actual.exp > 0 ? fmt(actual.exp) : '—'}</div>
+    <div style="background:var(--color-fondo);border-radius:10px;padding:.6rem .75rem;border:0.5px solid var(--color-borde);">
+      <div style="font-size:11px;color:var(--color-texto-suave);margin-bottom:2px;">Este mes</div>
+      <div style="font-size:14px;font-weight:500;font-family:'DM Mono',monospace;color:${delta <= 0 ? 'var(--color-accion)' : 'var(--color-alerta-texto)'};">${actual.exp > 0 ? fmt(actual.exp) : '—'}</div>
       ${deltaHtml}
     </div>
   </div>`;
@@ -192,14 +192,14 @@ async function renderTendencia() {
   // Leyenda
   const leyenda = `
   <div style="display:flex;gap:12px;margin-bottom:.65rem;">
-    <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-muted);">
-      <div style="width:10px;height:10px;border-radius:2px;background:#534AB7;flex-shrink:0;"></div>Gastos
+    <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-texto-suave);">
+      <div style="width:10px;height:10px;border-radius:2px;background:var(--dato-gastos);flex-shrink:0;"></div>Gastos
     </div>
-    <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-muted);">
-      <div style="width:10px;height:10px;border-radius:2px;background:#1D9E75;flex-shrink:0;"></div>Mes actual
+    <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-texto-suave);">
+      <div style="width:10px;height:10px;border-radius:2px;background:var(--color-marca);flex-shrink:0;"></div>Mes actual
     </div>
-    <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-muted);">
-      <div style="width:10px;height:10px;border-radius:2px;border:1.5px solid #1D9E75;background:transparent;flex-shrink:0;"></div>Ingresos
+    <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-texto-suave);">
+      <div style="width:10px;height:10px;border-radius:2px;border:1.5px solid var(--color-marca);background:transparent;flex-shrink:0;"></div>Ingresos
     </div>
   </div>`;
 
@@ -209,14 +209,14 @@ async function renderTendencia() {
     const wExp   = Math.round((d.exp / maxVal) * 100);
     const wInc   = Math.round((d.inc / maxVal) * 100);
     const sobreIngresos = d.inc > 0 && d.exp > d.inc;
-    const barColor = isNow ? '#1D9E75' : sobreIngresos ? '#D85A30' : '#534AB7';
-    const valColor = sobreIngresos ? '#993C1D' : isNow ? '#0F6E56' : 'var(--color-text)';
+    const barColor = isNow ? 'var(--color-marca)' : sobreIngresos ? 'var(--color-alerta)' : 'var(--dato-gastos)';
+    const valColor = sobreIngresos ? 'var(--color-alerta-texto)' : isNow ? 'var(--color-accion)' : 'var(--color-texto)';
     return `
     <div class="ten-row" style="${isNow ? 'font-weight:600;' : ''}">
-      <div class="ten-mes" style="${isNow ? 'color:var(--color-text);' : ''}">${d.lbl}</div>
+      <div class="ten-mes" style="${isNow ? 'color:var(--color-texto);' : ''}">${d.lbl}</div>
       <div style="flex:1;display:flex;flex-direction:column;gap:3px;">
         <div class="ten-bar-wrap"><div class="ten-bar" style="width:${wExp || 1}%;background:${barColor};"></div></div>
-        ${d.inc > 0 ? `<div class="ten-bar-wrap" style="background:transparent;border:0.5px solid #1D9E75;"><div style="width:${wInc}%;height:100%;"></div></div>` : ''}
+        ${d.inc > 0 ? `<div class="ten-bar-wrap" style="background:transparent;border:0.5px solid var(--color-marca);"><div style="width:${wInc}%;height:100%;"></div></div>` : ''}
       </div>
       <div class="ten-val" style="color:${valColor};">${d.exp > 0 ? fmt(d.exp) : '—'}</div>
     </div>`;
@@ -234,9 +234,9 @@ async function renderTendencia() {
   }
 
   const insightHtml = insightTxt ? `
-  <div style="background:#E1F5EE;border-radius:10px;padding:.55rem .75rem;display:flex;gap:.5rem;align-items:flex-start;margin-top:.75rem;">
+  <div style="background:var(--color-marca-tinte);border-radius:10px;padding:.55rem .75rem;display:flex;gap:.5rem;align-items:flex-start;margin-top:.75rem;">
     <span style="font-size:1rem;flex-shrink:0;">📉</span>
-    <span style="font-size:.82rem;color:#085041;line-height:1.5;">${insightTxt}</span>
+    <span style="font-size:.82rem;color:var(--color-marca-texto);line-height:1.5;">${insightTxt}</span>
   </div>` : '';
 
   el.innerHTML = `
@@ -296,7 +296,7 @@ async function renderHormiga() {
       el.innerHTML = `<div class="sec" style="padding:1.5rem;text-align:center;">
         <div style="font-size:2rem;margin-bottom:.5rem;">🐜</div>
         <div style="font-size:.9rem;font-weight:500;color:var(--color-text-primary);">Sin gastos hormiga este mes</div>
-        <div style="font-size:.8rem;color:var(--color-muted);margin-top:.25rem;">Son gastos menores a ${fmt(HORMIGA_UMBRAL)}</div>
+        <div style="font-size:.8rem;color:var(--color-texto-suave);margin-top:.25rem;">Son gastos menores a ${fmt(HORMIGA_UMBRAL)}</div>
       </div>`;
       return;
     }
@@ -324,28 +324,28 @@ async function renderHormiga() {
 
     el.innerHTML = `
       <div class="sec">
-        <div style="background:#E1F5EE;padding:.75rem 1rem;border-bottom:.5px solid var(--color-border-tertiary);">
+        <div style="background:var(--color-marca-tinte);padding:.75rem 1rem;border-bottom:.5px solid var(--color-border-tertiary);">
           <div style="display:flex;align-items:flex-start;gap:.6rem;">
             <span style="font-size:1.4rem;flex-shrink:0;">🐜</span>
-            <span style="font-size:.85rem;color:#085041;line-height:1.5;">${insightTexto}</span>
+            <span style="font-size:.85rem;color:var(--color-marca-texto);line-height:1.5;">${insightTexto}</span>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:.5px solid var(--color-border-tertiary);">
           <div style="padding:.6rem 0;display:flex;flex-direction:column;align-items:center;gap:2px;border-right:.5px solid var(--color-border-tertiary);">
             <span style="font-size:.95rem;font-weight:500;font-family:'DM Mono',monospace;color:var(--color-text-primary);">${fmt(totalHormiga)}</span>
-            <span style="font-size:.7rem;color:var(--color-muted);">Total hormiga</span>
+            <span style="font-size:.7rem;color:var(--color-texto-suave);">Total hormiga</span>
           </div>
           <div style="padding:.6rem 0;display:flex;flex-direction:column;align-items:center;gap:2px;border-right:.5px solid var(--color-border-tertiary);">
             <span style="font-size:.95rem;font-weight:500;font-family:'DM Mono',monospace;color:var(--color-text-primary);">${countHormiga}</span>
-            <span style="font-size:.7rem;color:var(--color-muted);">Gastos pequeños</span>
+            <span style="font-size:.7rem;color:var(--color-texto-suave);">Gastos pequeños</span>
           </div>
           <div style="padding:.6rem 0;display:flex;flex-direction:column;align-items:center;gap:2px;">
             <span style="font-size:.95rem;font-weight:500;font-family:'DM Mono',monospace;color:var(--color-text-primary);">${fmt(promedio)}</span>
-            <span style="font-size:.7rem;color:var(--color-muted);">Promedio c/u</span>
+            <span style="font-size:.7rem;color:var(--color-texto-suave);">Promedio c/u</span>
           </div>
         </div>
         <div style="padding:.4rem .75rem .25rem;display:flex;justify-content:flex-end;">
-          <span style="font-size:.7rem;color:var(--color-muted);">Umbral: menos de ${fmt(HORMIGA_UMBRAL)}</span>
+          <span style="font-size:.7rem;color:var(--color-texto-suave);">Umbral: menos de ${fmt(HORMIGA_UMBRAL)}</span>
         </div>
       </div>
 
@@ -357,10 +357,10 @@ async function renderHormiga() {
             <div style="flex:1;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
                 <span style="font-size:.88rem;color:var(--color-text-primary);">${ICONS[cat] || '💸'} ${cat}</span>
-                <span style="font-size:.75rem;color:var(--color-muted);">${data.count} vez${data.count !== 1 ? 'es' : ''}</span>
+                <span style="font-size:.75rem;color:var(--color-texto-suave);">${data.count} vez${data.count !== 1 ? 'es' : ''}</span>
               </div>
               <div style="height:5px;background:var(--color-border-tertiary);border-radius:3px;overflow:hidden;">
-                <div style="height:100%;width:${w}%;background:#D85A30;border-radius:3px;"></div>
+                <div style="height:100%;width:${w}%;background:var(--color-alerta);border-radius:3px;"></div>
               </div>
             </div>
             <span class="hor-val" style="margin-left:.75rem;">${fmt(data.total)}</span>
@@ -373,9 +373,9 @@ async function renderHormiga() {
         ${DIAS.map((dia, i) => {
           const w     = Math.round((diaTotals[i] / maxDia) * 100);
           const esFin = (i === 0 || i === 6);
-          const color = esFin ? '#D85A30' : '#534AB7';
+          const color = esFin ? 'var(--color-alerta)' : 'var(--dato-gastos)';
           return `<div class="ten-row">
-            <div class="ten-mes" style="${esFin ? 'color:#D85A30;font-weight:500;' : ''}">${dia}</div>
+            <div class="ten-mes" style="${esFin ? 'color:var(--color-alerta);font-weight:500;' : ''}">${dia}</div>
             <div class="ten-bar-wrap"><div class="ten-bar" style="width:${w || 2}%;background:${color};"></div></div>
             <div class="ten-val">${fmt(diaTotals[i])}</div>
           </div>`;
@@ -384,7 +384,7 @@ async function renderHormiga() {
 
   } catch(e) {
     console.error('renderHormiga:', e);
-    el.innerHTML = '<div class="sec" style="font-size:.85rem;color:var(--color-muted);padding:1rem;">Sin datos disponibles</div>';
+    el.innerHTML = '<div class="sec" style="font-size:.85rem;color:var(--color-texto-suave);padding:1rem;">Sin datos disponibles</div>';
   }
 }
 
@@ -395,7 +395,7 @@ async function renderQuienPago() {
   const el = document.getElementById('an-who');
   if (!el) return;
 
-  el.innerHTML = `<div style="padding:1rem 0;text-align:center;font-size:.85rem;color:var(--color-muted);">Cargando...</div>`;
+  el.innerHTML = `<div style="padding:1rem 0;text-align:center;font-size:.85rem;color:var(--color-texto-suave);">Cargando...</div>`;
 
   try {
     const mm   = String(curMx + 1).padStart(2, '0');
@@ -422,17 +422,17 @@ async function renderQuienPago() {
       el.innerHTML = `<div class="sec" style="padding:1.5rem;text-align:center;">
         <div style="font-size:2rem;margin-bottom:.5rem;">👥</div>
         <div style="font-size:.9rem;font-weight:500;color:var(--color-text-primary);">Sin gastos registrados este mes</div>
-        <div style="font-size:.8rem;color:var(--color-muted);margin-top:.25rem;">Los gastos del Tab Hoy aparecerán aquí</div>
+        <div style="font-size:.8rem;color:var(--color-texto-suave);margin-top:.25rem;">Los gastos del Tab Hoy aparecerán aquí</div>
       </div>`;
       return;
     }
 
     // Colores por miembro (posición)
     const COLORES = [
-      { bar: '#378ADD', bg: '#E6F1FB', text: '#0C447C' },
-      { bar: '#D4537E', bg: '#FBEAF0', text: '#72243E' },
-      { bar: '#1D9E75', bg: '#E1F5EE', text: '#085041' },
-      { bar: '#BA7517', bg: '#FAEEDA', text: '#633806' }
+      { bar: 'var(--dato-persona-1)', bg: 'var(--dato-persona-1-tinte)', text: 'var(--dato-persona-1-texto)' },
+      { bar: 'var(--dato-persona-2)', bg: 'var(--dato-persona-2-tinte)', text: 'var(--dato-persona-2-texto)' },
+      { bar: 'var(--dato-persona-3)', bg: 'var(--dato-persona-3-tinte)', text: 'var(--dato-persona-3-texto)' },
+      { bar: 'var(--dato-persona-4)', bg: 'var(--dato-persona-4-tinte)', text: 'var(--dato-persona-4-texto)' }
     ];
     const colMap = {};
     miembros.forEach((m, i) => { colMap[m] = COLORES[i % COLORES.length]; });
@@ -459,11 +459,11 @@ async function renderQuienPago() {
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
           <div style="width:30px;height:30px;border-radius:50%;background:${col.bg};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:${col.text};flex-shrink:0;">${ini}</div>
           <div style="flex:1;">
-            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:500;color:var(--color-text);margin-bottom:4px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:500;color:var(--color-texto);margin-bottom:4px;">
               <span>${nombre}</span>
               <span>${fmt(monto)} · ${pctReal}%</span>
             </div>
-            <div style="height:6px;background:var(--color-border);border-radius:99px;overflow:hidden;">
+            <div style="height:6px;background:var(--color-borde);border-radius:99px;overflow:hidden;">
               <div style="width:${pctReal}%;height:100%;background:${col.bar};border-radius:99px;"></div>
             </div>
           </div>
@@ -478,7 +478,7 @@ async function renderQuienPago() {
         return `${n} ${pct}%`;
       }).join(' · ');
       esperadoHtml = `
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-muted);padding-top:8px;border-top:0.5px solid var(--color-border);margin-top:4px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--color-texto-suave);padding-top:8px;border-top:0.5px solid var(--color-borde);margin-top:4px;">
           <span>Esperado según ingresos</span>
           <span>${partes}</span>
         </div>`;
@@ -496,12 +496,12 @@ async function renderQuienPago() {
       const umbral  = total * 0.05;
       if (Math.abs(maxDiff.diff) <= umbral) {
         veredictoHtml = `
-          <div style="background:#E1F5EE;border-radius:10px;padding:10px 14px;margin-bottom:.75rem;font-size:13px;color:#085041;line-height:1.5;">
+          <div style="background:var(--color-marca-tinte);border-radius:10px;padding:10px 14px;margin-bottom:.75rem;font-size:13px;color:var(--color-marca-texto);line-height:1.5;">
             ✅ Están nivelados. La proporción de pagos va acorde a sus ingresos.
           </div>`;
       } else if (maxDiff.diff > 0) {
         veredictoHtml = `
-          <div style="background:#FAEEDA;border-radius:10px;padding:10px 14px;margin-bottom:.75rem;font-size:13px;color:#854F0B;line-height:1.5;">
+          <div style="background:var(--color-atencion-tinte);border-radius:10px;padding:10px 14px;margin-bottom:.75rem;font-size:13px;color:var(--color-atencion-texto);line-height:1.5;">
             ⚖️ <strong>${maxDiff.nombre}</strong> ha pagado ${fmt(Math.abs(maxDiff.diff))} más de lo esperado este mes.
           </div>`;
       }
@@ -524,15 +524,15 @@ async function renderQuienPago() {
         const col   = colMap[nombre];
         return `
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
-            <div style="flex:1;height:5px;background:var(--color-border);border-radius:99px;overflow:hidden;">
+            <div style="flex:1;height:5px;background:var(--color-borde);border-radius:99px;overflow:hidden;">
               <div style="width:${w}%;height:100%;background:${col.bar};border-radius:99px;"></div>
             </div>
-            <span style="font-size:11px;color:var(--color-muted);min-width:52px;text-align:right;">${fmt(monto)}</span>
+            <span style="font-size:11px;color:var(--color-texto-suave);min-width:52px;text-align:right;">${fmt(monto)}</span>
           </div>`;
       }).join('');
       return `
         <div style="margin-bottom:12px;">
-          <div style="font-size:13px;color:var(--color-text);margin-bottom:5px;">${ICONS[cat] || '💸'} ${cat}</div>
+          <div style="font-size:13px;color:var(--color-texto);margin-bottom:5px;">${ICONS[cat] || '💸'} ${cat}</div>
           ${barras}
         </div>`;
     }).join('');
@@ -540,7 +540,7 @@ async function renderQuienPago() {
     // Leyenda
     const leyenda = miembros.map(nombre => {
       const col = colMap[nombre];
-      return `<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-muted);">
+      return `<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-texto-suave);">
         <div style="width:8px;height:8px;border-radius:2px;background:${col.bar};"></div>${nombre}
       </div>`;
     }).join('');
@@ -555,11 +555,11 @@ async function renderQuienPago() {
       <div class="sec">
         <div class="sec-hdr"><span class="sec-title">Por categoría</span></div>
         <div style="display:flex;gap:12px;margin-bottom:12px;">${leyenda}</div>
-        ${filasCat || '<div style="font-size:.85rem;color:var(--color-muted);">Sin datos</div>'}
+        ${filasCat || '<div style="font-size:.85rem;color:var(--color-texto-suave);">Sin datos</div>'}
       </div>`;
 
   } catch(e) {
     console.error('renderQuienPago:', e);
-    el.innerHTML = '<div class="sec" style="font-size:.85rem;color:var(--color-muted);padding:1rem;">Sin datos disponibles</div>';
+    el.innerHTML = '<div class="sec" style="font-size:.85rem;color:var(--color-texto-suave);padding:1rem;">Sin datos disponibles</div>';
   }
 }

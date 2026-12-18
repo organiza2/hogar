@@ -501,9 +501,9 @@ function _tplResumen() {
       <div class="onb-res-card"><span class="onb-rl">${_tx('Te queda','Les queda')}</span><span class="onb-rv ${libre >= 0 ? 'g' : 'r'}">${fmt(libre)}</span></div>
     </div>
     ${pct > 0 ? `<div class="onb-bar-wrap">
-      <div class="onb-bar-fill" style="width:${Math.min(pct,100)}%;background:${pct>100?'#D85A30':pct>85?'#BA7517':'#1D9E75'};"></div>
+      <div class="onb-bar-fill" style="width:${Math.min(pct,100)}%;background:${pct>100?'var(--color-alerta)':pct>85?'var(--color-atencion)':'var(--color-marca)'};"></div>
     </div>
-    <span style="font-size:.72rem;color:#9b9b97;display:block;text-align:right;margin-top:.2rem;">${pct}% comprometido</span>` : ''}
+    <span style="font-size:.72rem;color:var(--prov-texto-pista);display:block;text-align:right;margin-top:.2rem;">${pct}% comprometido</span>` : ''}
     ${incluyeMas ? `<p class="onb-res-nota">${_tx('Incluye todo tu presupuesto, no solo lo de estas pantallas.','Incluye todo su presupuesto, no solo lo de estas pantallas.')}</p>` : ''}
     ${insight ? `<p class="onb-insight">${insight}</p>` : ''}
     ` : `<p class="onb-sub">Saltaron los números — pueden configurarlos desde ⚙️ Config en cualquier momento.</p>`}
@@ -905,7 +905,7 @@ async function renderConfigPresupuesto() {
     const itemRows = items.map((r, ri) => {
       const tieneMes = r.months && r.months.length;
       const mesBadge = tieneMes
-        ? `<span class="cfg-freq-badge" style="border-color:var(--color-primary);color:var(--color-primary);">${MESES_CORTO[r.months[0]]}</span>`
+        ? `<span class="cfg-freq-badge" style="border-color:var(--color-marca);color:var(--color-marca);">${MESES_CORTO[r.months[0]]}</span>`
         : '';
       const freqBadge = !tieneMes && r.frecuencia && r.frecuencia !== 'mensual'
         ? `<span class="cfg-freq-badge">${r.frecuencia}</span>` : '';
@@ -985,7 +985,7 @@ window.abrirModalCategoria = function(ci) {
     const tieneMes  = r.months && r.months.length;
     const mesActual = tieneMes ? r.months[0] : null;
     const control = tieneMes
-      ? `<select class="cfg-freq-sel" style="border-color:var(--color-primary);background:rgba(29,158,117,.07);color:var(--color-primary);"
+      ? `<select class="cfg-freq-sel" style="border-color:var(--color-marca);background:var(--color-marca-suave);color:var(--color-marca);"
            onchange="updMesModal(${ci},'${r.label}',this.value)">
            ${MESES.map((m, idx) => `<option value="${idx}"${idx === mesActual ? ' selected' : ''}>${m}</option>`).join('')}
          </select>`
@@ -994,7 +994,7 @@ window.abrirModalCategoria = function(ci) {
          </select>`;
     return `
     <div class="cfg-modal-row">
-      <label class="cfg-modal-lbl">${r.label}${tieneMes ? ` <span style="font-size:10px;color:var(--color-primary);">(${MESES[r.months[0]]})</span>` : ''}</label>
+      <label class="cfg-modal-lbl">${r.label}${tieneMes ? ` <span style="font-size:10px;color:var(--color-marca);">(${MESES[r.months[0]]})</span>` : ''}</label>
       <div style="display:flex;gap:6px;align-items:center;">
         <div class="onb-iw" style="flex:1;"><span class="onb-pre">$</span>
           <input type="text" inputmode="decimal"
