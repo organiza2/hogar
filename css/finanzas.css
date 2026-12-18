@@ -92,11 +92,11 @@ body { padding-bottom: 80px; }
 .ten-row:last-child { border-bottom: none; }
 .ten-mes { min-width: 60px; color: var(--color-texto-suave); }
 .ten-bar-wrap { flex: 1; height: 10px; background: var(--color-linea); border-radius: 99px; overflow: hidden; }
-.ten-bar-wrap.ingresos { background: transparent; border: 0.5px solid var(--color-marca); }
+.ten-bar-wrap.ingresos { background: transparent; }
 .ten-bar { height: 100%; border-radius: 99px; background: var(--color-marca); }
 .ten-bar.gastos { background: var(--dato-gastos); }
 .ten-bar.alerta { background: var(--color-alerta); }
-.ten-ingresos { height: 100%; }
+.ten-ingresos { height: 100%; border: 0.5px solid var(--color-marca); border-radius: 99px; }
 .ten-val { min-width: 80px; text-align: right; font-family: 'DM Mono', monospace; font-weight: 500; }
 .ten-val.actual { color: var(--color-accion); }
 .ten-val.alerta { color: var(--color-alerta-texto); }
@@ -104,6 +104,8 @@ body { padding-bottom: 80px; }
 .ten-row.actual .ten-mes { color: var(--color-texto); }
 .ten-mes.finde { color: var(--color-alerta-texto); font-weight: 500; }
 .ten-barras { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+/* En columna, el flex: 1 de la pista anularía su alto de 10px */
+.ten-barras .ten-bar-wrap { flex: none; }
 .ten-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: .75rem; }
 .ten-cifra { background: var(--color-fondo); border-radius: 10px; padding: .6rem .75rem; border: 0.5px solid var(--color-borde); }
 .ten-cifra-k { font-size: 11px; color: var(--color-texto-suave); margin-bottom: 2px; }
