@@ -90,18 +90,22 @@ function _renderSemaforoConData(sem, data, totals, mes) {
     <div class="cards">
       <div class="card"><div class="cl">Ingresos</div><div class="cv g">${fmt(tInc)}</div></div>
       <div class="card"><div class="cl">Gasto real</div><div class="cv r">${fmt(tExp)}</div></div>
-      <div class="card card-blue"><div class="cl">Presupuesto</div><div class="cv">${tBud > 0 ? fmt(tBud) : 'Sin definir'}</div></div>
+      <div class="card"><div class="cl">Presupuesto</div><div class="cv">${tBud > 0 ? fmt(tBud) : 'Sin definir'}</div></div>
       <div class="card"><div class="cl">Disponible</div><div class="cv ${avail >= 0 ? 'g' : 'r'}">${fmt(avail)}</div></div>
     </div>
     <div class="seccion">
       <div class="seccion-cab"><span class="etiqueta-seccion">Por categoría</span></div>
       ${cats.map(c => {
-        const { pct, estado } = estadoSemaforo(c.act, c.bud);
+        const esAhorro = c.name.includes('Ahorro');
+        const { pct, estado } = esAhorro ? estadoAhorro(c.act, c.bud) : estadoSemaforo(c.act, c.bud);
+        const detalle = !(c.bud > 0) ? 'Sin presupuesto'
+          : !esAhorro ? fmt(c.bud - c.act) + ' disponible'
+          : estado === 'bien' ? '✓ cumplido' : 'faltan ' + fmt(c.bud - c.act);
         const badge = c.bud > 0 ? `<span class="sem-insignia ${estado}">${pct}%</span>` : '';
         return `<div class="sem-row">
           <div class="sem-dot ${estado}"></div>
           <div class="sem-cat">${ICONS[c.name] || '📁'} ${c.name}<br>
-            <span class="sem-sub">${c.bud > 0 ? fmt(c.bud - c.act) + ' disponible' : 'Sin presupuesto'}</span>
+            <span class="sem-sub">${detalle}</span>
           </div>
           <div class="sem-der">
             <div class="sem-val">${fmt(c.act)}</div>

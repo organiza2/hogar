@@ -397,8 +397,9 @@ function renderResumen() {
   const ahorroEl   = document.getElementById('rAhorro');
   if (ahorroEl) {
     if (ahorroData && ahorroData.bud > 0) {
-      const cumplido = ahorroData.act >= ahorroData.bud;
-      const pctBar   = Math.min(Math.round((ahorroData.act / ahorroData.bud) * 100), 100);
+      const { pct, estado } = estadoAhorro(ahorroData.act, ahorroData.bud);
+      const cumplido = estado === 'bien';
+      const pctBar   = Math.min(pct, 100);
       const badge    = cumplido
         ? `<span class="ahorro-insignia cumplido">✓ cumplido</span>`
         : `<span class="ahorro-insignia falta">faltan ${fmt(ahorroData.bud - ahorroData.act)}</span>`;
