@@ -2843,7 +2843,9 @@ Pendiente:
 **Para tener en cuenta.** El paso de `v2-40` a `v2-41` todavía lo maneja el código viejo: quien tiene la sesión abierta no verá el aviso esta vez. Hay que cerrar la app y abrirla dos veces.
 
 **Pendientes.**
-- **Confirmado en campo (captura de Jaime en su iPhone, 17 dic):** `v2.3 · build 41` sale al final de Config, y el final de *Presupuesto base*, *Configuración del hogar* y *Cerrar sesión* se ven bien. Falta que confirme Hoy, *Cómo vamos*, Análisis y *Actualizar nuestro hogar* para dar por validados los pasos 1 y 2 de DA-41.
+- **Confirmado en campo (captura de Jaime en su iPhone, 17 dic):** `v2.3 · build 41` sale al final de Config, y el final de *Presupuesto base*, *Configuración del hogar* y *Cerrar sesión* se ven bien.
+- **Pasos 1 y 2 de DA-41, validados en campo (Jaime, iPhone, `v2-41`, 17 dic):** Hoy, *Cómo vamos* y Análisis "se ven como siempre", y la primera pantalla de *Actualizar nuestro hogar* (captura) se ve bien. Sin ver en campo todavía, porque pide un hogar nuevo: *Bienvenido*, *Crear hogar* y el onboarding completo.
+- **El ícono de *Familia* sale gris en el iPhone y no es un error:** el código usa 👨‍👩‍👧 desde junio, y Apple pasó los emojis de familia a siluetas en iOS 17.4. **Decisión (Jaime):** se deja así. Frente a cambiarlo por 🧒 o dibujar íconos propios.
 - **Hallazgo en esa captura, confirmado en código:** en *Presupuesto base*, la cifra de cada categoría suma una vez el valor completo de cada ítem, también los de una vez al año (cesantías, primas, SOAT, predial). No es el mes ni el año, así que las filas no suman ni *Total mes* ni *Total año*. Viene de mostrar la vista anual (DA-18). **Decisión (Jaime, A):** la fila muestra lo del mes, y las filas suman el total. Pasó a DA-43, punto 7; se construye con ella, en el mismo mockup del pie.
 - El aviso en Config se confirma en campo con el siguiente bump (`v2-42`).
 - A 330 px, el logo de la barra superior se parte en dos líneas. Ya pasaba antes (simulado); sin decidir.
