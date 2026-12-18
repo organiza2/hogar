@@ -2715,3 +2715,35 @@ Pendiente:
 **Decisión de Jaime (17 dic):** C, y extendida al carro. La hipoteca es un gasto fijo de Vivienda y la cuota del carro uno de Transporte; ninguna es *Deudas* ni se marca en el catálogo. *Deudas* queda en tarjetas, créditos de libre inversión y libranzas, y la carga es esa categoría ÷ ingresos fijos. Aviso: *Las cuotas de tarjetas y créditos se llevan el X % de lo que les entra…* Costo aceptado: los umbrales de 30 % y 40 % del Banco de la República miden todas las deudas; aplicados solo a las de consumo son *hipótesis* y avisan más tarde. DA-44 y la pestaña 7 del mockup actualizadas. Con esto no quedan puntos abiertos de la sesión.
 
 ---
+
+## Fase 70 — El banner del segundo miembro y la barra global de *Cómo vamos* (`v2-38`) (17 dic 2026)
+
+**Origen:** los dos primeros puntos de `producto.md` §10 antes de DA-41. Canario al arrancar: `organiza2-v2-37` en el repo y en la copia local, con los JS implicados idénticos; la copia local tenía cuatro commits de documentación sin subir.
+
+**1. Por qué el banner no volvió después de *Tengo un ajuste*. Sin código.**
+
+*Confirmado en código:*
+- `bannerAjuste` no escribe en Firebase: borra el banner de la memoria y lleva a Config.
+- `verificarBannerMiembro2` corre solo al cargar el hogar (`onHogarReady`). Por eso el banner vuelve al recargar o al volver a entrar, no al cambiar de pestaña.
+- `meta/configuradoPor` lo escribe solo `guardarPresupuestoBase` (onboarding completo o *Reconfigurar*); `acuerdoPresupuesto`, solo *Se ve bien 👍*.
+
+*Confirmado en Firebase (exportación de DTKRQH, Jaime):* `configuradoPor` es Jaime, `presupuestoBase` es `true` y Anny no tiene `acuerdoPresupuesto`. Quedan descartadas tres hipótesis: que Anny hubiera quedado como autora al reconfigurar, que hubiera quedado registrado el acuerdo y que faltara la marca de presupuesto.
+
+*Prueba con el código de `v2-37` y esa exportación (simulada, no de campo):* Anny entra y ve el banner; toca *Tengo un ajuste*, desaparece sin escribir nada; recarga y vuelve. Jaime no lo ve.
+
+**Conclusión:** el código y los datos coinciden, no hay bug que corregir. *Hipótesis* por cerrar en campo: no se recargó la app después del ajuste. Se comprueba cerrando la app por completo y entrando como Anny. Si el banner no vuelve, la causa sería un error al leer, que solo sale en la consola. Corrige la sesión "Validación de campo del segundo miembro": *Se ve bien 👍* sí se puede probar con esa cuenta.
+
+**Hallazgo aparte, confirmado en código, sin tocar:** `acuerdoPresupuesto` nunca se borra. Quien ya dijo *Se ve bien* no vuelve a ver el banner aunque la otra persona reconfigure todo el presupuesto. Por decidir si es lo que se quiere.
+
+**2. `fix`: la barra global llega a rojo (D11, opción A).** En `renderResumen` (`finanzas.js`) el porcentaje se recortaba a 100 antes de compararlo con `> 100`. Ahora se recorta solo el ancho, no el color. Bump a `organiza2-v2-38`, en su propio commit.
+- *Prueba simulada, no de campo:* `renderResumen` de `v2-37` y de `v2-38` en 11 casos. Solo cambian los que pasan del 100 % (101 %, 160 % y 130 % sin presupuesto), de ámbar a rojo; el resto de la pantalla sale idéntico.
+- **Alcance:** el ahorro sigue dentro de la barra; sacarlo es de DA-43.
+- **Límite que queda:** si se pasan por menos de 0,5 %, el redondeo da 100 y la barra sigue ámbar con la cifra grande ya en rojo. Las categorías hacen lo mismo; se revisa en el paso 3 de DA-41 (función única del semáforo).
+
+**Pendientes.**
+- En campo: recargar como Anny y ver si vuelve el banner; después, *Se ve bien 👍*.
+- En campo: la barra global en rojo con un mes pasado del presupuesto.
+- Decidir si reconfigurar el presupuesto debe volver a pedir el acuerdo.
+- Siguiente sesión de código: DA-41, paso 1.
+
+---
