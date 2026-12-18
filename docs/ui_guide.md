@@ -180,24 +180,24 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 | `--texto-cuerpo` | Texto corriente: filas, subtítulos, botones de texto, avisos |
 | `--texto-campo` | Lo que se escribe en un campo y el botón primario. No baja de este tamaño: en el iPhone, un campo más chico hace zoom al tocarlo (*hipótesis*, conducta conocida de Safari) |
 | `--texto-titulo` | Título de pantalla o de ventana |
-| `--texto-destacado` | *¡Tu hogar está listo!* y el código del hogar |
+| `--texto-destacado` | *¡Tu hogar está listo!*, el código del hogar y el monto al registrar un gasto en Hoy |
 | `--texto-cifra` | La cifra disponible de *Cómo vamos*. Una sola por pantalla |
 
 **Pesos:** 400 texto, 500 cifras, 600 botones, etiquetas y nombres, 700 títulos.
 
 **Mayúsculas:** solo en etiquetas de sección cortas (*REGISTRAR GASTO*), siempre con peso 600 y `--texto-mini`. Los títulos y los botones van en oración normal (*Presupuesto base*, no *Presupuesto Base*).
 
-**Íconos y emojis:** `--icono` (fila, tarjeta) e `--icono-grande` (cabeza de pantalla). Son glifos, no texto, y no entran en la escala de letra.
+**Íconos y emojis:** `--icono` (fila, tarjeta) e `--icono-grande` (cabeza de pantalla; reducido al 70 % en una tarjeta de opción). Son glifos, no texto, y no entran en la escala de letra.
 
 ### 4.6 Espacio
 
-`--esp-1` a `--esp-6`, de menor a mayor. `--esp-1` es solo para separar un ícono de su texto o una insignia de su etiqueta. Entre bloques, nunca menos de `--esp-2`. El relleno de una ventana y de una sección es `--esp-5`.
+`--esp-1` a `--esp-6`, de menor a mayor. Por debajo de `--esp-1` solo hay ajustes ópticos de 1 a 3 px, escritos a mano (el relleno vertical de una insignia, el aire entre una cifra y su etiqueta). `--esp-1` es solo para separar un ícono de su texto o una insignia de su etiqueta. Entre bloques, nunca menos de `--esp-2`. El relleno de una ventana y de una sección es `--esp-5`.
 
 ### 4.7 Forma, sombra, movimiento y medidas
 
 | Token | Uso |
 |---|---|
-| `--radio-mini` | Barras finas, insignias rectangulares |
+| `--radio-mini` | Barras finas y claves de color de una leyenda. *Deuda:* la insignia de frecuencia de Config todavía lo usa; pasa a píldora en el paso 7b |
 | `--radio-control` | Botones y campos |
 | `--radio-tarjeta` | Tarjetas, secciones, opciones, filas de interruptor, avisos |
 | `--radio-ventana` | Ventanas |
@@ -409,7 +409,7 @@ Barra fija, sobre `--color-crema` con línea inferior: ícono oficial y *Organiz
 
 ## 10. Accesibilidad
 
-- **Área táctil:** todo lo que se toca mide al menos `--tactil` de alto real, con relleno incluido. Si el dibujo es más chico (✕, ✏️, ×), se envuelve en un área invisible de esa medida. Hoy no lo cumplen, entre otros, las pestañas, las flechas de mes, *← Volver*, *Saltar*, *Sí/No*, ✏️ y la ✕ de los modales (confirmado en código, medido sin DM Sans).
+- **Área táctil:** todo lo que se toca mide al menos `--tactil` de alto real, con relleno incluido. Si el dibujo es más chico (✕, ✏️, ×), se envuelve en un área invisible de esa medida. Esa área sale del flujo con márgenes negativos, para no separar lo que la rodea (✏️, ✕). *Deuda:* no lo cumplen los × de borrar un gasto y un ingreso extra, a propósito: salen en el paso 8, y agrandar un borrado que no se puede deshacer sería peor (Fase 83).
 - **Contraste:** 4,5:1 para texto y 3:1 para bordes y controles. Por eso existe `--color-accion` (D8).
 - **Foco visible** con `:focus-visible` en todo lo interactivo. Lo tienen los botones, los campos y las listas. *Deuda:* lo que se toca y no es un botón (interruptores, filas de acción, cabeceras plegables, filas de gasto) no recibe foco con el teclado (confirmado en código).
 - **El color nunca es el único aviso** (§2, principio 2).

@@ -3122,3 +3122,38 @@ Pendiente:
 - Siguiente sesión de código: DA-41, paso 7. Se compara contra `v2-50`.
 
 ---
+
+## Fase 83 — DA-41, paso 7: escalas y área táctil (`v2-51`) (18 dic 2026)
+
+**Origen:** siguiente paso de DA-41. Canario al arrancar: `organiza2-v2-50` en el repo y en la copia local, el mismo commit (`2bed4e8`).
+
+**Decisiones (Jaime ratificó las recomendaciones del asistente, 18 dic):**
+- **Insignias y avisos:** A. El paso 7 solo ajusta sus medidas; las insignias pasan a una sola clase en un paso 7b, con su bump, y los avisos en el paso 8, donde nace el de error. Frente a B, todo en el paso 7, y C, las insignias en el 7.
+- **Config, más larga:** es el costo de las filas de 44 px.
+- **El monto de *Hoy*,** a `--texto-destacado` (de 21 a 26 px). Frente a bajarlo a `--texto-titulo`.
+- **Comparación P del mockup** (`sistema-diseno.html`, sección 4: pantallas completas), vista por Jaime: *me parece mucho más legible*. Incluye *Ingresos* sin la doble sangría, para que la fila de un ingreso extra quepa a 330 px.
+
+**Qué cambió,** solo en CSS; bump a `organiza2-v2-51`:
+- **Tokens nuevos en `base.css`:** letra (`--fuente`, `--fuente-numeros`, `--texto-*`, `--icono*`), espacio (`--esp-*`), radio (`--radio-*`) y sombra (`--sombra-*`). Salen `--font`, `--radius` y `--shadow`.
+- **Los cuatro CSS restantes los usan.** Quedan a mano los ajustes de 1 a 3 px, los tamaños de dibujos (puntos, barras, interruptor) y el espacio al final de la página.
+- **44 px** en pestañas, flechas, botones de texto y chicos, *Sí / No*, campos, listas, filas y cabeceras de Config, ✏️ y ✕. Los × de borrar no se agrandan: salen en el paso 8.
+- **Letra de 16 px** en todo lo que se escribe o se elige.
+- El cuerpo de la entrada al hogar y el del onboarding separan igual (pendiente de la Fase 72).
+
+**Detalles del asistente, por confirmar en campo.**
+- Las etiquetas en mayúscula (*REGISTRAR GASTO*) bajan de 12 a 11 px: la guía las pone en `--texto-mini`. El primer dibujo de la comparación P las traía en 12,5; ya está corregido.
+- El logo del login y de *Bienvenido* usa `--radio-ventana`: esquinas de 22 a 16 px.
+- Las claves de color de Tendencia y *¿Quién pagó?* pasan de cuadrito a punto.
+
+**Evidencia (simulada, no de campo), `v2-50` contra `v2-51`:**
+- 37 pantallas y estados a 390 × 780 y 330 × 600. Colores, fuente, peso, textos y escrituras iguales en todos los elementos; ningún error de JavaScript; ningún botón ni pie cortado.
+- Config pasa de 1.521 a 1.669 px de alto a 390 px (10 %); *Hoy*, de 879 a 890.
+- A 330 px, *Ahorro del mes* sigue en dos líneas, como en `v2-50`.
+- *Límites:* Chrome, no Safari; Service Worker apagado; datos inventados. No se volvió a probar a 1280 px.
+
+**Pendientes.**
+- **Validar en campo:** Config completa, *Ingresos* con un ingreso extra, *Editar categoría*, *Sí / No* en *¿Qué más pagan?*, *Editar gasto*, el ✏️ y la ✕ al primer toque, y si el iPhone deja de hacer zoom al tocar categoría, ítem y nota (*hipótesis*).
+- **Tokens que la guía nombra y ningún paso asigna,** confirmado en código: `--transicion`, `--transicion-barra`, `--capa-*` y `--opacidad-inactivo`, y la anulación con `prefers-reduced-motion`. Propuesta, sin ratificar: un paso propio sin cambios a la vista, o con el paso 8.
+- Siguiente: validar `v2-51`; después, el paso 7b, con su comparación en el mockup antes del código.
+
+---
