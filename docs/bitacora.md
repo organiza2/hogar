@@ -2844,7 +2844,7 @@ Pendiente:
 
 **Pendientes.**
 - **Confirmado en campo (captura de Jaime en su iPhone, 17 dic):** `v2.3 · build 41` sale al final de Config, y el final de *Presupuesto base*, *Configuración del hogar* y *Cerrar sesión* se ven bien. Falta que confirme Hoy, *Cómo vamos*, Análisis y *Actualizar nuestro hogar* para dar por validados los pasos 1 y 2 de DA-41.
-- **Hallazgo en esa captura, confirmado en código, sin decidir:** en *Presupuesto base*, la cifra de cada categoría suma una vez el valor completo de cada ítem, también los de una vez al año (cesantías, primas, SOAT, predial). No es el mes ni el año, así que las filas no suman ni *Total mes* ni *Total año*. Viene de mostrar la vista anual (DA-18). Candidato para resolverlo con el pie de DA-43, punto 7, en el mismo mockup.
+- **Hallazgo en esa captura, confirmado en código:** en *Presupuesto base*, la cifra de cada categoría suma una vez el valor completo de cada ítem, también los de una vez al año (cesantías, primas, SOAT, predial). No es el mes ni el año, así que las filas no suman ni *Total mes* ni *Total año*. Viene de mostrar la vista anual (DA-18). **Decisión (Jaime, A):** la fila muestra lo del mes, y las filas suman el total. Pasó a DA-43, punto 7; se construye con ella, en el mismo mockup del pie.
 - El aviso en Config se confirma en campo con el siguiente bump (`v2-42`).
 - A 330 px, el logo de la barra superior se parte en dos líneas. Ya pasaba antes (simulado); sin decidir.
 - Siguiente sesión de código: DA-41, paso 3. Se compara contra `v2-41`.
