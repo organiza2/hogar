@@ -96,9 +96,9 @@ window.cambiarTipoHogar = function() {
 function _renderStep() {
   const inner = document.getElementById('onbInner');
   if (!inner) return;
-  // DA-40: el scroll vive en .onb-body, que se repinta entero. Repintar la misma pantalla
+  // DA-40: el scroll vive en .ventana-cuerpo, que se repinta entero. Repintar la misma pantalla
   // (prender un toggle) conserva la posición; una pantalla nueva arranca arriba.
-  const prev = inner.querySelector('.onb-body');
+  const prev = inner.querySelector('.ventana-cuerpo');
   const y = (prev && inner.dataset.paso === String(_onbStep)) ? prev.scrollTop : 0;
   switch (_onbStep) {
     case 1:  inner.innerHTML = _tpl1(); break;
@@ -112,7 +112,7 @@ function _renderStep() {
     default: inner.innerHTML = _tplResumen(); break;
   }
   inner.dataset.paso = _onbStep;
-  const body = inner.querySelector('.onb-body');
+  const body = inner.querySelector('.ventana-cuerpo');
   if (body) body.scrollTop = y;
 }
 
@@ -123,7 +123,7 @@ function _prog(step) {
   const n     = step - 1;
   const total = 5;
   const pct = Math.round((n / total) * 100);
-  return `<div class="onb-prog"><div class="onb-prog-bar"><div class="onb-prog-fill" style="width:${pct}%"></div></div><span class="onb-step-n">${n} de ${total}</span></div>`;
+  return `<div class="progreso"><div class="barra"><div class="barra-relleno" style="width:${pct}%"></div></div><span class="n-de-m">${n} de ${total}</span></div>`;
 }
 
 // ── PANTALLA 1 — ¿Cómo es su hogar? ──────────────────────────────────────────
@@ -131,19 +131,19 @@ function _prog(step) {
 function _tpl1() {
   const sel = t => _onbData.tipoHogar === t ? ' sel' : '';
   return `
-<div class="onb-page">
-  <div class="onb-body">
+<div class="ventana-pagina">
+  <div class="ventana-cuerpo">
     <div class="onb-emoji">🏠</div>
     <h2 class="onb-title">¿Cómo es tu hogar?</h2>
     <p class="onb-sub">Cuéntanos cómo está organizado tu hogar para mostrarte lo que tiene sentido para ti.</p>
-    <div class="onb-opts">
+    <div class="opciones">
       ${TIPOS_HOGAR.map(t => `
-      <button class="onb-opt${sel(t.id)}" onclick="onbTipo('${t.id}')">
-        <span class="oi">${t.icon}</span><span class="ot"><span class="ol">${t.label}</span><span class="os">${t.sub}</span></span>
+      <button class="opcion${sel(t.id)}" onclick="onbTipo('${t.id}')">
+        <span class="ico">${t.icon}</span><span class="txt"><span class="tit">${t.label}</span><span class="des">${t.sub}</span></span>
       </button>`).join('')}
     </div>
   </div>
-  <div class="onb-foot">
+  <div class="pie recorrido">
     <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
     <button class="onb-pri" onclick="onbNext()" ${!_onbData.tipoHogar ? 'disabled' : ''}>Continuar →</button>
   </div>
@@ -187,20 +187,20 @@ function _tpl2() {
     <p class="onb-insight">El reto anterior era «${desc.label[desc.para === 'uno' ? 0 : 1]}», que es ${desc.para === 'uno' ? 'para una persona' : 'para parejas y familias'}. ${_tx('Elige el que te queda ahora.','Elijan el que les queda ahora.')}</p>`;
   // DA-40: esta pantalla ya solo la abre "Cambiar nuestro reto" (cambiarMeta): una sola pantalla, sin barra.
   return `
-<div class="onb-page">
-  <div class="onb-body">
+<div class="ventana-pagina">
+  <div class="ventana-cuerpo">
     <div class="onb-emoji">🤔</div>
     <h2 class="onb-title">${_tx('¿Cuál es tu mayor reto?','¿Cuál es su mayor reto?')}</h2>
     <p class="onb-sub">${_tx('Así podemos mostrarte lo que más importa para ti.','Así podemos mostrarte lo que más importa para ustedes.')}</p>
     ${aviso}
-    <div class="onb-opts">
+    <div class="opciones">
       ${opts.map(o => `
-      <button class="onb-opt${_onbData.reto === o.id ? ' sel' : ''}" onclick="onbReto('${o.id}')">
-        <span class="oi">${o.icon}</span><span class="ot"><span class="ol">${o.label}</span><span class="os">${o.sub}</span></span>
+      <button class="opcion${_onbData.reto === o.id ? ' sel' : ''}" onclick="onbReto('${o.id}')">
+        <span class="ico">${o.icon}</span><span class="txt"><span class="tit">${o.label}</span><span class="des">${o.sub}</span></span>
       </button>`).join('')}
     </div>
   </div>
-  <div class="onb-foot">
+  <div class="pie recorrido">
     <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
     <button class="onb-pri" onclick="onbNext()" ${!_onbData.reto ? 'disabled' : ''}>Continuar →</button>
   </div>
@@ -219,25 +219,25 @@ function _tpl3() {
   const lbl1 = miembros[0] ? 'Ingreso de ' + miembros[0].nombre : 'Ingreso principal';
   const lbl2 = miembros[1] ? 'Ingreso de ' + miembros[1].nombre : 'Segundo ingreso';
   return `
-<div class="onb-page">
+<div class="ventana-pagina">
   ${_prog(2)}
-  <div class="onb-body">
+  <div class="ventana-cuerpo">
     <div class="onb-emoji">💵</div>
     <h2 class="onb-title">${_tx('¿Con cuánto cuentas este mes?','¿Con cuánto cuentan este mes?')}</h2>
     <p class="onb-sub">${_tx('Solo el total que recibes. Los detalles los ajustas después.','Solo el total que llega al hogar. Los detalles los ajustan después.')}</p>
-    <div class="onb-fields">
-      <div class="onb-field">
+    <div class="campos">
+      <div class="campo">
         <label>${lbl1}</label>
-        <div class="onb-iw"><span class="onb-pre">$</span>
+        <div class="campo-caja"><span class="pre">$</span>
           <input type="text" inputmode="decimal" id="oInc1"
             value="${_onbData.inc1 || ''}" placeholder="0"
             oninput="_onbData.inc1=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
         </div>
       </div>
       ${!esSoltero ? `
-      <div class="onb-field">
+      <div class="campo">
         <label>${lbl2} <span class="onb-badge">opcional</span></label>
-        <div class="onb-iw"><span class="onb-pre">$</span>
+        <div class="campo-caja"><span class="pre">$</span>
           <input type="text" inputmode="decimal" id="oInc2"
             value="${_onbData.inc2 || ''}" placeholder="0"
             oninput="_onbData.inc2=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
@@ -245,7 +245,7 @@ function _tpl3() {
       </div>` : ''}
     </div>
   </div>
-  <div class="onb-foot">
+  <div class="pie recorrido">
     <button class="onb-skip" onclick="onbSkip()">Saltar por ahora</button>
     <button class="onb-pri" onclick="onbNext()">Continuar →</button>
   </div>
@@ -256,9 +256,9 @@ function _tpl3() {
 
 function _campo(id, key, label, badge) {
   return `
-      <div class="onb-field">
+      <div class="campo">
         <label>${label}${badge ? ` <span class="onb-badge">${badge}</span>` : ''}</label>
-        <div class="onb-iw"><span class="onb-pre">$</span>
+        <div class="campo-caja"><span class="pre">$</span>
           <input type="text" inputmode="decimal" id="${id}"
             value="${_onbData[key] || ''}" placeholder="0"
             oninput="_onbData.${key}=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
@@ -292,26 +292,26 @@ function _filaToggle(o, sinMonto) {
   if (sinMonto) {
     // nada: sin monto ni nota
   } else if (on && o.nota) {
-    cuerpo = `<div class="onb-nota">🛡️ Casi todos se pagan una vez al año. ${_tx('Los configuras','Los configuran')} en Config, cada uno en su mes.</div>`;
+    cuerpo = `<div class="nota">🛡️ Casi todos se pagan una vez al año. ${_tx('Los configuras','Los configuran')} en Config, cada uno en su mes.</div>`;
   } else if (on) {
-    cuerpo = `<div class="onb-toggle-monto">${_campo('o_' + o.key, o.key, o.campo, o.badge)}</div>`;
+    cuerpo = `<div class="int-monto">${_campo('o_' + o.key, o.key, o.campo, o.badge)}</div>`;
   }
   if (on && o.vehiculo) {
     const v = _onbData.tieneVehiculo;
     cuerpo += `
-      <div class="onb-carro"><span>${_tx('¿Tienes carro o moto?','¿Tienen carro o moto?')}</span>
-        <div class="onb-carro-opts">
+      <div class="segmento-fila"><span>${_tx('¿Tienes carro o moto?','¿Tienen carro o moto?')}</span>
+        <div class="segmento">
           <button class="${v === true ? 'sel' : ''}" onclick="onbCarro(true)">Sí</button>
           <button class="${v === false ? 'sel' : ''}" onclick="onbCarro(false)">No</button>
         </div>
       </div>`;
   }
   return `
-      <div class="onb-toggle-row con-monto">
-        <div class="onb-toggle-head" onclick="onbToggleMonto('${o.flag}')">
-          <div class="onb-toggle-left"><span class="onb-toggle-icon">${o.icon}</span>
-            <div><div class="onb-toggle-name">${o.name}</div><div class="onb-toggle-desc">${o.desc}</div></div></div>
-          <div class="onb-toggle-sw${on ? ' on' : ''}"></div>
+      <div class="interruptor">
+        <div class="int-cabeza" onclick="onbToggleMonto('${o.flag}')">
+          <div class="int-datos"><span class="ico">${o.icon}</span>
+            <div><div class="nom">${o.name}</div><div class="des">${o.desc}</div></div></div>
+          <div class="int-sw${on ? ' on' : ''}"></div>
         </div>${cuerpo}
       </div>`;
 }
@@ -327,7 +327,7 @@ window.onbCarro = function(v) { _onbData.tieneVehiculo = v; _renderStep(); };
 
 function _pie(pri) {
   return `
-  <div class="onb-foot">
+  <div class="pie recorrido">
     <button class="onb-skip" onclick="onbSkip()">Saltar por ahora</button>
     <button class="onb-pri" onclick="onbNext()">${pri || 'Continuar →'}</button>
   </div>`;
@@ -335,13 +335,13 @@ function _pie(pri) {
 
 function _tplEsencial() {
   return `
-<div class="onb-page">
+<div class="ventana-pagina">
   ${_prog(3)}
-  <div class="onb-body">
+  <div class="ventana-cuerpo">
     <div class="onb-emoji">📌</div>
     <h2 class="onb-title">Lo esencial</h2>
     <p class="onb-sub">${_tx('Lo que toda casa necesita para funcionar. ¿Cuánto te cuesta cada mes?','Lo que toda casa necesita para funcionar. ¿Cuánto les cuesta cada mes?')}</p>
-    <div class="onb-fields">
+    <div class="campos">
       ${_campo('oArr', 'arriendo',  '🏠 Vivienda',     'arriendo o cuota, administración')}
       ${_campo('oSvc', 'servicios', '💡 Servicios',    'agua, luz, gas, internet, celular')}
       ${_campo('oMrc', 'mercado',   '🧺 Alimentación', 'mercado y loncheras')}
@@ -352,13 +352,13 @@ function _tplEsencial() {
 
 function _tplMas() {
   return `
-<div class="onb-page">
+<div class="ventana-pagina">
   ${_prog(4)}
-  <div class="onb-body">
+  <div class="ventana-cuerpo">
     <div class="onb-emoji">🧩</div>
     <h2 class="onb-title">${_tx('¿Qué más pagas cada mes?','¿Qué más pagan cada mes?')}</h2>
     <p class="onb-sub">${_tx('Prende lo que tengas y escribe cuánto. Lo que no aplique, déjalo apagado.','Prendan lo que tengan y escriban cuánto. Lo que no aplique, déjenlo apagado.')}</p>
-    <div class="onb-toggle-group">${_COMPROMISOS.map(o => _filaToggle(o)).join('')}</div>
+    <div class="interruptores">${_COMPROMISOS.map(o => _filaToggle(o)).join('')}</div>
   </div>${_pie()}
 </div>`;
 }
@@ -366,13 +366,13 @@ function _tplMas() {
 // El ahorro en pantalla propia, antes de lo que se recorta: págate primero (DA-19).
 function _tplAhorro() {
   return `
-<div class="onb-page">
+<div class="ventana-pagina">
   ${_prog(5)}
-  <div class="onb-body">
+  <div class="ventana-cuerpo">
     <div class="onb-emoji">🐷</div>
     <h2 class="onb-title">${_tx('Primero, lo tuyo','Primero, lo de ustedes')}</h2>
     <p class="onb-sub">${_tx('¿Cuánto quieres guardar cada mes?','¿Cuánto quieren guardar cada mes?')}</p>
-    <div class="onb-fields">
+    <div class="campos">
       <div class="onb-ahorro-card">
         ${_campo('oAho', 'ahorro', '🐷 Ahorro del mes')}
         <p>El ahorro no es lo que sobra: ${_tx('sepáralo','sepárenlo')} primero, aunque sea poco.</p>
@@ -384,13 +384,13 @@ function _tplAhorro() {
 
 function _tplAjustar() {
   return `
-<div class="onb-page">
+<div class="ventana-pagina">
   ${_prog(6)}
-  <div class="onb-body">
+  <div class="ventana-cuerpo">
     <div class="onb-emoji">🎢</div>
     <h2 class="onb-title">Lo que se puede ajustar</h2>
     <p class="onb-sub">${_tx('Si un mes aprieta, aquí es donde puedes recortar. Prende lo que uses.','Si un mes aprieta, aquí es donde pueden recortar. Prendan lo que usen.')}</p>
-    <div class="onb-toggle-group">${_AJUSTABLES.map(o => _filaToggle(o)).join('')}</div>
+    <div class="interruptores">${_AJUSTABLES.map(o => _filaToggle(o)).join('')}</div>
   </div>${_pie('Ver resumen →')}
 </div>`;
 }
@@ -400,17 +400,17 @@ function _tplAjustar() {
 function _tplCategorias() {
   const fila = o => _filaToggle(o, true);
   return `
-<div class="onb-page">
+<div class="ventana-pagina">
   <div class="onb-solo-header">${_tx('Actualizar mi hogar','Actualizar nuestro hogar')}</div>
-  <div class="onb-body">
+  <div class="ventana-cuerpo">
     <div class="onb-emoji">🏡</div>
     <h2 class="onb-title">${_tx('¿Qué más pagas cada mes?','¿Qué más pagan cada mes?')}</h2>
     <p class="onb-sub">${_tx('Lo que apagues no aparece en la app. Los montos los cambias en Config.','Lo que apaguen no aparece en la app. Los montos los cambian en Config.')}</p>
-    <div class="onb-toggle-group">${_COMPROMISOS.map(fila).join('')}</div>
+    <div class="interruptores">${_COMPROMISOS.map(fila).join('')}</div>
     <div class="onb-sep">Lo que se puede ajustar</div>
-    <div class="onb-toggle-group">${_AJUSTABLES.map(fila).join('')}</div>
+    <div class="interruptores">${_AJUSTABLES.map(fila).join('')}</div>
   </div>
-  <div class="onb-foot">
+  <div class="pie recorrido">
     <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
     <button class="onb-pri" onclick="onbNext()">Guardar cambios</button>
   </div>
@@ -490,8 +490,8 @@ function _tplResumen() {
   </div>` : '';
 
   return `
-<div class="onb-page">
-  <div class="onb-body" style="padding-top:1.5rem;">
+<div class="ventana-pagina">
+  <div class="ventana-cuerpo" style="padding-top:1.5rem;">
     <div class="onb-emoji">✅</div>
     <h2 class="onb-title">Así queda el mes</h2>
     ${inc > 0 ? `
@@ -510,7 +510,7 @@ function _tplResumen() {
     ${valorHtml}
     ${invHtml}
   </div>
-  <div class="onb-foot">
+  <div class="pie recorrido">
     <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
     <button class="onb-pri" onclick="guardarPresupuestoBase()">Guardar y empezar →</button>
   </div>
@@ -927,7 +927,7 @@ async function renderConfigPresupuesto() {
           <span class="cfg-cat-chev" id="cfg-cat-chev-${ci}">▾</span>
         </span>
       </div>
-      <div class="cfg-cat-body cfg-collapsed" id="cfg-cat-body-${ci}">
+      <div class="cfg-cat-body plegado" id="cfg-cat-body-${ci}">
         ${itemRows}
         <div style="display:flex;justify-content:flex-end;padding-top:6px;">
           <button class="cfg-edit-cat-btn" onclick="abrirModalCategoria(${ci})">✏️ Editar categoría</button>
@@ -953,8 +953,8 @@ window.cfgCatToggle = function(ci) {
   const body = document.getElementById('cfg-cat-body-' + ci);
   const chev = document.getElementById('cfg-cat-chev-' + ci);
   if (!body) return;
-  body.classList.toggle('cfg-collapsed');
-  if (chev) chev.classList.toggle('cfg-chev-closed');
+  body.classList.toggle('plegado');
+  if (chev) chev.classList.toggle('chevron-cerrado');
 };
 
 // ── MODAL EDITAR CATEGORÍA ────────────────────────────────────────────────────
@@ -996,7 +996,7 @@ window.abrirModalCategoria = function(ci) {
     <div class="cfg-modal-row">
       <label class="cfg-modal-lbl">${r.label}${tieneMes ? ` <span style="font-size:10px;color:var(--color-marca);">(${MESES[r.months[0]]})</span>` : ''}</label>
       <div style="display:flex;gap:6px;align-items:center;">
-        <div class="onb-iw" style="flex:1;"><span class="onb-pre">$</span>
+        <div class="campo-caja" style="flex:1;"><span class="pre">$</span>
           <input type="text" inputmode="decimal"
             value="${r.budget || ''}" placeholder="0"
             oninput="updBudgetModal(${ci},'${r.label}',this.value)" />

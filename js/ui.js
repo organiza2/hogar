@@ -67,9 +67,9 @@ function setSS(s) {
   if (!d || !l) return;
   const pending = oqSize();
   if (pending > 0 && s === 'ok') {
-    d.className = 'sdot pending'; l.textContent = 'Pendientes: ' + pending; return;
+    d.className = 'punto pending'; l.textContent = 'Pendientes: ' + pending; return;
   }
-  d.className = 'sdot' + (s === 'ok' ? ' ok' : s === 'wait' ? ' wait' : '');
+  d.className = 'punto' + (s === 'ok' ? ' ok' : s === 'wait' ? ' wait' : '');
   l.textContent = s === 'ok' ? 'Sincronizado' : s === 'wait' ? 'Guardando...' : 'Sin conexión';
 }
 
@@ -103,9 +103,9 @@ function cfgToggle(id) {
   const body = document.getElementById('cfg-body-' + id);
   const chev = document.getElementById('cfg-chev-' + id);
   if (!body) return;
-  const open = !body.classList.contains('cfg-collapsed');
-  body.classList.toggle('cfg-collapsed', open);
-  if (chev) chev.classList.toggle('cfg-chev-closed', open);
+  const open = !body.classList.contains('plegado');
+  body.classList.toggle('plegado', open);
+  if (chev) chev.classList.toggle('chevron-cerrado', open);
 }
 
 function renderConfigHogar() {
@@ -287,17 +287,17 @@ function renderConfigHogarAcciones() {
   const meta = (window.HOGAR && window.HOGAR.meta) || {};
   const uno  = meta.tipoHogar === 'soltero'; // mi / nuestro, como _tx() del onboarding
   el.innerHTML = `
-    <div class="cfg-action-row" onclick="abrirActualizarHogar()">
-      <span class="cfg-action-row-lbl">${uno ? 'Actualizar mi hogar' : 'Actualizar nuestro hogar'}</span>
-      <span class="cfg-action-row-arr">›</span>
+    <div class="fila-accion" onclick="abrirActualizarHogar()">
+      <span class="fila-accion-txt">${uno ? 'Actualizar mi hogar' : 'Actualizar nuestro hogar'}</span>
+      <span class="flecha">›</span>
     </div>
-    <div class="cfg-action-row" onclick="cambiarMeta()">
-      <span class="cfg-action-row-lbl">${uno ? 'Cambiar mi reto' : 'Cambiar nuestro reto'}</span>
-      <span class="cfg-action-row-arr">›</span>
+    <div class="fila-accion" onclick="cambiarMeta()">
+      <span class="fila-accion-txt">${uno ? 'Cambiar mi reto' : 'Cambiar nuestro reto'}</span>
+      <span class="flecha">›</span>
     </div>
-    <div class="cfg-action-row danger" onclick="cambiarTipoHogar()">
-      <span class="cfg-action-row-lbl">Reconfigurar presupuesto 🧹</span>
-      <span class="cfg-action-row-arr">›</span>
+    <div class="fila-accion peligro" onclick="cambiarTipoHogar()">
+      <span class="fila-accion-txt">Reconfigurar presupuesto 🧹</span>
+      <span class="flecha">›</span>
     </div>`;
 }
 

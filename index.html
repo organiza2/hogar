@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
   <link rel="stylesheet" href="css/login.css">
   <link rel="stylesheet" href="css/finanzas.css">
   <link rel="stylesheet" href="css/presupuesto.css">
@@ -61,97 +62,97 @@
 
   <!-- ── ONBOARDING HOGAR ── -->
   <div id="hogarScreen" style="display:none;">
-    <div class="login-card">
+    <div class="ventana">
       <!-- DA-40: cada pantalla es cuerpo con scroll + pie fijo; el pie lleva el botón principal a lo
            ancho y, debajo, ← Volver o la acción secundaria, centrados. Solo cuando hay dos (Crear hogar
            · 3 de 3) van en fila: ← Volver a la izquierda y la otra a la derecha (Fase 69) -->
-      <div id="paso-decision" class="hogar-paso">
-        <div class="hogar-cuerpo centrado">
+      <div id="paso-decision" class="ventana-pagina">
+        <div class="ventana-cuerpo centrado">
           <div class="login-logo">🏠</div>
           <h2 class="hogar-title">Bienvenido</h2>
           <p class="hogar-sub">¿Cómo quieres empezar?</p>
         </div>
-        <div class="hogar-pie">
+        <div class="pie pregunta">
           <button class="btn-google btn-hogar-primary" onclick="onbCrear()">Crear mi hogar</button>
           <button class="btn-google" onclick="onbUnirse()">Tengo un código</button>
         </div>
       </div>
       <!-- DA-37 y DA-40: crear hogar en tres pantallas, una pregunta cada una (tipo, nombre, reto) -->
-      <div id="paso-crear" class="hogar-paso" style="display:none;">
-        <div class="hogar-cuerpo">
+      <div id="paso-crear" class="ventana-pagina" style="display:none;">
+        <div class="ventana-cuerpo">
           <div class="hogar-paso-n">Crear hogar · 1 de 3</div>
           <h2 class="hogar-title">¿Cómo es tu hogar?</h2>
-          <div id="ob-tipos" class="onb-opts"></div>
+          <div id="ob-tipos" class="opciones"></div>
         </div>
-        <div class="hogar-pie">
+        <div class="pie pregunta">
           <button id="btn-crear-tipo" class="btn-google btn-hogar-primary" onclick="onbTipoContinuar()" disabled>Continuar →</button>
           <button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button>
         </div>
       </div>
-      <div id="paso-crear-nombre" class="hogar-paso" style="display:none;">
-        <div class="hogar-cuerpo">
+      <div id="paso-crear-nombre" class="ventana-pagina" style="display:none;">
+        <div class="ventana-cuerpo">
           <div class="hogar-paso-n">Crear hogar · 2 de 3</div>
           <h2 id="ob-nombre-titulo" class="hogar-title"></h2>
           <p id="ob-nombre-sub" class="hogar-sub"></p>
           <input id="ob-nombre" type="text" placeholder="Ej: Ibarra Masso" class="ob-input" oninput="onbNombreInput()" onkeydown="if(event.key==='Enter') onbNombreContinuar()"/>
         </div>
-        <div class="hogar-pie">
+        <div class="pie pregunta">
           <button id="btn-crear-nombre" class="btn-google btn-hogar-primary" onclick="onbNombreContinuar()" disabled>Continuar →</button>
           <button onclick="mostrarPaso('paso-crear')" class="btn-volver">← Volver</button>
         </div>
       </div>
       <!-- DA-40: el reto se pregunta al crear el hogar y se escribe en la misma escritura -->
-      <div id="paso-crear-reto" class="hogar-paso" style="display:none;">
-        <div class="hogar-cuerpo">
+      <div id="paso-crear-reto" class="ventana-pagina" style="display:none;">
+        <div class="ventana-cuerpo">
           <div class="hogar-paso-n">Crear hogar · 3 de 3</div>
           <h2 id="ob-reto-titulo" class="hogar-title"></h2>
           <p id="ob-reto-sub" class="hogar-sub"></p>
-          <div id="ob-retos" class="onb-opts"></div>
+          <div id="ob-retos" class="opciones"></div>
           <p id="ob-error-crear" class="ob-error" style="display:none;"></p>
         </div>
-        <div class="hogar-pie">
+        <div class="pie pregunta">
           <button id="btn-crear-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitCrear(false)" disabled>Crear hogar</button>
-          <div class="hogar-pie-fila">
+          <div class="pie-fila">
             <button onclick="mostrarPaso('paso-crear-nombre')" class="btn-volver">← Volver</button>
             <button id="btn-crear-sin-reto" onclick="onbSubmitCrear(true)" class="btn-volver">Prefiero no decir</button>
           </div>
         </div>
       </div>
-      <div id="paso-unirse" class="hogar-paso" style="display:none;">
-        <div class="hogar-cuerpo">
+      <div id="paso-unirse" class="ventana-pagina" style="display:none;">
+        <div class="ventana-cuerpo">
           <h2 class="hogar-step-title">Unirse a un hogar</h2>
           <label class="ob-label">Código del hogar</label>
           <input id="ob-codigo" type="text" placeholder="Ej: K8M4XQ" maxlength="6" class="ob-input ob-codigo"
             oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter') onbSubmitUnirse()"/>
           <p id="ob-error-unirse" class="ob-error" style="display:none;"></p>
         </div>
-        <div class="hogar-pie">
+        <div class="pie pregunta">
           <button id="btn-unirse-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitUnirse()">Unirme</button>
           <button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button>
         </div>
       </div>
       <!-- DA-37: quien se une ve a qué hogar entró, una sola vez -->
-      <div id="paso-unido" class="hogar-paso paso-conf" style="display:none;">
+      <div id="paso-unido" class="ventana-pagina paso-conf" style="display:none;">
         <div class="login-hero"><img src="./logo.png" alt="Organiza2"/></div>
-        <div class="hogar-cuerpo centrado">
+        <div class="ventana-cuerpo centrado">
           <h2 class="hogar-title">Ya eres parte de<br>«<span id="unido-nombre"></span>»</h2>
           <p id="unido-sub" class="paso-conf-sub"></p>
         </div>
-        <div class="hogar-pie">
+        <div class="pie pregunta">
           <button class="btn-google btn-hogar-primary" onclick="onbEntrarUnido()">Entrar →</button>
         </div>
       </div>
-      <div id="paso-listo" class="hogar-paso" style="display:none;">
-        <div class="hogar-cuerpo centrado paso-listo">
+      <div id="paso-listo" class="ventana-pagina" style="display:none;">
+        <div class="ventana-cuerpo centrado paso-listo">
           <div class="paso-conf-emoji">🎉</div>
           <h1 class="paso-listo-title">¡Tu hogar<br><span id="listo-nombre"></span><br>está listo!</h1>
         </div>
-        <div class="hogar-pie">
+        <div class="pie pregunta">
           <button class="btn-google btn-hogar-primary" onclick="mostrarPaso('paso-confirmacion')">Continuar →</button>
         </div>
       </div>
-      <div id="paso-confirmacion" class="hogar-paso paso-conf" style="display:none;">
-        <div class="hogar-cuerpo centrado">
+      <div id="paso-confirmacion" class="ventana-pagina paso-conf" style="display:none;">
+        <div class="ventana-cuerpo centrado">
           <div id="conf-compartir">
             <p id="conf-compartir-txt" class="paso-conf-sub"></p>
             <div id="conf-codigo" onclick="onbCopiarCodigo()" class="conf-codigo-box"></div>
@@ -161,7 +162,7 @@
           <p id="conf-siguiente" class="hogar-siguiente"></p>
           <p id="conf-siguiente-sub" class="paso-conf-sub"></p>
         </div>
-        <div class="hogar-pie">
+        <div class="pie pregunta">
           <button id="btn-armar" class="btn-google btn-hogar-primary" onclick="onbArmarPresupuesto()">Armar el presupuesto →</button>
           <button id="btn-despues" class="btn-volver" onclick="onbConfirmado()">Lo hago después</button>
         </div>
@@ -173,14 +174,14 @@
   <div id="appShell" style="display:none">
 
     <!-- Topbar -->
-    <div class="topbar">
-      <span class="app-title">
-        <img src="./icono-181.png" class="topbar-logo-img">
+    <div class="barra-sup">
+      <span class="marca-app">
+        <img src="./icono-181.png" class="marca-app-img">
         Organiza2
       </span>
-      <div class="topbar-right">
-        <span class="sdot" id="sdot"></span>
-        <span class="slbl" id="slbl">Conectando...</span>
+      <div class="conexion">
+        <span class="punto" id="sdot"></span>
+        <span class="conexion-txt" id="slbl">Conectando...</span>
         <span id="uChip" class="chip" style="display:none"></span>
         <button onclick="signOutUser()" class="btn-logout">Salir</button>
       </div>
@@ -195,11 +196,11 @@
     <div id="offlineBanner" class="offline-banner"></div>
 
     <!-- Tabs -->
-    <div class="tabs" id="tabBar">
-      <button class="tab on"  id="tab-d" onclick="go('d')">✏️ Hoy</button>
-      <button class="tab"     id="tab-m" onclick="go('m')">📊 Cómo vamos</button>
-      <button class="tab"     id="tab-x" onclick="go('x')">📈 Análisis</button>
-      <button class="tab"     id="tab-c" onclick="go('c')">⚙️ Config</button>
+    <div class="pestanas" id="tabBar">
+      <button class="pestana on"  id="tab-d" onclick="go('d')">✏️ Hoy</button>
+      <button class="pestana"     id="tab-m" onclick="go('m')">📊 Cómo vamos</button>
+      <button class="pestana"     id="tab-x" onclick="go('x')">📈 Análisis</button>
+      <button class="pestana"     id="tab-c" onclick="go('c')">⚙️ Config</button>
     </div>
 
     <!-- ═══ TAB HOY ═══ -->
@@ -210,8 +211,8 @@
           <span class="day-lbl" id="dayLbl"></span>
           <button class="mb" onclick="chDay(1)">&#8594;</button>
         </div>
-        <div class="sec">
-          <div class="sec-hdr"><span class="sec-title">Registrar gasto</span></div>
+        <div class="seccion">
+          <div class="seccion-cab"><span class="etiqueta-seccion">Registrar gasto</span></div>
           <div class="daily-form">
             <input id="dAmt" type="text" inputmode="decimal" placeholder="$0" class="inp inp-amount"/>
             <select id="dCat" class="inp inp-select" onchange="onDailyCatChange()"></select>
@@ -225,10 +226,10 @@
             <button class="btn-primary" onclick="submitDaily()">+ Registrar</button>
           </div>
         </div>
-        <div class="sec">
-          <div class="sec-hdr">
-            <span class="sec-title">Gastos del día</span>
-            <span class="sec-val" id="dDayTotal">$0</span>
+        <div class="seccion">
+          <div class="seccion-cab">
+            <span class="etiqueta-seccion">Gastos del día</span>
+            <span class="seccion-cifra" id="dDayTotal">$0</span>
           </div>
           <div id="dList"></div>
         </div>
@@ -247,7 +248,7 @@
         </div>
 
         <!-- Cabecera — disponible -->
-        <div class="sec r-sec-header">
+        <div class="seccion r-sec-header">
           <p id="rDisp" class="r-disp-val g"></p>
           <p class="r-disp-label">disponible este mes</p>
         </div>
@@ -275,11 +276,11 @@
           <span class="mlbl" id="xLbl"></span>
           <button class="mb" onclick="chMx(1)">&#8594;</button>
         </div>
-        <div class="an-tabs">
-          <button class="an-tab on" id="ant-sem" onclick="goAn('sem')">🚦 Semáforo</button>
-          <button class="an-tab"    id="ant-ten" onclick="goAn('ten')">📉 Tendencia</button>
-          <button class="an-tab"    id="ant-hor" onclick="goAn('hor')">🐜 Hormiga</button>
-          <button class="an-tab"    id="ant-who" onclick="goAn('who')">👥 ¿Quién pagó?</button>
+        <div class="subpestanas">
+          <button class="subpestana on" id="ant-sem" onclick="goAn('sem')">🚦 Semáforo</button>
+          <button class="subpestana"    id="ant-ten" onclick="goAn('ten')">📉 Tendencia</button>
+          <button class="subpestana"    id="ant-hor" onclick="goAn('hor')">🐜 Hormiga</button>
+          <button class="subpestana"    id="ant-who" onclick="goAn('who')">👥 ¿Quién pagó?</button>
         </div>
         <div id="an-sem" class="an-pg on"></div>
         <div id="an-ten" class="an-pg"></div>
@@ -293,51 +294,51 @@
       <div class="pg-inner">
 
         <!-- Mi Hogar -->
-        <div class="cfg-sec" id="cfg-sec-hogar">
-          <div class="cfg-sec-hdr" onclick="cfgToggle('hogar')">
-            <span class="cfg-sec-title">🏠 Mi hogar</span>
-            <span class="cfg-chev" id="cfg-chev-hogar">▾</span>
+        <div class="plegable" id="cfg-sec-hogar">
+          <div class="plegable-cab" onclick="cfgToggle('hogar')">
+            <span class="plegable-tit">🏠 Mi hogar</span>
+            <span class="chevron" id="cfg-chev-hogar">▾</span>
           </div>
-          <div class="cfg-sec-body" id="cfg-body-hogar">
+          <div class="plegable-cuerpo" id="cfg-body-hogar">
             <div id="hogarInfo"></div>
           </div>
         </div>
 
         <!-- Ingresos -->
-        <div class="cfg-sec" id="cfg-sec-ing">
-          <div class="cfg-sec-hdr" onclick="cfgToggle('ing')">
-            <span class="cfg-sec-title">💵 Ingresos</span>
-            <span class="cfg-chev" id="cfg-chev-ing">▾</span>
+        <div class="plegable" id="cfg-sec-ing">
+          <div class="plegable-cab" onclick="cfgToggle('ing')">
+            <span class="plegable-tit">💵 Ingresos</span>
+            <span class="chevron" id="cfg-chev-ing">▾</span>
           </div>
-          <div class="cfg-sec-body" id="cfg-body-ing">
+          <div class="plegable-cuerpo" id="cfg-body-ing">
             <div id="ingresosConfig"></div>
           </div>
         </div>
 
         <!-- Presupuesto Base -->
-        <div class="cfg-sec" id="cfg-sec-bud">
-          <div class="cfg-sec-hdr" onclick="cfgToggle('bud')">
-            <span class="cfg-sec-title">📊 Presupuesto base</span>
-            <span class="cfg-chev" id="cfg-chev-bud">▾</span>
+        <div class="plegable" id="cfg-sec-bud">
+          <div class="plegable-cab" onclick="cfgToggle('bud')">
+            <span class="plegable-tit">📊 Presupuesto base</span>
+            <span class="chevron" id="cfg-chev-bud">▾</span>
           </div>
-          <div class="cfg-sec-body" id="cfg-body-bud">
+          <div class="plegable-cuerpo" id="cfg-body-bud">
             <div id="budgetConfig"></div>
           </div>
         </div>
 
         <!-- Configuración del hogar -->
-        <div class="cfg-sec" id="cfg-sec-acc">
-          <div class="cfg-sec-hdr" onclick="cfgToggle('acc')">
-            <span class="cfg-sec-title">🔄 Configuración del hogar</span>
-            <span class="cfg-chev" id="cfg-chev-acc">▾</span>
+        <div class="plegable" id="cfg-sec-acc">
+          <div class="plegable-cab" onclick="cfgToggle('acc')">
+            <span class="plegable-tit">🔄 Configuración del hogar</span>
+            <span class="chevron" id="cfg-chev-acc">▾</span>
           </div>
-          <div class="cfg-sec-body" id="cfg-body-acc">
+          <div class="plegable-cuerpo" id="cfg-body-acc">
             <div id="hogarAcciones"></div>
           </div>
         </div>
 
         <!-- Cerrar sesión -->
-        <div class="cfg-sec cfg-sec-plain">
+        <div class="plegable">
           <button class="cfg-signout-btn" onclick="signOutUser()">Cerrar sesión</button>
         </div>
 
@@ -347,7 +348,7 @@
   </div><!-- /appShell -->
 
   <!-- Modal editar categoría -->
-  <div id="cfgCatModal" class="modal-overlay" style="display:none;">
+  <div id="cfgCatModal" class="velo" style="display:none;">
     <div class="cfg-modal-inner">
       <div class="cfg-modal-hdr">
         <span id="cfgCatModalTitle" class="cfg-modal-title"></span>
@@ -361,7 +362,7 @@
   </div>
 
   <!-- Modal editar ingreso -->
-  <div id="cfgIngModal" class="modal-overlay" style="display:none;">
+  <div id="cfgIngModal" class="velo" style="display:none;">
     <div class="cfg-modal-inner">
       <div class="cfg-modal-hdr">
         <span id="cfgIngModalTitle" class="cfg-modal-title"></span>
@@ -371,7 +372,7 @@
         <input type="hidden" id="cfgIngIndex" />
         <div class="cfg-modal-row">
           <label class="cfg-modal-lbl">Monto mensual</label>
-          <div class="onb-iw"><span class="onb-pre">$</span>
+          <div class="campo-caja"><span class="pre">$</span>
             <input type="text" inputmode="decimal" id="cfgIngInput" placeholder="0" />
           </div>
         </div>
@@ -384,7 +385,7 @@
   </div>
 
   <!-- Modal nombre del hogar (DA-37) -->
-  <div id="cfgNombreModal" class="modal-overlay" style="display:none;">
+  <div id="cfgNombreModal" class="velo" style="display:none;">
     <div class="cfg-modal-inner">
       <div class="cfg-modal-hdr">
         <span class="cfg-modal-title">Nombre del hogar</span>
@@ -402,7 +403,7 @@
   </div>
 
   <!-- Modal agregar ingreso adicional -->
-  <div id="cfgIngExtraModal" class="modal-overlay" style="display:none;">
+  <div id="cfgIngExtraModal" class="velo" style="display:none;">
     <div class="cfg-modal-inner">
       <div class="cfg-modal-hdr">
         <span id="cfgIngExtraTitulo" class="cfg-modal-title"></span>
@@ -417,7 +418,7 @@
         </div>
         <div class="cfg-modal-row cfg-modal-row-mt">
           <label class="cfg-modal-lbl">Monto</label>
-          <div class="onb-iw"><span class="onb-pre">$</span>
+          <div class="campo-caja"><span class="pre">$</span>
             <input type="text" inputmode="decimal" id="cfgIngExtraMonto" placeholder="0" />
           </div>
         </div>
@@ -448,7 +449,7 @@
   </div>
 
   <!-- ── MODAL EDITAR GASTO DIARIO ── -->
-  <div id="dailyEditModal" class="modal-overlay" style="display:none;">
+  <div id="dailyEditModal" class="velo" style="display:none;">
     <div class="cfg-modal-inner">
       <div class="cfg-modal-hdr">
         <span class="cfg-modal-title">Editar gasto</span>
@@ -457,7 +458,7 @@
       <div class="cfg-modal-body">
         <div class="cfg-modal-row">
           <label class="cfg-modal-lbl">Valor</label>
-          <div class="onb-iw"><span class="onb-pre">$</span>
+          <div class="campo-caja"><span class="pre">$</span>
             <input type="text" inputmode="decimal" id="deAmt" placeholder="0" />
           </div>
         </div>
@@ -491,8 +492,8 @@
   </div>
 
   <!-- Modal Presupuesto Base -->
-  <div id="presupuestoModal" class="modal-overlay" style="display:none;">
-    <div id="onbInner"></div>
+  <div id="presupuestoModal" class="velo" style="display:none;">
+    <div id="onbInner" class="ventana"></div>
   </div>
 
   <!-- Firebase SDK compat v9 -->

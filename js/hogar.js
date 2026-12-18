@@ -115,8 +115,8 @@ function _renderTiposCrear() {
   const el = document.getElementById('ob-tipos');
   if (!el) return;
   el.innerHTML = TIPOS_HOGAR.map(t => `
-    <button class="onb-opt${_tipoNuevo === t.id ? ' sel' : ''}" onclick="onbElegirTipo('${t.id}')">
-      <span class="oi">${t.icon}</span><span class="ot"><span class="ol">${t.label}</span><span class="os">${t.sub}</span></span>
+    <button class="opcion${_tipoNuevo === t.id ? ' sel' : ''}" onclick="onbElegirTipo('${t.id}')">
+      <span class="ico">${t.icon}</span><span class="txt"><span class="tit">${t.label}</span><span class="des">${t.sub}</span></span>
     </button>`).join('');
   document.getElementById('btn-crear-tipo').disabled = !_tipoNuevo;
 }
@@ -126,8 +126,8 @@ function _renderRetosCrear() {
   const el = document.getElementById('ob-retos');
   if (!el) return;
   el.innerHTML = retoOpciones(_tipoNuevo).map(o => `
-    <button class="onb-opt${_retoNuevo === o.id ? ' sel' : ''}" onclick="onbElegirReto('${o.id}')">
-      <span class="oi">${o.icon}</span><span class="ot"><span class="ol">${o.label}</span><span class="os">${o.sub}</span></span>
+    <button class="opcion${_retoNuevo === o.id ? ' sel' : ''}" onclick="onbElegirReto('${o.id}')">
+      <span class="ico">${o.icon}</span><span class="txt"><span class="tit">${o.label}</span><span class="des">${o.sub}</span></span>
     </button>`).join('');
   document.getElementById('btn-crear-hogar').disabled = !_retoNuevo || _creandoHogar;
 }

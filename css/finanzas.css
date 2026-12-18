@@ -1,6 +1,6 @@
 /* css/finanzas.css
-   Responsabilidad: estilos de la app — tabs, páginas, cards, forms, análisis.
-   Depende de: css/base.css (variables) */
+   Responsabilidad: páginas de la app, Hoy, Cómo vamos y Análisis.
+   Depende de: css/base.css (variables) y css/componentes.css */
 
 /* ── LAYOUT ─────────────────────────────────────────────────────────────────── */
 
@@ -10,34 +10,6 @@ body { padding-bottom: 80px; }
 .pg.on { display: block; }
 .pg-inner { max-width: 500px; margin: 0 auto; padding: 1rem 1rem 2rem; }
 
-/* ── TOPBAR EXTRAS ───────────────────────────────────────────────────────────── */
-
-.sdot { width: 8px; height: 8px; border-radius: 50%; background: var(--prov-gris-inactivo); }
-.sdot.ok      { background: var(--color-marca); }
-.sdot.wait    { background: var(--color-atencion); animation: pulse 1s infinite; }
-.sdot.offline { background: var(--color-alerta); }
-.sdot.pending { background: var(--color-atencion); }
-.slbl { font-size: .75rem; color: var(--color-texto-suave); }
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-
-/* ── OFFLINE BANNER ──────────────────────────────────────────────────────────── */
-
-.offline-banner { display: none; background: var(--color-alerta-tinte); border-bottom: 1px solid var(--color-alerta-borde);
-  padding: .6rem 1rem; font-size: .8rem; color: var(--color-alerta-texto); text-align: center; }
-.offline-banner.on { display: block; }
-.pending-badge { background: var(--color-alerta); color: var(--color-sobre-accion); border-radius: 99px;
-  padding: 1px 7px; font-size: .75rem; margin-left: .4rem; }
-
-/* ── TABS ────────────────────────────────────────────────────────────────────── */
-
-.tabs { background: var(--color-superficie); border-bottom: 1px solid var(--color-borde);
-  display: flex; max-width: 500px; margin: 0 auto;
-  overflow-x: auto; -webkit-overflow-scrolling: touch; position: sticky; top: 52px; z-index: 90; }
-.tab { flex: 1; padding: .65rem .5rem; font-size: .75rem; font-weight: 500;
-  color: var(--color-texto-suave); border: none; background: none; cursor: pointer;
-  border-bottom: 2px solid transparent; white-space: nowrap; font-family: var(--font); }
-.tab.on { color: var(--color-marca); border-bottom-color: var(--color-marca); font-weight: 600; }
-
 /* ── MES NAV ─────────────────────────────────────────────────────────────────── */
 
 .mnav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
@@ -46,14 +18,6 @@ body { padding-bottom: 80px; }
   display: flex; align-items: center; justify-content: center; }
 .mlbl { font-size: 1.1rem; font-weight: 700; }
 
-/* ── ALERT ───────────────────────────────────────────────────────────────────── */
-
-.alert { background: var(--color-alerta-tinte); border: 1.5px solid var(--color-alerta-borde); border-radius: 12px;
-  padding: .75rem 1rem; margin-bottom: 1rem; display: none; }
-.alert.on { display: block; }
-.alert-t { font-size: .85rem; font-weight: 600; color: var(--color-alerta-texto); margin-bottom: .2rem; }
-.alert-b { font-size: .8rem; color: var(--color-alerta); line-height: 1.5; }
-
 /* ── CARDS ───────────────────────────────────────────────────────────────────── */
 
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: 1rem; }
@@ -61,99 +25,15 @@ body { padding-bottom: 80px; }
 .cl { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em;
   color: var(--color-texto-suave); margin-bottom: .3rem; font-weight: 500; }
 .cv { font-size: 1.2rem; font-weight: 500; font-family: 'DM Mono', monospace; }
-.g  { color: var(--color-accion); } .r { color: var(--color-alerta-texto); } .am { color: var(--color-atencion-texto); } .gr { color: var(--color-texto-suave); }
+.g  { color: var(--color-accion); } .r { color: var(--color-alerta-texto); }
 .card-blue  { background: var(--prov-info-tinte); } .card-blue  .cl { color: var(--prov-info-etiqueta); } .card-blue  .cv { color: var(--prov-info-texto); }
-.card-green { background: var(--color-marca-tinte); } .card-green .cl { color: var(--color-marca-texto); }
 
-/* ── PROGRESS ────────────────────────────────────────────────────────────────── */
+/* ── CAMPO DE HOY ────────────────────────────────────────────────────────────── */
 
-.pw { margin-bottom: 1rem; }
-.pm-row { display: flex; justify-content: space-between; font-size: .75rem;
-  color: var(--color-texto-suave); margin-bottom: .3rem; }
-.pb { height: 6px; background: var(--prov-pista-2); border-radius: 99px; overflow: hidden; }
-.pf { height: 100%; border-radius: 99px; transition: width .4s, background .3s; }
-
-/* ── SECCIÓN ─────────────────────────────────────────────────────────────────── */
-
-.sec { background: var(--color-superficie); border-radius: 14px; padding: 1rem; margin-bottom: .75rem; }
-.sec-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
-.sec-title { font-size: .75rem; font-weight: 600; text-transform: uppercase;
-  letter-spacing: .05em; color: var(--color-texto-suave); }
-.sec-val { font-size: .85rem; font-weight: 500; font-family: 'DM Mono', monospace; }
-
-/* ── ROWS INGRESO / GASTO ────────────────────────────────────────────────────── */
-
-.row { display: flex; align-items: center; gap: .4rem; padding: .3rem 0;
-  border-bottom: 1px solid var(--prov-linea-fila); }
-.row:last-child { border-bottom: none; }
-.rl { flex: 1; font-size: .9rem; min-width: 0; overflow: hidden;
-  text-overflow: ellipsis; white-space: nowrap; }
-.lock { font-size: .9rem; cursor: pointer; opacity: .3; user-select: none; }
-.lock.on { opacity: 1; }
 .inp { padding: .45rem .5rem; border: 1.5px solid var(--color-borde); border-radius: 8px;
   font-size: .9rem; font-family: 'DM Mono', monospace; width: 90px;
   text-align: right; outline: none; }
 .inp:focus { border-color: var(--color-marca); }
-.inp.fx { background: var(--color-marca-tinte); }
-.inp.ov { border-color: var(--color-alerta); background: var(--color-alerta-tinte); }
-.del { background: none; border: none; color: var(--prov-gris-borrar); font-size: .9rem;
-  cursor: pointer; padding: .2rem .3rem; border-radius: 4px; }
-.del:hover { color: var(--color-alerta); background: var(--color-alerta-tinte); }
-.fbadge { font-size: .65rem; background: var(--color-marca-tinte); color: var(--color-marca-texto);
-  border-radius: 99px; padding: 1px 5px; margin-left: 3px; }
-.mbadge { font-size: .6rem; background: var(--prov-atencion-tinte-2); color: var(--prov-atencion-texto-2);
-  border-radius: 99px; padding: 1px 4px; margin-left: 2px; font-weight: 600; }
-
-/* ── CATEGORÍA PROGRESO ──────────────────────────────────────────────────────── */
-
-.cp { margin-bottom: .5rem; }
-.cpm { display: flex; justify-content: space-between; font-size: .7rem;
-  color: var(--color-texto-suave); margin-bottom: .2rem; }
-.cpb { height: 3px; background: var(--prov-pista); border-radius: 99px; overflow: hidden; }
-.cpf { height: 100%; border-radius: 99px; transition: width .4s; }
-.cdel { font-size: .7rem; color: var(--prov-gris-inactivo); background: none; border: none;
-  cursor: pointer; padding: 1px 4px; border-radius: 4px; }
-.cdel:hover { color: var(--color-alerta); background: var(--color-alerta-tinte); }
-
-/* ── ADD ROW ─────────────────────────────────────────────────────────────────── */
-
-.add-row { display: flex; gap: .5rem; margin-top: .75rem; }
-.add-row input { flex: 1; padding: .55rem .7rem; border: 1.5px solid var(--color-borde);
-  border-radius: 8px; font-size: .9rem; font-family: var(--font); outline: none; }
-.add-row input:focus { border-color: var(--color-marca); }
-.btn-add { padding: .55rem .9rem; background: var(--color-marca); color: var(--color-sobre-accion);
-  border: none; border-radius: 8px; font-size: .85rem; font-weight: 600;
-  cursor: pointer; white-space: nowrap; font-family: var(--font); }
-
-/* ── CHART ───────────────────────────────────────────────────────────────────── */
-
-.chart-sec { background: var(--color-superficie); border-radius: 14px; padding: 1rem; margin-bottom: .75rem; }
-.chart-title { font-size: .75rem; font-weight: 600; text-transform: uppercase;
-  letter-spacing: .05em; color: var(--color-texto-suave); margin-bottom: .75rem; }
-.br { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
-.bc { font-size: .8rem; min-width: 100px; max-width: 100px; overflow: hidden;
-  text-overflow: ellipsis; white-space: nowrap; }
-.bt { flex: 1; height: 14px; background: var(--prov-pista); border-radius: 99px;
-  overflow: hidden; position: relative; }
-.bf { height: 100%; border-radius: 99px; }
-.bv { font-size: .75rem; font-family: 'DM Mono', monospace;
-  min-width: 70px; text-align: right; }
-
-/* ── BOTONES ─────────────────────────────────────────────────────────────────── */
-
-.btn-primary { width: 100%; padding: .75rem; background: var(--color-marca);
-  color: var(--color-sobre-accion); border: none; border-radius: 10px; font-size: 1rem;
-  font-weight: 600; cursor: pointer; font-family: var(--font); margin-top: .5rem; }
-.btn-secondary { padding: .6rem 1rem; background: var(--prov-pista); color: var(--color-texto);
-  border: none; border-radius: 8px; font-size: .85rem; font-weight: 600;
-  cursor: pointer; font-family: var(--font); }
-.btn-danger { padding: .6rem 1rem; background: var(--color-alerta-tinte); color: var(--color-alerta-texto);
-  border: none; border-radius: 8px; font-size: .85rem; font-weight: 600;
-  cursor: pointer; font-family: var(--font); }
-.apply-btn { display: block; width: 100%; margin-bottom: .3rem; }
-.apply-hint { font-size: .75rem; color: var(--color-texto-suave); text-align: center;
-  margin-bottom: 1rem; }
-.danger-sec { display: flex; gap: .5rem; justify-content: flex-end; }
 
 /* ── TAB HOY ─────────────────────────────────────────────────────────────────── */
 
@@ -173,28 +53,8 @@ body { padding-bottom: 80px; }
 .daily-who { display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
 .who-label { color: var(--color-texto-suave); }
 
-/* Ítem de gasto diario */
-.ditem { display: flex; align-items: center; gap: .5rem; padding: .6rem 0;
-  border-bottom: 1px solid var(--prov-linea-fila); cursor: pointer; }
-.ditem:last-child { border-bottom: none; }
-.ditem-icon { font-size: 1.1rem; }
-.ditem-info { flex: 1; min-width: 0; }
-.ditem-cat  { font-size: .7rem; color: var(--color-texto-suave); }
-.ditem-note { font-size: .85rem; font-weight: 500; overflow: hidden;
-  text-overflow: ellipsis; white-space: nowrap; }
-.ditem-amt  { font-size: .95rem; font-weight: 500; font-family: 'DM Mono', monospace; }
-.ditem-del  { background: none; border: none; color: var(--prov-gris-borrar); font-size: .85rem;
-  cursor: pointer; padding: .2rem .3rem; border-radius: 4px; }
-.ditem-del:hover { color: var(--color-alerta); }
-.ditem.pending { opacity: .55; cursor: default; }
-
 /* ── ANÁLISIS ────────────────────────────────────────────────────────────────── */
 
-.an-tabs { display: flex; gap: .4rem; margin-bottom: 1rem; }
-.an-tab { flex: 1; padding: .5rem; font-size: .8rem; font-weight: 500;
-  border: 1.5px solid var(--color-borde); border-radius: 8px;
-  background: var(--color-superficie); cursor: pointer; font-family: var(--font); color: var(--color-texto-suave); }
-.an-tab.on { background: var(--color-marca); color: var(--color-sobre-accion); border-color: var(--color-marca); }
 .an-pg { display: none; }
 .an-pg.on { display: block; }
 
@@ -205,7 +65,6 @@ body { padding-bottom: 80px; }
 .sem-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .sem-cat { flex: 1; font-size: .9rem; }
 .sem-val { font-size: .85rem; font-family: 'DM Mono', monospace; font-weight: 500; }
-.sem-pct { font-size: .75rem; color: var(--color-texto-suave); min-width: 40px; text-align: right; }
 
 /* Tendencia */
 .ten-row { display: flex; align-items: center; gap: .5rem; padding: .5rem 0;
@@ -222,37 +81,6 @@ body { padding-bottom: 80px; }
 .hor-item:last-child { border-bottom: none; }
 .hor-val { font-family: 'DM Mono', monospace; font-weight: 500; }
 
-/* ── CONFIGURACIÓN ───────────────────────────────────────────────────────────── */
-
-.hogar-info { font-size: .9rem; line-height: 1.8; color: var(--color-texto-suave); }
-.hogar-info strong { color: var(--color-texto); }
-.new-cat-sec { background: var(--prov-superficie-2); }
-
-/* ── TOAST ───────────────────────────────────────────────────────────────────── */
-
-#toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
-  background: var(--prov-toast); color: var(--color-sobre-accion); padding: .6rem 1.2rem; border-radius: 99px;
-  font-size: .85rem; font-weight: 500; opacity: 0; pointer-events: none;
-  transition: opacity .25s; z-index: 999; white-space: nowrap; }
-#toast.on { opacity: 1; }
-
-/* ── ONBOARDING ──────────────────────────────────────────────────────────────── */
-
-.ob-label { font-size: .85rem; font-weight: 600; display: block; margin-bottom: .4rem; }
-.ob-input { width: 100%; padding: .7rem; border: 1.5px solid var(--color-borde);
-  border-radius: 8px; font-size: 1rem; font-family: var(--font);
-  margin-bottom: 1rem; outline: none; box-sizing: border-box; }
-.ob-input:focus { border-color: var(--color-marca); }
-.ob-codigo { font-size: 1.5rem; font-family: monospace; letter-spacing: .2em;
-  text-align: center; text-transform: uppercase; }
-.ob-error { color: var(--color-alerta); font-size: .85rem; margin-bottom: .5rem; }
-.conf-codigo-box { font-size: 2rem; font-weight: 700; font-family: monospace;
-  letter-spacing: .2em; color: var(--color-marca); background: var(--prov-marca-tinte-2);
-  border-radius: 10px; padding: 1rem; margin: .75rem 0; cursor: pointer; }
-.btn-volver { background: none; border: none; color: var(--color-texto-suave); font-size: .9rem;
-  margin-top: .5rem; padding: .4rem 0; width: 100%; cursor: pointer;
-  font-family: var(--font); }
-
 /* ── RESUMEN — disponible grande ─────────────────────────────────────────────── */
 .r-disp-val { font-size:2.2rem; font-weight:500; font-family:'DM Mono',monospace; margin:0; }
 .r-disp-val.g { color:var(--color-accion); }
@@ -261,14 +89,8 @@ body { padding-bottom: 80px; }
 /* ── RESUMEN — tarjetas de categoría ─────────────────────────────────────────── */
 .res-cat { transition: none; }
 
-/* ── MODAL OVERLAY COMPARTIDO ── */
-.modal-overlay {
-  position: fixed; inset: 0;
-  background: var(--color-velo);
-  z-index: 310;
-  align-items: center; justify-content: center;
-  padding: 1rem; box-sizing: border-box;
-}
+/* ── MODAL DEL ONBOARDING: debajo de los demás velos ── */
+
 #presupuestoModal { z-index: 300; }
 
 /* ── TAB CÓMO VAMOS ── */

@@ -23,7 +23,7 @@ async function renderAnalisis() {
   renderSemaforo();
   await renderTendencia();
   await renderHormiga();
-  if (!document.querySelector('.an-tab.on')) goAn('sem');
+  if (!document.querySelector('.subpestana.on')) goAn('sem');
 }
 
 // ── SEMÁFORO ──────────────────────────────────────────────────────────────────
@@ -92,8 +92,8 @@ function _renderSemaforoConData(sem, data, totals, mes) {
       <div class="card card-blue"><div class="cl">Presupuesto</div><div class="cv">${tBud > 0 ? fmt(tBud) : 'Sin definir'}</div></div>
       <div class="card"><div class="cl">Disponible</div><div class="cv ${avail >= 0 ? 'g' : 'r'}">${fmt(avail)}</div></div>
     </div>
-    <div class="sec">
-      <div class="sec-hdr"><span class="sec-title">Por categoría</span></div>
+    <div class="seccion">
+      <div class="seccion-cab"><span class="etiqueta-seccion">Por categoría</span></div>
       ${cats.map(c => {
         const pct = c.bud > 0 ? Math.round((c.act / c.bud) * 100) : 0;
         const dot = c.bud > 0 ? (pct > 100 ? 'var(--color-alerta)' : pct > 85 ? 'var(--color-atencion)' : 'var(--color-marca)') : 'var(--prov-gris-inactivo)';
@@ -240,8 +240,8 @@ async function renderTendencia() {
   </div>` : '';
 
   el.innerHTML = `
-  <div class="sec">
-    <div class="sec-hdr"><span class="sec-title">Gastos vs ingresos — últimos 6 meses</span></div>
+  <div class="seccion">
+    <div class="seccion-cab"><span class="etiqueta-seccion">Gastos vs ingresos — últimos 6 meses</span></div>
     ${tarjetas}
     ${leyenda}
     ${barras}
@@ -293,7 +293,7 @@ async function renderHormiga() {
     });
 
     if (countHormiga === 0) {
-      el.innerHTML = `<div class="sec" style="padding:1.5rem;text-align:center;">
+      el.innerHTML = `<div class="seccion" style="padding:1.5rem;text-align:center;">
         <div style="font-size:2rem;margin-bottom:.5rem;">🐜</div>
         <div style="font-size:.9rem;font-weight:500;color:var(--color-text-primary);">Sin gastos hormiga este mes</div>
         <div style="font-size:.8rem;color:var(--color-texto-suave);margin-top:.25rem;">Son gastos menores a ${fmt(HORMIGA_UMBRAL)}</div>
@@ -323,7 +323,7 @@ async function renderHormiga() {
     const maxDia = Math.max(...Object.values(diaTotals), 1);
 
     el.innerHTML = `
-      <div class="sec">
+      <div class="seccion">
         <div style="background:var(--color-marca-tinte);padding:.75rem 1rem;border-bottom:.5px solid var(--color-border-tertiary);">
           <div style="display:flex;align-items:flex-start;gap:.6rem;">
             <span style="font-size:1.4rem;flex-shrink:0;">🐜</span>
@@ -349,8 +349,8 @@ async function renderHormiga() {
         </div>
       </div>
 
-      <div class="sec">
-        <div class="sec-hdr"><span class="sec-title">Dónde se van</span></div>
+      <div class="seccion">
+        <div class="seccion-cab"><span class="etiqueta-seccion">Dónde se van</span></div>
         ${sortedCats.map(([cat, data]) => {
           const w = Math.round((data.total / maxCat) * 100);
           return `<div class="hor-item">
@@ -368,8 +368,8 @@ async function renderHormiga() {
         }).join('')}
       </div>
 
-      <div class="sec">
-        <div class="sec-hdr"><span class="sec-title">Cuándo más gastas</span></div>
+      <div class="seccion">
+        <div class="seccion-cab"><span class="etiqueta-seccion">Cuándo más gastas</span></div>
         ${DIAS.map((dia, i) => {
           const w     = Math.round((diaTotals[i] / maxDia) * 100);
           const esFin = (i === 0 || i === 6);
@@ -384,7 +384,7 @@ async function renderHormiga() {
 
   } catch(e) {
     console.error('renderHormiga:', e);
-    el.innerHTML = '<div class="sec" style="font-size:.85rem;color:var(--color-texto-suave);padding:1rem;">Sin datos disponibles</div>';
+    el.innerHTML = '<div class="seccion" style="font-size:.85rem;color:var(--color-texto-suave);padding:1rem;">Sin datos disponibles</div>';
   }
 }
 
@@ -419,7 +419,7 @@ async function renderQuienPago() {
     const total    = Object.values(totales).reduce((s, v) => s + v, 0);
 
     if (!miembros.length || !total) {
-      el.innerHTML = `<div class="sec" style="padding:1.5rem;text-align:center;">
+      el.innerHTML = `<div class="seccion" style="padding:1.5rem;text-align:center;">
         <div style="font-size:2rem;margin-bottom:.5rem;">👥</div>
         <div style="font-size:.9rem;font-weight:500;color:var(--color-text-primary);">Sin gastos registrados este mes</div>
         <div style="font-size:.8rem;color:var(--color-texto-suave);margin-top:.25rem;">Los gastos del Tab Hoy aparecerán aquí</div>
@@ -546,20 +546,20 @@ async function renderQuienPago() {
     }).join('');
 
     el.innerHTML = `
-      <div class="sec">
-        <div class="sec-hdr"><span class="sec-title">Balance del mes</span></div>
+      <div class="seccion">
+        <div class="seccion-cab"><span class="etiqueta-seccion">Balance del mes</span></div>
         ${filasBalance}
         ${esperadoHtml}
       </div>
       ${veredictoHtml}
-      <div class="sec">
-        <div class="sec-hdr"><span class="sec-title">Por categoría</span></div>
+      <div class="seccion">
+        <div class="seccion-cab"><span class="etiqueta-seccion">Por categoría</span></div>
         <div style="display:flex;gap:12px;margin-bottom:12px;">${leyenda}</div>
         ${filasCat || '<div style="font-size:.85rem;color:var(--color-texto-suave);">Sin datos</div>'}
       </div>`;
 
   } catch(e) {
     console.error('renderQuienPago:', e);
-    el.innerHTML = '<div class="sec" style="font-size:.85rem;color:var(--color-texto-suave);padding:1rem;">Sin datos disponibles</div>';
+    el.innerHTML = '<div class="seccion" style="font-size:.85rem;color:var(--color-texto-suave);padding:1rem;">Sin datos disponibles</div>';
   }
 }

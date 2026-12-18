@@ -1,6 +1,6 @@
 /* css/presupuesto.css
-   Estilos del onboarding Presupuesto Base, banner miembro 2 y config presupuesto.
-   Depende de: css/base.css (variables) */
+   Responsabilidad: lo propio del onboarding del presupuesto, del banner del segundo miembro y de Config.
+   Depende de: css/base.css (variables) y css/componentes.css */
 
 /* ── MODAL ── */
 #presupuestoModal {
@@ -14,115 +14,16 @@
   padding: 1rem;
   box-sizing: border-box;
 }
-/* Alto fijo y la misma medida que la entrada al hogar (DA-40, --ventana-* en base.css):
-   cabecera y pie quedan fijos y el scroll va por dentro, en .onb-body. */
-#onbInner {
-  background: var(--color-superficie);
-  border-radius: 16px;
-  width: 100%;
-  max-width: var(--ventana-ancho);
-  height: var(--ventana-alto);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0,0,0,.2);
-}
+/* El cuerpo separa .05rem más que el de la entrada al hogar; se iguala en el paso 7 de DA-41 */
+#onbInner .ventana-cuerpo { gap: .65rem; }
 
-/* ── PÁGINA ── */
-.onb-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.onb-page > .onb-prog, .onb-page > .onb-solo-header { flex-shrink: 0; }
-.onb-body {
-  flex: 1; min-height: 0; overflow-y: auto;
-  padding: 1.25rem 1.25rem .25rem; display: flex; flex-direction: column; gap: .65rem;
-}
-.onb-foot {
-  flex-shrink: 0;
-  padding: .9rem 1.25rem 1.25rem;
-  display: flex; gap: .6rem; justify-content: flex-end;
-  border-top: 1px solid var(--color-borde);
-}
-
-/* ── PROGRESO ── */
-.onb-prog { padding: .75rem 1.25rem .25rem; }
-.onb-prog-bar { height: 4px; background: var(--color-border-tertiary); border-radius: 2px; }
-.onb-prog-fill { height: 4px; background: var(--color-marca); border-radius: 2px; transition: width .3s ease; }
+/* ── CABECERA CORTA (Cambiar el reto, Actualizar) ── */
 .onb-solo-header { padding: 1rem 1.25rem .5rem; font-size: .85rem; font-weight: 600; color: var(--color-text-primary); }
-.onb-step-n { display: block; font-size: .7rem; color: var(--color-text-secondary); text-align: right; margin-top: 4px; }
 
 /* ── CABECERA ── */
 .onb-emoji { font-size: 2rem; text-align: center; }
 .onb-title { font-size: 1.15rem; font-weight: 700; text-align: center; color: var(--color-texto); margin: 0; }
 .onb-sub   { font-size: .85rem; color: var(--color-texto-suave); text-align: center; margin: 0; line-height: 1.5; }
-
-/* ── OPCIONES (pantallas 1 y 2) ── */
-.onb-opts { display: flex; flex-direction: column; gap: .45rem; margin-top: .25rem; }
-.onb-opt {
-  display: flex; align-items: center; gap: .7rem;
-  padding: .65rem .9rem;
-  border: 2px solid var(--color-borde); border-radius: 12px;
-  background: var(--color-superficie); cursor: pointer; text-align: left;
-  transition: border-color .15s, background .15s;
-}
-.onb-opt:hover { border-color: var(--color-marca); }
-.onb-opt.sel   { border-color: var(--color-marca); background: var(--color-marca-suave); }
-.oi { font-size: 1.4rem; flex-shrink: 0; }
-.ol { font-weight: 600; font-size: .88rem; color: var(--color-texto); display: block; line-height: 1.2; }
-.os { font-size: .75rem; color: var(--color-texto-suave); display: block; }
-/* Título arriba y descripción debajo, alineados en todas las tarjetas (mockup opciones-onboarding) */
-.ot { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
-.onb-badge {
-  font-size: .68rem; background: var(--color-borde); color: var(--color-texto-suave);
-  border-radius: 8px; padding: 1px 5px; margin-left: .3rem;
-}
-
-/* ── CAMPOS (pantallas 3, 4, 5) ── */
-.onb-fields { display: flex; flex-direction: column; gap: .65rem; }
-.onb-field  { display: flex; flex-direction: column; gap: .25rem; }
-.onb-field label { font-size: .82rem; font-weight: 600; color: var(--color-texto); }
-.onb-iw {
-  display: flex; align-items: center;
-  border: 1.5px solid var(--color-borde); border-radius: 10px;
-  overflow: hidden; background: var(--color-fondo);
-}
-.onb-iw:focus-within { border-color: var(--color-marca); }
-.onb-pre { padding: 0 .55rem; color: var(--color-texto-suave); font-family: 'DM Mono', monospace; font-size: .9rem; }
-.onb-iw input {
-  flex: 1; border: none; outline: none; background: transparent;
-  font-size: 1rem; font-family: 'DM Mono', monospace;
-  padding: .6rem .5rem .6rem 0; color: var(--color-texto);
-}
-
-/* ── BOTONES ── */
-.onb-pri {
-  background: var(--color-marca); color: var(--color-sobre-accion); border: none;
-  border-radius: 10px; padding: .65rem 1.2rem;
-  font-weight: 600; font-size: .9rem; cursor: pointer; font-family: var(--font);
-  transition: opacity .15s;
-}
-.onb-pri:disabled { opacity: .4; cursor: default; }
-.onb-pri:hover:not(:disabled) { opacity: .88; }
-.onb-pri.sm { padding: .42rem .85rem; font-size: .8rem; }
-
-.onb-sec {
-  background: transparent; color: var(--color-marca);
-  border: 2px solid var(--color-marca); border-radius: 10px;
-  padding: .6rem 1rem; font-weight: 600; font-size: .86rem;
-  cursor: pointer; font-family: var(--font);
-}
-.onb-sec.sm { padding: .38rem .8rem; font-size: .79rem; }
-
-.onb-ghost {
-  background: transparent; color: var(--color-texto-suave);
-  border: 1px solid var(--color-borde); border-radius: 10px;
-  padding: .55rem .9rem; font-size: .83rem; cursor: pointer; font-family: var(--font);
-}
-
-.onb-skip {
-  background: transparent; color: var(--color-texto-suave); border: none;
-  font-size: .83rem; cursor: pointer; padding: .5rem;
-  margin-right: auto; font-family: var(--font);
-}
-.onb-skip:hover { color: var(--color-texto); }
 
 /* ── RESUMEN ── */
 .onb-res-row { display: flex; gap: .45rem; container-type: inline-size; }
@@ -137,36 +38,9 @@
 .onb-rv.g { color: var(--color-marca); }
 .onb-rv.r { color: var(--color-alerta); }
 
-.onb-bar-wrap { height: 7px; background: var(--color-borde); border-radius: 4px; overflow: hidden; position: relative; }
-.onb-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transition: width .4s; }
-
-.onb-insight {
-  font-size: .83rem; color: var(--color-texto-suave); background: var(--color-fondo);
-  border-radius: 10px; padding: .6rem .85rem; line-height: 1.5; margin: 0;
-}
-/* Línea de valor del onboarding completo (DA-40) */
-.onb-valor { display: flex; gap: .6rem; align-items: flex-start; border-left: 3px solid var(--color-marca); background: var(--prov-marca-suave-06); border-radius: 0 10px 10px 0; padding: .6rem .8rem; font-size: .84rem; line-height: 1.45; color: var(--prov-valor-texto); }
-.onb-valor .vi { font-size: 1.1rem; line-height: 1.2; }
-.onb-inv {
-  border: 2px dashed var(--color-borde); border-radius: 12px;
-  padding: .85rem; display: flex; flex-direction: column; gap: .55rem;
-}
-.onb-inv p { margin: 0; font-size: .875rem; font-weight: 600; color: var(--color-texto); }
-
-/* ── RECORDATORIO "AÚN NO TIENEN PRESUPUESTO" (DA-37) ── */
-.rec-pres { background: var(--prov-marca-tinte-2); border-bottom: 2px solid var(--color-marca); padding: .75rem .9rem; display: flex; flex-direction: column; gap: .45rem; }
-.rec-pres-t { font-size: .88rem; font-weight: 700; color: var(--color-accion); }
-.rec-pres-b { font-size: .82rem; color: var(--prov-recordatorio-texto); line-height: 1.45; }
-.rec-pres-btns { display: flex; gap: .4rem; }
-.onb-ghost.sm { padding: .36rem .75rem; font-size: .78rem; }
-
 /* ── BANNER MIEMBRO 2 ── */
 #bannerMiembro2 { display: none; }
-.banner-m2 {
-  background: var(--prov-segundo-tinte); border-bottom: 2px solid var(--color-atencion);
-  padding: .75rem .9rem; display: flex; flex-direction: column; gap: .5rem;
-}
-.banner-m2-txt { font-size: .85rem; color: var(--prov-segundo-texto); line-height: 1.45; }
+
 /* Cifras del mes en el banner (DA-37, calculadas como DA-36) */
 .m2-row  { display: flex; gap: .35rem; container-type: inline-size; }
 .m2-card { flex: 1; min-width: 0; background: var(--color-superficie); border-radius: 8px; padding: .4rem .3rem; text-align: center; }
@@ -174,38 +48,11 @@
 .m2-v    { font-size: min(.8rem, calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: 'DM Mono', monospace; }
 .m2-v.g  { color: var(--color-marca); }
 .m2-v.r  { color: var(--color-alerta); }
-.m2-reto { font-size: .78rem; color: var(--prov-segundo-texto); }
-.m2-q    { font-size: .85rem; font-weight: 600; color: var(--prov-segundo-texto); }
-.banner-m2-btns { display: flex; gap: .4rem; }
 
 /* ── TAB HOY — hint nota obligatoria ── */
 .daily-note-hint { font-size: .77rem; color: var(--color-alerta); padding: .1rem .2rem; }
 
-
-/* ── CONFIG — SECCIONES COLAPSABLES ── */
-.cfg-sec {
-  border: 0.5px solid var(--color-borde);
-  border-radius: 12px;
-  overflow: hidden;
-  margin-bottom: .5rem;
-  background: var(--color-superficie);
-}
-.cfg-sec-plain { border: 0.5px solid var(--color-borde); border-radius: 12px; overflow: hidden; margin-bottom: .5rem; }
-.cfg-sec-hdr {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: .7rem 1rem; cursor: pointer;
-  background: var(--color-superficie);
-  user-select: none;
-}
-.cfg-sec-title { font-size: .875rem; font-weight: 600; color: var(--color-texto); }
-.cfg-chev { font-size: .75rem; color: var(--color-texto-suave); transition: transform .2s; }
-.cfg-chev-closed { transform: rotate(-90deg); }
-.cfg-sec-body {
-  border-top: 0.5px solid var(--color-borde);
-  padding: .75rem 1rem;
-  display: flex; flex-direction: column; gap: .5rem;
-}
-.cfg-collapsed { display: none !important; }
+/* ── CONFIG ── */
 
 /* Hogar info */
 .cfg-info-row { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; padding: .5rem 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
@@ -254,18 +101,13 @@
 .cfg-cat-right { display: flex; align-items: center; gap: .4rem; }
 .cfg-cat-tot { font-size: .78rem; font-family: 'DM Mono', monospace; color: var(--color-texto-suave); }
 .cfg-cat-chev { font-size: .7rem; color: var(--color-texto-suave); transition: transform .2s; }
-.cfg-chev-closed { transform: rotate(-90deg); }
+
 .cfg-cat-body { padding: .1rem 0 .6rem .5rem; display: flex; flex-direction: column; gap: .25rem; }
 .cfg-item-row { display: flex; align-items: center; justify-content: space-between; font-size: .78rem; }
 .cfg-item-lbl { color: var(--color-texto-suave); flex: 1; }
 .cfg-item-right { display: flex; align-items: center; gap: .4rem; }
 .cfg-item-val { font-family: 'DM Mono', monospace; color: var(--color-texto); font-size: .78rem; }
-.cfg-freq-badge {
-  font-size: .65rem; background: var(--color-fondo); color: var(--color-texto-suave);
-  padding: 1px 5px; border-radius: 4px; margin-left: .3rem;
-  border: 0.5px solid var(--color-borde);
-}
-.cfg-prov-hint { font-size: .7rem; color: var(--color-texto-suave); font-family: 'DM Mono', monospace; }
+
 .cfg-edit-cat-btn { border: none; background: none; cursor: pointer; font-size: .75rem; color: var(--color-marca); padding: 0; }
 
 /* Footer presupuesto */
@@ -277,7 +119,6 @@
 .cfg-bud-footer-row { display: flex; justify-content: space-between; align-items: center; font-size: .78rem; }
 .cfg-bud-total { font-size: .78rem; color: var(--color-texto-suave); }
 .cfg-bud-mes { color: var(--color-success, var(--color-accion)); }
-.cfg-reconf-btn { border: none; background: none; cursor: pointer; font-size: .75rem; color: var(--color-texto-suave); }
 
 /* Cerrar sesión */
 .cfg-signout-btn {
@@ -288,42 +129,18 @@
 }
 .cfg-signout-btn:hover { color: var(--color-texto); }
 
-/* Modal genérico Config */
-.cfg-modal-inner {
-  background: var(--color-superficie);
-  border-radius: 16px;
-  width: 100%; max-width: 400px;
-  max-height: 88vh; overflow-y: auto;
-  box-shadow: 0 8px 32px rgba(0,0,0,.2);
-}
-.cfg-modal-hdr {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 1rem 1.25rem .75rem;
-  border-bottom: 0.5px solid var(--color-borde);
-}
-.cfg-modal-title { font-size: 1rem; font-weight: 700; color: var(--color-texto); }
-.cfg-modal-close { border: none; background: none; cursor: pointer; font-size: 1rem; color: var(--color-texto-suave); padding: 0; }
-.cfg-modal-body { padding: .75rem 1.25rem; display: flex; flex-direction: column; gap: .75rem; }
-.cfg-modal-row { display: flex; flex-direction: column; gap: .3rem; }
-.cfg-modal-lbl { font-size: .8rem; color: var(--color-texto-suave); }
+/* Modal de categoría: lista de frecuencia o mes */
 .cfg-freq-sel {
   border: 1px solid var(--color-borde); border-radius: 8px;
   background: var(--color-fondo); color: var(--color-texto);
   font-size: .78rem; padding: .3rem .4rem; flex-shrink: 0;
-}
-.cfg-modal-foot {
-  padding: .75rem 1.25rem 1.25rem;
-  display: flex; gap: .6rem; justify-content: flex-end;
-  border-top: 0.5px solid var(--color-borde);
 }
 
 /* ── Ingresos Config — agrupación por miembro ─────────────────────────────── */
 .cfg-member-section { padding: 0 1rem; margin-bottom: .5rem; }
 .cfg-member-lbl { font-size: .7rem; font-weight: 600; color: var(--color-texto-suave); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 .4rem; }
 .cfg-member-divider { border: none; border-top: 0.5px solid var(--color-borde); margin: .75rem 1rem; }
-.cfg-income-badge { font-size: .65rem; padding: 1px 6px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
-.cfg-income-badge.fijo  { background: var(--dato-fijo-tinte); color: var(--dato-fijo-texto); }
-.cfg-income-badge.extra { background: var(--dato-extra-tinte); color: var(--dato-extra-texto); }
+
 .cfg-income-extra { color: var(--color-texto-suave); font-style: italic; }
 .cfg-del-btn { background: none; border: none; font-size: 1rem; color: var(--prov-borrar); cursor: pointer; padding: 2px 4px; flex-shrink: 0; }
 .cfg-agregar-btn {
@@ -343,50 +160,6 @@
 /* fix: badge pegado al label en ingresos Config */
 .cfg-income-right { display: flex; align-items: center; gap: 6px; }
 
-/* ── Toggles de categorías (DA-39: ¿Qué más pagan?, Lo que se puede ajustar, Actualizar) ── */
-.onb-toggle-group { display: flex; flex-direction: column; gap: .5rem; margin-bottom: .75rem; }
-.onb-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: .75rem 1rem; background: var(--color-background-secondary); border-radius: 10px; border: 0.5px solid var(--color-border-tertiary); }
-.onb-toggle-left { display: flex; align-items: center; gap: 10px; flex: 1; }
-.onb-toggle-icon { font-size: 18px; flex-shrink: 0; }
-.onb-toggle-name { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
-.onb-toggle-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 1px; }
-.onb-toggle-sw { display: block; width: 40px; height: 22px; border-radius: 11px; border: none; cursor: pointer; position: relative; flex-shrink: 0; transition: background .2s; background: var(--color-apagado); }
-.onb-toggle-sw.on { background: var(--color-marca); }
-.onb-toggle-sw::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--color-superficie); top: 3px; left: 3px; transition: left .2s; }
-.onb-toggle-sw.on::after { left: 21px; }
-
-/* fix: toggle sw como div en lugar de button */
-.onb-toggle-sw { pointer-events: none; }
-
-/* ── DA-39: toggle que abre su monto (mockup onboarding-montos) ── */
-.onb-toggle-row.con-monto { flex-direction: column; align-items: stretch; gap: .5rem; }
-.onb-toggle-head { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
-.onb-toggle-monto { padding: 0 0 .1rem 0; }
-.onb-toggle-monto .onb-field label { font-size: .75rem; }
-.onb-nota { font-size: .75rem; color: var(--color-texto-suave); line-height: 1.4; }
-.onb-carro { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .8rem; color: var(--color-texto); }
-.onb-carro-opts { display: flex; gap: .3rem; }
-.onb-carro-opts button { background: var(--color-superficie); border: 1.5px solid var(--color-borde); border-radius: 999px; padding: .25rem .8rem; font-size: .78rem; }
-.onb-carro-opts button.sel { border-color: var(--color-marca); background: var(--prov-marca-suave-08); color: var(--color-accion); font-weight: 600; }
-
-/* ── Botones de acción en Mi hogar ────────────────────────────────────────── */
-.cfg-hogar-actions { display: flex; flex-direction: column; gap: .5rem; margin-top: .875rem; padding-top: .875rem; border-top: 0.5px solid var(--color-border-tertiary); }
-.cfg-action-btn { display: flex; align-items: center; gap: 10px; padding: .75rem 1rem; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); cursor: pointer; width: 100%; text-align: left; }
-.cfg-action-btn.danger { border-color: var(--color-alerta-borde); }
-.cfg-action-btn.danger .cfg-action-title { color: var(--color-alerta-texto); }
-.cfg-action-icon { font-size: 18px; flex-shrink: 0; }
-.cfg-action-info { flex: 1; }
-.cfg-action-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
-.cfg-action-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
-.cfg-action-arrow { font-size: 16px; color: var(--color-text-secondary); }
-
-/* ── Configuración del hogar — sección al final de Config ─────────────────── */
-.cfg-action-row { display: flex; align-items: center; justify-content: space-between; padding: .75rem 0; border-bottom: 0.5px solid var(--color-border-tertiary); cursor: pointer; }
-.cfg-action-row:last-child { border-bottom: none; }
-.cfg-action-row-lbl { font-size: 14px; color: var(--color-text-primary); }
-.cfg-action-row.danger .cfg-action-row-lbl { color: var(--color-alerta-texto); }
-.cfg-action-row-arr { font-size: 16px; color: var(--color-text-secondary); }
-
 /* ── MODAL INGRESO EXTRA ── */
 .modal-text-input {
   width: 100%; border: 0.5px solid var(--color-borde);
@@ -394,7 +167,7 @@
   font-size: 14px; background: var(--color-fondo);
   color: var(--color-texto); box-sizing: border-box;
 }
-.cfg-modal-row-mt { margin-top: 10px; }
+
 .modal-hint { font-size: 11px; color: var(--color-texto-suave); margin-top: 8px; }
 
 /* ── Separador (Actualizar nuestro hogar) y tarjeta del ahorro (DA-39) ── */

@@ -49,8 +49,8 @@ function updateOfflineUI() {
   }
 
   if (d && l) {
-    if (!online)       { d.className = 'sdot offline'; l.textContent = 'Sin conexión'; }
-    else if (pending > 0) { d.className = 'sdot pending'; l.textContent = 'Pendientes: ' + pending; }
+    if (!online)       { d.className = 'punto offline'; l.textContent = 'Sin conexión'; }
+    else if (pending > 0) { d.className = 'punto pending'; l.textContent = 'Pendientes: ' + pending; }
   }
 }
 
