@@ -492,7 +492,7 @@ function renderResumen() {
   // ── BARRA DE PROGRESO ─────────────────────────────────────────────────────────
   const progEl = document.getElementById('rProgreso');
   if (progEl && base > 0) {
-    const pctProg  = Math.min(Math.round((tExp / base) * 100), 100);
+    const pctProg  = Math.round((tExp / base) * 100); // sin recortar: el color necesita saber si pasó de 100 (D11)
     const barColor = pctProg > 100 ? '#D85A30' : pctProg > 85 ? '#BA7517' : '#1D9E75';
     progEl.innerHTML = `
       <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-muted);margin-bottom:5px;">
@@ -500,7 +500,7 @@ function renderResumen() {
         <span>de ${fmt(base)}</span>
       </div>
       <div style="height:7px;background:var(--color-border);border-radius:99px;overflow:hidden;">
-        <div style="width:${pctProg}%;height:100%;background:${barColor};border-radius:99px;"></div>
+        <div style="width:${Math.min(pctProg, 100)}%;height:100%;background:${barColor};border-radius:99px;"></div>
       </div>`;
   } else if (progEl) {
     progEl.innerHTML = '';
