@@ -2939,7 +2939,7 @@ Pendiente:
 
 **Pendientes.**
 - Validar en el teléfono: *Actualizar nuestro hogar* (filas) y *Reconfigurar* (barra de progreso), sin guardar.
-- **Por decidir (Jaime):** los cinco usos de arriba. El asistente propone que pasen a lo que pide la guía en el paso 5, con una comparación nueva en la sección 4 del mockup.
+- **Decisión (Jaime, A):** los cinco usos de arriba pasan a lo que pide la guía en el paso 5. Frente a meterlos en el paso 4 o dejarlos como están. Pasó a DA-41 y a la sección 4 del mockup, como comparación N. **El dibujo de la N está por aprobar.**
 - Mirar otra vez el aviso de versión nueva en Config con este bump (pendiente de la Fase 74).
 - Siguiente sesión de código: DA-41, paso 5. Se compara contra `v2-44`.
 
