@@ -2816,7 +2816,36 @@ Pendiente:
 
 **Pendientes.**
 - La doble línea bajo la última categoría de *Presupuesto base* ya existía (la fila conserva su separador y el pie trae el suyo). El asistente propuso corregirla en el paso 6; sin ratificar.
-- Validar `v2-40` en el teléfono: que se vea igual que `v2-38`.
+- Validar en el teléfono: pasa a la Fase 73.
 - Siguiente sesión de código: DA-41, paso 3 (estilos del JavaScript y de `index.html` a clases, y la función única del semáforo).
+
+---
+
+## Fase 73 — La versión y el aviso de versión nueva, en Config (`v2-41`) (17 dic 2026)
+
+**Origen:** Jaime: "¿deberíamos tener la versión de Organiza2 en el Config, no crees?". La versión y el aviso de la Fase 48 vivían solo en el login, y quien ya tiene la sesión abierta nunca lo ve (confirmado en código). Su captura de Config de la Fase 72 no permitía saber qué versión mostraba. Va antes del paso 3 de DA-41, con su propio bump, para que cada captura de los pasos siguientes diga su versión.
+
+**Decisiones (Jaime).**
+- A: versión y aviso en Config. Frente a solo la versión, o el aviso como franja en toda la app (otra franja arriba suma carga mental).
+- El aviso va **arriba** de Config, y la versión al final, bajo *Cerrar sesión*. El asistente había propuesto las dos cosas al final y lo corrigió al dibujar el mockup: Config abre desplegada y el aviso quedaba fuera de la vista. Mockup aprobado: `docs/mockups/config-version.html`.
+
+**Qué cambió.** `index.html` (el aviso, la línea y el script del Service Worker) y `presupuesto.css`; bump a `organiza2-v2-41`. Texto del aviso, el mismo del login: *Hay una versión nueva lista. Toca para aplicarla.* · **Actualizar**.
+
+**Dos errores de la Fase 48, encontrados al probar con el Service Worker encendido (confirmados en `v2-40`, prueba simulada):**
+1. *El aviso salía en la primera visita*, sin nada nuevo: con `clients.claim()` la página ya tiene controlador cuando llega `activated`, y la guarda de la Fase 48 no servía. Le pasaba a toda persona que abría la app por primera vez, en el login.
+2. *A veces el aviso no salía:* si la versión nueva se instalaba antes de que la página escuchara `updatefound`, se perdía (1 de 3 corridas de `v2-40`). En esa misma corrida la etiqueta decía 41 con el código del 40.
+- **Arreglo:** escuchar `controllerchange` desde el arranque, solo si ya había controlador, y leer la versión antes de registrar el Service Worker.
+
+**Evidencia (simulada, no de campo).**
+- 24 ciclos completos con el Service Worker encendido: primera visita sin aviso, versión correcta, aviso al publicar otra con el número todavía viejo, y número nuevo tras *Actualizar*. 24 de 24, 8 de ellos con el registro retrasado para forzar la carrera. Solo en Chrome: **Safari en iPhone está sin probar.**
+- `v2-40` contra `v2-41` a 390 × 780: cambian 42 de 164 capturas, todas con Config a la vista o detrás de una ventana; las otras 122, idénticas.
+
+**Para tener en cuenta.** El paso de `v2-40` a `v2-41` todavía lo maneja el código viejo: quien tiene la sesión abierta no verá el aviso esta vez. Hay que cerrar la app y abrirla dos veces.
+
+**Pendientes.**
+- Validar `v2-41` en el iPhone: versión al final de Config, y que todo lo demás se vea igual que en `v2-38` (pasos 1 y 2 de DA-41).
+- El aviso en Config se confirma en campo con el siguiente bump (`v2-42`).
+- A 330 px, el logo de la barra superior se parte en dos líneas. Ya pasaba antes (simulado); sin decidir.
+- Siguiente sesión de código: DA-41, paso 3. Se compara contra `v2-41`.
 
 ---

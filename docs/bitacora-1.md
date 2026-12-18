@@ -1,0 +1,2715 @@
+# 📓 Organiza2 — Bitácora Técnica v2.3
+
+> Historial completo de desarrollo, decisiones y aprendizajes
+> Abril — Junio 2026
+
+---
+
+## 1. Resumen Ejecutivo
+
+| ✅ Logros | 🔲 Pendientes post-piloto |
+|-----------|--------------------------|
+| App PWA en producción | Exportar mes a PDF |
+| Login Google + Firebase Auth (Etapa A) | Exportar año a Excel |
+| Modelo de Hogar + código invitación (Etapa B) | Feedback in-app con Discord |
+| Migración datos a hogares/ (Etapa C) | Indicador ítems variables por mes |
+| **Piloto activo — Junio 2026 ✅** | Orden categorías por frecuencia |
+| Finanzas v2 arquitectura modular (Etapa D) | |
+| Migración Anny1130 → hogares/SNBDPA/ ✅ | |
+| Etapa E completa ✅ | |
+| Tab Resumen rediseñado — solo lectura ✅ | |
+| Semáforo por categoría ✅ | |
+| Pantalla login con logo ✅ | |
+| Config limpio — sin residuos v1 ✅ | |
+| REGLAS_IA.md creado ✅ | |
+| Proyecto Claude con todos los archivos ✅ | |
+| Bloque 1: íconos globales utils.js + index.html ✅ | |
+| Bloque 4: renderHormiga() real ✅ | |
+| Bloque 2: onboarding presupuesto.js ✅ | |
+| Bloque 3: rediseño tab Config ✅ | |
+| fix: Vestuario y Regalos en defD() y migrateCategories() ✅ | |
+| fix: onboarding P4 — servicios/transporte va a ítem principal ✅ | |
+| fix: Config modal — selector de mes para ítems de fecha fija ✅ | |
+| feat: Tendencia rediseñada — daily incluido, barras dobles, promedio ✅ | |
+| fix: iOS decimal — todos los inputs ya correctos ✅ | |
+| fix: Servicio Doméstico en Tab Hoy (DAILY_ITEMS) ✅ | |
+| feat: Ahorro fijo arriba en Resumen — después de Ingresan/Gastado ✅ | |
+| feat: ¿Quién ha pagado? — sección nueva al final del Resumen ✅ | |
+| fix: dailyTotals normaliza catKey sin emoji — Resumen correcto ✅ | |
+| feat: Ingresos adicionales por miembro en Config ✅ | |
+| feat: C3 — P1.5 flags de perfil, filtro categorías/ítems por hogar ✅ | |
+| fix: Bug #23 — onboarding soltero muestra un solo campo de ingreso ✅ | |
+| feat: Mi hogar con tipo + botones "Actualizar categorías" / "Cambiar tipo" ✅ | |
+| fix: Tab Hoy filtra ítems de vehículo según tieneVehiculo ✅ | |
+| fix: Tab Resumen usa categorías filtradas por perfil ✅ | |
+| fix: abrirCompletarPerfil no sobreescribe ingresos (_soloFlags) ✅ | |
+| fix: Bug #40 — renderHormiga categorías sin emoji duplicado ni nombre v1 ✅ | |
+| fix: Bug #41 — P1.5 header simple y "Guardar cambios" en flujos _solo ✅ | |
+| fix: Bug #42 — "Actualizar mi hogar" (P1+P1.5) y "Reconfigurar presupuesto 🧹" ✅ | |
+| fix: Bug #43 — barra progreso 1-4, sin barra P1/P1.5, 3 flujos Config ✅ | |
+| fix: `who` usa nombre canónico del hogar en lugar de displayName Google ✅ | |
+| feat: tab "Resumen" renombrado a "Cómo vamos" — diseño simplificado ✅ | |
+| feat: barra de progreso gastado/presupuesto reemplaza mini cards ✅ | |
+| feat: semáforo muestra solo rojos/amarillos + "El resto van bien" ✅ | |
+| feat: sub-tab "¿Quién pagó?" en Análisis — balance proporcional por ingresos ✅ | |
+| fix: A2 eduFlag — Pareja/Soltero no guardan tieneEducacion:true ✅ | |
+| fix: A3 — filtro C3 aplicado en Config y Semáforo ✅ | |
+| fix: C2 _soloHogar huérfano eliminado de _tpl15 ✅ | |
+| fix: C5 textos — Registren y desglosas ✅ | |
+| feat: Servicio Doméstico — Intereses Cesantías, Cesantías, Prima Junio/Dic + DA-10 ✅ | |
+| refactor: inline styles → CSS — index.html de 51 a 19 atributos style ✅ | |
+
+---
+
+## 2. Cronología de Desarrollo
+
+### 📅 Fases 1-6 — v1.x (Abril — Mayo 2026)
+*(ver versiones anteriores de la bitácora)*
+
+### 📅 Fase 7 — Auditoría estratégica y redefinición v2.0 (Junio 2026)
+
+**Decisión:** Organiza2 no es una app financiera. Es una plataforma de decisiones familiares.
+Lema redefinido: *"Organizamos tu vida en pareja."*
+
+- El Hogar pasa a ser la entidad principal (DA-0)
+- Módulos redefinidos: Finanzas · Planeador · Alimentación
+- Regla de validación: no construir Planeador ni Alimentación hasta validar Finanzas v2 con familias reales
+
+**Documentos generados:** `producto_v2_3.md`, `arquitectura_v2_3.md`, `README_v2_3.md`, `bitacora_v2_3.md`
+
+### 📅 Fase 8 — v2.1 / Etapas A-D (Junio 2026)
+
+- **Etapa A:** Login Google con Firebase Auth
+- **Etapa B:** Modelo de Hogar — crear/unirse por código de invitación
+- **Etapa C:** Migración de datos a `hogares/[codigoHogar]/`
+- **Etapa D:** Finanzas v2 reconstruida con arquitectura modular (14 archivos JS)
+
+**Estado:** App en producción en `organiza2.github.io/hogar`
+**Hogar activo:** SNBDPA ("Ibarra Masso") — 2 miembros (Jaime + Anny)
+
+### 📅 Fase 9 — Diseño del Presupuesto Base y Onboarding (Junio 2026)
+
+Sesión de diseño antes de implementar Etapa E. Decisiones principales:
+- DA-10: dos niveles de detalle (presupuesto agrupado vs registro diario detallado)
+- 10 categorías oficiales v2.0
+- Catálogo DAILY_ITEMS: 56 ítems
+- Onboarding conversacional: *"¿Cómo es su hogar?"* antes de cualquier número
+- Nota obligatoria en "Otros"
+- DA-11: ingresos dinámicos desde perfil
+
+### 📅 Fase 10 — Etapa E implementada (Junio 2026)
+
+**Lo que se construyó:**
+- `defD()` v2.0 — 10 categorías oficiales
+- `DAILY_ITEMS` — 56 ítems para registro diario, separado de `defD()`
+- `calcPresupuestoBase(item, mes)` — función canónica de frecuencias (DA-8)
+- `buildIncomeFromPerfil(perfil)` — ingresos dinámicos desde perfil (DA-11)
+- Onboarding 5 pantallas + resumen conversacional
+- Sección Presupuesto Base en tab Config
+- Banner miembro 2 "¿Estás de acuerdo?"
+- Nota obligatoria al elegir "Otros" en registro diario
+- Selector de 2 niveles en tab Hoy (categoría → ítem)
+
+### 📅 Fase 11 — Tab Resumen rediseñado (Junio 2026)
+
+**Solución:**
+- Solo lectura — sin inputs
+- Número grande de disponible como protagonista (verde/rojo)
+- Semáforo por categoría: rojo / amarillo (>85%) / verde
+- Ahorro siempre expandido con "✓ cumplido"
+- Orden: rojo → amarillo → ahorro cumplido → verde → sin presupuesto
+
+**Archivos modificados:** `js/finanzas.js`, `js/ui.js`, `index.html`
+
+### 📅 Fase 12 — Pantalla de login rediseñada (Junio 2026)
+
+- Logo oficial `logo.png`
+- Beneficios: ✅ Saben en qué se va el dinero / ✅ Deciden juntos, sin sorpresas / ✅ Paz mental a fin de mes
+
+**Archivos modificados:** `css/login.css`, `index.html`
+
+### 📅 Fase 13 — Bugs post-integración y limpieza Config (Junio 2026)
+
+Ver sección 3 — Registro de Bugs.
+
+**Decisión de Config (DA-16):** El tab Config solo muestra configuración del hogar y presupuesto base.
+
+### 📅 Fase 14 — Regla de Oro y proyecto Claude (Junio 2026)
+
+- Creado `REGLAS_IA.md` en la raíz del repo
+- Todos los archivos del proyecto subidos al proyecto Claude
+- Regla de Oro establecida: siempre preguntar si el archivo está actualizado antes de modificarlo
+
+### 📅 Fase 15 — Sesión de diseño y refactoring íconos (Junio 2026)
+
+**Sesión de diseño completa antes de implementar:**
+- Mockup tab Config aprobado — secciones colapsables, modal por categoría, Reconfigurar 🧹
+- Mockup Hormiga real aprobado — filtro por umbral, insight dinámico, categorías con conteo
+- Revisión completa de íconos — 7 cambios globales aprobados + 10 cambios onboarding
+- Revisión completa de textos onboarding — corrección singular/plural, función `_tx()`
+- Eliminación opción Mixto P1, opción P2 dinámica según tipoHogar
+
+**Implementado (Bloque 1 y 4):**
+- `utils.js` — 5 íconos ICONS + 5 claves DAILY_ITEMS
+- `index.html` — tab Hoy 💰→✏️, sub-tab Tendencia 📈→📉
+- `analisis.js` — `renderHormiga()` reescrita con lógica real (umbral $20.000)
+
+### 📅 Fase 16 — Bloque 2: onboarding presupuesto.js (Junio 2026)
+
+**Cambios implementados en `presupuesto.js`:**
+
+| # | Cambio |
+|---|--------|
+| 1 | `_tx(singular, plural)` — función nueva, devuelve singular si `tipoHogar === 'soltero'` |
+| 2 | P1: eliminado botón Mixto |
+| 3 | P1: textos fijos en singular ("tu hogar", "para ti") — P1 aún no conoce tipoHogar |
+| 4 | P2: emoji `💭→🤔` |
+| 5 | P2: ícono opción `invisible` `🌫️→💸` |
+| 6 | P2: opción `acuerdo` dinámica — soltero ve `😰 Gasto más de lo que gano` |
+| 7 | P2: opciones `justo` y `ahorro` con `_tx()` |
+| 8 | P2: título y subtítulo con `_tx()` |
+| 9 | P3: título y subtítulo con `_tx()` |
+| 10 | P4: emoji `🏠→📌` |
+| 11 | P4: cuota vehículo `🚗 Cuota crédito del vehículo` → `💳 Cuota del vehículo` |
+| 12 | P5: emoji `🛒→🎢` |
+| 13 | P5: subtítulo con `_tx()` |
+| 14 | P5: `🍽️→🧺` mercado, `🎬→🍿` entretenimiento, `💰→🐷` ahorro |
+| 15 | P5: `¿Cuánto quieres/quieren guardar?` con `_tx()` |
+| 16 | Resumen: `Ingresa/Ingresan`, `Te queda/Les queda`, insights con `_tx()` |
+
+### 📅 Fase 17 — Bloque 3: rediseño tab Config (Junio 2026)
+
+**Diseño:** mockup aprobado antes de implementar — secciones colapsables, acordeón por categoría, modales de edición.
+
+**Cambios en `index.html`:**
+- Tab Config reemplazado — 4 secciones colapsables (`cfg-sec`): Mi hogar, Ingresos, Presupuesto base, Cerrar sesión
+- Nuevos contenedores: `#hogarInfo`, `#ingresosConfig`, `#budgetConfig`
+- Modal editar categoría (`#cfgCatModal`) con título dinámico y body generado por JS
+- Modal editar ingreso (`#cfgIngModal`) con input de monto
+- Eliminado: `danger-sec`, `btn-danger`, `cleanDuplicates` del HTML
+
+**Cambios en `ui.js`:**
+- `renderConfigHogar()` reescrita — chips de miembros con avatar de iniciales
+- `cfgToggle(id)` nueva — colapsa/expande secciones Config
+- `renderIngresosConfig()` nueva — lista de ingresos con ✏️ por fila
+- `go('c')` actualizado — llama `renderIngresosConfig()` además de las existentes
+
+**Cambios en `presupuesto.js`:**
+- `renderConfigPresupuesto()` reescrita — acordeón por categoría, categorías sin definir atenuadas, footer con total + Reconfigurar
+- `cfgCatToggle(ci)` nueva — abre/cierra acordeón de categoría
+- `abrirModalCategoria(ci)` nueva — modal con inputs de budget + selector de frecuencia por ítem
+- `cerrarModalCategoria()` nueva — cierra modal y refresca Config
+- `updFrecuencia(ci, ri, val)` nueva — actualiza frecuencia de ítem y guarda
+- `abrirModalIngreso(i)` nueva — modal para editar monto de ingreso
+- `cerrarModalIngreso()` / `guardarModalIngreso()` nuevas
+
+**Cambios en `presupuesto.css`:**
+- Estilos viejos de Config reemplazados completamente
+- Nuevas clases: `cfg-sec`, `cfg-sec-hdr`, `cfg-sec-body`, `cfg-collapsed`, `cfg-chev`
+
+### 📅 Fase 18 — Revisión técnica pre-piloto y fixes onboarding/Config (Junio 2026)
+
+**Problemas identificados y resueltos:**
+
+| # | Problema | Fix |
+|---|----------|-----|
+| C1 | Servicios del hogar se dividía en 3 partes iguales | Valor completo a `Agua y Energía`, Gas e Internet en $0 |
+| C2 | Modal Config no permitía cambiar mes en ítems de fecha fija | Selector de mes (Ene–Dic) cuando ítem tiene `months[]` |
+| C4 | Labels de servicios/transporte en P4 no aclaraban que era estimado | Badge "total estimado — lo desglosás en Config" |
+
+**Aprendizaje clave:** El onboarding recoge estimados agrupados. Config recoge el detalle real.
+
+### 📅 Fase 19 — Tendencia rediseñada + confirmación fix iOS (Junio 2026)
+
+**Fix iOS decimal:** Todos los inputs ya tenían `type="text" inputmode="decimal"` — sin cambios.
+
+**`renderTendencia()` reescrita en `analisis.js`:**
+- Incluye gastos `daily/` — carga en paralelo con nodo mensual
+- Tarjetas resumen: promedio 5 meses anteriores vs mes actual + delta %
+- Barras dobles: sólida = gastos · con borde = ingresos
+- Color semáforo, leyenda, insight dinámico al final
+
+### 📅 Fase 20 — Revisión pre-piloto producción + parche budgets SNBDPA (Junio 2026)
+
+Sesión de validación en producción y resolución de problemas específicos del hogar SNBDPA.
+
+### 📅 Fase 21 — Fix definitivo Config budget anual (Junio 2026)
+
+**Fix definitivo — `renderConfigPresupuesto()` convertida a `async`:**
+- Carga los 12 meses del año en paralelo con `Promise.all`
+- Construye `budgetAnual = { 'CatName|ItemLabel': maxBudget }` con el valor máximo de cualquier mes
+- `getBudget(catName, itemLabel, fallback)` reemplaza el acceso directo a `r.budget`
+
+**Archivo:** `js/presupuesto.js`
+**Commit:** `fix: Config carga budget anual — ítems fecha fija muestran valor real (DA-18)`
+
+### 📅 Fase 22 — Pre-piloto: Resumen mejorado + Servicio Doméstico en Tab Hoy (Junio 2026)
+
+**Contexto:** Sesión de revisión pre-piloto a partir de nota de voz con hallazgos del usuario. Se identificaron bugs reales y se aprobaron mejoras de UX mediante mockups antes de implementar.
+
+**Hallazgos identificados:**
+
+| # | Hallazgo | Tipo | Decisión |
+|---|----------|------|----------|
+| H1 | Servicio Doméstico no aparece en Tab Hoy | Bug | Fix inmediato |
+| H2 | dailyTotals acumulaba con clave con emoji — no coincidía con c.name | Bug | Fix inmediato |
+| H3 | Ahorro enterrado en semáforo, sin prominencia | UX | Fix inmediato — sube a posición fija |
+| H4 | Sin visibilidad de quién está pagando | Feature | Implementado — sección nueva al final del Resumen |
+| H5 | Ingresos adicionales / bonos no existen en v2.2 | Feature | Pendiente — próxima sesión |
+| H6 | Onboarding no activa/desactiva categorías por tipoHogar | Feature | Pendiente — pre-piloto |
+
+**Mockups aprobados antes de implementar:**
+- Tab Resumen completo: disponible → Ingresan/Gastado → Ahorro fijo → semáforo → ¿Quién ha pagado?
+- Tres iteraciones hasta aprobación final
+
+**Cambios implementados:**
+
+`js/utils.js`:
+- Agregada clave `'🤝 Servicio Doméstico'` a `DAILY_ITEMS` con ítems: Salario empleada, Salario niñera, Prestaciones, Otros
+
+`js/daily.js` — `syncDailyMonth()`:
+- `catKey` ahora normaliza quitando emoji inicial con `.replace(/^\S+\s/, '')` antes de acumular en `dailyTotals`
+- Garantiza que `dailyTotals['Servicio Doméstico']` coincida con `c.name` en `renderResumen()`
+
+`js/finanzas.js`:
+- `renderResumen()` refactorizada: Ahorro sale del orden de categorías, se renderiza en bloque fijo `#rAhorro` entre mini cards y semáforo
+- Semáforo ahora excluye Ahorro — orden: rojo → amarillo → verde → sin presupuesto
+- Nueva función `renderQuienPago()` — lee `daily/[año]/[mm]` completo, acumula por `v.who`, renderiza en `#rQuienPago` con barra proporcional, monto y % por miembro. Se oculta si no hay registros.
+
+`index.html`:
+- Agregado `<div id="rAhorro">` entre mini cards y `#resumenCats`
+- Agregado `<div id="rQuienPago">` después de `#resumenCats`
+
+**Archivos modificados:** `js/utils.js`, `js/daily.js`, `js/finanzas.js`, `index.html`
+**Commit sugerido:** `feat: Resumen mejorado — ahorro arriba, quién pagó, fix Servicio Doméstico Tab Hoy`
+
+### 📅 Fase 23 — Ingresos adicionales por miembro en Config (Junio 2026)
+
+**Contexto:** Identificado en auditoría de nota de voz. En v1 existían ingresos adicionales (bonos, primas). En v2.2 se perdieron al reconstruir `buildIncomeFromPerfil()`. Las familias piloto necesitan poder registrar bonos e ingresos variables mes a mes.
+
+**Decisiones de diseño:**
+- Ingreso adicional vive en Config → Ingresos, no en Tab Hoy (DA-16: Config es configuración del mes)
+- Agrupado por miembro — cada persona tiene su bloque independiente
+- Es variable: solo vive en el mes activo (`curM`), no se proyecta
+- Campo libre de nombre (Bono junio, Freelance, Arriendo…) + monto
+- Editable y eliminable después de creado
+- Identificado en `D.income` con flags `extra: true` y `quien: nombre`
+
+**Cambios implementados:**
+
+`js/ui.js` — `renderIngresosConfig()` refactorizada:
+- Agrupa ingresos por miembro leyendo `perfil.miembros`
+- Separa fijos (`!r.extra`) de adicionales (`r.extra`)
+- Muestra badges "fijo" / "+ extra" por fila
+- Botón ✏️ en fijos, botón ✏️ + × en extras
+- Botón "＋ Agregar ingreso — [Nombre]" por miembro
+- Ingresos sin miembro asignado (v1 legacy) aparecen al final sin badge
+
+`js/presupuesto.js` — nuevas funciones:
+- `abrirModalIngresoExtra(quien)` — abre modal con campos nombre + monto
+- `cerrarModalIngresoExtra()` — cierra modal
+- `guardarModalIngresoExtra()` — agrega `{ label, value, extra:true, quien, fixed:false }` a `D.income`, llama `recalc()` y `save()`
+- `eliminarIngresoExtra(i)` — hace `splice` en `D.income`, llama `recalc()` y `save()`
+
+`index.html`:
+- Nuevo modal `#cfgIngExtraModal` con campos: nombre libre + monto + hint "Solo aplica para este mes"
+
+`css/presupuesto.css`:
+- Nuevas clases: `.cfg-member-section`, `.cfg-member-lbl`, `.cfg-member-divider`, `.cfg-income-badge`, `.cfg-income-extra`, `.cfg-del-btn`, `.cfg-agregar-btn`
+
+**Archivos modificados:** `js/ui.js`, `js/presupuesto.js`, `index.html`, `css/presupuesto.css`
+**Commit:** `feat: ingresos adicionales por miembro en Config — modal agregar/editar/eliminar`
+
+---
+
+*(bugs #1 al #13 — ver versiones anteriores)*
+
+**Bug #14 — Tarjetas verdes del Resumen sin contraste**
+- **Fix:** `var(--color-bg)` → `var(--color-surface)` en `renderResumen()`
+
+**Bug #15 — `calcPresupuestoBase` not defined**
+- **Fix:** Reconstruir `finanzas.js` combinando ambas versiones
+- **Aprendizaje:** Siempre pedir el archivo actual antes de modificarlo → DA-17
+
+**Bug #16 — Config con contenido duplicado (v1 + v2)**
+- **Fix:** Eliminar bloques v1 del `index.html` + quitar `renderExpSecs()` de `go('c')`
+
+**Bug #17 — Nombres de categorías cortados en Resumen**
+- **Fix:** Función `displayName(name)` con regex Unicode en `finanzas.js`
+
+**Bug #18 — Orden del semáforo incorrecto**
+- **Fix:** Ordenar antes de renderizar: `[...rojos, ...amarillos, ...ahorroCumplido, ...verdes, ...sinBud]`
+
+**Bug #19 — Nombres de miembros no aparecen en tab Config**
+- **Causa:** `crearHogar()` y `unirseHogar()` nunca persistían `nombre` ni `email`
+- **Fix:** `app.js` guarda `{ nombre, email }` en `window.CURRENT_USER`; `hogar.js` escribe al crear/unirse; parche en `onHogarReady()` para hogares existentes
+
+**Bug #20 — Vestuario y Regalos y Celebraciones ausentes en hogares migrados de v1**
+- **Fix:** bloque `newCats` en `migrateCategories()` + ambas categorías en `defD()`
+
+**Bug #21 — Servicio Doméstico ausente en Tab Hoy**
+- **Causa:** `DAILY_ITEMS` en `utils.js` no incluía la clave `'🤝 Servicio Doméstico'`
+- **Fix:** Agregada la clave con ítems: Salario empleada, Salario niñera, Prestaciones, Otros
+
+**Bug #22 — dailyTotals no coincidía con c.name en Resumen**
+- **Causa:** `syncDailyMonth()` acumulaba usando `v.category` con emoji pero `renderResumen()` busca por `c.name` sin emoji
+- **Fix:** Normalizar `catKey` con `.replace(/^\S+\s/, '')` antes de acumular
+
+**Bug #23 — Onboarding P3 mostraba dos campos de ingreso para hogar Soltero**
+- **Causa:** `_tpl3()` siempre renderizaba dos campos sin verificar `tipoHogar`
+- **Fix:** Condicionar segundo campo con `!esSoltero`
+
+**Bug #24 — `guardarPresupuestoBase` sobreescribía ingresos al completar perfil**
+- **Causa:** `_aplicarOnbDataAD()` se ejecutaba con `inc1/inc2` vacíos al venir de `abrirCompletarPerfil`
+- **Fix:** Flag `_soloFlags: true` omite `_aplicarOnbDataAD()` y `save()` — DA-20
+
+**Bug #25 — Ingresos SNBDPA borrados por `save()` prematuro**
+- **Fix:** Restaurados manualmente vía consola del navegador con `db.ref(...).set([...])`
+
+**Bug #26 — `onbNext` navegaba a P2 aunque `_soloFlags: true`**
+- **Fix:** Detectar `_soloFlags` en `onbNext` y llamar `guardarPresupuestoBase()` directo
+
+**Bug #27 — Toggle switch apagado invisible**
+- **Causa:** `background: var(--color-border-secondary)` era casi transparente
+- **Fix:** Color explícito `#B4B2A9`
+
+**Bug #28 — `onclick="onbToggle(key, this)"` no funcionaba en móvil**
+- **Fix:** `id="sw-${key}"` en cada switch + `getElementById('sw-' + key)` en handler
+
+**Bug #29 — `renderResumen` usaba `D.categories` sin filtrar**
+- **Fix:** Usar `window._catsFiltradas` calculado en `renderAll()`
+
+**Bug #30 — `populateItemSel` no filtraba ítems de vehículo**
+- **Fix:** Lista `ITEMS_VEHICULO` y filtro por `tieneVehiculo` en `populateItemSel()`
+
+**Bug #31 — Campo `tipo` en Firebase vs `tipoHogar` en código**
+- **Fix:** Fallback `meta.tipo || meta.tipoHogar` en todas las lecturas
+
+**Bug #32 — Nombres de miembros en mayúsculas (ANNY)**
+- **Fix:** Comparación `.toLowerCase()` + capitalizar primer letra en display
+
+---
+
+### 📅 Fase 24 — C3 completo: filtro de categorías por perfil del hogar (Junio 2026)
+
+**Decisiones clave:**
+- P1.5 nueva pantalla entre P1 y P2 con 4 toggles: Vehículo, Servicio Doméstico, Educación (solo Familia), Seguros
+- Flags en `hogares/[codigo]/perfil/`: `tieneVehiculo`, `tieneEmpleada`, `tieneEducacion`, `tieneSeguros`, `perfilCompleto`
+- Transporte siempre visible — sin vehículo muestra solo "Transporte público" y "Otros"
+- Hogares existentes: banner azul "Completa tu perfil" una sola vez al propietario
+- Config → Mi hogar: "Actualizar categorías" (P1.5) y "Cambiar tipo de hogar" (onboarding completo)
+- Botón "Reconfigurar 🧹" eliminado del footer de Presupuesto base
+
+**Archivos modificados:** `js/presupuesto.js`, `js/app.js`, `js/finanzas.js`, `js/daily.js`, `js/ui.js`, `css/presupuesto.css`, `index.html`
+
+---
+
+## 4. Decisiones Arquitecturales
+
+*(DA-0 al DA-13 — ver arquitectura_v2_3.md)*
+
+**DA-14:** Tab Resumen es solo lectura — sin inputs.
+**DA-15:** Login con logo oficial `logo.png`.
+**DA-16:** Config solo muestra configuración — no gastos reales del mes.
+**DA-17:** Siempre pedir el archivo actual antes de modificarlo — ver `REGLAS_IA.md`.
+**DA-18:** Config es una vista de configuración anual — nunca filtrar ítems de fecha fija por el mes actual.
+**DA-19:** Ahorro es un indicador de primer nivel en el Resumen — siempre visible en posición fija, no mezclado con el semáforo de categorías.
+**DA-20:** `_soloFlags: true` en `_onbData` indica flujo de solo actualización de flags — nunca llama `_aplicarOnbDataAD()` ni `save()`.
+
+---
+
+## 5. Deuda Técnica
+
+### 🟡 Prioridad Media — Post-piloto
+- Indicador visual de ítems que varían por mes (cesantías, SOAT, predial) en Config
+- Exportar mes a PDF
+- Exportar año completo a Excel
+- Presupuesto Base se aplica automáticamente al crear mes nuevo
+- Feedback in-app conectado a canal Discord
+- Orden de categorías e ítems por frecuencia de uso
+- Modales inyectados desde JS en lugar de HTML estático (escalabilidad)
+
+### 🟢 Prioridad Baja
+- Modo oscuro
+- Comparar mes actual vs mismo mes año anterior
+- Historial de cambios en presupuesto por ítem
+- Bug #23 verificar con cuenta nueva de Google (soltero real)
+
+---
+
+## 6. Aprendizajes Clave
+
+> **Siempre pedir el archivo actual antes de modificarlo.**
+
+> **No rehacer lo que funciona.** Cambios quirúrgicos, no rewrites completos.
+
+> **Mockupear antes de implementar.** Iteraciones en minutos vs horas de commits.
+
+> **Config es configuración, no edición de gastos.**
+
+> **Una mamá mira colores, no números.**
+
+> **El logo en el login comunica identidad. Un emoji no.**
+
+> **Documentar los textos aprobados en la bitácora.**
+
+> **Config es configuración anual, no vista mensual.** — DA-18.
+
+> **Los scripts one-shot de parche son la herramienta correcta para migrar datos puntuales.**
+
+> **El ahorro no es una categoría más — es el primer indicador de disciplina financiera.** — DA-19.
+
+> **Las notas de voz del usuario son auditorías de producto.** Procesarlas sistemáticamente antes de cada piloto.
+
+> **`_soloFlags` es el patrón correcto para flujos parciales del onboarding.** Nunca asumir que un flujo parcial puede llamar funciones de guardado completo — DA-20.
+
+> **Siempre verificar en Firebase antes de asumir pérdida de datos.** Los datos pueden estar intactos aunque la UI no los muestre.
+
+---
+
+## 7. Historial de Commits
+
+| Hash | Descripción |
+|------|-------------|
+| *(ver commits anteriores)* | Etapas A-D |
+| 0bf4024 | feat: Etapa E — Presupuesto Base, onboarding 5 pantallas, DAILY_ITEMS |
+| [confirmar] | feat: Resumen mejorado — ahorro arriba, quién pagó, fix Servicio Doméstico Tab Hoy |
+| [confirmar] | feat: ingresos adicionales por miembro en Config — modal agregar/editar/eliminar |
+| [confirmar] | fix: P3 onboarding oculta segundo ingreso para hogar Soltero |
+| [confirmar] | feat: C3 onboarding P1.5 — flags perfil, filtro categorias por hogar, completa tu perfil |
+| [confirmar] | fix: abrirCompletarPerfil guarda directo desde P1.5 sin navegar resto del onboarding |
+| [confirmar] | fix: toggles P1.5 usan id fijo y getElementById para compatibilidad movil |
+| [confirmar] | fix: toggle switch apagado color gris explicito para mayor contraste |
+| [confirmar] | fix: renderResumen usa categorias filtradas por perfil del hogar |
+| [confirmar] | fix: Tab Hoy filtra items de vehiculo en Transporte segun tieneVehiculo |
+| [confirmar] | fix: Transporte sin vehiculo muestra solo Transporte publico y Otros |
+| [confirmar] | feat: Mi hogar con tipo + botones actualizar categorias y cambiar tipo de hogar |
+| [confirmar] | fix: espaciado cfg-info-row y eliminar boton Reconfigurar de presupuesto base |
+| — | docs: marcar pendientes pre-piloto como resueltos — README actualizado a v2.3 |
+| — | chore: simplificar título de la app |
+| — | ui: reemplazar marca Finanzas por Organiza2 en topbar y manifest |
+
+---
+
+## Fase 25 — Alineación de identidad de marca (Junio 2026)
+
+**Contexto:** Revisión pre-piloto de coherencia entre la visión del producto ("Organiza2 no es una app financiera") y los artefactos visibles al usuario.
+
+**Hallazgos:**
+- `<title>` decía "Organiza2 — Finanzas" → desalineado con identidad redefinida
+- Topbar mostraba "💰 Finanzas" → primer impacto visual incorrecto
+- `manifest.json` tenía `name: "Finanzas — Organiza2"` y `description: "Control de Finanzas Familiares"`
+- Documentación (`producto_v2_3.md`, `README_v2_3.md`) desactualizada respecto al estado real
+
+**Cambios aplicados:**
+- `index.html`: `<title>` → `Organiza2`; topbar → ícono `icono-181.png` + "Organiza2"
+- `manifest.json`: `name` → "Organiza2"; `description` → "Organizamos tu vida en pareja."
+- `docs/README_v2_3.md`: versión v2.2 → v2.3; tabla de módulos completada con C3, Config, Análisis
+- `docs/producto_v2_3.md`: Sección 11 — pendientes pre-piloto marcados como ✅ resueltos
+
+**Promesas del login validadas:** Las tres promesas ("Saben en qué se va el dinero", "Deciden juntos sin sorpresas", "Paz mental a fin de mes") están alineadas con la visión. No requieren cambio.
+
+**Decisión:** La identidad visible de la app ahora es coherente con la visión de plataforma de organización familiar, no app financiera.
+
+---
+
+## Fase 26 — Bugs pre-piloto resueltos (Junio 2026)
+
+**Contexto:** Revisión exhaustiva antes del lanzamiento del piloto. Detectados y resueltos 6 bugs funcionales y 2 de diseño.
+
+### Commits
+| Commit | Descripción |
+|--------|-------------|
+| — | fix: bugs pre-piloto — onboarding, Config, ingresos, transporte |
+| — | docs: Fase 26 — bugs pre-piloto resueltos |
+
+### Bugs resueltos
+
+**Bug #33 — P1 onboarding sin botón Cancelar**
+- **Causa:** `_tpl1()` solo tenía botón "Continuar", sin forma de cerrar el modal
+- **Fix:** Agregado botón Cancelar en footer de P1
+- **Archivo:** `presupuesto.js`
+
+**Bug #34 — `defD()` Transporte incompleto**
+- **Causa:** Solo tenía Gasolina y Transporte público — faltaban Peajes, Parqueadero, Mantenimiento, Cuota crédito
+- **Fix:** Agregados los 4 ítems faltantes en `defD()`
+- **Archivo:** `finanzas.js`
+
+**Bug #35 — Restaurantes en Alimentación**
+- **Causa:** `defD()` heredado de v1 tenía Restaurantes en Alimentación
+- **Fix:** Eliminado de Alimentación — pertenece a Entretenimiento
+- **Archivo:** `finanzas.js`
+- **Nota SNBDPA:** requiere limpieza manual en Firebase
+
+**Bug #36 — Modal Config no muestra ítems de fecha fija**
+- **Causa:** `abrirModalCategoria` usaba solo `D` (mes actual) — ítems con `months[]` de otros meses no aparecían
+- **Fix:** Modal cruza `defD()` + `D`; ítems de otro mes se muestran deshabilitados con badge del mes
+- **Archivo:** `presupuesto.js`
+
+**Bug #37 — Onboarding no precarga valores al reconfigurar**
+- **Causa:** `_leerDActual()` tenía 3 labels incorrectos: `Arriendo / Hipoteca`, `Combustible`, `Ahorro programado`
+- **Fix:** Corregidos a `Hipoteca / Arriendo`, `Gasolina`, `Ahorro mensual`
+- **Archivo:** `presupuesto.js`
+
+**Bug #38 — Ingresos adicionales aparecen antes del ingreso base**
+- **Causa:** `r.quien === mbr.nombre` fallaba por diferencias de capitalización (ANNY vs Anny)
+- **Fix:** Comparación normalizada con `.toLowerCase().includes(primerNombre)`
+- **Archivo:** `ui.js`
+
+**Bug #39 — Sección "Configuración del hogar" mezclada con Mi hogar**
+- **Causa:** Botones vivían dentro de `renderConfigHogar()` sin separación visual
+- **Fix:** Nueva sección colapsable "🔄 Configuración del hogar" al final de Config con diseño de filas tipo texto
+- **Archivos:** `ui.js`, `index.html`, `presupuesto.css`
+
+---
+
+## Fase 27 — Sincronización de catálogos DAILY_ITEMS / defD() / onboarding (Junio 2026)
+
+**Contexto:** Durante la preparación del piloto se detectó que `defD()`, `DAILY_ITEMS` y `_aplicarOnbDataAD()` nunca estuvieron sincronizados. La causa raíz fue que crecieron de forma independiente desde v1 sin una revisión cruzada. El problema estaba oculto porque `migrateCategories()` parcheaba los datos de SNBDPA en tiempo real. Al limpiar `pl/` y arrancar desde cero, el problema quedó completamente expuesto.
+
+**Decisiones de producto tomadas:**
+- Catálogo único y definitivo — `DAILY_ITEMS` y `defD()` son idénticos en categorías e ítems
+- Regla de nomenclatura: primera letra de cada palabra principal en mayúscula (ej. `Frutas y Verduras`)
+- `Entretenimiento` renombrado a `Entretenimiento y Salidas`
+- `Servicio doméstico` eliminado de Vivienda — tiene su propia categoría
+- `Salario empleada` + `Salario niñera` → `Salario` (agrupador único)
+- Alimentación: `Mercado` reemplazado por `Frutas y Verduras` · `Aseo y Víveres` · `Loncheras`
+- Onboarding P5 "Mercado y loncheras" → divide el valor en 3 partes iguales entre los tres ítems
+- Transporte: `Gasolina` → `Combustible` (más genérico)
+- Ahorro: `Ahorro mensual` → `Ahorro Programado` + `Fondo Emergencia`
+- `Otros` solo en `DAILY_ITEMS` — no en `defD()`
+- Educación y Servicio Doméstico agregadas como categorías completas en `defD()`
+- Seguros e Impuestos: labels separados (`Seguro de Vida`, `Seguro de Hogar`, `Seguro Vehículo`)
+
+**Archivos modificados:**
+
+| Archivo | Cambio |
+|---------|--------|
+| `js/finanzas.js` | `defD()` reescrito completo — 11 categorías, 60+ ítems sincronizados |
+| `js/utils.js` | `DAILY_ITEMS` sincronizado · `ITEM_RENAMES` expandido · `migrateCategories` actualizada · `ICONS` actualizado |
+| `js/presupuesto.js` | `_aplicarOnbDataAD()` labels corregidos · mercado÷3 · `_leerDActual()` actualizado · Bug #36 Opción B (`_getOrCreateItem`) · Botón Cancelar P1 · `tieneBudget` detección |
+| `js/daily.js` | `ITEMS_VEHICULO` labels actualizados |
+
+**Limpieza Firebase SNBDPA:**
+- `pl/2025` eliminado — sin datos reales, legacy de v1
+- `pl/2026` eliminado — datos legacy con labels incorrectos de v1
+- `hogares/SNBDPA/pl/2026` · Restaurantes eliminado de Alimentación (12 meses)
+- Hogar reconfigurado desde cero con catálogo v2 limpio
+
+**Commits:**
+| Commit | Descripción |
+|--------|-------------|
+| 9fe42ff | fix: bugs pre-piloto — onboarding, Config, ingresos, transporte |
+| 705d2ff | fix: modal Config crea ítems nuevos en D al editar — Bug #36 Opción B |
+| — | fix: quitar Restaurantes de Alimentación en defD |
+| — | fix: detectar presupuesto no configurado por budget=0 |
+| — | fix: label Combustible → Gasolina en _aplicarOnbDataAD |
+| — | fix: quitar Restaurantes de migrateCategories |
+| 5b77a5e | fix: sincronizar defD(), DAILY_ITEMS y onboarding — catálogos unificados v2 |
+
+**Lección aprendida:** `defD()`, `DAILY_ITEMS` y `migrateCategories` son tres artefactos del mismo catálogo — deben modificarse siempre juntos. Cualquier cambio en uno requiere revisión de los otros dos. Documentar esta regla en `REGLAS_IA.md`.
+
+---
+
+## 8. Roadmap
+
+| Versión | Hitos | Estado |
+|---------|-------|--------|
+| v2.0 | Auditoría · Visión · Documentación | ✅ |
+| v2.1 | Login + Hogar + Finanzas modular (Etapas A-D) | ✅ |
+| v2.2 | Etapa E: Presupuesto Base · Onboarding · Resumen rediseñado · Login nuevo | ✅ |
+| v2.3 | Piloto 5-10 familias — validar con uso real | 🔲 Próximo |
+| v3.0 | Planeador MVP | 🔲 |
+| v4.0 | Alimentación | 🔲 |
+| v5.0 | Monetización | 🔲 |
+
+---
+
+## Fase 31 — Fixes pre-piloto: auditoria v2.3 (Junio 2026)
+
+**Contexto:** Auditoria técnica completa `auditoria_v2_3_junio2026.md`. Se resuelven los tres hallazgos críticos pre-piloto (A1, A2, A3) y dos items de limpieza (C2 y C5).
+
+### Commits
+| Commit | Descripción |
+|--------|-------------|
+| — | fix: A2 eduFlag + A3 filtro Config y Semáforo + C2 _soloHogar + C5 textos |
+| — | docs: Fase 31 + reglas Firebase + arquitectura §8 |
+
+### Hallazgos resueltos
+
+**A1 — Reglas de seguridad Firebase** (consola Firebase)
+- **Problema:** Las reglas desplegadas tenían `.read: "auth !== null"` en `$codigoHogar` — cualquier usuario autenticado podía leer y escribir en hogares ajenos. La condición de write usaba `|| !data.child('miembros').child(auth.uid).exists()` que siempre evalúa `true`, dejando escritura completamente abierta.
+- **Fix:** Reglas nuevas con cuatro niveles de acceso:
+  - `$codigoHogar .read` — solo miembros (cubre `loadHogar`)
+  - `meta .read` — cualquier auth (cubre validación de código en `unirseHogar`)
+  - `meta .write` — hogar nuevo (`!data.exists()`) o miembro
+  - `miembros/$uid .read/.write` — solo propio uid (cubre join antes de ser miembro)
+  - `perfil .write` — hogar nuevo (`!meta.exists()`) o miembro (cubre `crearHogar` atómico)
+  - `pl/daily/hist .write` — solo miembros
+  - Nodos raíz v1 (`pl/daily/viaje/hist`) — bloqueados completamente (`false`)
+- **Verificación:** `permission_denied` confirmado desde consola del navegador en hogar ajeno.
+- **Archivo histórico:** `docs/firebase-rules.json`
+
+**A2 — Bug: hogares Pareja/Soltero guardaban tieneEducacion: true** (`presupuesto.js`)
+- **Causa:** El toggle de Educación no se renderiza cuando `tipoHogar !== 'familia'`, por lo que `_onbData.tieneEducacion` queda `undefined`. La expresión `undefined !== false` evalúa a `true`, guardando el flag como activo para todos los hogares no-familia.
+- **Fix:** `const eduFlag = (_onbData.tipoHogar === 'familia') ? (_onbData.tieneEducacion !== false) : false;` — aplicado en `updates` y en `window.HOGAR.perfil` dentro de `guardarPresupuestoBase()`.
+- **Archivos:** `presupuesto.js` (~línea 517)
+
+**A3 — Filtro C3 no aplicado en Config ni en Semáforo** (`presupuesto.js`, `analisis.js`)
+- **Decisión de producto:** Opción A — aplicar el filtro en Config y Análisis para consistencia total.
+- **Fix renderConfigPresupuesto:** `catsVisibles = filtrarCategoriasPorPerfil(D.categories || [])` para display y totalGlobal. El `ci` pasado a `abrirModalCategoria` se deriva con `D.categories.findIndex(c => c.name === cat.name)` para mantener el índice original de D — no el índice filtrado.
+- **Fix _renderSemaforoConData:** `_catsF = filtrarCategoriasPorPerfil(data.categories)` para tExp, tBud y el listado de categorías. Comportamiento ahora idéntico a `renderResumen`.
+- **Archivos:** `presupuesto.js` (~línea 668), `analisis.js` (~línea 53)
+
+**C2 parcial — `_soloHogar` huérfano en `_tpl15()`** (`presupuesto.js`)
+- **Causa:** Fase 29 reemplazó el flag `_soloHogar` por `_soloTipo`, pero la condición en `_tpl15` aún lo referenciaba. Nada lo seteaba.
+- **Fix:** `const esSolo = d._soloFlags;` (eliminado `|| d._soloHogar`).
+- **Archivos:** `presupuesto.js` (~línea 169)
+
+**C5 — Errores de texto en `presupuesto.js`**
+- `'Regístren'` → `'Registren'` en `_tplResumen` (tilde incorrecta en imperativo).
+- `'desglosás'` → `'desglosas'` en `_tpl4` (voseo; la app usa tuteo en todo el flujo).
+- **Archivos:** `presupuesto.js` (~líneas 293, 386)
+
+### Estado auditoria post-Fase 31
+
+> **Histórico.** Foto del estado al cierre de la Fase 31. Los 🔲 de esta tabla se resolvieron después: el estado vigente está en `docs/auditoria_v2_3_junio2026.md`, donde todos los hallazgos figuran ✅.
+
+| Hallazgo | Estado |
+|----------|--------|
+| A1 — Reglas Firebase | ✅ Resuelto — publicado en consola Firebase |
+| A2 — Flag Educación | ✅ Resuelto |
+| A3 — Filtro Config + Semáforo | ✅ Resuelto |
+| B1–B5 | 🔲 Post-piloto |
+| C1 — ~150 líneas muertas finanzas.js | 🔲 Post-piloto |
+| C2 — vKey(), raw(), _soloHogar | ✅ _soloHogar resuelto · vKey() y raw() post-piloto |
+| C3 — cleanDuplicates/applyFixedYear | 🔲 Post-piloto |
+| C4 — 'Otros' en defD() Servicio Doméstico | ✅ Resuelto — Fase 32 |
+| C5 — Textos | ✅ Resuelto |
+| C6 — Manifest / viewport | 🔲 Post-piloto |
+| D1–D4 — Docs | 🔲 Post-piloto |
+
+**🚀 Todos los críticos resueltos — piloto puede arrancar.**
+
+---
+
+## Fase 32 — Servicio Doméstico: estructura final pre-piloto (Junio 2026)
+
+**Contexto:** Pre-piloto. Se definen los ítems definitivos de Servicio Doméstico con tres iteraciones en la misma sesión. Se aclara la distinción DA-10 (Otros en daily sí, en presupuesto no).
+
+### Commits
+| Commit | Descripción |
+|--------|-------------|
+| — | feat: Servicio Domestico — Intereses Cesantias, Cesantias, Prima + fix Prestaciones fixed:true + C4 Otros |
+| — | fix: Servicio Domestico — Prima separada en Junio/Diciembre + devolver Otros |
+| — | fix: Servicio Domestico — quitar Otros de defD y ensure, DA-10 correcta |
+| — | docs: Fase 32 |
+
+### Decisiones de producto
+
+**Prestaciones (EPS + ARL):** se mantiene como ítem separado de las obligaciones anuales. No es redundante — cubre las cotizaciones mensuales al sistema de seguridad social. Corregido de `fixed:false` → `fixed:true`.
+
+**Prima separada en dos ítems:** en Colombia se pagan dos primas semestrales independientes. Tenerlas como un solo ítem `months:[5,11]` impedía presupuestarlas por separado. Se separaron en `Prima Junio` y `Prima Diciembre`.
+
+**Otros — distinción DA-10 confirmada:** `Otros` existe en `DAILY_ITEMS` para registrar gastos imprevistos (horas extras, uniformes, transporte nocturno). No existe en `defD()` porque si no se sabe cuánto va a ser ni si ocurrirá, no tiene sentido presupuestarlo — contaminaría el total del mes con un número inventado.
+
+### Cambios finales — tres artefactos simultáneos (DA-10)
+
+**`defD()` en `finanzas.js`**
+- `Prestaciones` — `fixed:false` → `fixed:true`
+- Agregados: `Intereses Cesantías` (months:[0]), `Cesantías` (months:[1]), `Prima Junio` (months:[5]), `Prima Diciembre` (months:[11])
+- Eliminados: `Prima` (combinada), `Otros`
+
+**`DAILY_ITEMS` en `utils.js`**
+- Agregados: `'Intereses Cesantías'`, `'Cesantías'`, `'Prima Junio'`, `'Prima Diciembre'`
+- `'Otros'` se conserva (DA-10)
+
+**`migrateCategories()` en `utils.js`**
+- `remove`: nombres v1 (Empleada/Niñera), `'Prima'` (combinada), `'Otros'`
+- `ensure`: 6 ítems con estructura final
+
+### Incidente SNBDPA — limpieza manual Firebase
+Durante el desarrollo se desplegó una versión intermedia con `Prima` (months:[5,11]) que quedó escrita en Firebase antes de ser removida. Al desplegar el fix, `migrateCategories` no ejecutó el `remove` porque todos los `ensure` ya estaban satisfechos. Se limpió manualmente vía consola del navegador.
+
+**No afecta familias del piloto** — sus hogares son nuevos y nunca tuvieron `Prima` combinada.
+
+**Lección registrada:** cuando un ítem cambia de nombre o se divide en commits consecutivos sobre un hogar activo, limpiar Firebase manualmente si ya se había desplegado la versión intermedia.
+
+### Estructura final Servicio Doméstico
+| Ítem | Tipo | Mes | Artefacto |
+|------|------|-----|-----------|
+| Salario | fixed mensual | — | defD + DAILY |
+| Prestaciones (EPS/ARL) | fixed mensual | — | defD + DAILY |
+| Intereses Cesantías | fixed anual | Enero | defD + DAILY |
+| Cesantías | fixed anual | Febrero | defD + DAILY |
+| Prima Junio | fixed semestral | Junio | defD + DAILY |
+| Prima Diciembre | fixed semestral | Diciembre | defD + DAILY |
+| Otros | — | — | solo DAILY |
+
+---
+
+## Fase 33 — Refactor: inline styles → CSS (Junio 2026)
+
+**Contexto:** Pre-piloto. Se mueven los estilos inline de `index.html` a los archivos CSS correspondientes. De 51 atributos `style=` quedan solo 19, todos únicamente `display:none` controlados por JS — no se pueden mover sin cambiar los archivos JS.
+
+### Commit
+```
+refactor: mover inline styles a CSS — solo display:none queda inline
+```
+
+### Archivos modificados
+| Archivo | Cambio |
+|---------|--------|
+| `index.html` | 51 → 19 atributos `style=` (solo `display:none`) |
+| `css/login.css` | Clases onboarding hogar: `#hogarScreen`, `.hogar-title`, `.hogar-sub`, `.hogar-btns`, `.hogar-radio-group`, `.hogar-step-title`, `.btn-hogar-primary`, `.paso-conf*` |
+| `css/base.css` | `.topbar-logo-img`, `#pwab` |
+| `css/finanzas.css` | `.modal-overlay`, `#presupuestoModal` (z-index:300), `#bannerPerfilCompleto`, `.banner-perfil-*`, `#rDisp`, `.r-sec-header`, `.r-disp-label`, `#rProgreso`, `#rAhorro`, `#resumenCats` |
+| `css/presupuesto.css` | `.modal-text-input`, `.cfg-modal-row-mt`, `.modal-hint` |
+
+### Decisiones
+- `display:none` se mantiene inline — es el estado inicial que JS controla con `element.style.display = 'flex'/'none'`. Moverlo a CSS requeriría cambiar la lógica de toggle en todos los JS.
+- `.modal-overlay` unifica el estilo de los 4 modales que tenían el mismo bloque de 7 propiedades repetido. `#presupuestoModal` sobreescribe `z-index` a 300 (vs 310 de los otros).
+- Probado localmente con Live Server en `localhost:5500` antes de subir a `main`.
+
+---
+
+## 9. Pre-Piloto — Checklist de Lanzamiento *(histórico — piloto activo desde Junio 2026)*
+
+> ✅ El piloto v2.3 fue lanzado. Esta sección es histórica.
+
+**El piloto v2.3 estaba listo para lanzar.** No había bloqueantes técnicos pendientes.
+
+**Antes de lanzar:**
+- Verificar onboarding completo end-to-end en SNBDPA (post limpieza de pl/)
+- Confirmar que Tab Hoy, Resumen y Análisis muestran datos correctos con catálogo v2
+
+**Al arrancar el piloto:**
+- Mensaje de invitación redactado y aprobado (bit.ly/Organiza2)
+- Grupo WhatsApp "Organiza2 · Piloto Familias" creado
+- Canal de feedback activo durante 4 semanas
+- Criterios de éxito: 3 semanas de uso continuo, al menos 3 familias registrando gastos diariamente
+
+**Post-piloto según feedback:**
+- Indicador visual de ítems que varían por mes
+- Orden de categorías por frecuencia de uso
+- Feedback in-app con Discord
+- Personalización: agregar ítems propios al presupuesto (v1 feature, deferred)
+- Documentar regla en REGLAS_IA.md: defD() + DAILY_ITEMS + migrateCategories siempre se modifican juntos
+
+## Fase 28 — Bugs pre-piloto: Hormiga, onboarding _soloHogar, botones Config (Junio 2026)
+
+**Contexto:** Revisión de la app antes del lanzamiento del piloto. Detectados 3 bugs funcionales/UX.
+
+### Commits
+| Commit | Descripción |
+|--------|-------------|
+| — | fix: bugs #40 #41 #42 — hormiga categorías, onboarding soloHogar, botones Config |
+| — | docs: Fase 28 |
+
+### Bugs resueltos
+
+**Bug #40 — renderHormiga mostraba categorías con emoji duplicado o nombre v1**
+- **Causa:** `v.category` en Firebase incluye emoji de prefijo (ej. `"🍿 Entretenimiento y Salidas"`). Al usarlo como clave de agrupación, ICONS no encontraba la entrada y el emoji se duplicaba. Registros anteriores a Fase 27 tenían nombres v1 (`"Entretenimiento"`) sin mapeo.
+- **Fix:** Normalizar `v.category` al leer: quitar emoji con `.replace(/^\S+\s/, '')` y aplicar `CAT_RENAMES` para mapear v1 → v2.
+- **Archivos:** `utils.js` (nuevo `CAT_RENAMES`), `analisis.js` (línea 260)
+
+**Bug #41 — P1.5 mostraba "1 de 5" y "Continuar →" al venir de _soloFlags/_soloHogar**
+- **Causa:** `_tpl15()` siempre renderizaba `_prog(1)` y el botón "Continuar →" sin importar el contexto, generando confusión — el usuario esperaba 4 pasos más.
+- **Fix:** En `_tpl15()`, detectar `_soloFlags || _soloHogar` → reemplazar barra de progreso por header simple "Actualizar mi hogar" y cambiar botón a "Guardar cambios".
+- **Archivos:** `presupuesto.js`, `presupuesto.css` (nueva clase `.onb-solo-header`)
+
+**Bug #42 — Botones "Configuración del hogar" con nombres confusos**
+- **Causa:** "Actualizar categorías" no es lenguaje de usuario final; "Cambiar tipo de hogar" sugería una acción limitada cuando en realidad lanzaba todo el onboarding.
+- **Fix:**
+  - "Actualizar categorías" → **"Actualizar mi hogar"**: nuevo flujo `_soloHogar:true` — lanza P1 + P1.5, guarda `tipoHogar` en meta + flags de perfil, sin tocar ingresos ni presupuesto.
+  - "Cambiar tipo de hogar" → **"Reconfigurar presupuesto 🧹"**: onboarding completo P1→P5, sin cambios de comportamiento.
+- **Archivos:** `ui.js`, `presupuesto.js`
+
+### DA-21 — Flujos de actualización del hogar
+
+| Flag | Punto de entrada | Flujo | Qué guarda |
+|------|-----------------|-------|------------|
+| `_soloFlags: true` | Banner "Completa tu perfil" | Solo P1.5 | flags de perfil |
+| `_soloHogar: true` | "Actualizar mi hogar" | P1 → P1.5 | tipoHogar + flags de perfil |
+| *(ninguno)* | "Reconfigurar presupuesto 🧹" | P1 → P5 | todo |
+
+## Fase 29 — Rediseño progreso onboarding + 3 flujos de configuración (Junio 2026)
+
+**Contexto:** Durante las pruebas pre-piloto se detectó que la numeración "1 de 5" aparecía dos veces (P1 y P1.5), y que los flujos de configuración desde Config no estaban bien definidos.
+
+### Commits
+| Commit | Descripción |
+|--------|-------------|
+| — | fix: bug #43 — barra de progreso 1-4, sin barra en P1/P1.5, 3 flujos Config |
+| — | docs: Fase 29 |
+
+### Bug #43 — Doble "1 de 5" y flujos de configuración mal definidos
+
+**Causa:** P1 y P1.5 ambas mostraban `_prog(1)` — el usuario veía "1 de 5" en dos pantallas consecutivas. Además los botones de Config no tenían flujos bien separados.
+
+**Fix — Progreso:**
+- P1 y P1.5: sin barra de progreso (son pantallas de configuración del hogar, previas al presupuesto)
+- P2→P5: barra de progreso verde + contador "1 de 4" a "4 de 4"
+- `_prog()` reescrita con barra en lugar de puntos
+
+**Fix — Flujos Config:**
+
+| Botón | Flujo | Flag | Qué guarda |
+|-------|-------|------|------------|
+| Actualizar mi hogar | Solo P1 → guardar | `_soloTipo` | `meta/tipoHogar` |
+| Cambiar mi meta | Solo P2 → guardar | `_soloMeta` | `meta/reto` |
+| Reconfigurar presupuesto 🧹 | P1.5 → P2 → P3 → P4 → P5 | *(ninguno)* | flags + presupuesto completo |
+
+**DA-21 actualizado:**
+
+| Flag | Punto de entrada | Flujo | Qué guarda |
+|------|-----------------|-------|------------|
+| `_soloFlags: true` | Banner "Completa tu perfil" | Solo P1.5 | flags de perfil |
+| `_soloTipo: true` | "Actualizar mi hogar" | Solo P1 | tipoHogar en meta |
+| `_soloMeta: true` | "Cambiar mi meta" | Solo P2 | reto en meta |
+| *(ninguno)* | "Reconfigurar presupuesto 🧹" | P1.5 → P2→P5 | flags + presupuesto completo |
+
+**Archivos:** `presupuesto.js`, `presupuesto.css`, `ui.js`
+
+---
+
+## Fase 30 — Rediseño "Cómo vamos" + sub-tab "¿Quién pagó?" (Junio 2026)
+
+**Contexto:** Revisión estratégica de los tabs Resumen y Análisis. El tab Resumen tenía demasiada información para una ama de casa — mini cards frías, estado de texto redundante, categorías verdes innecesarias, y "¿Quién ha pagado?" sin contexto de balance. Se rediseñó completo con enfoque en simplicidad y claridad para el usuario no técnico.
+
+### Decisiones de producto
+
+| Decisión | Resultado |
+|----------|-----------|
+| Nombre del tab | "Resumen" → **"Cómo vamos"** (sin signos de interrogación en UI) |
+| Mini cards "Ingresan / Gastado" | Eliminadas → reemplazadas por **barra de progreso** gastado/presupuesto |
+| Estado "Van bien 🟢 / Ojo con el gasto" | Eliminado — redundante con el color del número grande |
+| Semáforo de categorías | Solo rojos/amarillos visibles → verdes ocultos con "El resto van bien ✅" |
+| "¿Quién ha pagado?" | Movido a **sub-tab propio en Análisis** con balance proporcional |
+| Campo `who` en gastos diarios | Corregido: usa `HOGAR.miembros[uid].nombre` en lugar de `displayName` de Google |
+
+### Sub-tab "¿Quién pagó?" — diseño
+
+- Balance global por miembro con barras de porcentaje
+- Proporción esperada calculada desde `HOGAR.miembros[uid].ingreso`
+- Veredicto automático: *nivelados* / *X pagó $Y más de lo esperado*
+- Desglose por categoría con barras dobles (color por miembro)
+- Umbral de tolerancia: 5% del total del mes
+
+### Commits
+
+| Commit | Descripción |
+|--------|-------------|
+| `cfd3bc8` | fix: who usa nombre del hogar en lugar de displayName de Google |
+| — | feat: tab Cómo vamos simplificado + sub-tab ¿Quién pagó? en Análisis |
+
+### Archivos modificados
+
+| Archivo | Cambio |
+|---------|--------|
+| `finanzas.js` | `user` se deriva de `HOGAR.miembros[uid].nombre`; `renderResumen` simplificado; `renderQuienPago` eliminado; variables muertas `rEstado/rInc/rExp` limpiadas |
+| `analisis.js` | `renderQuienPago` nueva con balance proporcional + veredicto + por categoría |
+| `ui.js` | `goAn()` actualizado para manejar sub-tab `who` |
+| `index.html` | Tab "Cómo vamos", HTML simplificado (`rProgreso`, `rTodoBien`), sub-tab `👥 ¿Quién pagó?` |
+
+---
+
+## Fase 34 — Telemetría de Piloto v2.3 (Junio 2026)
+
+**Contexto:** Antes de arrancar el piloto, se implementa una capa mínima de telemetría para responder preguntas de producto sin crear una plataforma de analítica ni depender de herramientas de terceros (no Google Analytics, Mixpanel, Amplitude, Firebase Analytics).
+
+### Commits
+| Commit | Descripción |
+|--------|-------------|
+| — | feat: telemetría piloto — trackEvent + metricasPiloto (Fase 34) |
+| — | docs: Fase 34 + DA-19 + reglas Firebase metricas/eventos |
+
+> **Nota (Julio 2026):** La DA de telemetría se registró originalmente como DA-19, colisionando con la DA-19 de Ahorro. Renumerada a **DA-25** en `arquitectura_v2_3.md`. El registro del commit se conserva tal como ocurrió.
+
+### Diseño
+
+Módulo aislado `js/telemetria.js`, independiente del resto del sistema:
+
+- `trackEvent(tipo)` — función pública única. Escribe en `metricas/eventos/{pushId}` solo `{ tipo, timestamp, hogar, uid }`. Maneja errores silenciosamente (`.catch`/`try-catch`) — si Firebase falla, la app sigue funcionando normal.
+- `window.metricasPiloto()` — función administrativa, solo consola. Lee `metricas/eventos` y devuelve `{ hogaresCreados, miembrosUnidos, onboardingCompletado, gastosRegistrados, usuariosActivos7d, hogaresCon2MiembrosActivos }`.
+
+**Sin dashboard separado** — todo dentro de Organiza2, mismo repo, mismo deploy. Consulta semanal vía consola del navegador.
+
+### Las 6 métricas oficiales
+
+| Evento | Pregunta |
+|--------|----------|
+| `hogar_creado` | ¿La gente acepta probar Organiza2? |
+| `hogar_unido` | ¿Existe colaboración real dentro del hogar? |
+| `onboarding_completado` | ¿El onboarding tiene fricción aceptable? |
+| `gasto_registrado` | ¿La app entra en la rutina diaria? |
+| `usuario_activo` | ¿Los usuarios vuelven? (máx. 1×día×uid, via localStorage) |
+| (calculada) `hogaresCon2MiembrosActivos` | ¿Ambos miembros usan la app? — derivada de `usuario_activo` + `hogar` + `uid`, no es un evento propio |
+
+### Puntos de integración
+
+| Archivo | Cambio |
+|---------|--------|
+| `telemetria.js` | **Nuevo.** `trackEvent()`, `window.metricasPiloto()` |
+| `hogar.js` | `trackEvent('hogar_creado')` al final de `crearHogar()`; `trackEvent('hogar_unido')` al final de `unirseHogar()` (solo en unión nueva, no si `yaEraMiembro`) |
+| `presupuesto.js` | `trackEvent('onboarding_completado')` en `guardarPresupuestoBase()`, solo si `!esFlujoParcial` (excluye `_soloFlags`, `_soloTipo`, `_soloMeta`) |
+| `daily.js` | `trackEvent('gasto_registrado')` tras `db.ref(dayKey...).push(entry)` exitoso |
+| `app.js` | `trackEvent('usuario_activo')` en `onHogarReady()`, gateado por `localStorage['usuario_activo_YYYYMMDD']` |
+| `index.html` | `<script src="js/telemetria.js">` cargado después de `auth.js`, antes de `hogar.js` |
+| `firebase-rules.json` | Nuevo nodo `metricas/eventos` — `.read`/`.write: auth != null`, `.validate` exige `tipo` (string) y `timestamp` (number) |
+
+### Decisión: `onboarding_completado` — 1 vez por hogar, no por uid
+
+Según el modelo de colaboración (producto_v2_3.md §7), solo el miembro 1 (creador del hogar) ejecuta el onboarding completo y llama `guardarPresupuestoBase()` con `!esFlujoParcial`. El miembro 2 ve el banner de confirmación y, si ajusta algo, pasa por Config — que usa los flujos `_soloFlags`/`_soloTipo`/`_soloMeta`, ya excluidos del evento. Por lo tanto:
+
+> `onboarding_completado` ≈ hogares que completaron el setup inicial — no se duplica por pareja.
+
+### Privacidad
+
+`metricas/eventos/{pushId}` solo contiene `tipo`, `timestamp`, `hogar` (código), `uid`. Nunca montos, categorías, ítems, notas, ingresos, presupuestos, emails ni nombres.
+
+### Bug #44 — `metricasPiloto()` solo contaba 1 evento (Junio 2026)
+
+**Causa:** `snap.forEach(ch => eventos.push(ch.val()))` — `Array.push()` retorna la nueva longitud (número truthy). El `forEach` de Firebase Realtime Database detiene la iteración si el callback retorna un valor truthy. Resultado: solo se procesaba el primer evento del nodo.
+
+**Fix:** `snap.forEach(ch => { eventos.push(ch.val()); });` — callback sin retorno.
+
+**Validado en producción:** smoke test con hogar SNBDPA — `gastosRegistrados: 4`, `usuariosActivos7d: 1` tras el fix.
+
+**Archivos:** `telemetria.js`
+
+### Próxima sesión
+
+- Ejecutar `await window.metricasPiloto()` cada lunes durante el piloto.
+- Si se necesita ver evolución temporal o compartir métricas con Anny, considerar `admin.html` simple (mismo repo, mismo Firebase, sin nuevo deploy) — `metricasPiloto()` ya tiene la lógica de lectura lista para reusar.
+
+---
+
+## Fase 35 — Editar registros del día (Junio 2026)
+
+### Contexto
+
+Las familias piloto pueden registrar un gasto con categoría o ítem equivocados (selección rápida en móvil). Antes solo existía borrar y volver a registrar desde cero. Se diseñó un mockup interactivo (aprobado por Jaime y Anny) y se implementó edición in-place.
+
+### Diseño aprobado
+
+- **Acceso:** tocar la fila completa del gasto en Tab Hoy abre el modal de edición. El botón ✕ existente sigue borrando directo, sin abrir el modal (`stopPropagation`).
+- **Campos editables:** valor, categoría, ítem, nota.
+- **No editables:** fecha/hora, "quién pagó" (`who`) — se mantiene el registro original.
+
+### Implementación
+
+`js/daily.js`:
+- `dailyItemsCache` — array en memoria con los gastos del día actual, poblado en `renderDailyData()`, usado para resolver `id → item` al abrir el modal.
+- `renderDailyList()` — cada `.ditem` ahora tiene `onclick="editDaily(id)"`; el botón de borrar usa `event.stopPropagation()`.
+- `editDaily(id)` — abre `#dailyEditModal`, prellena valor/categoría/ítem/nota desde `dailyItemsCache`.
+- `populateEditCatSel()` / `populateEditItemSel()` — mismas reglas de filtrado por flags (`tieneEmpleada`, `tieneEducacion`, `tieneSeguros`, `tieneVehiculo`) que el formulario de registro (DA-10). Si la categoría/ítem guardado ya no está en el catálogo activo (registro antiguo o flags cambiados), se inserta igual al inicio de la lista para no perder el dato.
+- `onEditCatChange()` / `onEditItemChange()` / `updateEditNoteRequired()` — recarga de ítems al cambiar categoría y nota obligatoria si ítem = "Otros" (misma regla que registro nuevo).
+- `guardarModalEditDaily()` — `db.ref(dayKey + '/' + id).update({amount, category, item, note})`. Si está offline, encola con `oqAdd({type:'update', ...})`.
+
+`js/offline.js`:
+- `syncOfflineQueue()` — agregado soporte para operaciones `type:'update'` (`db.ref(path).update(data)`), antes solo existían `push` y `set`.
+
+`index.html`:
+- Nuevo modal `#dailyEditModal` — mismo patrón visual que `#cfgIngExtraModal` (`cfg-modal-inner`, `cfg-modal-row`, `modal-text-input`, `onb-iw`).
+
+`css/finanzas.css`:
+- `.ditem { cursor: pointer; }` — indica que la fila es interactiva.
+- `.ditem.pending { cursor: default; }` — los registros en estado optimista (sin id real) no son clicables.
+
+### Archivos modificados
+
+`js/daily.js`, `js/offline.js`, `index.html`, `css/finanzas.css`
+
+### Commit sugerido
+
+`feat: editar registros diarios (categoría, ítem, valor, nota) — Fase 35`
+
+### Pendiente / notas
+
+- No se tocó `syncDailyMonth()` — al editar, `refreshDaily()` + `syncDailyMonth()` recalculan totales correctamente porque leen de Firebase tras el `update`.
+- Si en el futuro se permite editar "quién pagó", revisar impacto en "¿Quién pagó?" (Fase 30, lógica de balance proporcional a ingresos).
+
+---
+
+## Fase 36 — Cierre de hallazgos críticos de auditoría (Junio 2026)
+
+Sesión de verificación y documentación. Los tres hallazgos críticos de `auditoria_v2_3_junio2026.md` estaban resueltos en código pero sin marcar en la auditoría ni registrar en bitácora.
+
+### Hallazgos cerrados
+
+| Hallazgo | Resolución |
+|----------|-----------|
+| A1 — Reglas Firebase | `firebase-rules.json` rediseñado y desplegado. `meta` abierta a lectura para autenticados (flujo de unirse); resto del hogar restringido a miembros. Nodos raíz v1 bloqueados. Nodo `metricas/eventos` con validación de estructura. |
+| A2 — Educación en Pareja/Soltero | `eduFlag` forzado a `false` si `tipoHogar !== 'familia'` en `presupuesto.js`. |
+| A3 — Filtro C3 en Config y Análisis | Opción A implementada: `filtrarCategoriasPorPerfil()` aplicado en `renderConfigPresupuesto`, `abrirModalCategoria` y Semáforo de Análisis. |
+| B4 — Archivos en Fuentes | `finanzas.css` y `REGLAS_IA.md` confirmados en proyecto Claude. |
+| C5 — Textos | "Regístren" → "Registren" y "desglosás" → "desglosas" corregidos en `presupuesto.js`. |
+| D5 — Pendientes pre-piloto | Restauración de ingresos SNBDPA: decisión tomada de borrar presupuesto y conservar solo `daily/`; hogar reconfigurado desde la app. Verificación E2E de C3: hecha en producción. |
+
+### Archivos modificados
+
+| Archivo | Cambio |
+|---------|--------|
+| `auditoria_v2_3_junio2026.md` | A1, A2, A3 marcados ✅; tabla de orden de ejecución actualizada con estados reales |
+| `bitacora_v2_3.md` | Este registro (Fase 36) |
+
+### Commit
+
+```
+docs: cierre hallazgos críticos auditoría A1 A2 A3 — Fase 36
+```
+
+---
+
+## Fase 37 — Eliminación de logH / hKey / nodo hist (Junio 2026)
+
+**Contexto:** El nodo `hist/` acumulaba un log de cada gasto registrado pero ningún módulo lo leía. La Tendencia y el Semáforo histórico leen de `pl/` y `daily/` directamente. Decisión: eliminar.
+
+### Cambios
+
+| Archivo | Cambio |
+|---------|--------|
+| `finanzas.js` | Eliminada función `logH()` y su llamada en `updExp` |
+| `daily.js` | Eliminada llamada a `logH` tras push exitoso; actualizado comentario de encabezado |
+| `firebase-paths.js` | Eliminada función `hKey()`; actualizado header con nota histórica |
+
+### Pendiente operativo
+
+Purgar manualmente el nodo `hogares/SNBDPA/hist` desde la consola Firebase (datos huérfanos, no afecta la app).
+
+### Commit
+
+```
+fix: eliminar logH hKey y nodo hist huérfano — Fase 37
+```
+
+---
+
+## Fase 38 — Fix B1: Semáforo histórico incluye gastos diarios (Junio 2026)
+
+**Contexto:** `renderSemaforo()` en `analisis.js` pasaba `{}` como totals al ver meses históricos, subestimando el gasto real. `renderTendencia` ya cargaba `daily/` correctamente — el Semáforo no.
+
+### Cambio
+
+Bloque `else` de `renderSemaforo()` reemplazado. Antes:
+```javascript
+db.ref(dKey(curYx, curMx)).once('value').then(snap => {
+  const d = snap.val() || { income:[], categories:[] };
+  _renderSemaforoConData(sem, d, {});  // totals vacío
+});
+```
+
+Ahora: carga `pl/` y `daily/` en paralelo con `Promise.all`, acumula gastos daily por categoría normalizando sin emoji (`.replace(/^\S+\s/, '')` + `CAT_RENAMES`) y los pasa como `totals`.
+
+### Archivos modificados
+
+| Archivo | Cambio |
+|---------|--------|
+| `analisis.js` | Bloque `else` de `renderSemaforo()` — carga daily histórico |
+
+### Commit
+
+```
+fix: semáforo histórico incluye gastos daily — Fase 38
+```
+
+---
+
+## Fase 39 — Service Worker PWA (Junio 2026)
+
+**Contexto:** La app tenía manifest pero no SW. Instalada como PWA no abría sin conexión. La cola offline de `offline.js` solo funcionaba si la página ya estaba cargada.
+
+### Diseño
+
+- **Cache-first:** shell completo — `index.html`, 4 CSS, 13 JS propios, `logo.png`, `manifest.json`
+- **Network-only:** Firebase CDN y Realtime Database (`gstatic.com`, `googleapis.com`, `firebasedatabase.app`, etc.) — nunca cachear
+- **Fallback sin red:** devuelve `index.html` desde cache para cualquier ruta no cacheada
+- **Versión de cache:** `organiza2-v2-3` — al cambiar, el activate limpia versiones anteriores
+
+El SW complementa `offline.js` — no lo reemplaza. `offline.js` maneja la cola de gastos; el SW permite que la app abra aunque no haya red.
+
+### Archivos modificados
+
+| Archivo | Cambio |
+|---------|--------|
+| `sw.js` | **Nuevo.** Service worker con cache-first + network-only para Firebase |
+| `index.html` | Registro del SW al evento `load` |
+
+### Nota para el futuro
+
+Al actualizar archivos del shell (CSS, JS), incrementar `CACHE_NAME` en `sw.js` (ej. `organiza2-v2-4`) para que los usuarios reciban la versión nueva.
+
+### Commit
+
+```
+feat: service worker PWA — cache-first shell, network-only Firebase — Fase 39
+```
+
+---
+
+## Fase 40 — Limpieza general C1 C2 C3 C6 (Junio 2026)
+
+Sesión de limpieza de código huérfano identificado en auditoría. Un solo commit agrupa todos los cambios.
+
+### Cambios por hallazgo
+
+| Hallazgo | Cambio |
+|----------|--------|
+| C1 — Funciones muertas `finanzas.js` | Eliminadas `renderExpSecs`, `addInc`, `delInc`, `updInc`, `togFxInc`, `addCat`, `addItem`, `delItem`, `delCat`, `updExp`, `togFx` y sus llamadas en `recalc()`/`renderAll()` |
+| C2 — Huérfanos | Eliminadas `vKey()` en `firebase-paths.js` y `raw()` en `utils.js` |
+| C3 — Herramientas de migración | Eliminadas `applyFixedYear` y `cleanDuplicates` de `finanzas.js` |
+| C4 — `Otros` en `defD()` | Ya resuelto en sesión anterior — verificado |
+| C6 — Manifest y viewport | `manifest.json`: sizes corregido a `181x181`; `index.html`: eliminado `maximum-scale=1.0` |
+
+### Archivos modificados
+
+| Archivo | Cambio |
+|---------|--------|
+| `finanzas.js` | C1 + C3 — ~150 líneas eliminadas |
+| `firebase-paths.js` | C2 — `vKey()` eliminada, header actualizado |
+| `utils.js` | C2 — `raw()` eliminada |
+| `manifest.json` | C6 — sizes corregido |
+| `index.html` | C6 — viewport sin maximum-scale |
+
+### ⚠️ CACHE_NAME debe incrementarse
+
+Este commit modifica `finanzas.js`, `firebase-paths.js`, `utils.js` e `index.html` — todos en el SHELL del SW. Incrementar `CACHE_NAME` en `sw.js` a `organiza2-v2-4`.
+
+### Commit
+
+```
+refactor: limpieza C1 C2 C3 C6 — funciones huérfanas y manifest — Fase 40
+```
+
+---
+
+## Fase 41 — Bug #45: Restauración Auth Offline iOS PWA (Junio 2026)
+
+### Problema
+
+En iPhone con PWA instalada: cerrar completamente la app → activar modo avión → abrir Organiza2 → aparecía pantalla de Login aunque hubiera sesión válida persistida. Al presionar "Entrar con Google" no ocurría nada. Al reintentar: error `auth/cancelled-popup-request`.
+
+Comportamiento secundario: incluso estando online, al abrir la PWA se veía un parpadeo del Login antes de entrar al hogar.
+
+### Diagnóstico — Causa raíz confirmada
+
+Combinación de tres factores documentados:
+
+| Factor | Descripción |
+|--------|-------------|
+| **A — HTML** | `#loginScreen` era visible por defecto en el HTML. Firebase tarda 300–800ms en restaurar la sesión de `IndexedDB`. Durante ese tiempo el login ya era visible, aunque hubiera sesión. |
+| **B — Firebase SDK v9** | `onAuthStateChanged` siempre emite `null` primero al arrancar — comportamiento esperado y documentado, no un bug. En iOS PWA (Safari standalone), la latencia de `IndexedDB` es mayor que en Chrome/Android. |
+| **C — iOS PWA offline** | `signInWithPopup` no puede completarse offline. Al reintentar, Firebase lanza `auth/cancelled-popup-request` por popup doble pendiente. |
+
+Hipótesis evaluadas:
+- ❌ A — Race condition `setPersistence` / `onAuthStateChanged`: descartada. `setPersistence` en v9 compat es sincrónico.
+- ✅ B — Safari PWA tarda más en restaurar sesión local: confirmada.
+- ✅ C — `onAuthStateChanged` devuelve `null` antes de resolver usuario persistido: confirmada, comportamiento esperado.
+- ✅ D — Limitación `signInWithPopup` en iOS offline: confirmada.
+
+### Solución aplicada — cambios mínimos
+
+**`index.html`:**
+- `#loginScreen` pasa a `display:none` por defecto.
+- Nuevo `#checkingScreen` visible por defecto: muestra el logo con opacidad mientras Firebase resuelve. Se oculta cuando `onAuthStateChanged` dispara (con o sin sesión).
+
+**`js/auth.js`:**
+- Nueva función `_hideChecking()`: oculta `#checkingScreen`.
+- `initLogin()`: llama `_hideChecking()` antes de decidir entre `onLoginSuccess` o `showLoginScreen`. La lógica de `onAuthStateChanged` no cambia.
+- `loginWithGoogle()`: bloquea el intento si `!navigator.onLine` con mensaje claro. Ignora silenciosamente `auth/cancelled-popup-request` (doble tap iOS).
+
+**`css/login.css`:**
+- Nueva clase `.checking-screen`: `position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background: var(--color-bg); z-index:9999`.
+
+### Validación esperada por caso
+
+| Caso | Resultado esperado |
+|------|--------------------|
+| A — Online, cerrar y abrir | Sin parpadeo de login. `#checkingScreen` visible ~300ms, luego entra al hogar. |
+| B — Offline, cerrar con sesión activa | Entra al hogar sin mostrar login. Firebase restaura sesión de `IndexedDB`. |
+| C — Usuario nuevo | `#checkingScreen` breve → Login normal. |
+| D — Logout, cerrar, abrir | `#checkingScreen` breve → Login normal. |
+| E — Android Chrome PWA | Sin regresiones. `#checkingScreen` imperceptible (~100ms). |
+| F — Chrome Desktop | Sin regresiones. |
+
+### Archivos modificados
+
+| Archivo | Cambio |
+|---------|--------|
+| `index.html` | `#loginScreen` oculto por defecto + nuevo `#checkingScreen` |
+| `js/auth.js` | `_hideChecking()` nueva + `initLogin()` + `loginWithGoogle()` |
+| `css/login.css` | Clase `.checking-screen` nueva al final |
+
+### ⚠️ CACHE_NAME debe incrementarse
+
+Este commit modifica `index.html`, `js/auth.js` y `css/login.css` — todos en el SHELL del SW. Incrementar `CACHE_NAME` en `sw.js` de `organiza2-v2-4` → `organiza2-v2-5`.
+
+### Commit
+
+```
+fix: restauración auth offline iOS PWA — checkingScreen y popup guard — Fase 41
+```
+
+---
+
+## Revert Fase 41 — Restauración al estado Fase 40 (Junio 2026)
+
+### Motivo
+
+Los cambios de Fase 41 (Fase 41 → 41f) introdujeron bugs progresivos en la autenticación:
+
+- **Fase 41b:** fallback de `localStorage` pasaba objeto plano a `onLoginSuccess` → loop de login.
+- **Fase 41c:** guard `resolved = true` bloqueaba `onAuthStateChanged` permanentemente → login y logout dejaban de funcionar tras el primer disparo.
+- **Fase 41d–41e:** parches sobre los bugs anteriores sin resolver la causa raíz.
+- **Fase 41f:** `signInWithRedirect` en iOS PWA mostraba "Connecting to the app" y no completaba el flujo.
+
+La autenticación (login, logout, sesión persistida) funcionaba perfectamente antes de Fase 41. El Bug #45 era un parpadeo cosmético de ~500ms que no justificaba el riesgo de romper la autenticación.
+
+### Decisión
+
+Revertir `js/auth.js`, `index.html`, `css/login.css` y `sw.js` al estado del commit `0494b89` (Fase 40).
+
+### Aprendizaje
+
+El Bug #45 (parpadeo de login en iOS PWA offline) es una **limitación real de Firebase Auth en Safari standalone**: `onAuthStateChanged` requiere red para validar el token JWT. No tiene solución limpia sin cambiar la arquitectura de autenticación. Queda documentado como limitación conocida — no como bug a corregir.
+
+### Archivos revertidos
+
+| Archivo | Estado |
+|---------|--------|
+| `js/auth.js` | Restaurado al estado Fase 40 |
+| `index.html` | Restaurado al estado Fase 40 |
+| `css/login.css` | Restaurado al estado Fase 40 |
+| `sw.js` | Restaurado a `organiza2-v2-4` |
+
+### Commit
+
+```
+revert: restaurar auth al estado Fase40 — revertir Fase41
+```
+
+---
+
+## Fase 42 — Dashboard admin piloto (Junio 2026)
+
+**Contexto:** Con el piloto activo se necesitaba una forma de revisar las métricas semanalmente sin interpretar números en consola. Se implementó `admin.html` en la raíz del repo — mismo Firebase, sin nuevo deploy, sin dependencias adicionales.
+
+### Diseño
+
+- Página standalone con login Google propio (Firebase Auth compat)
+- Guard por UID: solo el administrador del piloto puede acceder — cualquier otro uid ve "Sin acceso" y se desloguea automáticamente
+- Lee `metricas/eventos` en tiempo real al abrir y al presionar "Actualizar"
+- **Sin escritura a Firebase** — todo es derivado de los eventos existentes, calculado en cliente
+
+### Contenido del dashboard
+
+| Sección | Descripción |
+|---------|-------------|
+| 5 tarjetas métricas | Hogares creados · Onboarding completo · Hogares con 2 activos · Gastos acumulados · Usuarios activos 7d — con colores semáforo |
+| Barras de progreso | Avance hacia cada exit criterion en tiempo real |
+| Tabla semanal | S1–S4 calculadas automáticamente agrupando eventos por semana ISO (lunes–domingo) — sin entrada manual |
+| Exit criteria | Estado de cada criterio con veredicto ok/pendiente/falla. Banner verde si todos se cumplen. |
+
+### Lógica de semanas
+
+`lunesDe(date)` → lunes de la semana de cualquier fecha. `semanaDelPiloto(date)` → número de semana 1-based desde `PILOTO_START` (2026-06-15). Cada semana agrupa eventos por `timestamp >= tsInicio && timestamp < tsFin`. Los datos de cada columna (hogares, con 2 activos, gastos, usuarios) se calculan sobre el slice de eventos de esa semana.
+
+### Archivos
+
+| Archivo | Cambio |
+|---------|--------|
+| `admin.html` | **Nuevo.** Dashboard completo en un solo archivo — HTML + CSS + JS inline |
+
+### Commit
+
+```
+feat: dashboard admin piloto — admin.html (Fase 42)
+docs: Fase 42 + DA-22
+```
+
+---
+
+*Organiza2 — Bitácora v2.3 | Junio 2026*
+
+## Fase 43 — Fix footer presupuesto base: total mes y total año (Junio 2026)
+
+**Problema:** El footer de "Presupuesto base" en Config mostraba un único total que sumaba el valor máximo anual de cada ítem sin respetar frecuencias ni meses. Ítems de fecha fija (cesantías, SOAT, predial, primas) se sumaban como si ocurrieran todos los meses, inflando el número.
+
+**Solución:** Dos totales en el footer, calculados correctamente con `calcPresupuestoBase` (DA-8):
+
+- **Total mes (ej: jun)** — solo los ítems que aplican en el mes actual
+- **Total año** — suma real de los 12 meses
+
+**Decisión UX:** Se descartó agregar flechas de navegación de mes a Config — Config es configuración, no consulta histórica (DA-16). El mes se indica en la etiqueta del total.
+
+### Archivos
+
+| Archivo | Cambio |
+|---------|--------|
+| `presupuesto.js` | `totalGlobal` reemplazado por `totalMes` (vía `calcPresupuestoBase(item, curM)`) y `totalAnio` (suma de los 12 meses). Footer HTML actualizado. |
+| `presupuesto.css` | `.cfg-bud-footer` en columna con dos filas. Nuevas clases: `.cfg-bud-footer-row`, `.cfg-bud-mes` (verde). |
+| `sw.js` | Bump `CACHE_NAME` `organiza2-v2-4` → `organiza2-v2-5` para forzar recarga del shell. |
+
+### Commits
+
+```
+fix: footer presupuesto base muestra total mes y total año correctos
+fix: estilos footer presupuesto base para dos filas
+docs: decisión §12 footer presupuesto base total mes y año
+fix: bump cache v2-5 para cargar cambios presupuesto base
+```
+
+---
+
+## Fase 44 — Fix cálculo de presupuesto en todos los tabs (Junio 2026)
+
+**Contexto:** Al implementar la Fase 43 (footer con total mes y total año), se descubrió que el bug de cálculo de presupuesto era más profundo — afectaba "Cómo vamos", Análisis y Config. La raíz: `calcPresupuestoBase` chequeaba `frecuencia` antes que `months`, y ningún ítem tenía `frecuencia` guardada en Firebase (todos `undefined`), por lo que todos se trataban como mensuales.
+
+**Bug raíz:** En `calcPresupuestoBase`, el orden de chequeo era incorrecto:
+```js
+// Antes (bug): frecuencia primero → months nunca se evaluaba
+if (frec === 'mensual') return b;
+if (item.months && item.months.length) { ... }
+
+// Después (fix): months primero → fecha fija tiene prioridad
+if (item.months && item.months.length) { ... }
+const frec = item.frecuencia || 'mensual';
+if (frec === 'mensual') return b;
+```
+
+**Bug secundario:** El presupuesto base solo existe en el nodo de junio en Firebase — no se propaga a otros meses. `loadFixed()` solo buscaba el mes inmediatamente anterior, que también estaba vacío.
+
+**Fixes aplicados:**
+
+| Archivo | Cambio |
+|---------|--------|
+| `finanzas.js` | `calcPresupuestoBase`: `months` tiene prioridad sobre `frecuencia` |
+| `finanzas.js` | `recalc()`: `tBud` usa `calcPresupuestoBase(r, curM)` |
+| `finanzas.js` | `renderResumen()`: `tBud` y `bud` por categoría usan `calcPresupuestoBase(r, curM)` |
+| `finanzas.js` | `loadFixed()`: busca hacia atrás hasta 12 meses para encontrar mes con budgets |
+| `presupuesto.js` | `tieneBudget` movido post-snapshots, usa `Object.keys(budgetAnual).length > 0` |
+| `presupuesto.js` | `totalMes` y `totalAnio` calculados desde `catsVisibles` con `calcPresupuestoBase` |
+| `analisis.js` | `_renderSemaforoConData` recibe `mes` como parámetro explícito |
+| `analisis.js` | Fallback para meses sin datos en Firebase usa `D` con ingresos fijos respetados (`r.fixed ? r.value : 0`) |
+| `analisis.js` | `tBud` y `bud` por categoría usan `calcPresupuestoBase(r, mes)` |
+| `sw.js` | Bumpeado de v2-9 → v2-13 (múltiples iteraciones por orden incorrecto de commits) |
+
+**Aprendizaje de proceso:** El bump de `sw.js` debe ser siempre el último commit, después de que todos los archivos modificados estén propagados en GitHub Pages. Subir el SW antes congela una versión bugueada en el cache.
+
+**Resultado:** Los tres tabs muestran presupuesto correcto por mes, respetando ítems de fecha fija y proyectando ingresos fijos en meses futuros sin datos.
+
+---
+
+## Fase 45 — Fix visual: tamaño de fuente en totales del presupuesto base (Junio 2026)
+
+**Contexto:** Al revisar el tab Config, se detectó que los valores de "Total mes" y "Total año" en el footer del presupuesto base aparecían con un tamaño de fuente notablemente mayor al resto del tab. El texto de la etiqueta (`.cfg-bud-total`) tenía `font-size: .78rem` correcto, pero el valor numérico (`.cfg-mono`) heredaba el tamaño base del documento por no tener `font-size` propio.
+
+**Fix aplicado:** Se agregó `font-size: .78rem` directamente en `.cfg-bud-footer-row`, para que tanto la etiqueta como el valor hereden el mismo tamaño sin afectar otros usos de `.cfg-mono` en el resto de la app.
+
+| Archivo | Cambio |
+|---------|--------|
+| `presupuesto.css` | `.cfg-bud-footer-row`: agregado `font-size: .78rem` |
+| `sw.js` | Cache bumpeado de v2-13 → v2-14 |
+
+**Aprendizaje de SW:** Esta fase sirvió como prueba intencional del ciclo de actualización de la PWA: hacer push → cerrar la app del multitarea → volver a abrir → verificar que el nuevo SW tome control y el cambio visual se refleje.
+
+---
+
+## Fase 46 — Alineación de documentación (Julio 2026)
+
+**Contexto:** Auditoría de consistencia entre las instrucciones del proyecto Claude y la documentación en Fuentes. Se detectaron desactualizaciones acumuladas durante las Fases 34–45.
+
+**Hallazgos resueltos:**
+1. **Colisión DA-19:** la DA de telemetría (Fase 34) reutilizó el número DA-19, ya asignado a "Ahorro es indicador de primer nivel". Decisión: Ahorro conserva DA-19; telemetría renumerada a **DA-25**.
+2. **Nombre del repo:** `REGLAS_IA.md` referenciaba `organiza2/finanzas-familia`. Corregido a `organiza2/hogar` (URL app: `organiza2.github.io/hogar`).
+3. **Regla de Service Worker documentada:** bump de `CACHE_NAME` en cada deploy con cambios HTML/CSS/JS, siempre en el último commit (aprendizaje Fase 44). Agregada a `REGLAS_IA.md`, instrucciones y contexto maestro.
+4. **CONTEXTO_MAESTRO actualizado:** estado "Piloto listo para lanzar" → "Piloto activo"; implementado extendido con Fases 34–45 (telemetría, SW, admin.html, edición de registros); tabla de DAs completa DA-0 a DA-25 con DA-10 en su redacción vigente (catálogo único, tres artefactos).
+5. **Instrucciones del proyecto Claude actualizadas** con los mismos cambios.
+6. **Regla de Arbitraje — GitHub:** el repo `main` es el árbitro final del estado real del proyecto. Ante duda, la IA verifica Fuentes contra `raw.githubusercontent.com/organiza2/hogar/main/` (verificación canario: `CACHE_NAME` de `sw.js`). Jerarquía de verdad: GitHub `main` → Fuentes → instrucciones/memoria. Agregada a `REGLAS_IA.md`, instrucciones del proyecto y contexto maestro.
+7. **README alineado:** DA-10 corregida a su redacción vigente (catálogo único), piloto marcado 🔄 En curso en estado y roadmap, agregados SW/telemetría/admin/edición de registros, y precisada la ubicación de la documentación (proyecto en `docs/` · `README.md` y `REGLAS_IA.md` en la raíz). En `REGLAS_IA.md` se corrigió además la lista de docs de referencia (decía DA-0 a DA-17 y `bitacora_v2_5.md`, archivo inexistente).
+
+| Archivo | Cambio |
+|---------|--------|
+| `arquitectura_v2_3.md` | DA-19 → Ahorro · DA-25 telemetría · versión 2.6 |
+| `bitacora_v2_3.md` | Nota de renumeración en Fase 34 · esta entrada |
+| `REGLAS_IA.md` | Repo/URL corregidos · estado piloto · Regla de Service Worker · Regla de Arbitraje |
+| `CONTEXTO_MAESTRO_ORGANIZA2.md` | Estado actual + tabla DAs completa + Regla de Arbitraje |
+| `README_v2_3.md` | Piloto en curso · DA-10 vigente · SW/telemetría/admin · ubicación docs |
+
+Sin cambios de código — no requiere bump de `sw.js`.
+
+---
+
+## Fase 47 — Fix telemetría offline + hallazgos del piloto (Agosto 2026)
+
+**Contexto:** Revisión de los datos reales del piloto en `admin.html` tras 9 semanas. Los números expusieron un bug de telemetría y una falla de diseño en el onboarding que ningún criterio de salida estaba capturando.
+
+### 1. Bug corregido — gastos offline no contabilizados
+
+`submitDaily()` en `daily.js` llamaba a `trackEvent('gasto_registrado')` únicamente en la ruta de escritura exitosa online. Las dos rutas alternas — `!navigator.onLine` (return temprano) y el `catch` de error de escritura — encolaban el gasto con `oqAdd()` pero salían sin registrar el evento.
+
+**Efecto:** el gasto se guardaba y sincronizaba correctamente, pero la telemetría lo perdía de forma permanente. En una PWA orientada a gama media con conectividad irregular, el uso real es **mayor** que el reportado por el dashboard.
+
+**Fix:** `trackEvent('gasto_registrado')` agregado en ambas rutas. Cambio quirúrgico, dos líneas.
+
+| Archivo | Cambio |
+|---------|--------|
+| `daily.js` | `trackEvent` en rama offline y en `catch` de `submitDaily()` |
+| `sw.js` | Bump `organiza2-v2-14` → `organiza2-v2-15` |
+
+Formalizado como **DA-27**: la telemetría cubre todas las rutas de éxito funcional, no solo la online.
+
+### 2. Hallazgo de datos — discrepancia 152 vs 74
+
+El contador global de `admin.html` reportaba 152 gastos acumulados, mientras la tabla semanal sumaba 74 (S1–S4). La diferencia son ~78 registros en las semanas 5–10, que el dashboard **no renderiza** porque la tabla itera solo hasta `PILOTO_WEEKS = 4`.
+
+Confirma que la telemetría siguió escribiendo — no hubo caída del sistema, sino ceguera del tablero.
+
+### 3. Hallazgo — SNBDPA no aparece en el conteo de hogares
+
+`trackEvent('hogar_creado')` solo se dispara en `hogar.js:36`, al crear un hogar nuevo. SNBDPA existe desde la v2.1, anterior a la Fase 34 (telemetría). El evento nunca ocurrió.
+
+**Consecuencia:** "Hogares creados: 2" subcuenta. Los hogares reales del piloto son **3**. Esto explica la aparente inconsistencia de S2 (3 uids activos · 2 hogares · 0 hogares con 2 activos): son tres hogares con un miembro activo cada uno.
+
+### 4. Hallazgo crítico de producto — P1 colapsa dos preguntas distintas
+
+La pantalla P1 del onboarding (`presupuesto.js:130-138`) ofrece tres opciones cuyo subtexto mezcla dos dimensiones independientes:
+
+| Opción | Etiqueta | Subtexto | Dimensión que describe |
+|--------|----------|----------|------------------------|
+| `soltero` | Solo | "Manejo mis finanzas" | **Quién opera la app** |
+| `pareja` | En pareja | "Sin hijos por ahora" | Composición del hogar |
+| `familia` | Familia | "Con hijos" | Composición del hogar |
+
+Un padre casado que lleva el control financiero él solo lee *"Solo · Manejo mis finanzas"* y lo elige con honestidad — está respondiendo a la pregunta que el texto le hace.
+
+**Consecuencia grave:** `presupuesto.js:517` fuerza `tieneEducacion = false` cuando `tipoHogar !== 'familia'`. Por DA-7 el perfil filtra toda la UX, de modo que la categoría 📚 Educación desaparece de P4, P5 y del tab Hoy. Ese usuario **no puede registrar el colegio de su hija** — probablemente su mayor gasto del año.
+
+**Vacío adicional:** no existe casilla para padre o madre soltera con hijos. "En pareja · sin hijos" y "Familia · con hijos" no cubren ese caso.
+
+**Fix aplicado — pregunta explícita en P1.5 (DA-26).** Se evaluaron tres opciones con mockup; ver `decisiones_junio2026.md` §15. La aprobada **no toca P1**: añade la pregunta *"¿Tienes hijos?"* en P1.5, visible únicamente cuando `tipoHogar === 'soltero'` — el único tipo cuyo subtexto habla de operación y no de composición. Es obligatoria: bloquea el botón *Continuar* hasta responderse.
+
+| Caso | `tieneEducacion` | ¿Cambia? |
+|------|------------------|----------|
+| Familia | `true` | — igual que antes |
+| Familia apagando el toggle | `false` | — igual que antes |
+| Pareja | `false` | — igual que antes |
+| **Soltero con hijos** | **`true`** | ✅ **caso corregido** |
+| Soltero con hijos, apaga el toggle | `false` | nuevo, coherente |
+| Soltero sin hijos | `false` | — igual que antes |
+
+La respuesta **no se persiste** en Firebase: al reabrir `_soloFlags` se infiere de `perfil.tieneEducacion === true`. Evita un campo de esquema nuevo. La pregunta también aparece en `_soloFlags`, de modo que el hogar ya afectado **se autocorrige** desde *Actualizar mi hogar*, sin los dos pasos manuales que hacían falta.
+
+### 5. Contexto cualitativo del piloto (más valioso que las métricas)
+
+Razones reales por las que ningún hogar tuvo dos miembros activos:
+
+| Hogar | Razón | Naturaleza |
+|-------|-------|------------|
+| SNBDPA | Celular dañado — no pudo instalar | Barrera técnica |
+| Hogar 2 | *"Él llevaba el control del gasto"* | **Señal de producto** |
+| Hogar 3 | Fuera del país | Circunstancia |
+
+Dos de tres no constituyen evidencia contra la tesis del producto. La tercera sí es información: sugiere que en el hogar latino puede existir **un administrador financiero, no dos co-registradores**. Si se confirma, el criterio de salida *"≥3 hogares con ambos miembros activos"* estaría midiendo un comportamiento que quizá no deba ocurrir — y el valor para el segundo miembro sería **ver** (tab Resumen, ¿Quién pagó?), no registrar.
+
+> ⚠️ **Salvedad:** una sola respuesta, de un solo hogar. Hipótesis a validar, no hallazgo. No se rediseñan criterios de salida con n=1.
+
+### Defectos detectados en `admin.html`
+
+| # | Problema | Ubicación |
+|---|----------|-----------|
+| 1 | Tabla semanal congelada en 4 semanas — semanas 5+ invisibles | línea 546 |
+| 2 | Header muestra "Semana 4 de 4 · hasta 13 jul" desde julio | línea 392 |
+| 3 | Criterio S4 anclado a la semana calendario 4, no a la última completa | línea 434 |
+| 4 | `hogaresCon2` acumula histórico, no mide actividad concurrente | líneas 381-388 |
+| 5 | `fmt(n)` devuelve `—` para `0` — no distingue "cero" de "sin datos" | línea 338 |
+| 6 | Lectura sin límite de `metricas/eventos` | línea 352 |
+| 7 | Guard de `ADMIN_UID` es solo client-side; reglas dan `.read` a todo auth | `firebase-rules.json:54` |
+
+**Aprendizaje:** un dashboard con ventana fija se vuelve silenciosamente obsoleto. No falla, no avisa — sigue mostrando datos correctos de un período equivocado.
+
+### Reparación de `admin.html` (misma fase)
+
+| # | Corrección |
+|---|-----------|
+| 1 | La tabla semanal recorre las semanas **realmente transcurridas** (tope `MAX_FILAS = 16`), no cuatro fijas |
+| 2 | Cabecera sin recorte: muestra la semana real del piloto y la fecha de inicio |
+| 3 | Criterio de registro anclado a la **última semana completa**, no a la semana calendario 4 |
+| 4 | Criterio de sostenimiento: *"≥ 3 hogares con 4+ semanas de registro propio"*, contadas **desde la entrada de cada hogar** — alinea el código con `producto_v2_3.md` §9 |
+| 5 | `hogaresCon2` exige concurrencia en alguna semana; antes acumulaba histórico e incluía hogares abandonados |
+| 6 | `fmt()` distingue `0` (dato real) de `undefined` (ausencia de dato) |
+| 7 | **Sección nueva** — *"Hogares · cada uno desde su entrada"*, con columna de patrón de uso: `2 registran` / `admin + observador` / `1 solo` |
+
+El punto 7 permite medir la hipótesis del administrador único **sin telemetría nueva**: `usuario_activo` sin `gasto_registrado` para un mismo `uid` identifica a un observador.
+
+Pendientes de `admin.html` no abordados: lectura sin límite de `metricas/eventos` y guard de `ADMIN_UID` solo client-side (las reglas dan `.read` a cualquier `auth != null`).
+
+### Archivos entregados en la fase
+
+| Archivo | Cambio |
+|---------|--------|
+| `daily.js` | Telemetría en rutas offline — refuerza DA-25, sin DA propia |
+| `presupuesto.js` | Pregunta *¿Tienes hijos?* en P1.5 + `eduFlag` desacoplado de `tipoHogar` (DA-26) |
+| `presupuesto.css` | Estilos `.onb-q`, `.onb-q-t`, `.onb-q-btns` |
+| `admin.html` | Ventana real de semanas, anclaje por hogar, patrón de uso |
+| `producto_v2_3.md` | Panorama competitivo agosto 2026 (§3) |
+| `arquitectura_v2_3.md` | DA-26 y DA-27 |
+| `decisiones_junio2026.md` | §15 (opciones evaluadas y decisión adoptada) · §16 (Mascotas aplazada) |
+| `REGLAS_IA.md` | Acceso al repo: límites de cuota y frescura por SHA |
+| `sw.js` | Bump `v2-14` → `v2-15` → `v2-16` |
+
+### Backlog abierto tras la fase
+
+- **Mascotas como categoría** — propuesta y pospuesta deliberadamente. Gasto real e invisible (veterinario, alimento, vacunas, guardería), ortogonal al tipo de hogar, por lo que encajaría como flag `tieneMascotas` en P1.5. Requiere DA-10 (tres artefactos) y definir la frecuencia de cada ítem. Ventana relevante: conviene **antes** de reclutar la fase 2, para que los hogares nuevos la reciban sin migración
+- `_tx()` sigue atado a `tipoHogar === 'soltero'` — lenguaje singular para quien administra solo aunque viva en pareja
+- Sin casilla propia para madre o padre soltero con hijos en P1
+
+---
+
+## Fase 48 — Versión visible y aviso de actualización (Agosto 2026)
+
+**Contexto:** durante el piloto no había forma de saber qué versión tenía una familia sin pedirle que abriera las herramientas de desarrollo. Se añade la versión al login y un aviso accionable cuando hay código nuevo.
+
+### El error que se evitó
+
+La primera propuesta era hardcodear el build esperado en `index.html` y compararlo. **No funciona:** `./index.html` está en el `SHELL` del Service Worker con estrategia cache-first. Un usuario desactualizado carga el `index.html` viejo, con el número viejo, que coincide con su cache viejo — y la comparación reporta "al día". El mecanismo sería ciego exactamente en el único caso que debe detectar.
+
+**Solución (DA-28):** la etiqueta se deriva de `caches.keys()` en runtime. Refleja el código que **realmente** está corriendo, no el que debería. Sin segunda fuente de verdad y sin mantenimiento: bumpear `CACHE_NAME` ya actualiza la etiqueta.
+
+### Detalle técnico
+
+| Aspecto | Decisión |
+|---------|----------|
+| Origen del número | `caches.keys()`, prefijo `organiza2-v` |
+| Orden | **Numérico descendente** — `sort()` de strings pone `v2-9` después de `v2-17` |
+| Formato | `v2.3 · build 17` — "build" comunica que es técnico y desechable; `v2.3` es la versión de producto |
+| Primera visita | Sin cache aún: muestra solo `v2.3`. Comportamiento correcto, no es error |
+| Ubicación | Bajo el botón de Google, dentro de `.login-body` |
+
+### Aviso de actualización
+
+`sw.js` ya tenía `skipWaiting()` + `clients.claim()`, de modo que **el Service Worker nuevo se instala y activa solo**. Lo único pendiente es recargar la página para que corra el código nuevo.
+
+Por eso el aviso **no explica cómo instalar nada** — ya está instalado. Ofrece un botón *Actualizar* que hace `location.reload()`. Un toque en lugar de instruir a cada familia sobre cómo cerrar la app por completo, y elimina el problema de iOS que exigía abrirla dos veces.
+
+Detección vía `registration.addEventListener('updatefound')` → `statechange` → `state === 'activated'`, con guarda `navigator.serviceWorker.controller` para no mostrar el aviso en la primera instalación.
+
+**Texto elegido:** *"Hay una versión nueva lista"*, no *"Tu versión está desactualizada"*. Si alguien no abre la app en semanas, verá el aviso apenas entre sin haber hecho nada — informar sin culpar evita que se lea como reproche.
+
+### Archivos
+
+| Archivo | Cambio |
+|---------|--------|
+| `index.html` | `#appVersion` y `#updBanner` en el login · `_pintarVersion()` y `_avisarActualizacion()` en el registro del SW |
+| `css/login.css` | `.login-version`, `.upd`, `.upd-txt`, `.upd button` |
+| `sw.js` | Bump `v2-16` → `v2-17` |
+
+### Portabilidad
+
+El patrón es independiente de Organiza2 y se reutilizará en **Follower**. Para trasladarlo solo hay que cambiar el prefijo del filtro (`organiza2-v` → el `CACHE_NAME` correspondiente) y la versión de producto mostrada. Requisitos: que el SW use `skipWaiting()` y que `CACHE_NAME` termine en un entero incremental.
+
+---
+
+## Sesión — Diseño del Planeador v3.0 (Agosto 2026)
+
+**Regla de Validación rota conscientemente.** `docs/producto.md` §9 exige cumplir los criterios de salida del piloto de Finanzas antes de construir Planeador o Alimentación — criterio no cumplido a la fecha (ningún hogar del piloto ha tenido dos miembros simultáneamente activos). Jaime decidió avanzar de todos modos, como product owner, motivado por presión competitiva observada (FamilyWall invirtiendo en publicidad en español). Esa presión fue evaluada en sesión y no se consideró, por sí sola, motivo suficiente — el diferencial de Organiza2 frente a FamilyWall se mantiene intacto (frecuencia latina, servicio doméstico, modelo de pareja no-Todoist). La decisión de romper la regla quedó tomada y nombrada explícitamente, con el riesgo declarado: se diseñó una especificación funcional casi completa sin validación real de ninguna familia.
+
+**Trabajo de la sesión:** diseño completo del Planeador — modelo de datos (`items/` con tipos Recordatorio/Compromiso, `metas/` con sub-pasos), ciclo de responsabilidad compartida sin asignación tipo Todoist (`creadoPor` / `tomadoPor` reversible / `resueltoPor`), integración de solo lectura con Finanzas vía `calcPresupuestoBase` para proyectar avance de metas, y extensión del principio de DA-14 ("solo lectura") de Finanzas hacia Pendientes y Metas — **Hoy actúa, Cómo vamos observa**. Mockup interactivo construido y validado en dispositivo real, con varias iteraciones de corrección en vivo (Meta removida del selector de Pendientes tras confirmarse que ya tenía su propia sub-tab; estado vacío vs. con-metas diferenciado).
+
+**Huecos declarados, no resueltos en esta sesión:**
+- Copy final de Recordatorio/Compromiso/Meta — quedó pendiente una ronda de opciones comparadas, nunca se ejecutó.
+- Reglas de seguridad de Firebase para `items/` y `metas/` — verificado en `firebase-rules.json`: no existen hoy. Deben diseñarse en la sesión de desarrollo, no se improvisaron aquí.
+- Reparto de proyección de ahorro entre múltiples metas activas simultáneas — hipótesis, no confirmado como necesidad real.
+
+**Documento completo:** `docs/propuestas/planeador.md`. **Mockup:** `docs/mockups/planeador.html`.
+
+---
+
+## Sesión — Diseño de Alimentación v1.0 (Agosto 2026)
+
+**Regla de Validación rota conscientemente, extendiendo la excepción de Planeador.** La ratificación de la sesión de Planeador había nombrado explícitamente que "la regla sigue vigente para Alimentación" (`docs/producto.md` §9). Esta sesión revierte esa distinción: Jaime decidió, como product owner, aplicar el mismo criterio de excepción consciente a Alimentación — mismo razonamiento ya evaluado para Planeador (diferenciales estructurales frente a FamilyWall y al panorama de apps de listas/menú), no un motivo nuevo. El criterio de salida del piloto sigue sin cumplirse.
+
+**Origen del diseño: flujo doméstico real de Jaime, no una hipótesis de producto.** Empleada anota faltantes → Jaime valida contra nevera/despensa → compra separando por categoría → registra gasto total por categoría al final, sin precio por producto. Confirmado en campo, pero **n=1** — ningún otro hogar del piloto lo ha mencionado, porque el módulo no existe. Se descartó explícitamente un planificador de menú/loncheras automático como primer enfoque (dominio culinario, no financiero — violaría la Regla de Posicionamiento), dejándolo nombrado como backlog futuro condicionado al mismo flag `tieneEducacion` que ya usa DA-26, activable solo para hogares con hijos en edad escolar.
+
+**Hallazgo de mercado que sostiene el diferencial:** ningún competidor revisado (FamilyWall, apps de menú tipo Mealime, apps de lista tipo AnyList/Bring!, escáneres de recibos tipo GroceryTracker Pro) conecta frecuencia de compra con presupuesto sin depender de precio por producto — todos los análisis de patrón de consumo existentes en el mercado están atados a precio por ítem, justo lo que el flujo real de Jaime rechaza por no tener sentido con productos como la papa o la carne.
+
+**Trabajo de la sesión:** modelo de datos (`alimentacion/listado`, `catalogoHogar`, `historial`), vínculo con Finanzas por categoría — nunca por producto, sin precio individual —, reutilizando el formulario de gasto diario ya existente (DA-1 intacto). Cierre de compra resuelto como recordatorio pasivo, no formulario forzado. Catálogo global semilla construido en conjunto con Jaime (~140 productos en tres categorías, con corrección de duplicados, ortografía y una distinción culinaria real: fríjol seco vs. fríjol verde fresco, tratados como productos distintos a propósito). Convención de normalización fijada explícitamente (minúsculas, sin mayúscula inicial, singular/plural según uso real hablado) para proteger el patrón de consumo de contarse mal.
+
+**Corrección en vivo durante la sesión, documentada porque casi se pierde:** la primera versión del mockup ubicó el patrón de consumo en la tab Análisis, usando la clase CSS `.an-tab` (propia de esa tab en `finanzas.css`) — contradiciendo sin querer que el mockup real de Planeador ya había resuelto este mismo problema con Hoy-actúa/Cómo-vamos-observa (DA-14) y una clase genérica propia, `.sub-tab`, para no acoplar el mecanismo a Análisis. El error se detectó por señalamiento directo de Jaime, no por revisión propia, y se corrigió trayendo el mockup real de Planeador en vez de confiar en el resumen en memoria — Corolario 1 de la Regla de Oro (un solo documento no es toda la búsqueda) aplicado sobre el propio trabajo de la sesión, no solo sobre el código del repo.
+
+**Decisión de ubicación de interfaz, comparada en vivo:** construir Mercado como sub-tab propio (Opción A) apretaba la fila de sub-tabs a 4 elementos en ~360px de ancho — problema real, visible en captura de pantalla del propio Jaime en el mockup (que además destapó un bug de layout no relacionado: `body` sin `flex-direction:column` estiraba el selector de comparación a la altura completa del teléfono). Se construyó una segunda opción (B) dentro del mockup: botón fijo en Pendientes que abre listado o patrón en pantalla propia, reutilizando el patrón real de `modal-overlay`. Jaime eligió B con motivo explícito: *"no compite con nadie, es una feature adicional"* — priorizando no perturbar la navegación principal sobre la visibilidad inmediata de una acción de uso semanal. Costo aceptado y nombrado: Mercado queda un paso más lejos que Gastos, detrás de una tab (Pendientes) que conceptualmente pertenece a Planeador.
+
+**Huecos declarados, no resueltos en esta sesión:**
+- Normalización de nombres de producto — el catálogo + autocompletar reduce el problema hacia adelante, no lo elimina; sin mecanismo de fusión retroactiva entre grafías ya separadas en `catalogoHogar`.
+- Foto/OCR del listado manuscrito — técnicamente posible, pero exige API de visión externa (reconocimiento de letra manuscrita informal), con las mismas preguntas de costo, proveedor y privacidad que la decisión pospuesta de notificaciones push en Planeador. Queda nombrado como v1.1, no diseñado.
+- Catálogo global sin validar con Anny ni con el piloto — construido con conocimiento general de mercado colombiano, no con revisión sistemática.
+- Reglas de seguridad de Firebase para `alimentacion/` — mismo hueco que Planeador dejó para `items/`/`metas/`, no diseñadas en esta sesión.
+
+**Documento completo:** `docs/propuestas/alimentacion.md`. **Mockup:** `docs/mockups/alimentacion.html`.
+
+---
+
+## Sesión — Feedback de piloto: presupuesto por tipo, ahorro sugerido, responsable por ítem y agenda .ics (Septiembre 2026)
+
+**Origen:** cuatro notas de voz de una familia del piloto, transcritas por WhatsApp con partes ilegibles, más una foto del Excel personal del mismo hablante. Procesadas con la taxonomía obligatoria (hipótesis / confirmado en código / confirmado en campo) y contrastadas contra `arquitectura.md` y el código vivo antes de aceptar cualquier premisa — **n=1**, un solo hogar, con perfil más sofisticado que el promedio del piloto (Excel propio, portafolio de inversión, usuario previo de Splitwise).
+
+**Hallazgo #1 — Esencial/No esencial como checkbox por ítem.** Propuesta inicial (macro-categoría separada, ahorro forzado primero) se descartó tal cual: el propio Excel del hablante la contradice (Ahorro vive dentro de "Esencial", no aparte). Refinada en conjunto a un flag booleano **por ítem, a decisión de la familia**, agrupado en Cómo Vamos. Confirmado en código que el respaldo semántico ya existe y no se usa: el onboarding P4/P5 (`docs/producto.md` §7, "Presupuesto Base — Onboarding") pregunta exactamente esta distinción (lo que sí o sí hay que pagar / lo que varía) y hoy no queda conectada a nada después de responderse. Candidato fuerte, condicionado a segunda familia que lo pida sin sugerírselo.
+
+**Hallazgo #2 — % de ahorro sugerido (no impuesto), derivado del ingreso.** Mismo patrón: usar P3 (¿con cuánto cuentan?) para proponer una meta editable por la familia. Riesgo de diseño nombrado y no resuelto: si el badge de Ahorro (DA-19) marca "no cumplido" en rojo cuando la familia no llega a la meta sugerida, el tono de reproche que el proyecto evita a propósito (ver Fase 48, aviso de versión) se cuela por la puerta de atrás aunque la meta sea nominalmente opcional. Pendiente de decidir explícito en mockup si se construye.
+
+**Hallazgo #3 — Ingreso variable por rentabilidad de portafolio.** Descartado. Perfil atípico del piloto, sin segunda fuente. Queda solo como registro de que se evaluó y por qué se dejó fuera.
+
+**Hallazgo #4 — Subcategoría dentro de categoría (auto 1/auto 2, mensual/eventual).** Descartado como necesidad de producto. La parte de frecuencia mensual/eventual ya está resuelta por DA-8 (`calcPresupuestoBase`, campo `frecuencia` + `months[]`) a nivel de ítem — el hablante no lo vio en su propio Excel porque su Excel es más plano que el producto real. La parte de "dos instancias de la misma categoría" no requiere cambio de modelo: se resuelve nombrando dos categorías distintas en el catálogo plano actual.
+
+**Hallazgo #5 — Ingresos adicionales/bonificaciones.** El hablante asumió que esto no existía; **confirmado en código que sí existe** (`presupuesto.js`: `abrirModalIngresoExtra`, `guardarModalIngresoExtra`, fila "Otros ingresos" en `income[]`). No es diseño nuevo — queda como tarea de verificar cobertura real, no de construir.
+
+**Hallazgo #6 — Deuda por transacción estilo Splitwise → reformulado a responsable por ítem del presupuesto.** La propuesta literal (saldo cruzado entre personas por gasto puntual, con porcentajes) se descartó explícitamente: `docs/producto.md` §3 tiene a Splitwise catalogado en "Bloque B — Finanzas compartidas", con la debilidad textual *"organizan dinero, no organizan el hogar"* — construirla tal cual habría sido replicar la debilidad ya identificada en la competencia, no una fortaleza propia. El fondo real del comentario, aclarado por Jaime, es distinto: **qué miembro se compromete a pagar qué ítem o categoría, definido al planear el mes** — no una deuda que se salda después. Confirmado en código que no existe ningún campo de responsable/asignado por ítem hoy; lo más cercano es `daily/` (quién registró el gasto real) y `¿Quién pagó?` (comparación agregada de fin de mes), ninguno de los dos captura el compromiso previo. Coherente con el diferencial de "responsabilidad compartida" ya documentado frente a la ola 2025-26 de calendarios familiares. Candidato fuerte junto con #7, con la misma pregunta de granularidad que el Hallazgo #1 (por categoría completa o por ítem).
+
+**Hallazgo #7 — Calendario del hogar → enlace `.ics` estándar, opcional.** Reemplaza una idea previa de sincronización bidireccional vía OAuth con proveedores externos (Google Calendar API), descartada en esta misma sesión por requerir backend y romper el stack cerrado. La versión final, propuesta por Jaime: cada evento de Planeador ya tiene fecha y hora, suficiente para generar un archivo `.ics` client-side, sin backend ni autenticación de terceros — Google Calendar, Outlook y Apple Calendar lo importan o se suscriben nativamente. Viable dentro del stack actual (vanilla JS, sin build tools). Sigue bloqueado por depender de Planeador, que a su vez sigue bloqueado por la Regla de Validación (`docs/producto.md` §9) — pero queda anotado en el backlog de Planeador como opción mucho más barata que la sync bidireccional que se había descartado antes de esta sesión.
+
+**Lección de la sesión, no de ningún hallazgo puntual:** procesar el feedback hallazgo por hallazgo, verificando cada uno contra el código vivo antes de opinar, encontró dos cosas que ya existían y estaban desconectadas (P4/P5, ingreso adicional) y una reformulación (Splitwise → responsable por ítem) que la lectura literal de la transcripción no habría dado. El riesgo que la sesión no resuelve, porque no le corresponde resolverlo: las siete ideas vienen de un solo hogar más sofisticado que el objetivo del piloto — evidencia de una fuente, no señal de que el piloto lo necesite.
+
+---
+## Sesión — Revisión de `admin.html` y patrón de adopción por miembro (Septiembre 2026)
+
+**Origen:** revisión conjunta de las capturas del dashboard del piloto (Semana 12, 31 ago) contra el código vivo de `admin.html`, seguida de una pregunta abierta sobre por qué "Hogares con 2 activos" lleva 0 de 3 desde el inicio.
+
+**Hallazgo #1 — El dashboard mide "hogar" con dos criterios distintos, confirmado en código.** La tarjeta "Hogares creados" cuenta eventos de tipo `hogar_creado` (= 2). La tabla de detalle (`porHogarDetalle`) arma la lista desde cualquier evento con campo `hogar`, sin exigir `hogar_creado` (= 3: SNBDPA, PCW9BB, GXNSCB). Los criterios de salida usan la base de 3; "Onboarding completo" usa la base de 2 — dos varas distintas en la misma pantalla. GXNSCB tiene actividad real (3 gastos, 2 semanas) pero nunca disparó (o perdió) el evento `hogar_creado`, y por eso no cuenta en la métrica principal. Pendiente: decidir si se corrige el conteo o se documenta la diferencia de criterio explícitamente en el propio dashboard.
+
+**Hallazgo #2 — Patrón de adopción por miembro, confirmado en campo, 3 de 3 hogares.** Ningún hogar del piloto tiene ambos miembros activos simultáneamente (coincide con "Hogares con 2 activos: 0/3" del dashboard). Detalle por hogar:
+- SNBDPA — Anny no instaló la app; la instala Jaime.
+- PCW9BB (Xiomy) — instaló, no usa.
+- GXNSCB (Carolina) — instaló, no usa.
+
+En los tres casos la persona que no adoptó es la mujer del hogar, y las tres están en iOS. Correlación real pero con una confusión sin resolver: no se sabe todavía si los tres hombres del hogar están en Android, lo que separaría si la variable que pesa es plataforma o rol/género — **con n=3 no se puede distinguir**, y no se debe escribir una conclusión de una sobre la otra sin ese dato.
+
+**Hallazgo #3 — Se descartó la hipótesis técnica de instalación, confirmado en código.** `checkPWA()` (`ui.js`) se ejecuta en `DOMContentLoaded`, antes del login, y muestra banner de instalación ("Agregar a pantalla de inicio") a cualquier iPhone/iPad fuera de modo standalone. El mecanismo existe — la ausencia de instrucción no explica el caso de Anny. Hipótesis abierta sin confirmar: si el link se abrió dentro del navegador embebido de WhatsApp en vez de Safari real, el flujo de instalación no está disponible del todo, independientemente del banner.
+
+**Hallazgo #4 — Se descartó la hipótesis de push/notificaciones, confirmado en código.** No existe ningún mecanismo de notificaciones push implementado hoy, en ninguna plataforma (`grep` de "push"/"Notification" en todo el repo solo devuelve usos de `Array.push` y `Firebase.push`). No puede ser la causa de que Xiomy y Carolina no vuelvan, porque nadie recibe notificación alguna todavía.
+
+**Estado real del piloto, sin filtro de dashboard, a Semana 12 de 12+:** 2-3 hogares con actividad real contra meta de 5-10. De los 4 criterios de salida sustantivos, solo "onboarding completo" muestra progreso (2 de 3, sobre una base cuestionada por el Hallazgo #1); el resto está en 0 o 1 de 3. El hallazgo #2 es la explicación directa y de campo de por qué "hogares con 2 activos" no avanza — no es ruido de telemetría.
+
+**Pendiente antes de cerrar este hallazgo:** confirmar sistema operativo de los tres hombres del piloto, y preguntar directamente a Anny, Xiomy y Carolina (no a través de sus parejas) qué pasó en el momento de instalar/al dejar de usar la app.
+
+---
+## Sesión — Cierre del piloto v2.3 y app nativa (Diciembre 2026)
+
+**Origen:** se retomó el proyecto después de tres meses sin commits (último: `8032782`, 2 sep). Primero se comprobó que la copia local, el repo y el canario `CACHE_NAME` (`organiza2-v2-17`) estuvieran iguales, y después se leyó el dashboard del piloto en vivo.
+
+**Hallazgo #1 — El piloto quedó detenido en julio, confirmado en datos.** Al 14 dic (Semana 27): SNBDPA tiene 26 semanas de uso sostenido con un solo usuario. PCW9BB registró por última vez el 27 jul y GXNSCB el 1 jul, con 3 gastos cada uno. Desde la Semana 12 hay un solo usuario activo por semana. Tabla y criterios al cierre en `docs/producto.md` §11.
+
+**Hallazgo #2 — Corrección a la sesión "Revisión de `admin.html`" (Sep 2026), confirmado en datos.** Allí se anotó que GXNSCB "nunca disparó el evento `hogar_creado`". En realidad los 2 eventos `hogar_creado` existen, pero se guardan **sin el campo `hogar`**: vienen de los creadores de PCW9BB y de GXNSCB. El hogar sin ese evento es **SNBDPA**. *Hipótesis:* se creó el 11 jun, antes de que existiera la telemetría. Esto cambia cómo se arregla el conteo de `admin.html`, pendiente y sin urgencia.
+
+**Hallazgo #3 — La adopción de un solo miembro se explica por cómo cada hogar reparte las tareas, confirmado en campo (relatado por Jaime).** En PCW9BB y GXNSCB la app la instalaron los esposos, y el presupuesto es tarea de ellos. No era la plataforma (iOS) ni el género: las finanzas las lleva una sola persona por hogar. Por eso "hogares con 2 activos" no podía pasar de 0 solo con Finanzas. Esto refuerza que Organiza2 no es una app financiera: el segundo miembro, si llega, va a llegar por lo que es de los dos, como el Planeador (*hipótesis*). Antes de este dato, Jaime había atribuido el abandono a la dificultad de instalar; la evidencia de que Xiomy y Carolina sí instalaron no encajaba con esa explicación.
+
+**Hallazgo #4 — Necesidad de campo para el Planeador, confirmado en campo (SNBDPA).** Dicho por Jaime: con dos hijas (7 y 3 años) hay cada vez más tareas, eventos y citas, y varias los han tomado por sorpresa, con la revisión o la asistencia encima del momento. Es la evidencia más fuerte que ha tenido el Planeador. El badge pasivo de la propuesta original no resuelve ese caso, porque solo avisa si alguien abre la app.
+
+**Decisión C — Cerrar el piloto y reformular §9, ratificada por Jaime.** Se reformula la regla, no se elimina: la validación pasa a hacerse con parejas de las consultorías de Saúl y Xiomy, mostrando una demo instalable desde la tienda; se mide por módulo; el Planeador se desbloquea con SNBDPA como primer hogar real. Los criterios concretos de la nueva validación quedan pendientes. Detalle en `docs/producto.md` §9.
+
+**DA-29 y DA-30 — App nativa y notificaciones, ratificadas por Jaime.** Se descartó publicar la PWA como TWA solo en Android (los dos miembros de SNBDPA usan iPhone) y se descartó meter Capacitor en `hogar` (traería npm al repo). Se adoptó la DA-41 de VaEnCamino (compilar en GitHub Actions, sin Mac), que en VaEnCamino sigue sin construir: Organiza2 sería el primero en usarla de verdad. Las notificaciones remotas pasan al núcleo del Planeador porque, dicho por Jaime, son lo que da certeza de qué eventos se han ido registrando en vivo. Cuenta de Apple como persona natural: el nombre del vendedor en la tienda no le importa al usuario final. La pregunta de la empresa (contratos y datos de menores) es más fuerte para VaEnCamino y se resuelve allá antes de su primer contrato.
+
+**Exportación de datos (no es producto).** Para el presupuesto 2027 de SNBDPA se exportaron, solo con lectura desde la sesión de admin, los 371 gastos de `daily/2026` y el presupuesto base de `pl/2026/5`, a una hoja de Claude ("Gastos 2026 SNBDPA"). No se tocó la app. Observaciones: el registro diario no incluye los gastos fijos, que viven en el presupuesto base. Octubre y noviembre suman cerca de la mitad que junio a septiembre (*hipótesis*: menos registro o un mes más tranquilo). Que `pl/2026` solo tenga mayo es esperado por DA-24, no pérdida de datos.
+
+**Pendientes:**
+- Inscribirse en el Apple Developer Program como persona y verificar el estado actual de la cuenta en developer.apple.com/account.
+- Hablar con Xiomy como canal: por qué no usó la app.
+- Validación con Anny antes de construir el Planeador.
+- Definir los criterios de la nueva validación (§9).
+- Diagnóstico técnico de DA-29: confirmar que GitHub Actions no cobra macOS en repos públicos, que el contenido va empaquetado (no la URL remota) y el código de `hogar` que solo se activa dentro de Capacitor.
+- Mockup del Planeador con notificaciones: qué eventos avisan y a quién.
+- Decidir si la Parte II de `REGLAS_IA.md` necesita una línea sobre el repo del empaque. Hoy la regla de conflicto la cubre, porque las DA mandan sobre esa lista.
+
+---
+## Fase 49 — Conteo de hogares en `admin.html` y origen de `hogar_creado` (Diciembre 2026)
+
+**Contexto:** primer trabajo de Finanzas después del cierre del piloto. El dashboard decía "Hogares creados: 2" cuando los hogares con actividad real eran 3. Era el hallazgo T1 de la revisión de pendientes.
+
+**Causa raíz, confirmado en código.** `crearHogar()` (`hogar.js:36`) llamaba a `trackEvent('hogar_creado')` antes de `loadHogar()`. En ese momento `window.HOGAR` todavía era `null`, así que el evento se guardaba con `hogar: null`. A `hogar_unido` le pasaba lo mismo en `unirseHogar()` (`hogar.js:54`). Esto corrige del todo el Hallazgo #2 de la sesión "Cierre del piloto v2.3": no se había perdido ningún evento, se guardaban sin el código del hogar cada vez. SNBDPA además no tiene `hogar_creado` porque es anterior a la telemetría.
+
+**Cómo contaba `admin.html`, confirmado en código.** "Hogares creados", el acumulado de la tabla semanal y los porcentajes de onboarding y de "2 activos" contaban eventos `hogar_creado`. La tabla de detalle (`porHogarDetalle`) contaba códigos distintos. Eran dos varas en la misma pantalla.
+
+**Decisión C, ratificada por Jaime:** corregir el conteo y también el origen, en commits separados.
+
+| Commit | Archivo | Cambio |
+|---|---|---|
+| `39ef6f2` | `admin.html` | Hogares = códigos distintos con cualquier evento, con el mismo criterio que `porHogarDetalle`. El acumulado semanal usa la primera actividad de cada hogar |
+| `730d294` | `js/telemetria.js`, `js/hogar.js` | `trackEvent(tipo, hogarCodigo?)`: el segundo argumento es opcional y tiene prioridad sobre `window.HOGAR`. `crearHogar` y `unirseHogar` pasan el código |
+| `0c0950e` | `sw.js` | Bump `v2-17` → `v2-18`, en el último commit |
+
+Las otras cinco llamadas a `trackEvent` (`app.js`, `daily.js`, `presupuesto.js`) se revisaron y no cambian: ocurren después de `loadHogar()`.
+
+**Verificación, confirmado en campo (Jaime):** el login muestra `build 18`; el dashboard cuenta 3 hogares; un hogar de prueba nuevo guarda `hogar_creado` con el campo `hogar` lleno.
+
+**Fuera de alcance:** los criterios de salida del dashboard siguen siendo los del piloto cerrado. Se reescriben cuando se definan los criterios de la nueva validación (`docs/producto.md` §9). Siguen abiertos T2 (lectura sin límite de `metricas/eventos`) y T3 (guard de `ADMIN_UID` solo en el cliente).
+
+---
+## Fase 50 — Mascotas, Actualizar mi hogar y Reconfigurar sin pérdida de datos (Diciembre 2026)
+
+**Contexto:** segunda parte de la opción A de la revisión de pendientes de Finanzas: Mascotas y la casilla de madre o padre soltero. Mockup en `docs/mockups/mascotas.html`.
+
+### Decisiones ratificadas por Jaime
+
+- **Mascotas como categoría opt-in (DA-31).** Seis ítems, sin campo en P5 (opción A del mockup: igual que Educación, Servicio Doméstico y Seguros). El toggle arranca apagado. Ícono 🐶; la primera versión usó 🐾, que en la prueba de campo se confundía.
+- **Madre o padre soltero: se cierra sin cambios.** El caso ya funciona por DA-26: elige *Solo* y P1.5 pregunta *¿Tienes hijos?*. Una cuarta opción en P1 sumaría una decisión para todos los hogares y solo cambiaría el nombre del caso, no lo que hace la app.
+- **Actualizar mi hogar abre P1 → P1.5 (DA-21 actualizada).** Opción A frente a una fila nueva en Config.
+- **Reconfigurar solo escribe lo que cambió (DA-32).** Opción B frente a una advertencia: una advertencia se acepta sin leer y no evita la pérdida.
+
+### Hallazgos
+
+**Actualizar mi hogar solo abría P1, confirmado en código y en campo.** `abrirActualizarHogar()` usaba `_soloTipo` (solo el tipo de hogar). La pantalla de toggles (`abrirActualizarCategorias`) solo se abría desde el banner de perfil incompleto. Para prender Mascotas, Jaime tuvo que usar *Reconfigurar*. **Error del asistente:** el mockup mostraba *Actualizar mi hogar* abriendo P1.5 porque esa pantalla lleva ese título; no se revisó qué hacía el botón de Config. Corolario 3 de la Regla de Oro aplicado al trabajo propio: un título no es un flujo.
+
+**Reconfigurar pisaba datos, confirmado en campo (SNBDPA).** Al guardar, Servicios (precargado como Agua + Gas + Internet) quedaba entero en Agua y Energía, y Gas e Internet seguían con sus valores: Agua y Energía pasó de 450.000 a 680.000 y Vivienda quedó con 230.000 de más. Se comparó contra la hoja "Gastos 2026 SNBDPA" (`pl/2026/5`). Alimentación, Transporte, Entretenimiento e Ingresos no cambiaron con esos valores, pero el código también reconstruía Ingresos desde cero (nombres y *Otros ingresos* en 0). Jaime corrigió Agua y Energía a mano en Config.
+
+**`migrateCategories` siempre reporta cambios, confirmado en código, anterior a esta fase.** `ITEM_RENAMES` tiene dos renombres de identidad (`Ropa → Ropa`, `Zapatos → Zapatos`), así que cada carga de mes reescribe el nodo completo en Firebase (`finanzas.js:215`). No se tocó para no mezclarlo con Mascotas: queda como **T7**.
+
+### Cambios
+
+| Commit | Archivo | Cambio |
+|---|---|---|
+| `1a7dbc6` | `finanzas.js`, `utils.js`, `presupuesto.js`, `daily.js` | Categoría Mascotas en los tres artefactos de DA-10, flag `tieneMascotas` con `=== true`, toggle en P1.5, filtros en Config, Análisis y los dos selectores de Hoy |
+| `fc9a4f0` | `sw.js` | Bump `v2-18` → `v2-19` |
+| `43fb7c6` | `presupuesto.js`, `utils.js` | *Actualizar mi hogar*: `_soloFlags` + `_conTipo`, reutiliza la precarga de `abrirActualizarCategorias`; se elimina `_soloTipo`. Ícono 🐶 |
+| `4b906e9` | `sw.js` | Bump `v2-19` → `v2-20` |
+| `216dd44` | `presupuesto.js` | `_orig` en `cambiarTipoHogar()`; `_aplicarOnbDataAD()` solo escribe lo que cambió |
+| `40bf435` | `sw.js` | Bump `v2-20` → `v2-21` |
+
+**Verificación.** En entorno aislado: `defD()` y `DAILY_ITEMS` siguen iguales (12 categorías); un hogar sin el campo ve 11 y con `true` ve 12; *Reconfigurar* sin cambios deja el presupuesto idéntico; Servicios a 700.000 deja Agua y Energía en 700.000 y Gas e Internet en 0; un ingreso cambiado no toca los demás; el onboarding inicial da el mismo resultado que antes. En campo (Jaime, `build 21`): Mascotas se prende y aparece en Hoy y Config; *Actualizar mi hogar* recorre P1 → P1.5 sin tocar el presupuesto; *Reconfigurar* sin cambios deja Vivienda en 2.488.818.
+
+### Pendientes que salen de esta fase
+
+- **P4 según los toggles.** P4 ("lo que sí o sí hay que pagar") pregunta solo arriendo, servicios, transporte y cuota del vehículo: ni salario de la empleada, ni colegio, ni seguros. La pregunta de Jaime sobre si Mascotas debía ir ahí abre una más amplia: ¿P4 debería armar sus campos según lo que el hogar activó? Rediseño de onboarding, sin ratificar.
+- **"¿Cuál es tu mayor reto?" como asesoría.** Confirmado en código: `meta/reto` solo alimenta un mensaje del resumen (reto *ahorro* con ahorro en cero). Diseñarlo como asesoría queda para cuando haya evidencia de la validación con las consultorías.
+- **T7** — renombres de identidad en `ITEM_RENAMES`.
+
+---
+## Fase 51 — Reglas de Firebase: métricas solo para el admin (Diciembre 2026)
+
+**Contexto:** al priorizar los pendientes de Finanzas, T3 (guard de `ADMIN_UID` solo en el cliente) resultó ser un problema de seguridad y no un detalle del dashboard.
+
+**Hallazgo, confirmado en código.** Tres cosas juntas permitían que cualquier persona con cuenta de Google se uniera a un hogar ajeno:
+1. `metricas/eventos` tenía `.read: auth != null`;
+2. los eventos guardan el código del hogar (desde la Fase 49 también `hogar_creado`, lo que aumentó un poco la exposición);
+3. `miembros/$uid` deja que cada usuario se agregue a sí mismo con solo conocer el código.
+
+El riesgo práctico era bajo (pocos usuarios y nadie conocía la ruta), pero la validación con parejas de las consultorías iba a traer datos reales de terceros.
+
+**Decisión A, ratificada por Jaime:** limitar la lectura de `metricas/eventos` al UID admin. Se descartaron B (no guardar el código en los eventos: más cambios y rompe la tabla por hogar de `admin.html`) y C (invitación aprobada por el creador: rediseño de producto, queda en `arquitectura.md` §10). En el mismo cambio se cerró **T6**: se quitó la regla de escritura de `hist` dentro de cada hogar. Ningún código la usa; `hist` solo aparece en `index-v1.html`, sobre el nodo raíz, que ya estaba bloqueado.
+
+**Procedimiento.**
+- Antes de reemplazar nada se comparó la consola con `docs/firebase-rules.json`: eran idénticas campo por campo.
+- Rules Playground, con las reglas sin publicar:
+
+| Prueba | Resultado |
+|---|---|
+| Admin lee `metricas/eventos` | allowed ✅ |
+| Otro UID lee `metricas/eventos` | denied ✅ |
+| Otro UID escribe un evento | allowed ✅ |
+| Escribir en `hogares/SNBDPA/hist/x` | denied ✅ |
+
+La primera versión de la cuarta prueba falló porque el simulador no acepta un string suelto como dato (`"x"`); con `{"a":1}` corrió.
+
+**Verificación, confirmado en campo:** reglas publicadas. `admin.html` carga con la cuenta admin y un gasto real pasó el contador de 320 a 321 (S27 de 0 a 1). La regla de escritura de `metricas/eventos` no cambió, así que esa prueba vale aunque el gasto se haya registrado antes de publicar.
+
+**Documentación.** `arquitectura.md` §8 ya no copia el JSON de las reglas: había quedado vieja apenas cambiaron. Apunta a `docs/firebase-rules.json`, que es la única fuente. Se actualizaron la tabla por nodo, DA-22 y una limitación nueva en §10 (unirse solo exige conocer el código).
+
+### Pendientes nuevos
+
+- **T8** — `index-v1.html` (la app v1 completa) sigue publicada en `organiza2.github.io/hogar/index-v1.html`. Las reglas bloquean sus nodos, pero es código viejo al alcance de cualquiera. Decidir si se borra.
+- **T9** — *Reconfigurar* registra `onboarding_completado` porque no es flujo parcial. El dashboard muestra "Onboarding completo: 5 (167% de hogares)" con 3 hogares, inflado por las pruebas de la Fase 50; el criterio de salida marca ✓ en falso. Confirmado en código y en campo. Arreglo probable: no registrar el evento en *Reconfigurar* y contar hogares distintos en el dashboard, como en la Fase 49.
+- **Observación sin explicar (hipótesis) — resuelta en la Fase 53:** `admin.html` muestra PCW9BB con "2 registran" (dos UIDs con gastos), pero el relato de campo dice que allí usa la app solo el esposo. Puede que Xiomy haya registrado alguno de los 3 gastos, o que el esposo haya usado dos cuentas. Ningún cambio de hoy tocó esa tabla. Sirve para la conversación pendiente con Xiomy.
+
+---
+## Fase 52 — Onboarding contado por hogar (T9) (Diciembre 2026)
+
+**Diagnóstico, confirmado en datos.** Se leyeron los eventos de `metricas/eventos` desde `admin.html` con la sesión admin. Los 5 `onboarding_completado` venían de dos hogares: PCW9BB (27 jul, 21:06 y 21:08) y SNBDPA (14 dic: tres eventos de las pruebas de *Reconfigurar* de la Fase 50). **GXNSCB nunca completó el onboarding.** El valor real es **1 de 3** (solo PCW9BB lo hizo con telemetría; el de SNBDPA es anterior). El *"onboarding 2/3"* del cierre del piloto también estaba inflado, porque PCW9BB contaba dos veces: corregido en `producto.md` §11.
+
+**Causa, confirmado en código.** *Reconfigurar* no es un flujo parcial, así que al guardar registraba `onboarding_completado`. El dashboard contaba eventos, no hogares.
+
+**Decisión C, ratificada por Jaime** (mismo patrón que la Fase 49):
+- **`admin.html`:** "Onboarding completo" cuenta hogares distintos.
+- **`js/presupuesto.js`:** *Reconfigurar* (`_onbData._orig`) ya no registra el evento. No se creó un evento nuevo: DA-25 limita la telemetría a 6 métricas.
+- **`sw.js`:** `v2-21` → `v2-22`.
+
+**Datos borrados en Firebase, con autorización de Jaime.** Los tres eventos de prueba de SNBDPA del 14 dic: `-P8q08FvmeumrDw5FUGK`, `-P8q6GwBamjdoYtXakO9` y `-P8q6Q1Y83jldPmljd8C`. Se borró cada uno por su clave, después de comprobar su tipo y su hogar. Quedan los dos de PCW9BB y 481 eventos en total.
+
+**Verificación.**
+- **Simulación:** un onboarding nuevo registra el evento y *Reconfigurar* no registra nada.
+- **En producción:** el dashboard muestra "Onboarding completo: 1 (33 %)" y el criterio "1 de 3".
+
+---
+## Fase 53 — T7 y limpieza de los gastos de SNBDPA (Diciembre 2026)
+
+### T7 — renombres de identidad en `ITEM_RENAMES`
+
+**Causa, confirmado en código.** `'Ropa': 'Ropa'` y `'Zapatos': 'Zapatos'` no cambiaban nada en ninguno de sus tres usos (`canonicalLabel`, `normalizeCategoryItems` y `migrateCategories`). Lo único que hacían era que `migrateCategories` siempre reportara `changed: true`. Como `subMonth()` escucha el mes y lo reescribe completo con `set` cuando hay cambios, cada carga y cada guardado en Config provocaban una segunda escritura completa. Con dos miembros, cada cambio de uno hacía que el teléfono del otro reescribiera el mes entero, lo que agrava B2.
+
+**Decisión A, ratificada por Jaime:** borrar las dos entradas. Se descartó B (dejarlas y filtrar los renombres de identidad en `migrateCategories`), porque agregaba código para un error que solo existía por esas dos líneas. Commits: `utils.js` y bump `v2-22` → `v2-23`.
+
+**Verificación.**
+- *En entorno aislado:* un mes al día ya no reporta cambios. Los cambios reales se siguen detectando: Mascotas faltante y el renombre `Gasolina` → `Combustible`.
+- *En producción, con la sesión de Jaime en el navegador integrado:* `migrateCategories(D).changed === false` sobre SNBDPA, diciembre de 2026 (12 categorías, Mascotas incluida).
+
+### Inventario de nombres guardados
+
+**Pregunta de Jaime:** si los datos eran de prueba, ¿valía la pena mantener el traductor (`ITEM_RENAMES`) o convenía rehacer la lista desde cero? La respuesta separó dos cosas. El catálogo (`defD()` y `DAILY_ITEMS`) ya es la lista final. El traductor existe para datos guardados con nombres viejos. Además, SNBDPA no es de prueba: son 26 semanas de uso real. **`pl/` se migra, pero `daily/` nunca se reescribe:** se traduce al leer (DA-3).
+
+**Respaldo.** Jaime exportó desde la consola `hogares/SNBDPA`, `hogares/PCW9BB` y `hogares/GXNSCB`. Los archivos quedan fuera del repo porque tienen correos de los miembros.
+
+**Resultado, confirmado en datos.**
+
+| Hogar | Gastos | Fuera del catálogo |
+|---|---|---|
+| SNBDPA | 372 (Jaime 366, Anny 6) | 44 |
+| PCW9BB | 3 (Carolina 1, Luis 2) | 0 |
+| GXNSCB | 3 (Xiomara 3) | 0 |
+
+Los presupuestos (`pl/2026/5` y `pl/2026/11`) ya estaban 100 % dentro del catálogo. El nodo `pl/2026/11` es diciembre, porque los meses se cuentan desde 0. Por DA-24, el presupuesto base ahora vive en diciembre, no en mayo. La hoja "Gastos 2026 SNBDPA" quedó como foto de mayo.
+
+Los 44 gastos fuera del catálogo eran:
+- 32 de mayo y principios de junio, con la categoría sin emoji y sin ítem (solo nota);
+- 8 con la categoría vieja `🍿 Entretenimiento` o `🎬 Entretenimiento`;
+- 3 con `Aseo y víveres` en minúscula;
+- 1 con `Salario empleada`.
+
+### Limpieza de `daily/` en SNBDPA
+
+**Ratificado por Jaime**, con las propuestas de reubicación por nota. Las que más pesan:
+- Fisioterapia y Psicólogo → Cita Médica.
+- Mercado y Carnes → Aseo y Víveres.
+- Panadería y Arepas → Alimentación › Otros.
+- *Saco* pasa de Salud y Belleza a Vestuario › Ropa.
+- *Bombas* pasa de Salud y Belleza a Regalos y Celebraciones › Celebraciones.
+- *Claude* y *ChatGPT* van a Streaming, como se registran desde julio.
+
+El plan completo (ruta, valores antes y después) quedó en el script de la sesión.
+
+**Procedimiento.** Desde la app, con la sesión de Jaime, se recorrieron los 44 gastos por su clave. Antes de escribir, cada uno se comparó contra el respaldo (categoría, ítem, nota y monto); si no coincidía, no se tocaba. Solo se cambiaron `category` e `item`. Además se quitó `catClean` en los dos registros de 🎬, porque ningún código lo usa.
+
+**Resultado, confirmado en datos.**
+- 44 escritos, 0 saltados.
+- Relectura completa: 372 registros, **0 fuera del catálogo**, 0 con `catClean`.
+- La suma de montos ($38.321.428) es idéntica a la del respaldo: no cambió ningún valor.
+- Efecto en Análisis: los totales históricos de mayo y junio se reparten distinto. Por ejemplo, Salud y Belleza de mayo baja por Saco y Bombas.
+
+### Corrección a la Fase 51
+
+La nota sobre PCW9BB atribuía a Xiomy un posible gasto. **Xiomara es dueña de GXNSCB, no de PCW9BB.** En PCW9BB registran Carolina (1 gasto, 20 jun) y Luis (2, 26 y 27 jul), así que el "2 registran" del dashboard es correcto. Error del asistente al mezclar hogares.
+
+### Pendiente: retirar el código heredado
+
+Con `daily/` y `pl/` dentro del catálogo en los tres hogares, `ITEM_RENAMES`, las correcciones de codificación de `canonicalLabel` y los planes viejos de `migrateCategories` ya no traducen nada en estos datos. Se retiran en una fase propia, después de unos días de uso con los datos limpios. En esa fase entran también el nodo `viaje` de SNBDPA (5 gastos en EUR de la v1, sin regla de escritura) y T8 (`index-v1.html`).
+
+---
+## Fase 54 — T2 y limpieza de documentación (Diciembre 2026)
+
+**T2 — `admin.html` lee todos los eventos.** Medido en producción con la sesión admin: 482 eventos en 186 días (2,6 por día), 61 KB, lectura en 0,19 s. Proyección (*hipótesis*): con unos 20 hogares activos, cerca de 10.000 eventos al año, alrededor de 1,3 MB.
+
+**Decisión A, ratificada por Jaime:** no se cambia el código y se deja un umbral escrito en `arquitectura.md` §10 (más de 20.000 eventos o más de 3 s de carga). Se descartaron B (leer solo una ventana de tiempo, que rompe los acumulados del dashboard) y C (totales precalculados: demasiado rediseño para el volumen actual; queda como solución cuando se llegue al umbral).
+
+**Limpieza de documentación.**
+- La tabla "Estado auditoría post-Fase 31" de esta bitácora queda marcada como histórica y apunta a `docs/auditoria_v2_3_junio2026.md`, donde todos los hallazgos figuran ✅.
+- `producto.md` §13 ya no copia el hex ni las fuentes: apunta a `css/base.css` y a `.claude/skills/organiza2/SKILL.md`, como piden las instrucciones del proyecto.
+
+**Datos de prueba.** Jaime borra a mano el gasto de prueba de la Fase 51 (Vivienda › Arriendo / Hipoteca, $50.000, 14 dic).
+
+### Estado de Finanzas al cierre de esta sesión (Fases 49–54)
+
+Resuelto: T1, T3, T6, T7, T9, T2 (aceptado con umbral), Mascotas, *Actualizar mi hogar*, *Reconfigurar* sin pérdida de datos, caso de madre o padre soltero (cerrado sin cambios) y `daily/` de SNBDPA dentro del catálogo.
+
+Pendiente:
+- **Retirar el código heredado**, después de unos días con los datos limpios: `ITEM_RENAMES`, las correcciones de codificación de `canonicalLabel`, los planes viejos de `migrateCategories`, el nodo `viaje` de SNBDPA y T8 (`index-v1.html`).
+- **T4** — B2, `save()` con `set` completo: limitación aceptada.
+- **T5** — `_tx()` decide singular o plural solo por `tipoHogar === 'soltero'`.
+- **Backlog de diseño:** P4 según los toggles del hogar, el reto como asesoría y los candidatos de §10.5 de `producto.md`.
+- **Criterios de la nueva validación** (`producto.md` §9): el dashboard todavía mide los del piloto cerrado.
+
+---
+
+## Sesión — Criterios de la nueva validación y admin permanente (Diciembre 2026)
+
+**Origen:** sesión de diseño, sin código, para definir los criterios de la nueva validación (`producto.md` §9). Arranque: canario igual en repo y copia (`organiza2-v2-23`, leído por SHA `a2ee09b`).
+
+**Hallazgos.**
+- **`admin.html` sigue anclado al piloto, confirmado en código:** `PILOTO_START = 15 jun`, `PILOTO_WEEKS = 4`, metas de "≥ 3 hogares" fijas, el criterio de "2 miembros activos" y el aviso "listo para iniciar diseño del Planeador".
+- **El dashboard del piloto juntaba dos fallas distintas, confirmado en campo:** GXNSCB falló en la activación (nunca terminó el onboarding, Fase 52) y PCW9BB en el hábito (onboarding completo, abandono a las ~6 semanas).
+- **La telemetría no mide si alguien consulta *Cómo vamos*, confirmado en código.** Se resolvió sin evento nuevo: el valor lo reporta el asesor.
+- **`metricasPiloto()` en `telemetria.js` todavía cuenta eventos y no hogares, confirmado en código.** Solo de consola; se decide en la sesión de código.
+- **El reto `acuerdo` guarda dos respuestas distintas según el tipo de hogar, confirmado en código** → DA-34.
+- **`hogares/$codigo/meta` es legible por cualquier usuario con sesión, confirmado en código** (`firebase-rules.json`). *Hipótesis:* lo necesita el flujo de unirse. Por eso el código de asesor no va en `meta`.
+- **"Crear hogar" ya pregunta dos cosas (nombre y tipo), confirmado en código** (`index.html`), y el invariante dice que ninguna pantalla pregunta dos cosas a la vez. Por eso el código de asesor va en Config. Queda abierto.
+- **SNBDPA no tiene `hogar_creado`** (Fase 49), así que el grupo *propio* se define por `meta/creadoPor`. *Hipótesis:* SNBDPA tiene ese campo con el uid de Jaime; por verificar en Firebase.
+- **TestFlight, hipótesis:** las versiones caducan a los 90 días (foro de desarrolladores de Apple) y la primera versión externa pasa por revisión. Anotado en DA-29.
+- **La Parte II de las instrucciones en claude.ai y `REGLAS_IA.md` ya divergen, confirmado en los dos textos:** la copia de claude.ai tiene secciones que el archivo no tiene (identidad visual, más lecciones, protocolo de 6 pasos). Pegar el archivo encima borraría eso. Pendiente decidir cuál manda antes de volver a pegar.
+
+**Decisiones ratificadas por Jaime.**
+- **Construir y validar son decisiones distintas** (`producto.md` §9). El Planeador se construye aunque solo lo use SNBDPA. Alimentación sigue la misma regla, después del Planeador (opción C frente a desbloquearla ya o dejarla bloqueada por la validación).
+- **Dos grupos, guiado y autónomo, con los mismos criterios.** Cada uno desbloquea lo suyo: el guiado, ofrecer la app a más asesores; el autónomo, la App Store pública y la monetización (opción A frente a "basta con uno" o "solo el guiado").
+- **Criterios de Finanzas:** mínimo 5 hogares, 70 % de activación en 7 días, 60 % de hábito (6 de 8 semanas), valor reportado por el asesor, fecha límite a las 20 semanas, "abandonó" = 3 semanas seguidas sin gastos.
+- **`admin.html` permanente con filtros y tres grupos; informe agregado para los consultores** (opción A frente a informe por pareja o cuentas para asesores) → DA-33.
+- **Código de asesor:** alta manual en el admin, sin autorregistro; la pareja lo escribe en Config (no en la creación del hogar, para no sumar preguntas al registro); cualquier miembro lo cambia y solo se guarda si existe. Primero se recomendó guardar el origen en el evento y luego en `meta`; se cambió a un nodo solo del admin cuando entraron los psicólogos como asesores → DA-33.
+- **"Cuánto tomó":** mediana de días hasta el onboarding y de semanas hasta el hábito. **Valor:** sí/no con fecha, sin nota libre. **Reto `acuerdo`:** id nuevo y traducción al leer → DA-34.
+- **Venta a consultores:** hipótesis en `producto.md` §12, sin ratificar.
+- **Invariante de `REGLAS_IA.md`:** "No construir Planeador ni Alimentación…" se reemplaza por "Construir un módulo y validarlo son decisiones distintas".
+
+**Pendientes.**
+- Mockup de `admin.html` y de la fila de Config (Regla de Mockup), antes del código.
+- Verificar `meta/creadoPor` de SNBDPA y probar en el Rules Playground la lectura de un código sin listar el nodo.
+- ~~Decidir cuál manda entre la Parte II de claude.ai y `REGLAS_IA.md`~~ — resuelto en la misma sesión: la copia de claude.ai era la más completa y pasó al repo como base, con el encabezado del archivo (dónde vive la Parte I) y el invariante nuevo. Desde aquí se sincroniza desde el repo.
+- Confirmar con Saúl y Xiomy que las parejas sabrán que el asesor reporta si la app les sirve.
+
+---
+
+## Sesión — Backlog de Finanzas: P4 "Lo esencial" y asesoría por reto (Diciembre 2026)
+
+**Origen:** revisión del backlog de Finanzas (`producto.md` §10.5, más P4 según los toggles y el reto como asesoría) para ratificar qué se construye y qué espera.
+
+**Hallazgos.**
+- **P4 mezcla dos ideas, confirmado en código:** el título dice "Lo que sí o sí hay que pagar" (esencial) y el subtítulo "Estos gastos son fijos" (fijo). El mercado, esencial pero variable, está en P5.
+- **P4 no pregunta los gastos de los toggles activos, confirmado en código:** empleada, colegio y mascota no entran al resumen del onboarding, que puede mostrar "🎉 Buen margen disponible" a un hogar que no alcanza. En el mockup, un hogar con empleada y colegio pasa de +$1.550.000 a −$850.000.
+- **Empleada, Educación, Seguros y Vehículo arrancan encendidos en P1.5, confirmado en código** (se leen con `!== false`). Solo Mascotas arranca apagado (DA-31).
+- **`meta/reto` solo se usa en la pantalla final del onboarding, confirmado en código** (`_tplResumen`, reto *ahorro* con ahorro en cero). La sesión de cierre del piloto lo llamó "mensaje del resumen"; es el resumen del onboarding, no la tab Resumen.
+- **El catálogo ya marca cada ítem como fijo o variable** (`fixed`, `finanzas.js`), confirmado en código. Esencial es otro eje.
+
+**Decisiones ratificadas por Jaime.**
+- **P4 "Lo esencial" según los toggles (DA-35).** Los cinco toggles arrancan apagados; lo universal no lleva toggle (se descartó la propuesta de agregar toggles para vivienda, alimentación y transporte: todos los hogares los tienen, y Vehículo da más información que Transporte). El mercado pasa a P4. Educación es un total, como Servicios, y queda en *Colegio* hasta repartirlo en Config (descartados tres campos separados). Seguros queda fuera de P4. P5 queda con un solo gasto ajustable y el ahorro aparte (opción A frente a fusionar con P4, que preguntaría dos cosas a la vez, o agregar otro gasto). Actualiza DA-31. Mockup aprobado: `docs/mockups/p4-lo-esencial.html`.
+- **Esencial / No esencial sin checkbox:** sale de la pantalla donde se pregunta cada gasto. Se ratificó sin la segunda familia que pedía §10.5, como excepción explícita.
+- **El reto como eje de la asesoría** (estudio en `producto.md` §10.5). Idea de Jaime: el % de ahorro sugerido sale del reto *ahorro* y el responsable del reto *acuerdo*. Para *justos*, Jaime propuso presupuestar y registrar para ver a fin de mes en qué se va el dinero; se separó de *No sé en qué se va*: uno mira el mes en curso y el otro ajusta el siguiente. Principio: el reto destaca, no oculta.
+- **Responsable por categoría:** se asigna en Config, se guarda en el hogar (DA-0) y cada miembro ve "lo que te toca pagar". Solo con dos miembros. Concepto compartido con el Planeador y posible conexión con los recordatorios de DA-30 (*hipótesis*).
+- **`.ics`:** se decide en el mockup del Planeador.
+
+**Pendientes.**
+- Sesión de diseño "Asesoría por reto": definir los retos *justos* y *gasto más de lo que gano*, y revisar antes qué hace hoy `analisis.js` al cierre del mes.
+- Código de DA-35, verificando que el cambio de valores iniciales no afecta a hogares existentes.
+
+---
+
+## Sesión — Reordenamiento de la hoja de ruta (Diciembre 2026)
+
+**Origen:** al listar lo pendiente, Jaime propuso aplazar el admin permanente y el código de asesor y concentrarse en afinar la app, los retos, el Planeador y las tiendas.
+
+**Hallazgos.**
+- **Publicar en las tiendas choca con §9, confirmado en el documento:** desde la sesión de criterios, abrir la App Store al público depende de la validación del grupo autónomo.
+- **El Planeador necesita la app nativa, confirmado en DA-30:** las notificaciones remotas son su núcleo y requieren la llave APNs de Apple. La app nativa no puede ir después del Planeador.
+- **Google Play exige una prueba cerrada para cuentas personales nuevas** (documentación de Google): 12 testers durante 14 días seguidos antes de producción. Las cuentas de organización no la exigen, pero necesitan D-U-N-S.
+
+**Decisiones ratificadas por Jaime.**
+- **Orden:** inscripción en Apple Developer (y Google Play) en paralelo → v2.4 afinar Finanzas (DA-35, DA-34, código heredado, Asesoría por reto) → v3.0 Planeador con app iOS y notificaciones → v3.1 Android → v3.2 admin permanente, código de asesor y validación con asesores.
+- **Tiendas:** por ahora solo por canales de prueba, TestFlight y prueba cerrada (opción A frente a reformular §9 ya o publicar de forma pública). Si la publicación pública se separa de la validación se decide al terminar el Planeador.
+- **DA-33 aplazada a v3.2.** Si una pareja de asesor entra antes, se anota a mano de quién viene, para marcarlo cuando exista el código.
+
+**Pendientes.**
+- Inscripción en Apple Developer como persona natural, y decidir cuenta personal u organización en Google Play.
+- Siguiente sesión: código de DA-35 y DA-34, o la sesión de diseño "Asesoría por reto".
+
+---
+
+## Fase 55 — P4 "Lo esencial" (DA-35) y reto `sobregasto` (DA-34) (Diciembre 2026)
+
+**Origen:** sesión de código v2.4. Arranque: canario igual en repo y copia (`organiza2-v2-23`; repo leído por rama, no por SHA, porque la API de GitHub no respondió).
+
+**Hallazgos.**
+- **P1.5 no se puede saltar dentro del flujo, confirmado en código:** `_tpl15` solo tiene el botón principal; `onbSkip` maneja el paso 15, pero ningún botón lo llama ahí. El guardado escribe los cinco flags explícitos en todo flujo salvo `_soloMeta`, pero los escribía con `!== false`: un toggle sin tocar quedaba en `true`. El hueco que nombraba DA-35 es en realidad el hogar que nunca abre el onboarding (`perfil = {_init:true}`), que ve todo porque `finanzas.js` y `daily.js` leen con `!== false`.
+- **Sin vehículo, el transporte de P4 quedaba invisible, confirmado en código:** "🚌 Transporte público" se guardaba en *Combustible*, que `filtrarItemsPorPerfil` oculta sin vehículo. Con los toggles apagados lo habría sufrido todo hogar nuevo sin carro. Commit `fix` aparte.
+- **`_leerCampos` devuelve 0 para un campo que no se renderizó, confirmado en código:** en Reconfigurar, apagar el vehículo escribe 0 en la cuota. Comportamiento anterior; no se tocó (una variable a la vez).
+- **Nadie más lee `meta.reto`, confirmado en código:** solo `cambiarMeta`, `_leerDActual` y `_tplResumen`; `admin.html` no lo lee.
+- **GXNSCB puede no tener flags en `perfil`, hipótesis:** nunca completó el onboarding (Fase 52). Con lo ratificado sigue viendo todo, como antes. Verificable en el respaldo de la Fase 53.
+
+**Decisiones ratificadas por Jaime (todas opción A).**
+- **Flags:** en `presupuesto.js` los cinco se leen y se guardan con `=== true`; `finanzas.js` y `daily.js` no cambian. Descartados: precargar encendido a un hogar sin perfil (B) y escribir `false` al crear el hogar (C). *¿Tienes hijos? Sí* ya no enciende Educación.
+- **Transporte:** sin vehículo va a *Transporte Público*; en Reconfigurar, si cambió el flag, se escribe en el ítem nuevo.
+- **Educación en Reconfigurar:** suma de Universidad, Colegio, Jardín y Extracurriculares (Matrícula no); si cambia, todo a Colegio y los otros tres en 0, como Servicios (DA-32). Con el toggle apagado, empleada, educación y mascota no se leen ni se escriben.
+- **Esencial / ajustable en el catálogo (DA-35 punto 4):** aplazado a "Asesoría por reto".
+- **DA-34:** id `sobregasto`; `retoCanonico(meta)` en `utils.js`, aplicada una vez en `loadHogar()`.
+
+**Qué se hizo.** Cuatro commits de código, en este orden: el `fix` de transporte, DA-35 (`presupuesto.js` y `css/presupuesto.css`), DA-34 (`utils.js`, `hogar.js` y P2) y el bump de `CACHE_NAME` a `organiza2-v2-24`. La lógica de `_aplicarOnbDataAD`, `_tplResumen` y `retoCanonico` se probó fuera del navegador: un hogar nuevo queda con los cinco flags en `false` explícito; el resumen suma empleada, educación y mascota; Reconfigurar conserva el salario al apagar Servicio Doméstico. **Nada de esto está confirmado en campo.**
+
+**Pendientes.**
+- Validar en campo, en un hogar de prueba: onboarding sin tocar toggles (sin Servicio Doméstico, Educación, Seguros ni Mascotas en Cómo vamos; transporte visible), onboarding con los cinco encendidos, Reconfigurar en SNBDPA sin cambios (no debe escribir nada) y P2 como soltero.
+- P1.5 sigue diciendo "Vivienda, Alimentación y Ahorro siempre activos"; no menciona Transporte. Texto fuera del mockup, sin tocar.
+- Siguiente sesión: diseño "Asesoría por reto".
+
+---
+
+## Fase 56 — Validación de campo de v2.4 y transporte y mascotas como totales (Diciembre 2026)
+
+**Origen:** pruebas de campo de la Fase 55. Sin hogar de prueba, Jaime creó una cuenta de Google aparte (jaimeand78) y el hogar **Z62SMU** ("prueba v2.4", tipo soltero). Sus eventos de telemetría no son de un hogar real: borrarlos o marcarlos antes de medir, como en la Fase 53.
+
+**Confirmado en campo (capturas y export de `hogares/Z62SMU`).**
+- P1.5 arranca con los cinco toggles apagados; Educación no aparece para un soltero que responde *No* a *¿Tienes hijos?* (DA-35).
+- P2 muestra *Gasto más de lo que gano* a una persona y guarda `meta/reto = "sobregasto"` (DA-34).
+- `perfil` queda con los cinco flags como booleanos explícitos; los que no se prendieron, en `false`.
+- P4 pregunta según los toggles, con la línea de Seguros; P5 muestra el ahorro aparte; el resumen suma la mascota ($7.350.000). Cada monto queda en su ítem en `pl/`.
+
+**Hallazgos.**
+- **El mercado se reparte con redondeo, confirmado en campo y en código:** $500.000 quedan en tres ítems de 166.667, y Alimentación muestra $500.001. Anterior a v2.4.
+- **Al crear un hogar, el onboarding no arranca, confirmado en código y en campo:** "Entrar a Organiza2" lleva a Hoy, y al onboarding completo solo se llega desde Config → *Configurar presupuesto base*. *Hipótesis:* explica en parte por qué GXNSCB nunca lo terminó (Fase 52).
+- **El banner "✨ Nueva función disponible" abre solo P1.5 (`_soloFlags`), confirmado en código:** se escribió para los hogares anteriores a P1.5, y a un hogar nuevo le hace creer que ya configuró todo.
+- **P1.5 no tiene salida, confirmado en código y en campo:** no tiene botón de cancelar ni de volver, el modal no se cierra tocando afuera, y para un soltero el botón queda bloqueado hasta responder *¿Tienes hijos?*, que no se guarda (DA-26).
+- **El onboarding completo repite lo ya contestado, confirmado en código y en campo:** P1 vuelve a preguntar el tipo (`meta/tipo` al crear, `meta/tipoHogar` en P1) e `iniciarOnboarding()` no precarga el `perfil`, así que P1.5 sale apagado aunque ya se haya respondido.
+- **El texto para la pareja aparece en un hogar de una persona, confirmado en código y en campo:** "Comparte este código con tu pareja" al crear (`index.html`) y la invitación del resumen (`_tplResumen`, que solo mira el número de miembros).
+
+**Decisiones ratificadas por Jaime.**
+- **Transporte como total** (opción B frente a mantener gasolina y cuota separadas, que había recomendado el asistente): es más rápido de contestar, sigue el patrón de Servicios y todo hogar gasta en transporte. Con vehículo va a *Combustible*, sin vehículo a *Transporte Público*. En Reconfigurar se precarga la suma de Combustible, Transporte Público y Cuota; si cambia el total o el flag de vehículo, va completo al ítem que corresponde y los otros dos quedan en 0. Costo aceptado, el mismo de Servicios: hasta repartir en Config, un gasto registrado como *Cuota Crédito / Leasing* se compara contra un presupuesto de 0.
+- **Mascotas como total**, que queda en *Alimento* hasta repartirlo en Config, como Educación.
+- **Excepción explícita a la Regla de Mockup** para estos dos cambios, porque repiten el patrón de Servicios y Educación. El mockup aprobado (`docs/mockups/p4-lo-esencial.html`) queda como estaba.
+- **Abrir el onboarding completo al crear el hogar, sin repetir lo ya contestado:** idea de Jaime, pendiente de diseño. Resolvería a la vez el onboarding que no arranca, el banner, P1 repetida y P1.5 sin precarga.
+
+**Qué se hizo.** Un commit `fix` en `presupuesto.js` con transporte y mascotas como totales, y el bump de `CACHE_NAME` a `organiza2-v2-25`. Se probó fuera del navegador: un hogar nuevo con vehículo guarda el total en Combustible; Reconfigurar sin cambios no toca el reparto (200.000 / 0 / 2.000.000); si cambia el total, queda todo en Combustible; si se apaga el vehículo, todo pasa a Transporte Público.
+
+**Pendientes.**
+- Validar en campo: transporte y mascotas como totales, prueba 2 (Familia con Servicio Doméstico y Educación), transporte sin vehículo y Reconfigurar en SNBDPA sin cambios (con export previo y revisando que `perfil` tenga los flags explícitos).
+- Sesión de diseño con mockup: entrada al hogar (onboarding al crear, banner, salida de P1.5, P1 repetida y precarga, textos de pareja para una persona).
+- Ticket: repartir el mercado sin redondeo (el residuo al último ítem).
+- Ticket: P1.5 no menciona Transporte entre lo que siempre está activo.
+
+---
+
+## Fase 57 — Prueba 2 en campo, tipo de hogar, reto en memoria y Cancelar (Diciembre 2026)
+
+**Origen:** continuación de las pruebas de campo en Z62SMU (Fase 56), ya con `organiza2-v2-25`.
+
+**Confirmado en campo (capturas y exports de `hogares/Z62SMU`).**
+- **Prueba 2:** con *Actualizar mi hogar* → Familia y los cinco toggles, *Reconfigurar* precarga los toggles desde `perfil`, P4 muestra salario, Educación y "🐶 Mascotas", y al guardar quedan *Servicio Doméstico/Salario* = 1.500.000 y *Educación/Colegio* = 900.000 (Universidad, Jardín y Extracurriculares en 0).
+- **Transporte como total:** P4 precarga 2.200.000 (Combustible + cuota). Al apagar Vehículo, todo pasa a *Transporte Público* y Combustible y la cuota quedan en 0.
+- **P2 de una familia** no ofrece *Gasto más de lo que gano*.
+
+**Hallazgos.**
+- **Config mostraba "Soltero/a" en un hogar que ya era Familia, confirmado en datos y en código:** el tipo vive en dos campos (`meta/tipo` al crear, `meta/tipoHogar` en P1) y `renderConfigHogar` (`ui.js`) solo leía `tipo`. El export mostró `tipo: "soltero"` y `tipoHogar: "familia"`. Además, la tarjeta no se repintaba al guardar. Colisión de vocabulario anterior a v2.4.
+- **El reto guardado volvía a su valor anterior, confirmado en campo y en código:** `guardarPresupuestoBase` escribe `meta/reto` en Firebase, pero no en `window.HOGAR.meta`. En el segundo *Reconfigurar* se precargó `sobregasto`; P2 de una familia no tiene esa opción, se mostró sin nada marcado, "Continuar" siguió habilitado y se volvió a guardar `sobregasto` sobre el `ahorro` elegido antes. Anterior a v2.4; afecta también a *Cambiar mi meta*.
+- **En *Cambiar mi meta*, "Prefiero no decir" guardaba sin cambiar nada y no había forma de cancelar, confirmado en código.**
+
+**Decisiones ratificadas por Jaime.**
+- **Tipo de hogar en Config:** leer `tipoHogar || tipo`, como el resto de la app, y repintar la tarjeta al guardar (opción A frente a escribir también `meta/tipo` o unificar con migración).
+- **Reto:** actualizar la copia en memoria al guardar, y que P2 descarte un reto precargado que no es opción de ese tipo de hogar, para obligar a elegir (opción A frente a pedir recargar). Mitiga el límite de DA-34.
+- **Cancelar ya, donde hace falta** (Jaime cambió la recomendación del asistente, que era esperar a la sesión de diseño): "Cancelar" en P1.5 en todos los flujos, y en *Cambiar mi meta* en lugar de "Prefiero no decir". P2 a P5 del onboarding siguen igual: "Saltar" lleva al resumen, que sí tiene "Cancelar".
+
+**Qué se hizo.** Tres commits `fix` (tipo en Config, reto, Cancelar), documentación y bump de `CACHE_NAME` a `organiza2-v2-26`. Se probó fuera del navegador: P2 de una familia descarta `sobregasto` y deshabilita "Continuar"; tras guardar `ahorro`, la memoria queda en `ahorro` y el siguiente *Reconfigurar* lo precarga; P1.5 y *Cambiar mi meta* muestran "Cancelar".
+
+**Pendientes.**
+- Validar en campo los tres `fix` en Z62SMU.
+- Prueba 3: *Reconfigurar* en SNBDPA sin cambios, con export previo y `perfil` revisado.
+- Sigue la sesión de diseño de la entrada al hogar (Fase 56), ahora sin el punto de Cancelar en P1.5.
+
+---
+
+## Fase 58 — "Mi reto / Nuestro reto" en Config (Diciembre 2026)
+
+**Origen:** pregunta de Jaime al revisar "Mi hogar": dónde debería verse el reto elegido.
+
+**Hallazgos.**
+- **Config tenía "Cambiar mi meta" sin mostrar cuál era, confirmado en código** (`ui.js`): la persona cambiaba algo que no veía.
+- **Colisión de vocabulario, confirmado en código:** P2 pregunta "¿Cuál es su mayor reto?" y Config decía "meta". Es la única aparición de "meta" en la interfaz.
+- **Las etiquetas de los retos vivían solo dentro de `_tpl2`, confirmado en código:** mostrarlas en Config las habría duplicado.
+
+**Decisiones ratificadas por Jaime.**
+- **Dónde:** una fila en "Mi hogar", debajo de Tipo, solo de lectura (DA-16). El reto como lente de Cómo vamos queda para la sesión "Asesoría por reto": mostrarlo ahí antes de que cambie algo sería un recordatorio del problema sin ayuda.
+- **Nombre:** "reto" en toda la interfaz. **Mi reto / Nuestro reto** según el tipo de hogar, idea de Jaime (el asistente había propuesto "Mayor reto"), con el mismo criterio que `_tx()` del onboarding. La acción pasa a **Cambiar mi reto / Cambiar nuestro reto**.
+- **Solo texto, sin el emoji de P2** (Jaime). Sin reto: *Sin elegir*, en gris.
+- **"Actualizar mi hogar" pasa a "Actualizar nuestro hogar"** en pareja y familia (opción A), para que toda la sección use el mismo criterio. También el encabezado de P1.5 en ese flujo.
+- Mockup aprobado: `docs/mockups/mi-hogar-reto.html`.
+
+**Qué se hizo.** Un commit `feat`: catálogo único `RETOS` en `utils.js` con `retoOpciones(tipoHogar)` (P2) y `retoTexto(id, tipoHogar)` (Config); la fila en `renderConfigHogar`; las acciones mi/nuestro en `renderConfigHogarAcciones`, y las dos tarjetas se repintan al guardar cualquier flujo del onboarding. Se probó fuera del navegador que P2 sale idéntico a antes para los tres tipos y cuatro estados del reto, y que Config muestra "Mi reto" o "Nuestro reto" con el texto en singular o plural. Bump de `CACHE_NAME` a `organiza2-v2-27`.
+
+**Pendientes.**
+- Validar en campo en Z62SMU: la fila y las acciones; cambiar el reto con *Cambiar nuestro reto* y ver que la fila se actualiza sin recargar.
+- Un hogar que cambió de tipo puede mostrar un reto de otro tipo (p. ej. *Gasto más de lo que gano* en una familia) hasta que vuelva a pasar por P2, que lo descarta (Fase 57).
+- **El segundo miembro ve "Nuestro reto" elegido por una sola persona, confirmado en código; su efecto es hipótesis.** El reto vive en `meta` del hogar (DA-0), así que quien se une con el código ve el mismo texto, las mismas categorías y las acciones "nuestro", y puede cambiar reto y tipo (las reglas dejan escribir `meta` a cualquier miembro). No pasa por el onboarding: ve el banner *"[Nombre] configuró el presupuesto base. ¿Estás de acuerdo con estos números?"*, que pregunta por los números y no por el reto. Con *No nos ponemos de acuerdo*, la pareja encuentra un diagnóstico de la relación que no eligió, firmado a nombre de los dos. Va a la sesión de diseño de la entrada al hogar, porque el ingreso del segundo miembro es parte de esa entrada y ahí se juega que Organiza2 sea de los dos (sesión "Cierre del piloto v2.3", hallazgo #3). Caminos a evaluar con mockup: que el banner del segundo miembro muestre el reto y pregunte si lo comparte, o dejarlo así porque el reto destaca y no oculta y cualquiera lo puede cambiar.
+
+---
+
+## Fase 59 — P2 explica el reto descartado (Diciembre 2026)
+
+**Origen:** validación de campo de la Fase 58 en Z62SMU.
+
+**Confirmado en campo.** "Mi hogar" muestra *Tipo: Familia* (leído de `tipoHogar`, Fase 57) y *Nuestro reto*; las acciones dicen "Actualizar nuestro hogar" y "Cambiar nuestro reto". En *Cambiar nuestro reto* con `sobregasto` guardado en una familia, P2 no marca ninguna opción, "Continuar" queda deshabilitado y aparece "Cancelar" (Fase 57).
+
+**Hallazgos.**
+- **P2 descartaba el reto sin decir por qué, confirmado en campo:** Jaime preguntó por qué no aparecía marcado el reto ya escogido. Desde afuera parecía que la app había olvidado la respuesta. El reto sigue en Firebase hasta que se guarde otro; si el hogar vuelve al tipo anterior, reaparece marcado (confirmado en código).
+- **"Cambiar nuestro reto" mostraba "1 de 4", confirmado en campo y en código:** `_tpl2` siempre pintaba `_prog(1)`, aunque ese flujo es una sola pantalla.
+
+**Decisiones ratificadas por Jaime.** Opción A frente a mostrar el reto viejo como quinta opción (rompe la separación de DA-34) o dejarlo igual: cuando P2 descarta un reto, una línea lo explica — *"El reto anterior era «Gasto más de lo que gano», que es para una persona. Elijan el que les queda ahora."* (o "…para parejas y familias. Elige…" en el caso inverso). Sin mockup: es una línea de texto en una pantalla existente, con el estilo de `.onb-insight`. Sin la barra de progreso en *Cambiar mi reto*.
+
+**Qué se hizo.** Un commit `fix` en `_tpl2` y bump de `CACHE_NAME` a `organiza2-v2-28`. Probado fuera del navegador: el aviso aparece en los dos sentidos, se mantiene al elegir otra opción, no aparece cuando el reto corresponde al tipo, y *Cambiar mi reto* no muestra la barra.
+
+**Pendientes.**
+- Validar en campo el aviso y la falta de barra; elegir un reto, guardar y ver que la fila de Config cambia sin recargar y que el siguiente ingreso lo trae marcado.
+- Prueba 3: *Reconfigurar* en SNBDPA sin cambios.
+
+---
+
+## Fase 60 — Opciones de P1 y P2 alineadas (Diciembre 2026)
+
+**Origen:** validación de campo de la Fase 59 en Z62SMU.
+
+**Confirmado en campo.** *Cambiar nuestro reto* sin la barra "1 de 4"; la fila "Nuestro reto" cambia al guardar sin recargar, y el siguiente ingreso trae el reto marcado (memoria actualizada, Fase 57). El aviso del reto descartado no apareció porque el reto guardado ya correspondía al tipo de hogar: correcto. Queda por ver el aviso con un desajuste real (guardar *No nos ponemos de acuerdo*, pasar a Solo y abrir *Cambiar mi reto* sin recargar).
+
+**Hallazgo.** **Las descripciones de las opciones de P2 arrancaban en un punto distinto en cada tarjeta, confirmado en campo y en código:** `.onb-opt` es una fila y el título (`.ol`) ocupa lo que mida su texto, así que la descripción (`.os`) empieza donde él termina. Pasaba también en P1. Anterior a v2.4.
+
+**Decisión ratificada por Jaime.** Opción A, con mockup (`docs/mockups/opciones-onboarding.html`, aprobado): título arriba y descripción debajo, alineados a la izquierda, frente a dos columnas con ancho fijo (B), que a 360 px partía los dos textos en dos líneas.
+
+**Qué se hizo.** Un commit `fix`: título y descripción envueltos en `.ot` (columna) en P1 y P2, y la regla en `css/presupuesto.css`. No cambia ningún texto ni comportamiento. Bump de `CACHE_NAME` a `organiza2-v2-29`.
+
+**Pendientes.**
+- Validar en campo P1 y P2 en el celular.
+- Prueba 3: *Reconfigurar* en SNBDPA sin cambios.
+
+---
+
+## Fase 61 — Prueba 3 en SNBDPA y cierre de v2.4 en campo (Diciembre 2026)
+
+**Origen:** última prueba de campo de las Fases 55 a 60: *Reconfigurar* en SNBDPA sin cambiar nada, con `organiza2-v2-29`.
+
+**Confirmado en datos.**
+- **El respaldo de la Fase 53 contra el estado de hoy:** la única diferencia son los 44 gastos de `daily/` que limpió esa fase (categoría e ítem). Hay 372 gastos con una suma idéntica ($38.321.428), y `meta`, `perfil`, `pl/`, `miembros` y `viaje` son iguales. Ningún cambio de v2.4 tocó SNBDPA antes de la prueba.
+- **`perfil` de SNBDPA tiene los cinco flags explícitos en `true`**, así que la precarga con `=== true` (DA-35) no apaga ninguna categoría.
+
+**Confirmado en campo.**
+- *Reconfigurar* precargó lo esperado. Transporte llegó como total (1.600.000 = Combustible 400.000 + cuota 1.200.000) y Servicios como 680.000. El resumen sumó $9.480.000.
+- **El export después de guardar es idéntico al de antes**, en todos los nodos. *Reconfigurar* sin cambios no escribe nada distinto (DA-32), y el total de transporte no deshizo el reparto.
+
+**Hallazgo.** **En *Reconfigurar*, el resumen subestima el mes, confirmado en campo y en código.** `_tplResumen` suma solo los campos de P3 a P5 ($9.480.000, "50 % comprometido · 🎉 Buen margen disponible"), pero el presupuesto real de diciembre de SNBDPA es $14.188.818, cerca del 75 % de los ingresos. Deja fuera Administración, Seguros, prestaciones, Streaming, Restaurantes, etc. En un hogar nuevo no pesa porque esos ítems están en 0. Es el mismo problema que motivó DA-35, ahora en otro escenario, y ya existía antes de v2.4. *Posible camino, sin ratificar:* que en *Reconfigurar* el resumen use el total real del mes, como Config. Pasa a la sesión "Asesoría por reto".
+
+**Estado de v2.4.** DA-35 (con transporte y mascotas como totales), DA-34, la fila "Mi reto / Nuestro reto", Cancelar en P1.5, el reto en memoria y las opciones alineadas quedan confirmados en campo. El aviso del reto descartado está confirmado en código, pero todavía no se vio con un desajuste real.
+
+**Pendientes consolidados.**
+- Sesión de diseño **"Entrada al hogar"**: abrir el onboarding completo al crear el hogar sin repetir P1, precargar P1.5, el banner "Nueva función", los textos de pareja para una persona, y el reto que ve el segundo miembro (Fases 56 y 58).
+- Sesión de diseño **"Asesoría por reto"**: incluye el resumen de *Reconfigurar* y la marca esencial/ajustable del catálogo (DA-35, punto 4).
+- Tickets: repartir el mercado sin redondeo; P1.5 no menciona Transporte entre lo siempre activo. (El de la cuota en 0 al apagar el vehículo, Fase 55, ya no aplica: con transporte como total, el total pasa completo a *Transporte Público*, Fase 57.)
+- Telemetría de Z62SMU (hogar de prueba de jaimeand78): borrar o marcar sus eventos antes de medir.
+- Retiro del código heredado (Fase 53).
+
+---
+
+## Fase 62 — El resumen calcula desde el presupuesto (DA-36) (Diciembre 2026)
+
+**Origen:** hallazgo de la Fase 61. Jaime: *"Todas las cifras deben salir del presupuesto, no del onboarding, que es algo ligero y rápido pero no tiene todo el detalle."*
+
+**Hallazgo.** **El resumen del onboarding era el único lugar que calculaba totales desde los campos del onboarding, confirmado en código.** "Se van" sumaba P3 a P5, "Ingresan" solo los dos ingresos de P3, y de ahí salían el % y el mensaje. Cómo vamos y Config ya calculaban desde `D`.
+
+**Decisiones ratificadas por Jaime.**
+- **Principio → DA-36:** toda cifra que la app muestra sale del presupuesto.
+- **Opción A** frente a cambiar solo *Reconfigurar* (B, dos cálculos para la misma pantalla) o esperar a "Asesoría por reto" (C): el resumen calcula sobre una copia del presupuesto con los cambios aplicados, usando la misma función que al guardar.
+- **Línea aclaratoria** cuando el total real difiere de lo escrito: *"Incluye todo su presupuesto, no solo lo de estas pantallas."* Sin mockup: las cifras no cambian de forma ni de lugar.
+
+**Ticket resuelto en el camino.** El redondeo del mercado (Fase 56) habría hecho aparecer la línea en un hogar nuevo ($7.350.001 contra $7.350.000 escritos). Commit `fix` aparte, antes de DA-36: el residuo va al último ítem.
+
+**Qué se hizo.**
+- `fix`: mercado sin redondeo (500.000 → 166.667 + 166.667 + 166.666).
+- `feat` DA-36: `_aplicarOnbDataAD(T)` escribe sobre `D` o sobre una copia; `_totalesResumen()`; `filtrarCategoriasPorPerfil` y `filtrarItemsPorPerfil` aceptan flags opcionales (`finanzas.js`, sin cambio para los demás llamadores).
+- Bump de `CACHE_NAME` a `organiza2-v2-30`.
+
+**Probado fuera del navegador con el export real de SNBDPA:** *Reconfigurar* sin cambios muestra Ingresan $19.000.000 y Se van $14.188.818 (igual que el Total mes de Config), con la línea aclaratoria, y no modifica `D`; apagando Servicio Doméstico el total baja a $6.988.818. Un hogar nuevo muestra exactamente lo escrito y sin línea. Las pruebas anteriores siguen pasando: guardar sin cambios deja `D` idéntico, transporte total y sin vehículo, reto descartado.
+
+**Pendientes.** Validar en campo: *Reconfigurar* en SNBDPA (cancelar en el resumen, sin guardar) y onboarding nuevo en Z62SMU. Quitar de los pendientes de la Fase 61 el ticket del mercado y el hallazgo del resumen.
+
+---
+
+## Fase 63 — DA-36 en campo y Service Worker que guardaba código viejo (Diciembre 2026)
+
+**Origen:** validación de campo de la Fase 62 con `organiza2-v2-30`.
+
+**Confirmado en campo (PC, ventana de incógnito).** *Reconfigurar* en SNBDPA muestra Ingresan $19.000.000, Se van **$14.188.818** (igual al Total mes de Config), 75 % comprometido y la línea *"Incluye todo su presupuesto, no solo lo de estas pantallas"* (DA-36).
+
+**Hallazgo.** **El iPhone de Jaime seguía con el resumen viejo después de cerrar y abrir la app dos veces.** Mostraba $9.480.000 sin la línea, que es exactamente el cálculo de `v2-29`, mientras el repo tenía `v2-30` (confirmado por SHA) y el PC mostraba lo nuevo.
+- *Confirmado en código:* `sw.js` precacheaba el shell con `cache.addAll(SHELL)`, una petición normal que el navegador puede responder desde su caché HTTP.
+- *Hipótesis* (comportamiento documentado de GitHub Pages, no verificado desde aquí): Pages deja los archivos ~10 minutos en la caché HTTP (`max-age=600`). La prueba con `v2-29` fue a las 13:24 y el push de `v2-30` cerca de las 13:30, así que el SW nuevo pudo instalarse dentro de esa ventana y guardar el `presupuesto.js` viejo bajo `organiza2-v2-30`. La app decía "build 30" y corría código viejo, y cerrar y abrir no lo arregla hasta el siguiente bump.
+- Es la misma clase de falla que la lección de la Fase 48: un mecanismo de actualización que reporta "al día" sin estarlo. Afectaría a cualquier familia que abra la app en los minutos siguientes a un push, sin aviso.
+
+**Decisión ratificada por Jaime.** Opción A frente a solo hacer otro bump y esperar más de 10 minutos (B, que no corrige la causa): el install pide cada archivo con `new Request(url, { cache: 'reload' })`, y bump a `organiza2-v2-31`. **Excepción explícita a la Regla de Service Worker**, que no exige bump cuando solo cambia `sw.js`: aquí hace falta un `CACHE_NAME` nuevo para que los teléfonos con `v2-30` contaminado vuelvan a descargar todo.
+
+**Pendientes.**
+- Validar en el iPhone: tras dos aperturas, *Reconfigurar* en SNBDPA debe mostrar $14.188.818 (cancelar sin guardar). Si lo hace, la hipótesis queda confirmada en campo.
+- Validar en Z62SMU: mercado 500.000 → Alimentación exacta en $500.000 (Fase 62).
+- Evaluar si la lección entra en `REGLAS_IA.md` ("Lecciones que han costado tiempo") reemplazando la más débil, o si basta con la de la Fase 48.
+
+---
+
+## Fase 64 — Cierre de la sesión v2.4 y pendientes (Diciembre 2026)
+
+**Confirmado en campo.**
+- **Mercado sin redondeo (Fase 62):** en Z62SMU, 500.000 queda en Alimentación como $500.000 exactos.
+- **Service Worker (Fase 63):** con `organiza2-v2-31`, el iPhone de Jaime muestra en *Reconfigurar* de SNBDPA Se van $14.188.818, 75 % y la línea de DA-36. Con `v2-30` seguía mostrando el cálculo viejo después de dos aperturas. Que `{cache: 'reload'}` resolvió el caso queda confirmado en campo; que la causa fuera la caché HTTP de GitHub Pages sigue como *hipótesis respaldada en campo* (no se pudieron leer los encabezados).
+- **DA-34, DA-35 y DA-36** pasan a "Implementado y validado en campo" en `arquitectura.md`. La fila v2.4 de `producto.md` §10 queda "En curso", con lo hecho y lo que falta.
+
+**Estado de v2.4 (`v2-23` → `v2-31`, Fases 55 a 64).** Hecho y validado en campo: P4 "Lo esencial" con toggles apagados y transporte, educación y mascotas como totales; reto `sobregasto`; cifras del resumen desde el presupuesto; "Mi reto / Nuestro reto" y acciones mi/nuestro; tipo de hogar leído de `tipoHogar`; reto actualizado en memoria; Cancelar en P1.5 y en *Cambiar mi reto*; opciones de P1 y P2 alineadas; transporte sin vehículo; mercado sin redondeo; Service Worker que precachea desde el servidor. Confirmado solo en código: el aviso del reto descartado (falta verlo con un desajuste real).
+
+**Pendientes consolidados** (reemplaza las listas de las Fases 55 a 63).
+
+*Sesiones de diseño (sin código hasta ratificar, con mockup):*
+1. **Entrada al hogar.** Abrir el onboarding completo al crear el hogar (idea de Jaime) sin repetir P1 (`meta/tipo` contra `meta/tipoHogar`) y precargando P1.5; qué hacer con el banner "✨ Nueva función disponible", que hoy abre solo P1.5; textos de pareja en un hogar de una persona ("Comparte este código con tu pareja" al crear, invitación en el resumen); qué ve el segundo miembro: el banner pregunta por los números y no por el reto, y "Nuestro reto" lo eligió una persona (Fase 58). *Hipótesis:* explica en parte por qué GXNSCB nunca terminó el onboarding.
+2. **Asesoría por reto** (`producto.md` §10.5). Definir *justos* y *gasto más de lo que gano*; revisar antes qué hace `analisis.js` al cierre del mes; marca esencial/ajustable por categoría en el catálogo (DA-35, punto 4); responsable por categoría; % de ahorro sugerido.
+
+*Código y tickets:*
+3. **Retiro del código heredado** (Fase 53): `ITEM_RENAMES`, correcciones de codificación de `canonicalLabel`, planes viejos de `migrateCategories`, nodo `viaje` de SNBDPA y T8 (`index-v1.html`).
+4. **Unificar `meta/tipo` y `meta/tipoHogar`**: hoy se lee `tipoHogar || tipo` en todas partes; decidir si se migra a un solo campo. Se trata en la sesión de Entrada al hogar.
+5. P1.5 dice "Vivienda, Alimentación y Ahorro siempre activos" y no menciona Transporte.
+6. Ver en campo el aviso del reto descartado: guardar *No nos ponemos de acuerdo*, pasar a Solo y abrir *Cambiar mi reto* sin recargar.
+
+*Operación y documentación:*
+7. **Telemetría de Z62SMU** (hogar de prueba de jaimeand78): borrar o marcar sus eventos antes de medir; en v3.2, sumar ese UID al grupo *propio* (DA-33).
+8. **¿La lección del Service Worker entra en `REGLAS_IA.md`?** "Lecciones que han costado tiempo" tiene techo de ocho entradas; decidir si reemplaza a la más débil o si basta con la de la Fase 48, que es de la misma clase. Pendiente de ratificar por Jaime.
+9. Inscripción en Apple Developer y decisión de cuenta en Google Play (sesión "Reordenamiento de la hoja de ruta").
+
+---
+
+## Sesión — Diseño de la entrada al hogar (Diciembre 2026)
+
+**Origen:** pendiente 1 del consolidado de la Fase 64. Sesión de diseño, sin código. Canario: `CACHE_NAME` = `organiza2-v2-31` en el repo (por SHA `051f8da`) y en la copia local.
+
+**Recorrido de una persona nueva, confirmado en código.** Login → *Crear mi hogar* → nombre y tipo en la misma pantalla (*Soltero / Pareja / Familia*, sin descripción; escribe `meta/tipo` y `perfil = {_init:true}`) → *"Comparte este código con tu pareja"* para cualquier tipo → Hoy, sin presupuesto. El propietario ve *✨ Nueva función disponible*, que abre solo P1.5 y, al guardar, escribe `perfilCompleto` y no vuelve: el hogar parece configurado sin tener presupuesto (que se lea así es *hipótesis*). Al onboarding completo solo se llega desde Config → *Configurar presupuesto base*: `iniciarOnboarding` arranca con `_onbData = {}`, P1 vuelve a preguntar el tipo con otras palabras y P1.5 sale apagado aunque el banner haya guardado flags. Nada se guarda antes de *Guardar y empezar*: *Cancelar* o cerrar la app a mitad pierde todo.
+
+**Recorrido del segundo miembro, confirmado en código.** *Tengo un código* → entra directo a Hoy, sin ver a qué hogar entró. Con presupuesto, el banner pregunta *"¿Estás de acuerdo con estos números?"* sin mostrar ninguno; sin presupuesto, no ve banner y puede armarlo desde Config.
+
+**Hallazgos.**
+- **El banner del segundo miembro nombra siempre al creador, confirmado en código:** `verificarBannerMiembro2` se salta a `creadoPor` y muestra `nombreCreador`. Si el segundo miembro arma el presupuesto, lee *"Jaime configuró el presupuesto"* sobre lo que hizo él, y el creador nunca ve el banner. No visto en campo.
+- **Crear hogar pregunta dos cosas a la vez, confirmado en código.** Rompe el invariante de una pregunta por pantalla. Anterior a v2.4.
+- **"¡Hogar Hogar Ibarra creado!", confirmado en código:** el ejemplo del campo es *Hogar Ibarra* y el título antepone *Hogar*.
+- ***Reconfigurar* pasa por P2, confirmado en código** (`onbNext`: 15 → 2), duplicando *Cambiar nuestro reto*. Detectado por Jaime.
+- ***Reconfigurar* en un hogar sin onboarding pierde el tipo, confirmado en código:** `_leerDActual` lee solo `meta.tipoHogar`. El efecto en pantalla (textos en plural para Solo) es *hipótesis*.
+- **`_tpl3` busca `perfil.miembros` con rol `adulto`, que ningún flujo actual escribe, confirmado en los archivos leídos:** P3 siempre dice *Ingreso principal*. Que venga de v1 es *hipótesis*.
+- **La pantalla de bienvenida usa el emoji 🏠 en lugar de `logo.png`, confirmado en código.** Lo prohíbe la Regla de Branding (DA-15). Sin ratificar.
+- **Export de Firebase del 15 dic (solo `meta` y `perfil`), confirmado en datos:**
+  - Los tres hogares reales nombraron su hogar con los apellidos: *Ibarra Masso*, *Sinisterra Castro*, *Familia Villanueva Rodríguez*. Por eso el nombre se conserva.
+  - Ningún hogar tiene presupuesto sin perfil: el caso del banner *Nueva función* no existe.
+  - GXNSCB no tiene perfil, reto ni presupuesto, y eligió *pareja* con un nombre que empieza por *Familia* (la causa es *hipótesis*: el tipo al crear no tiene descripción).
+  - PCW9BB tiene el reto `acuerdo`, elegido por Carolina, con dos miembros: el caso real del "Nuestro reto" elegido por una persona (Fase 58).
+  - SNBDPA y PCW9BB, ambos Familia, tienen Educación activa.
+  - **Corrección a la sesión "Cierre del piloto v2.3" (hallazgo #2):** SNBDPA tiene `creadoEn` del 3 jun 2026, no del 11, y no tiene `nombreCreador`.
+  - En la raíz hay nodos `hist`, `historial` y `planeador` fuera de `hogares/`. No se abrieron.
+
+**Decisiones ratificadas por Jaime.** Detalle en DA-37 y DA-38 (`arquitectura.md`).
+- **Abrir el onboarding al crear el hogar** (opción A frente a pedir el tipo dentro del onboarding o dejar solo el banner), desde P1.5 con el tipo puesto y la precarga de `perfil`.
+- **Crear hogar en dos pantallas**, tipo y nombre (opción C). El asistente había recomendado primero quitar el nombre (B); se retiró al ver en el export que los tres hogares usan sus apellidos. Ejemplo *Ibarra Masso* para todos los tipos (Jaime: el asistente había puesto *Apartamento de Ana* para Solo sin evidencia).
+- **Pantalla *¡Tu hogar «X» está listo!*,** grande y sin otra acción que *Continuar* (Jaime; el asistente había propuesto *¡Listo! Creamos «X»* y luego un ✏️ en esa pantalla, que se retiró).
+- **Nombre editable en Config con ✏️ y un modal pequeño, como los ingresos** (Jaime, frente a una fila con edición en línea o una pantalla más en *Actualizar*).
+- **Retirar el banner *Nueva función*** (opción A, frente a B, que lo conservaba para hogares con presupuesto sin perfil: el export mostró que no hay ninguno) y poner el recordatorio *Aún no tienen presupuesto* para cualquier miembro.
+- **Textos según el tipo de hogar** (opción C): Solo sin código ni invitación; *tu pareja*; *quien organiza el hogar contigo*.
+- **Segundo miembro** (opción B, frente a dejarlo igual o un reto por persona): pantalla *Ya eres parte de «X»*, banner con cifras y autor del reto, `meta/configuradoPor`.
+- **Un solo campo `tipoHogar`** (opción C, frente a mantener `tipoHogar || tipo` o escribir los dos).
+- **P1.5 en una pantalla** con *✓ Incluido* arriba y los toggles debajo, sin texto intermedio. Jaime había propuesto lo esencial como toggles encendidos en una pantalla aparte; se descartó porque lo universal no lleva toggle (DA-35) y la pantalla no preguntaba nada. *Incluido* y no *Lo esencial*, porque el bloque incluye Ahorro, que P4 no pregunta.
+- **Sin *¿Tienes hijos?*; Educación para los tres tipos, prendida en Familia** (Jaime; el asistente había propuesto mostrarla solo para Solo y Familia). Excepción explícita a DA-35.
+- ***Reconfigurar* sin P2**: el reto se cambia solo en *Cambiar nuestro reto*.
+- **Toggles para Vestuario, Salud y otras categorías universales:** no entra en esta sesión; queda como candidato en `producto.md` §10.5.
+
+**Qué se hizo.** Solo documentación: DA-37 y DA-38 en `arquitectura.md`, con notas en DA-21, DA-26 y DA-35; `producto.md` §7, §10 y §10.5; esta entrada, y el mockup aprobado en `docs/mockups/entrada-al-hogar.html`. Sin código y sin bump de `CACHE_NAME`.
+
+**Pendientes.**
+- **Sesión de código de DA-37 y DA-38.** Orden propuesto, un commit por cambio: DA-38 (tipo) → Crear en dos pantallas y onboarding desde P1.5 → recordatorio en lugar del banner → textos por tipo → segundo miembro y `configuradoPor` → nombre en Config → *Reconfigurar* sin P2. Con esto se cierran los pendientes 1, 4 y 5 del consolidado de la Fase 64.
+- **Ratificar el logo oficial en la bienvenida** en lugar del emoji 🏠 (lo muestra el mockup).
+- **Qué son `hist`, `historial` y `planeador` en la raíz de Firebase** y si chocan con DA-0.
+- El onboarding a medias se pierde al cancelar: fuera del alcance de esta sesión; *hipótesis* sin evidencia de que importe.
+
+---
+
+## Fase 65 — Entrada al hogar en código (DA-37 y DA-38) (Diciembre 2026)
+
+**Origen:** pendiente de la sesión "Diseño de la entrada al hogar". Sesión de código, sin rediseño. Canario al arrancar: `CACHE_NAME` = `organiza2-v2-31` en el repo (por SHA `74c1e70`) y en la copia local; el commit de docs de la sesión anterior (`4d5a06e`) estaba en el repo.
+
+**Commits** (uno por paso, en el orden ratificado):
+1. `92e8c3c` — DA-38: `loadHogar` normaliza `meta.tipoHogar = meta.tipoHogar || meta.tipo`, `crearHogar` escribe solo `tipoHogar` y los cinco lectores dejan `|| meta.tipo`. Las reglas de Firebase no validan los campos de `meta` y `admin.html` no lee el tipo (confirmado en código).
+2. `7156053` — *Crear hogar* en dos pantallas (tipo con las tarjetas de P1, nombre con *Ibarra Masso*), *¡Tu hogar «X» está listo!*, pantalla del código con *Armar el presupuesto →* / *Lo hago después*, y onboarding desde P1.5 con tipo y flags precargados, también desde *Configurar presupuesto base*. Catálogo único `TIPOS_HOGAR` y precarga única `_precargaHogar`.
+3. `2b6f091` — P1.5 con *✓ Incluido*, sin *¿Tienes hijos?*, Educación para los tres tipos y prendida en Familia sin flag guardado.
+4. `ea1e1bb` — Recordatorio *Aún no tienen presupuesto* en lugar de *✨ Nueva función disponible*.
+5. `fcbb6d4` — Código e invitación según el tipo (`conQuienSeComparte`); Solo sin código ni invitación.
+6. `ebf57f1` — Segundo miembro: *Ya eres parte de «X»*, banner con cifras (`_totalesPresupuesto`, como DA-36) y autor del reto, `meta/configuradoPor` y `meta/retoPor`.
+7. `81f09e8` — ✏️ en la fila Nombre de Config con un modal pequeño; `escHtml` en `utils.js`.
+8. `42c4c9c` — *Reconfigurar* sin P2, sin escribir `meta/reto`, barra *1 de 3*.
+9. `1642eee` — bump a `organiza2-v2-32`.
+
+**Decisiones de la sesión.**
+- **`meta/retoPor` (Jaime, opción B)** frente a nombrar a `configuradoPor` (A) o mostrar el reto sin autor (C). DA-37 solo definía `configuradoPor`, pero el reto también se cambia en *Cambiar nuestro reto*, así que A podía nombrar a la persona equivocada. Retos anteriores al campo se muestran como *Reto del hogar*, sin adivinar el autor (caso PCW9BB). Registrado en DA-37.
+- **Desvíos menores del mockup, tomados por el asistente:** Solo oculta también el separador de la pantalla del código; P1.5 pierde el subtítulo (*Activa solo lo que aplica…*), como en el mockup. Pendientes de ver en campo.
+
+**Hallazgos.**
+- **Enter dos veces en *Crear hogar* podía crear dos hogares, confirmado en código** (el botón se deshabilitaba, Enter no). Se corrigió con una marca de "creando". Anterior a v2.4.
+- **`.ob-radio` estaba duplicado en `login.css` y `finanzas.css`, confirmado en código.** Se borró de los dos al retirar los radios.
+- ***Actualizar nuestro hogar* pintaba P1.5 un instante antes de P1, confirmado en código** (paso 2). Con el paso 3 el valor por defecto de Educación se habría calculado con el tipo anterior; `abrirActualizarHogar` arma ahora su propia precarga.
+- **`perfil/perfilCompleto` queda sin lector, confirmado en código:** lo leía solo el banner retirado; `guardarPresupuestoBase` lo sigue escribiendo.
+
+**Evidencia.** Cada paso se probó en un navegador sin conexión con Firebase simulado (recorridos de crear por los tres tipos, unirse con y sin presupuesto, banner con y sin `configuradoPor`/`retoPor`, nombre con HTML, modal del nombre, *Reconfigurar*). Es evidencia de código, no de campo. El código en `main` (`1642eee`) es idéntico al probado.
+
+**Pendientes.**
+- **Validar en campo con `v2-32`:** crear un hogar de cada tipo, *Lo hago después* y recordatorio, unirse con otra cuenta (pantalla y banner), ✏️ del nombre, *Reconfigurar* sin reto.
+- ~~Confirmar que SNBDPA, PCW9BB y Z62SMU tienen `meta/presupuestoBase: true`~~ **Cerrado, confirmado en datos** (consola de Firebase, 15 dic): los tres lo tienen, así que ninguno ve el recordatorio por error. En la misma revisión: SNBDPA no tiene `nombreCreador`; ninguno de los tres tiene `retoPor`, así que el banner muestra *Reto del hogar*; Z62SMU ya tiene `configuradoPor`, escrito por `v2-32` (que fuera desde *Reconfigurar* es *hipótesis*: no tiene `retoPor`).
+- **`acuerdoPresupuesto` no se reinicia** cuando otro miembro vuelve a configurar el presupuesto, así que el banner no reaparece. DA-37 no lo pide; *hipótesis* sin evidencia de que importe.
+- **El recordatorio del segundo miembro nombra al creador solo desde `meta/nombreCreador`**; la pantalla *Ya eres parte* y el banner usan también `miembros`. En hogares sin `nombreCreador` (SNBDPA) el recordatorio sale sin nombre. Menor.
+- **Decidir si se deja de escribir `perfil/perfilCompleto`.**
+- **Telemetría:** los hogares de prueba de esta validación emiten `hogar_creado`; sumarlos a la limpieza del pendiente 7 de la Fase 64.
+- Siguen abiertos de la sesión anterior: logo oficial en *Bienvenido* (sigue el emoji 🏠), nodos `hist`, `historial` y `planeador` en la raíz de Firebase.
+- Del consolidado de la Fase 64 quedan cerrados en código los pendientes 1 (Entrada al hogar), 4 (`meta/tipo` y `meta/tipoHogar`) y 5 (P1.5 no mencionaba Transporte).
+
+---
+
+## Sesión — Arreglos de `v2-33` y diseño del onboarding directo a los montos (16 dic 2026)
+
+**Origen:** primera prueba de campo de `v2-32` (Jaime, en el teléfono, con una cuenta de prueba).
+
+**Confirmado en campo (`v2-32`, hogar Solo):** el resumen habla en singular (*Ingresa*, *Te queda*); no aparece la invitación; el recordatorio dice *Ármalo para ver si te alcanza el mes*. Para volver a probar *Crear hogar* con la misma cuenta basta borrar `usuarios/<uid>/codigoHogar` en Realtime Database (confirmado en código: `hogar.js` decide por ese nodo); para probar el segundo miembro hace falta otra cuenta.
+
+**Dos arreglos, `v2-33`:**
+- `117dca8` — **Las cifras del resumen se cortaban** con montos de ocho dígitos (*$5.400.000* salía del modal; confirmado en campo). Causa, confirmada en código: tarjetas `flex: 1` sin `min-width: 0`, sin cambios desde junio, no de esta versión. Arreglo (Jaime, opción A frente a apilar o abreviar): tarjetas que encogen y cifra con `min(.9rem, calc(4.3cqw - 1px))`. Aplicado también al banner del segundo miembro. Efecto medido: unos 10 px en un teléfono de ~330 px, unos 12,7 px en uno de 390 px, nunca más de 14,4 px. **Diferencia con lo descrito antes de hacerlo:** la cifra se achica según el ancho de la pantalla, no solo cuando no cabe.
+- `d872ca6` — **Cifras borrosas.** Confirmado en código: `index.html` carga DM Mono solo en 400 y 500 (la fuente no tiene más gruesos) y 13 lugares pedían 600 o 700 (11 reglas de CSS y 2 estilos en línea de `analisis.js`); el navegador inventaba la negrita. Arreglo (Jaime, opción A frente a `font-synthesis` o pasar a DM Sans): esos 13 lugares a 500. Que el borroso viniera de ahí es *hipótesis*.
+- `907cec7` — bump a `v2-33`. **Confirmado en campo:** el aviso *Hay una versión nueva lista* apareció y, tras *Actualizar*, la etiqueta dijo `v2.3 · build 33`. Las cifras del resumen caben y se ven nítidas en una pantalla ancha; **falta verlas en el teléfono**, donde quedan más pequeñas.
+
+**Hallazgo de campo que reabre el diseño:** P1.5 se sintió pesada y no natural (Jaime). Diagnóstico, confirmado en código: el bloque *✓ Incluido* anunciaba Vivienda, Alimentación, Transporte y Ahorro, que P4 preguntaba dos pantallas después, y los toggles se prendían tres pantallas antes de pedir su monto. Agravante del asistente: al implementar DA-37 se quitó el subtítulo de P1.5 siguiendo el mockup, y la pantalla quedó sin nada que explicara la diferencia entre fichas y toggles.
+
+**Recorrido del diseño (tres versiones del mockup, `docs/mockups/onboarding-montos.html`):**
+1. El asistente propuso B (dos frases que expliquen P1.5) como lo más barato; Jaime propuso quitar P1.5 y entrar de una a los montos, con el ahorro aparte.
+2. Primer mockup: Lo esencial con montos, *¿Qué más pagan?* con toggles que abren su monto, ahorro en pantalla propia.
+3. **Jaime reagrupó** por qué tan fijo es el gasto: lo esencial (vivienda, servicios, mercado) → lo que unos pagan y otros no (transporte, servicio doméstico, educación, salud, seguros, mascotas) → ahorro → lo que se puede ajustar (entretenimiento, regalos, vestuario), todo con toggles que abren el monto. El asistente lo consideró mejor que su versión.
+4. **Jaime:** los campos de lo esencial con el nombre de la categoría (Vivienda, Servicios, Alimentación), iguales para los tres tipos de hogar.
+
+**Decisiones (Jaime), registradas en DA-39:**
+- Apagado = la categoría no aparece en la app, como DA-35; cinco flags nuevos.
+- Vehículo se pregunta dentro de Transporte.
+- **Todo lo opcional arranca apagado**, incluida Educación en Familia. El asistente recomendó Transporte prendido para no inflar el resumen; Jaime eligió todo apagado: lo esencial garantiza el ingreso y el cálculo, y lo demás se configura después con tranquilidad. *"Más intuitiva, es la palabra."*
+- *Actualizar nuestro hogar* solo con toggles; *Reconfigurar* desde Ingresos, sin reto. Propuestos por el asistente como supuestos y aceptados por Jaime al cierre.
+- **Flags nuevos en hogares existentes:** sin el campo = visible (propuesta del asistente, aceptada por Jaime). Distinta a la regla de DA-35 a propósito.
+
+**Pendientes.**
+- Ajustar textos del onboarding nuevo al implementarlo (Jaime: *"tendríamos que ir ajustando textos"*).
+- Ver en el teléfono las cifras del resumen con `v2-33`, y el resto de la validación de la entrada al hogar (unirse con otra cuenta, banner, ✏️ del nombre, *Reconfigurar*).
+- Siguen abiertos los de la Fase 65 (`perfilCompleto`, `acuerdoPresupuesto`, telemetría de hogares de prueba, logo en *Bienvenido*).
+
+---
+
+## Fase 66 — Onboarding directo a los montos en código (DA-39) (16 dic 2026)
+
+**Origen:** pendiente de la sesión "Arreglos de `v2-33` y diseño del onboarding directo a los montos". Sesión de código, sin rediseño. Canario al arrancar: `CACHE_NAME` = `organiza2-v2-33` en el repo (por SHA `e3c0306`) y en la copia local.
+
+**Commits** (uno por paso, en el orden ratificado):
+1. `ab67166` — `refactor`: `categoriaVisible(nombre, flags)` en `finanzas.js`, regla única de visibilidad de categorías. La usan `filtrarCategoriasPorPerfil` (Config, Cómo vamos, Análisis) y los dos selectores de Hoy, que tenían su propia copia del filtro.
+2. `ef0bca4` — Cinco flags nuevos en `getPerfilFlags`: `tieneTransporte`, `tieneSalud`, `tieneEntretenimiento`, `tieneRegalos`, `tieneVestuario`, leídos con `!== false` (sin el campo = visible).
+3. `d98e788` — Montos en el presupuesto: `_flagOn` y `_flagsOnb` con los diez flags; `_aplicarOnbDataAD`, `_leerDActual` y el resumen con los totales nuevos.
+4. `81482dc` — Onboarding nuevo: Reto → Ingresos → Lo esencial → ¿Qué más pagan? → El ahorro → Lo que se puede ajustar → Resumen (barra *1 de 6*); guarda los diez flags; CSS de las filas del mockup.
+5. `18748ce` — *Reconfigurar* desde Ingresos por el recorrido nuevo, sin reto, barra *1 de 5*.
+6. `fa38bd2` — *Actualizar nuestro hogar*: P1 → la lista de toggles sin montos.
+7. `86c666b` — `fix` del paso 6 (ver Hallazgos).
+8. `e0b2a0c` — `refactor`: se retiran `_tpl15`, `_tpl4`, `_tpl5`, `onbToggle`, la rama del paso 15 y `.onb-incluido`, `.onb-inc-*`, `.onb-fuera`; comentarios que nombraban P1.5 al día.
+9. `e52ea70` — bump a `organiza2-v2-34`.
+
+**Decisiones de la sesión (Jaime aceptó las recomendaciones del asistente).**
+- **Un solo filtro de categorías** (1B) en lugar de sumar los flags en tres copias.
+- **Precarga según por dónde se entra** (2A): el onboarding completo precarga los diez flags con `=== true` (todo apagado en un hogar nuevo); *Reconfigurar* y *Actualizar nuestro hogar* precargan con `getPerfilFlags`, como el hogar los ve hoy, para que guardar sin tocar nada no oculte categorías. Frente a precargar siempre apagado (B) o migrar datos (C).
+- **El toggle de Salud se llama *Salud y belleza*** (3B): apagarlo oculta toda la categoría *Salud y Belleza*, gimnasio y peluquería incluidos (confirmado en código).
+- **Reparto de los totales nuevos** (4): Salud → Droguería; Regalos → Regalos; Vestuario → Ropa; Entretenimiento → Salidas, como antes. En *Reconfigurar* se precarga la suma (Salud: Prepagada + Droguería + Cita Médica + Cita Pediátrica; Regalos: + Celebraciones; Vestuario: + Zapatos + Uniformes) y, si cambia, los demás quedan en 0, como Servicios y Educación.
+- ***¿Carro o moto?* sin contestar = No, y sin Transporte no hay vehículo** (5): `tieneVehiculo` se guarda en `false`.
+- ***Actualizar nuestro hogar* sin mockup propio** (6A): reusa las filas del mockup sin monto; Jaime la aprobó con capturas antes del commit.
+- **Desvío del asistente frente a lo propuesto:** los cinco flags nuevos se ocultan en `categoriaVisible` solo con `=== false`, no con `!f.flag`. El resumen del onboarding pasaba un objeto con solo los cinco flags viejos y, con `!f.flag`, el paso 2 habría sacado esas categorías de sus cifras (confirmado en código).
+
+**Hallazgos.**
+- **`filtrarCategoriasPorPerfil`, `getPerfilFlags` y `defD` viven en `finanzas.js`, no en `utils.js`**, confirmado en código. `daily.js` repetía el filtro dos veces; quedó en `categoriaVisible`.
+- **Desfase en la precarga del vehículo, confirmado en código y corregido en el paso 5:** `cambiarTipoHogar` precargaba con `=== true` y `_leerDActual` leía con `!== false`; en un hogar sin el campo, *Reconfigurar* movía el total de transporte de ítem sin que nadie lo tocara. Anterior a esta sesión.
+- **Bug del asistente en el paso 6, confirmado en código:** `_filaToggle` recibió el parámetro `sinMonto` y las pantallas 4 y 6 la llamaban con `.map(_filaToggle)`; `map` le pasaba la posición como segundo argumento y solo la primera fila de cada pantalla abría su monto. Se detectó al volver a correr las pruebas de los pasos 4 y 5 durante el barrido; en el paso 6 solo se había probado *Actualizar*. Corregido en `86c666b`, antes del deploy. **Desde aquí, cada paso corre las pruebas de todos los flujos, no solo las del flujo que toca.**
+- **`recalc()` calcula `rDisp` sobre todas las categorías, también las ocultas**, confirmado en código; anterior a esta sesión. Con los flags nuevos podría sumar presupuesto de categorías apagadas. Que esa cifra se vea en alguna pantalla es *hipótesis*.
+- **Los campos de monto muestran el número sin separador de miles** (*2000000*); el mockup sí lo formatea. Anterior a esta sesión.
+
+**Evidencia.** Cada paso se probó en Chrome sin conexión con Firebase simulado: las 243 combinaciones de los cinco flags viejos dan lo mismo que antes; onboarding completo (En pareja, Solo, Familia) con montos, flags y reto en Firebase; *Reconfigurar* sin tocar nada (presupuesto idéntico) y con cambios (vehículo No, Salud, Vestuario apagado, ahorro), con las cifras sumadas a mano; *Actualizar* sin tocar montos; *Cambiar reto*. Es evidencia de código. El código en `main` (`e52ea70`) es el probado.
+
+**Confirmado en campo (Jaime, `v2-34`, cuenta de prueba `jaimeand78`, hogar Solo *Ibarra España*):** *Crear hogar* → *¡Tu hogar está listo!* → *Ahora, tu presupuesto del mes* → reto → las seis pantallas → resumen. Toggles apagados al arrancar, *Salud y belleza* abre su monto, textos en singular, resumen 10.000.000 / 6.000.000 / 4.000.000 (suma correcta). Para volver a crear un hogar con esa cuenta se borró `usuarios/<uid>/codigoHogar`; su hogar anterior, **Z62SMU, es de la cuenta de prueba** (Jaime) y quedó sin enlace.
+
+**Observaciones de campo (Jaime) y dirección acordada para la próxima sesión** (recomendaciones del asistente aceptadas por Jaime; pendientes de mockup):
+1. **Las ventanas cambian de ancho y alto entre pantallas.** Causa, confirmada en código: la entrada al hogar usa `.login-card` (360 px, alto según contenido) y el onboarding `#onbInner` (420 px, mínimo 440 px, crece con el contenido). Dirección: una sola medida para la entrada y el onboarding, alto fijo con el pie siempre abajo y scroll por dentro. Es un `fix` de medidas, sin cambio de textos ni pantallas, con su propio bump.
+2. **Después de *Armar el presupuesto* sale el reto**, que no es lo que la pantalla prometió. Dirección: preguntar el reto al crear el hogar, después del nombre y antes de *¡está listo!*; *Armar el presupuesto* entra directo a Ingresos y el onboarding queda en 5 pantallas, el mismo recorrido de *Reconfigurar*. A favor, confirmado en código: el reto ya vive aparte del presupuesto (`meta/reto`, *Cambiar nuestro reto*, *Reconfigurar* lo salta). **Roce abierto:** los cinco retos son de plata y, en la entrada, hacen sentir a Organiza2 como app financiera (invariante); se resuelve en el diseño, con el texto de la pregunta.
+3. **En ningún lado se dice para qué sirve Organiza2.** Confirmado en código: hoy el reto solo se muestra en Config, en el banner del segundo miembro y en un mensaje del resumen. Dirección: una línea en el resumen, ligada a lo que la app ya hace (registrar y ver cómo va el mes), sin prometer lo que dependa de la *Asesoría por reto* (§10.5), que no está diseñada. Una pantalla de bienvenida se descartó por carga mental.
+
+**Pendientes.**
+- **Sesión de diseño** con mockup para los puntos 2 y 3 (cambian DA-37 y DA-39); el punto 1 como `fix` en esa misma sesión o en una de código.
+- Validar en campo con `v2-34`: *Reconfigurar* en un hogar real sin los flags nuevos (no debe perder categorías), *Actualizar* apagando una categoría (desaparece de Hoy, Cómo vamos y Config), unirse con otra cuenta (pantalla *Ya eres parte*, banner), ✏️ del nombre.
+- Ronda de textos: separador de miles en los campos; textos de *Actualizar* escritos por el asistente (*¿Qué más pagan cada mes?* y *Lo que apaguen no aparece en la app. Los montos los cambian en Config.*); la etiqueta de Servicios dice *celular* pero el total va a Agua y Energía y *Reconfigurar* no suma Telefonía.
+- `recalc()` y `rDisp` sobre categorías ocultas (*hipótesis* de impacto).
+- Limpieza de hogares de prueba: Z62SMU, *Ibarra España* y los de la Fase 65.
+- Siguen abiertos los de la Fase 65 (`perfilCompleto`, `acuerdoPresupuesto`, telemetría de hogares de prueba, logo en *Bienvenido*).
+
+---
+
+## Sesión — Diseño del reto al crear el hogar, la línea de valor y una sola ventana (16 dic 2026)
+
+**Origen:** dirección acordada en la Fase 66 (puntos 1 a 3). Sesión de diseño, sin código. Canario al arrancar: `CACHE_NAME` = `organiza2-v2-34` en el repo (por SHA `103734a`) y en la copia local; `main` local igual a `origin/main`.
+
+**Premisa corregida (Corolario 3):** la Fase 66 decía que en ningún lado se dice para qué sirve Organiza2. El login ya muestra tres beneficios (*Saben en qué se va el dinero · Deciden juntos, sin sorpresas · Paz mental a fin de mes*), confirmado en código (`index.html`). El hueco real: se ven una sola vez, antes de entrar, y los tres son de plata; adentro, nada lo dice.
+
+**Contraste con el código antes de proponer (confirmado en código):**
+- `crearHogar` escribe `meta` en una sola escritura al terminar la pantalla del nombre; la regla de `meta` (`firebase-rules.json`) permite escribir si el nodo no existe, así que el reto cabe en esa misma escritura.
+- `iniciarOnboarding` arranca en el paso 2 (reto) y `cambiarTipoHogar` (*Reconfigurar*) en el 3; `_prog` resta uno en *Reconfigurar*. `guardarPresupuestoBase` escribe `meta/reto` solo si `_onbData.reto` existe y no es *Reconfigurar*.
+- Ventanas: `.login-card` mide 360 px y su alto depende del contenido; `#onbInner` mide 420 px, máximo 92vh, con `.onb-page` de mínimo 440 px y el pie dentro del scroll. En la entrada al hogar los botones van dentro del contenido, sin pie.
+- Hoy el reto se muestra en Config, en el banner del segundo miembro y en un mensaje del resumen (ahorro en cero).
+
+**Decisiones (Jaime ratificó las cinco recomendaciones del asistente, A en todas), registradas en DA-40:**
+1. **D1:** el reto va en *Crear hogar · 3 de 3*; `crearHogar` escribe hogar, reto y `retoPor` juntos (frente a una segunda escritura después del nombre).
+2. **D2:** los mismos cinco retos, con la pregunta *¿Qué es lo que más les pesa hoy?* y el subtítulo *Empezamos por la plata del mes: es lo primero que Organiza2 les ayuda a ordenar.* (frente a retos no financieros o a dejar el reto en el onboarding).
+3. **D3:** el onboarding siempre tiene cinco pantallas desde Ingresos; un hogar sin reto lo elige en *Cambiar nuestro reto* (frente a preguntar el reto cuando falte).
+4. **D4:** línea de valor fija en el resumen del onboarding completo; el diagnóstico pierde su segunda frase (frente a una línea por reto o en *¡listo!*).
+5. **D5:** una sola ventana de 420 px y alto `min(620px, 100dvh − 2rem)`, con el pie fijo; el login no cambia; va como `fix` con su propio bump.
+
+**Mockup:** `docs/mockups/entrada-reto-valor.html`, aprobado por Jaime en su primera versión. Textos, catálogo de retos y filas de montos copiados del código de `v2-34`. Medido en Chrome sin interfaz (evidencia de mockup, no de campo): en 390 × 780 la ventana mide 620 px y caben todas las pantallas salvo *¿Qué más pagan?* con varios toggles prendidos; en 330 × 600 mide 568 px y el reto (641 px de contenido) y el resumen (646 px) hacen scroll. Las pantallas cortas (*Bienvenido*, *¡listo!*, el reto en pantallas grandes) quedan con aire debajo: es el costo del alto fijo.
+
+**Textos de las tarjetas de tipo de hogar (DA-40, punto 6):** la tarjeta *Solo* decía *Manejo mis finanzas* (`TIPOS_HOGAR`, confirmado en código), dos pantallas antes del reto, y sumaba al mismo roce con el invariante. Jaime eligió *Yo organizo mi hogar* y pidió extender la voz a las otras dos. El asistente advirtió que el texto de abajo es lo único que separa En pareja de Familia (los hijos) y propuso *Organizamos un hogar de dos* y *Organizamos un hogar con hijos*; Jaime lo ratificó. Sobre dónde va el texto, Jaime preguntó si a la derecha o abajo; con una comparación a ancho de teléfono se quedó abajo, como hoy (a la derecha se parte en 330 px y rompe la igualdad con las tarjetas del reto).
+
+**Pendientes.**
+- Sesión de código de DA-40, en dos entregas: (a) `fix` de la ventana única, con su bump, y validarlo en campo; (b) reto en *Crear hogar*, onboarding de cinco pantallas, línea de valor y textos de las tarjetas de tipo de hogar, con su bump. Cada paso corre las pruebas de todos los flujos (Fase 66).
+- Al implementar (a): ver en el teléfono el alto en pantallas pequeñas y con el teclado abierto en la pantalla del nombre (*hipótesis*: `100dvh` cambia con el teclado).
+- Siguen abiertos los de la Fase 66 (validaciones de campo con `v2-34`, ronda de textos, `recalc()` y `rDisp`, limpieza de hogares de prueba) y los de la Fase 65.
+
+---
+
+## Fase 67 — Ventana única para la entrada al hogar y el onboarding (DA-40, entrega a) (16 dic 2026)
+
+**Origen:** pendiente de la sesión "Diseño del reto al crear el hogar, la línea de valor y una sola ventana": entrega (a) de DA-40, punto (5). Sesión de código, `fix` de medidas sin cambio de textos ni pantallas. Canario al arrancar: `CACHE_NAME` = `organiza2-v2-34` en el repo (por SHA `808d9ed`) y en la copia local; `main` local igual a `origin/main`.
+
+**Commits:**
+1. `8e12ac2` — Onboarding: `#onbInner` con alto fijo, cabecera y pie fijos y scroll en `.onb-body`; `.onb-page` pierde el mínimo de 440 px; el pie del resumen pierde su estilo en línea; `_renderStep` conserva el scroll al repintar la misma pantalla.
+2. `45701cc` — Entrada al hogar: cada pantalla de `#hogarScreen` pasa a cuerpo (`.hogar-cuerpo`) y pie (`.hogar-pie`); se retira `.hogar-btns`.
+3. `f2719e7` — bump a `organiza2-v2-35`.
+
+**Decisiones de la sesión (Jaime ratificó A en las tres, recomendación del asistente).**
+- **D1 — Dónde vive la medida:** dos variables en `:root` de `base.css`, `--ventana-ancho` (420 px) y `--ventana-alto` (`min(620px, 100dvh − 2rem)`), que usan `login.css` y `presupuesto.css`. Frente a una regla con los dos selectores en `presupuesto.css` (mezcla responsabilidades) o repetir los valores en cada archivo.
+- **D2 — *Unirse* y *Ya eres parte*, fuera del mockup:** llevan el mismo pie que el resto de la entrada (*Unirme* a lo ancho con *← Volver* debajo; *Entrar →* solo), porque DA-40 dice que los botones de la entrada pasan a un pie, sin excepciones.
+- **D3 — `100dvh`:** con `100vh` de respaldo para navegadores sin `dvh` (`@supports`).
+
+**Hallazgos.**
+- **El scroll dentro del cuerpo se reiniciaba al prender un toggle, confirmado en código:** `_renderStep` repinta `#onbInner` entero, y con el scroll en `.onb-body` cada toque llevaba la pantalla arriba. En `v2-34` no pasaba porque el scroll era de `#onbInner`, que no se repinta; por la misma razón, al pasar de pantalla se quedaba a media altura. Ahora se conserva la posición en la misma pantalla y una pantalla nueva arranca arriba.
+- **Centrado con márgenes automáticos, no con `justify-content: center`:** si el contenido no cabe, `justify-content` deja la parte de arriba fuera del alcance del scroll (*Bienvenido*, *¡listo!*, la confirmación con el código, *Ya eres parte*).
+- **`mostrarPaso` (`hogar.js`) conserva una rama `'block'` que ya no se usa**, confirmado en código: todas las pantallas de la entrada son ahora `.hogar-paso`. Se dejó para no tocar `hogar.js` en esta entrega.
+
+**Evidencia (de código, no de campo).** Chrome sin interfaz con Firebase simulado, a 390 × 780 y 330 × 600 (móvil) y 1280 × 800, en todos los flujos: crear en Solo, En pareja y Familia (completo, saltando todo y *Lo hago después*), unirse con código malo y bueno, *Reconfigurar*, *Actualizar nuestro hogar*, *Cambiar nuestro reto* y el onboarding desde Config. Todas las pantallas de las dos ventanas miden 420 × 620, 358 × 620 o 298 × 568 según el tamaño (en `v2-34` iban de 199 a 718 px de alto) y el botón principal queda siempre a la vista (en `v2-34` se salía en *¿Qué más pagan?* y en *Actualizar*). La base simulada al final de los 27 flujos es idéntica a la de `v2-34`, sin errores de JavaScript. Las pruebas corrieron sin DM Sans (no se pudo descargar): con la fuente de respaldo, *¿Qué más pagan?* hace un poco de scroll en 390 × 780 aun con todo apagado; que con DM Sans quepa, como en el mockup, es *hipótesis*.
+
+**Pendientes.**
+- Validar en campo con `v2-35`: las dos ventanas del mismo tamaño en el teléfono, el scroll con varios toggles prendidos y, en la pantalla del nombre, si el teclado tapa el pie (*hipótesis*; Enter ya crea el hogar, así que no bloquea).
+- Entrega (b) de DA-40: reto en *Crear hogar*, onboarding de cinco pantallas, línea de valor y textos de las tarjetas de tipo de hogar, con su bump. Cada paso corre las pruebas de todos los flujos.
+- Al tocar `hogar.js` en la entrega (b): retirar la rama `'block'` de `mostrarPaso`.
+- Siguen abiertos los de la Fase 66 (validaciones de campo con `v2-34`, ronda de textos, `recalc()` y `rDisp`, limpieza de hogares de prueba) y los de la Fase 65.
+
+---
+
+## Fase 68 — DA-40 entrega (b): el reto al crear el hogar, el onboarding de cinco pantallas y la línea de valor (16–17 dic 2026)
+
+**Origen:** misma sesión que la Fase 67. Jaime pidió hacer la entrega (b) sin esperar la validación de campo de `v2-35`; cada entrega lleva su bump, así que si algo falla en el teléfono se puede saber de cuál viene. Sesión de código sobre lo ratificado en DA-40 y el mockup `docs/mockups/entrada-reto-valor.html`.
+
+**Commits:**
+1. `87972c5` — Textos de las tarjetas de tipo de hogar (`TIPOS_HOGAR`, `utils.js`): *Yo organizo mi hogar*, *Organizamos un hogar de dos*, *Organizamos un hogar con hijos*.
+2. `c88084d` — *Crear hogar* en tres pantallas: el nombre pasa a *Continuar →* y la nueva *3 de 3* pregunta el reto (*¿Qué es lo que más te pesa hoy?*), con *Crear hogar* a lo ancho y *← Volver* y *Prefiero no decir* debajo. `crearHogar` recibe el reto y escribe `meta/reto` y `meta/retoPor` en la misma escritura que `meta`. Cambiar el tipo descarta un reto que ya no es opción del tipo nuevo.
+3. `6d4654d` — `iniciarOnboarding` arranca en Ingresos (paso 3), con la barra *1 de 5* igual que *Reconfigurar*, desde las tres entradas (*Armar el presupuesto*, el recordatorio y Config). `guardarPresupuestoBase` ya no escribe el reto en el onboarding completo; el aviso de ahorro en cero lee el reto del hogar.
+4. `8192e93` — Línea de valor en el resumen del onboarding completo (`.onb-valor`) y el diagnóstico sin su segunda frase allí.
+5. `b53676f` — Refactor: `_tpl2` queda solo para *Cambiar nuestro reto* (sin barra ni *Prefiero no decir*), `onbSkip` y `_siguiente` pierden la rama del reto y `mostrarPaso` pierde la rama `'block'`.
+6. `644bd91` — bump a `organiza2-v2-36` (verificado en el repo por SHA).
+
+**Decisiones de la sesión (Jaime ratificó A en las tres, recomendación del asistente).**
+- **D1 — Dónde pierde el diagnóstico su segunda frase:** solo en el onboarding completo, que es donde está la línea de valor; *Reconfigurar* no la lleva y conserva el diagnóstico entero. Frente a quitarla en los dos.
+- **D2 — La línea de valor sin cifras:** también va cuando saltaron los números, porque dice qué hacer desde hoy y no depende de los montos.
+- **D3 — La limpieza:** en un commit `refactor` propio antes del bump, como en la Fase 66.
+
+**Hallazgos.**
+- **Consecuencias del diseño, confirmadas en código:** (1) si el onboarding completo siguiera escribiendo el reto, cada vez que alguien armara el presupuesto quedaría como quien "eligió el reto"; por eso deja de escribirlo. (2) *Reconfigurar* ya leía el reto del hogar, así que el aviso *Pusieron ahorro en cero…* se comporta igual en los dos recorridos.
+- **El Firebase simulado de las pruebas avisaba a todos los oyentes con cualquier escritura** (el real solo avisa a los de la ruta tocada) y dejaba en cero los presupuestos guardados, en todas las versiones por igual. Corregido el simulador, se repitió la comparación de la Fase 67: `v2-35` sigue guardando lo mismo que `v2-34` en los 27 flujos.
+- **`.gitignore` está guardado en UTF-16, confirmado en código:** es el caso de la regla de PowerShell de REGLAS_IA, así que git no aplica ninguna de sus reglas. No se tocó.
+
+**Evidencia (de código, no de campo).** Chrome sin interfaz con Firebase simulado (ya corregido), a 390 × 780, 330 × 600 y 1280 × 800, en los 27 flujos de la Fase 67 más uno nuevo de cambio de tipo (Solo con *sobregasto*, volver y pasar a Familia: el reto queda sin elegir y *Crear hogar* deshabilitado). Presupuesto, perfil y miembros idénticos a `v2-35` en todos los flujos; en `meta` la única diferencia es la buscada (con *Lo hago después* el hogar ya queda con reto). Sin errores de JavaScript, todas las ventanas de la misma medida y ningún botón principal fuera de la vista.
+
+**Pendientes.**
+- Validar en campo con `v2-36`: la ventana única de la Fase 67 (incluido si el teclado tapa el pie en el nombre, *hipótesis*), *Crear hogar* con el reto en Solo, En pareja y Familia, *Prefiero no decir* y luego *Cambiar nuestro reto*, el onboarding desde Ingresos y la línea de valor.
+- Validar en campo *Reconfigurar*, *Actualizar* y el segundo miembro (sigue abierto).
+- ~~`fix` pequeño: volver a guardar `.gitignore` en ASCII~~ — hecho en la misma sesión. Además de estar en UTF-16, sus dos reglas (`indexv*.html`, `indexv.*.html`) no tenían guion y no coincidían con ningún archivo. Quedó en ASCII con `index-v*.html` (copias de respaldo futuras) y `Claude outputs/` (carpeta de entregas, que un `git add .` habría subido) — Jaime, frente a solo cambiar la codificación. `index-v1.html` sigue en seguimiento: sacarlo de git es otra decisión.
+- Siguen abiertos los de las Fases 65 y 66 (ronda de textos, `recalc()` y `rDisp`, limpieza de hogares de prueba).
+
+---
+
+## Fase 69 — Validación de campo de `v2-36`, ← Volver centrado y el ahorro para la Asesoría por reto (17 dic 2026)
+
+**Origen:** Jaime validó en campo DA-40 con `v2-36`, con la cuenta de prueba y con su cuenta principal: todo funcionó. Dejó dos observaciones.
+
+**Confirmado en campo:** la ventana única (Fase 67) y la entrega (b) de DA-40 (Fase 68) funcionan en el teléfono con las dos cuentas. Con esto se cierran los pendientes de validación de las Fases 67 y 68.
+
+**Observación 1 — *← Volver* a la izquierda, confirmado en campo y en código.** En *Crear hogar · 1 de 3*, *2 de 3* y *Unirse*, *← Volver* iba solo dentro de `.hogar-pie-fila` y quedaba a la izquierda, mientras *Lo hago después* va centrado. El mockup aprobado lo tenía así; en el teléfono se lee como descentrado frente al botón principal, que va a lo ancho. Los pies del onboarding (*Saltar* a la izquierda, la acción a la derecha) y las demás pantallas de la entrada estaban consistentes.
+- **Decisión (Jaime ratificó A, recomendación del asistente):** cuando *← Volver* va solo, centrado debajo del botón principal; solo *3 de 3*, con dos acciones, conserva la fila (*← Volver* a la izquierda, *Prefiero no decir* a la derecha). Frente a apilar también las dos de *3 de 3* o dejarlo como estaba.
+- **Código:** `index.html` (el botón sale de la fila en las tres pantallas) y bump a `organiza2-v2-37`, en dos commits. Probado en los 20 flujos a 390 × 780 y 330 × 600: sin errores y con la base simulada idéntica a `v2-36`.
+
+**Observación 2 — ¿el ahorro aparte, para que se vea siempre?** Jaime preguntó si el ahorro debería ir en una categoría propia en Config y cuál sería la recomendación de planeación.
+- **Confirmado en código:** la app trata el ahorro de dos maneras. *Cómo vamos* lo muestra aparte y arriba (DA-19), pero el resumen del onboarding y el *Total mes* de Config lo suman a los gastos (en la prueba, *Se van $7.950.000* incluía $600.000 de ahorro).
+- **Recomendación del asistente (*hipótesis* de producto, no asesoría financiera):** "págate primero". La cuenta del mes como *Ingresan → Ahorran → Les queda para gastar → Se van*, con el ahorro como la primera decisión y no como un gasto; fondo de emergencia de 3 a 6 meses de lo esencial antes que otros objetivos; un % sugerido alcanzable según el reto, no forzado. Los datos se quedan como están (el ahorro sigue siendo categoría), cambia la presentación.
+- **Antecedente:** en septiembre se descartó "ahorro como macro-categoría separada con % fijo forzado antes de todo" (§10.5), porque el Excel de la familia que lo propuso lo contradecía; nota de no reabrir sin evidencia nueva. La recomendación de hoy no fuerza un % ni cambia el modelo, pero toca el mismo tema. La evidencia nueva es la contradicción interna confirmada en código; de campo sigue siendo una sola fuente.
+- **Decisión (Jaime):** entra a la sesión de diseño "Asesoría por reto", con el antecedente a la vista. Afecta DA-19, DA-36, el resumen del onboarding, Config y *Cómo vamos*.
+
+**Confirmado en campo (después de los commits de `v2-37`):** *Reconfigurar* y *Actualizar nuestro hogar* funcionan (Jaime). Queda sin validar el segundo miembro: hace falta otra cuenta de Google.
+
+**Hallazgo, confirmado en código: los estilos no tienen un solo dueño.** Al revisar `.btn-volver` apareció que la sección `ONBOARDING` de `finanzas.css` repite, idénticas, siete reglas de la entrada al hogar que ya están en `login.css` (`.ob-label`, `.ob-input`, `.ob-input:focus`, `.ob-codigo`, `.ob-error`, `.conf-codigo-box`, `.btn-volver`); como `finanzas.css` carga después, su copia es la que manda. El inventario: `base.css` ya tiene variables en `:root`, pero hay unos 100 colores hexadecimales escritos en los otros tres CSS (`#1D9E75` 17 veces pese a `--color-primary`; los del semáforo sin variable), 86 en el JavaScript y 136 atributos `style="…"` en plantillas JS.
+
+**Decisión (Jaime, A):** a propuesta de Jaime ("un archivo general que controla todo, como en VaEnCamino"), un **sistema de diseño en capas**, como sesión propia antes de código: (1) `base.css` única fuente de valores, sin hexadecimales fuera de él; (2) `componentes.css` con los componentes compartidos una sola vez (ventana, botones, campos, tarjetas de opción, interruptores, pies); (3) archivos por módulo solo con lo propio; (4) los estilos del JavaScript pasan a clases. Migración en pasos con su bump y comparación píxel a píxel de todos los flujos: colores a variables → quitar duplicaciones (las siete reglas entran aquí, sin un bump suelto) → estilos del JavaScript a clases. Frente a borrar hoy solo las siete duplicadas o un solo archivo con todo (no resuelve los literales ni los estilos en JS). Será DA-41. *Por revisar:* cómo quedó en VaEnCamino (desde esta sesión solo se ve su skill, que remite a `docs/ui_implementation_guide.md`).
+
+**Pendientes.**
+- Ver en el teléfono *← Volver* centrado con `v2-37`.
+- Validar en campo el segundo miembro, con otra cuenta de Google.
+- Sesión **"Sistema de diseño"** (DA-41) y su migración.
+- Sesión de diseño **"Asesoría por reto"** (§10.5), ahora con el ahorro en la cuenta del mes.
+- Siguen abiertos los de las Fases 65 y 66 (ronda de textos; `recalc()` y `rDisp`; limpieza de hogares de prueba; logo en *Bienvenido*; `perfilCompleto`; nodos `hist`, `historial` y `planeador`).
+
+---
+
+## Sesión — Sistema de diseño: guía de UX/UI y DA-41 (17 dic 2026)
+
+**Origen:** pendiente de la Fase 69: los estilos no tienen un solo dueño. Sesión de diseño, sin código. Canario al arrancar: `CACHE_NAME` = `organiza2-v2-37` en el repo (por SHA `b43bd9b`) y en la copia local; `main` local igual a `origin/main`; la bitácora del repo es idéntica a la local salvo los finales de línea. `producto.md` ponía esta sesión después de validar el segundo miembro; Jaime la adelantó y esa validación sigue abierta.
+
+**Referencia:** la guía de VaEnCamino (`docs/ui_implementation_guide.md`, v1.63), que Jaime adjuntó a mitad de la sesión. Se leyeron completas las secciones 0 a 9.9 y 9.15 a 18; las 9.10 a 9.14 (pantallas propias de VaEnCamino) y el historial de versiones, solo por encima. Se usó como modelo de estructura, no de valores. Lecciones que se trajeron: la guía no copia valores (su v1.0 citó una paleta vieja); las escalas se sacan del uso (y el marco del mockup no cuenta: allá la "sombra estándar" era la del marco de navegador falso); los mockups son intención y jerarquía, no píxeles; el toast es solo para éxito; nada de diálogos nativos. No se trajo su desplegable propio: nació de un problema del `<select>` en Windows, y Organiza2 es de teléfono (*hipótesis*).
+
+**Hallazgos, confirmados en código (inventario de `v2-37`):**
+- **Ocho variables usadas que `base.css` no declara**, con 34 usos: `--color-text-primary`, `--color-text-secondary`, `--color-border-tertiary`, `--color-background-secondary`, `--color-border-secondary`, `--border-radius-md`, `--color-success` (esta con respaldo) y las de sus mismas familias. Vienen de mockups que sí las definían (`p4-lo-esencial.html`, `mascotas.html`). Comprobado en Chrome sin interfaz: la pista de la barra de progreso del onboarding es transparente; las filas de interruptor no tienen fondo ni borde; *n de m*, las descripciones de los interruptores y la versión del login salen en el negro del texto, no en gris. El último mockup aprobado (`entrada-reto-valor.html`) muestra las filas grises con borde y la pista visible: **la app no se ve como el mockup aprobado.**
+- **Literales:** unos 100 hex en los tres CSS de módulo (`finanzas.css` 61, `presupuesto.css` 31, `login.css` 7), 88 en el JavaScript (`analisis.js` 50, `finanzas.js` 24, `utils.js` 8, `presupuesto.js` 4, `daily.js` 2) y 11 en `index.html`. `style="…"`: 136 en el JavaScript y 27 en `index.html`, que la Fase 69 no había contado.
+- **42 tamaños de letra** (rem en el CSS, px en el JS); los más usados: .85rem (30), .75rem (19), 11px (17), .9rem (17), .7rem (15). **15 radios** (99px 25, 10px 20, 8px 15, 12px 9…). **5 duraciones** de transición. Tres sombras; la de las ventanas, escrita tres veces. `--radius` se usa una sola vez. Ningún `@media` y ningún `:focus-visible`; 9 reglas de hover sin `@media (hover: hover)`.
+- **Dos ámbar para el mismo estado:** *Cómo vamos* (`#FAEEDA` / `#854F0B`) frente a Análisis y la insignia de mes (`#FEF3C7` / `#92400E`). Dos verdes claros casi iguales (`#E1F5EE` y `#E8F5EF`).
+- **Cinco clases de botón primario** con medidas distintas: `.btn-primary`, `.onb-pri` (con su modificador `.sm`), `.btn-hogar-primary` sobre `.btn-google`, `.upd button` y `.btn-add`, esta última sin uso. En la sesión el asistente dijo "siete": fue un conteo apurado, corregido aquí. Los modales de Config usan `.onb-skip` para *Cancelar*, y *Guardar* (`.btn-primary`, con `width: 100%`) se estira a 240 de 360 px.
+- **Contraste (calculado):** blanco sobre `#1D9E75`, 3,39:1; `#1D9E75` como texto, 3,39:1; el gris de pistas `#9b9b97`, 2,79:1; la insignia *✓ cumplido*, 2,98:1; `#D85A30` como texto de error, 3,87:1; el interruptor apagado `#B4B2A9` sobre la fila, 1,97:1. Pasan los textos sobre tinte (entre 5,9 y 8,3:1) y `--color-muted` (5,35:1 sobre blanco).
+- **Área táctil**, medida en Chrome sin DM Sans (±2 px): pestañas 39 y 35 px, flechas de mes 36, *← Volver* 31, *Saltar* 33, *Sí/No* 26, ✏️ 16 × 13, ✕ del modal 13 × 21, × de un gasto 17 × 23. Pasan *Crear mi hogar* (44) y *+ Registrar* (45).
+- **Otros:** el código del hogar usa la monoespaciada genérica, no DM Mono; *Bienvenido* muestra 🏠 en el lugar del logo; `COLORS` (`utils.js`) está definida y nadie la usa; unas 38 clases de CSS no aparecen literales en ningún HTML ni JS (*hipótesis* de código muerto: podrían armarse concatenando texto); el toast lleva errores (❌, ⚠️) y hay cinco `alert()` (`app.js`, `hogar.js`); borrar un gasto no pide confirmación ni deja deshacer; los umbrales del semáforo están escritos en tres archivos.
+- **Bug, sin tocar:** la barra global de *Cómo vamos* nunca se pone roja: `pctProg` se recorta a 100 antes de compararlo con `> 100` (`finanzas.js`, `renderResumen`).
+
+**Cómo se decidió.** El asistente propuso D1 a D4. Jaime pidió primero ver la guía de VaEnCamino y después una comparación tema por tema ("qué tenemos frente a lo que aprendiste"). Con esa comparación, el asistente rehízo las recomendaciones y sumó D5 a D8. Jaime ratificó todas las recomendaciones (A en D1 a D7, B en D8):
+- **D1 — Dueño de las reglas visuales:** A, todo a `docs/ui_guide.md`, incluidas las tres reglas del skill; el skill, REGLAS_IA y `producto.md` §13 solo remiten. Frente a B (modelo VaEnCamino: identidad en el skill, implementación en la guía; dos documentos con reglas visuales) y C (identidad en REGLAS_IA, que tiene techo). El skill sigue cargando la guía, porque remite a ella cuando hay trabajo visual.
+- **D2 — Valores en la guía:** A, solo nombres y uso; los valores, en `base.css`. Frente a una tabla con valores.
+- **D3 — Las ocho variables:** A, manda el mockup aprobado, en un paso visible propio. Frente a conservar lo que se ve hoy o aplazar.
+- **D4 — Orden de la migración:** A, primero tres pasos idénticos y después cuatro visibles, cada uno con su bump. Frente a todo junto por componente o solo los idénticos.
+- **D5 — Escala de letra:** A, sacada del uso (7 pasos). Frente a un token por cada valor actual o una escala nueva. Lo mismo para espacio y radios.
+- **D6 — Nombres de clase:** A, neutrales en español. Frente a conservar los actuales. Por consistencia, el asistente extendió el español a los nombres de los tokens, incluidas las siete variables actuales, que se renombran en el paso 1.
+- **D7 — Errores:** A, el toast solo para éxito; los errores junto al campo o como aviso dentro de la pantalla; sin `alert()`. Como regla y deuda, fuera de los pasos de DA-41.
+- **D8 — Contraste del verde:** B, dos tokens: `--color-marca` sin texto encima y `--color-accion` (`#0F6E56`, ya en uso, 6,2:1 con blanco) para el botón primario y todo texto verde. Frente a oscurecer el verde de marca o dejarlo como deuda.
+
+**Entregables (documentación, sin código):**
+- `docs/ui_guide.md`: principios de UX desde la pregunta rectora, estructura de pantalla (dos marcos, ventana, tres pies, pestañas, capas), tokens por grupo sin valores, semáforo y ahorro, componentes con sus estados, logo e iconografía, tono, lo que no se hace, accesibilidad y checklist.
+- `docs/mockups/sistema-diseno.html`: los tokens propuestos para `base.css`, el prototipo de `componentes.css`, siete pantallas reales armadas solo con esos componentes (*Bienvenido*, *Crear hogar · 3 de 3*, *¿Qué más pagan?*, resumen del onboarding, Hoy, *Cómo vamos* y un modal de Config) y diez comparaciones entre hoy y la guía (A a J), cada una con su paso de DA-41. **Por aprobar.**
+- DA-41 en `docs/arquitectura.md`.
+- Redirecciones en el skill, REGLAS_IA (Parte II), `producto.md` (§10 y §13) y el README.
+
+**Propuestas que no fueron preguntas y se aprueban con el mockup:** el interruptor apagado más oscuro (de 1,97 a 3,1:1); el ahorro faltante en atención en vez de alerta; el logo en *Bienvenido*; el foco visible; el velo que solo cierra una ventana si no hay nada escrito; el × de un gasto con área de 44 px.
+
+**Evidencia (de mockup, no de campo):** renderizado en Chrome sin interfaz a 1280 y a 390 px de ancho, sin errores de JavaScript.
+
+**Pendientes.**
+- ~~Jaime: aprobar el mockup `docs/mockups/sistema-diseno.html`~~ — aprobado con la guía (Jaime, 17 dic): DA-41 queda ratificada.
+- ~~Actualizar el skill `organiza2`~~ — Jaime lo actualizó desde claude.ai; el asistente comprobó que la versión de la cuenta es idéntica a la propuesta. La copia del repo (`.claude/skills/organiza2/SKILL.md`) la reemplazó Jaime a mano (las herramientas remotas no pueden escribir en `.claude`) y quedó en el commit `edf43d8`.
+- ~~Jaime: pegar REGLAS_IA Parte II completa en las instrucciones de claude.ai~~ — hecho (17 dic), y la fila *Guía de UI* agregada a la tabla «Quién manda sobre qué» de la Parte I (Jaime).
+- Sesiones de código: primero el `fix` de la barra global (`v2-38`, D11), después DA-41 paso por paso, en orden, cada paso con su bump y su comparación píxel a píxel.
+- ~~Fuera de DA-41: migrar los errores del toast y los `alert()`; decidir cómo se protege borrar un gasto; arreglar la barra global de *Cómo vamos*~~ — resuelto en la segunda parte de la sesión (abajo).
+- Siguen abiertos los de la Fase 69: ver *← Volver* centrado en el teléfono, validar el segundo miembro, y la sesión "Asesoría por reto".
+
+
+**Segunda parte — lo que había quedado fuera de DA-41 (17 dic 2026).** Jaime pidió resolverlo en la misma sesión para dejar DA-41 lista para implementar.
+
+*Confirmado en código:*
+- 30 llamadas a `toast()` y `alert()` en 7 archivos: 8 de validación, 6 de error del sistema (dos de ellas `alert()` de arranque), 14 de éxito, una de estado (*N gastos pendientes*, que ya dicen la franja *Sincronizando N gastos…* y el punto de conexión) y una de instrucción (*Ajusta los valores en Config > Presupuesto*, después de llevar ya a Config). En *Crear hogar*, *Código copiado* sale como `alert()`.
+- **`guardarPresupuestoBase` se traga el error de Firebase** (`catch` con `console.error`) y después cierra la ventana y muestra *✅ Guardado* igual: si la escritura falla, la app dice que guardó.
+- El × de un gasto (17 × 23 px, pegado a la cifra) borra al instante el nodo en Firebase, sin confirmar ni deshacer, en una fila que se toca para editar. El × de un ingreso extra en Config hace lo mismo.
+
+*Decisiones (Jaime ratificó las cuatro recomendaciones del asistente):*
+- **D9 — Cuándo se migran los mensajes:** A, como paso 8 de DA-41, cuando ya existen el error del campo y el aviso de error. Frente a B, al tocar cada pantalla (sin fecha: la guía quedaría incumplida por meses), y C, antes de DA-41 (CSS que el paso 6 reemplaza).
+- **D10 — Borrar:** A, el × sale de la fila; *Borrar gasto* (y *Borrar ingreso* en el modal de un ingreso extra) va en el modal de edición, como botón de texto en peligro, y el toast *✓ Gasto borrado* trae **Deshacer**. Sin confirmación: deshacer cuesta un toque solo cuando hubo error, y confirmar costaría un paso siempre. Frente a B, conservar el × con Deshacer (sigue a un toque de la cifra), y C, una ventana de confirmación en cada borrado. Al dibujarlo, tres botones en el pie del modal no cabían en 330 px: *Borrar…* ocupa el lugar de *Cancelar*, porque la ✕ cierra (detalle del asistente, en la guía y el mockup).
+- **D11 — Barra global:** A, un `fix` propio antes del paso 1, con bump a `v2-38`, para que la función única del semáforo del paso 3 nazca correcta y su comparación siga en 0. Frente a B, meterlo en el paso 3 (deja de ser idéntico cuando el mes se pasa), y C, dejarlo así.
+- **D12 — Textos:** aprobados tal cual.
+
+*Textos aprobados (D12):*
+
+| Hoy | Con la guía | Dónde |
+|---|---|---|
+| Ingresa un monto | Escribe cuánto fue el gasto. | Bajo el monto (Hoy y *Editar gasto*) |
+| Selecciona una categoría | Elige en qué categoría va. | Bajo la categoría |
+| ⚠️ Escribe una nota para continuar | Pasa a error del campo la pista que ya existe: *Agrega una nota para poder analizarlo después* | Bajo la nota |
+| ⚠️ Escribe un nombre para este ingreso · ⚠️ Ingresa un monto | Escribe qué es este ingreso. · Escribe el monto. | Bajo cada campo del modal |
+| ⚠️ Escribe un nombre para el hogar | Escribe el nombre del hogar. | Bajo el campo |
+| No se pudieron cargar los gastos del día | No pudimos traer los gastos de hoy. Revisa tu conexión. + **Reintentar** | Aviso en *Gastos del día* |
+| ❌ Error al guardar · ❌ No se pudo guardar el nombre · Error al eliminar | No se pudo guardar. Revisa tu conexión e intenta de nuevo. (lo escrito se queda) | Aviso dentro del modal, que no se cierra |
+| ✅ Guardado (aunque haya fallado) | Si falla: el mismo aviso de error, y la ventana no se cierra. Si sale bien: ✓ Presupuesto guardado | Onboarding y *Reconfigurar* |
+| `alert` Error de conexión. Recarga la página. · `alert` Error al cargar el hogar. Recarga la página. | No pudimos abrir tu hogar. Revisa tu conexión. + **Reintentar** | Aviso en la tarjeta del login |
+| `alert` Código copiado | ✓ Código copiado | Toast |
+| 💾 Guardado offline | ✓ Guardado. Se sube cuando haya conexión. | Toast |
+| ⚠️ N gastos pendientes | (se quita: lo dice la franja) | — |
+| 💬 Ajusta los valores en Config > Presupuesto | (se quita: Config abre con *Presupuesto base* desplegado) | — |
+| ✅ ¡Están sincronizados! | ✓ Quedaron de acuerdo con el presupuesto. | Toast |
+| 🗑️ Gasto eliminado · 🗑️ Ingreso eliminado | ✓ Gasto borrado + **Deshacer** · ✓ Ingreso borrado + **Deshacer** | Toast |
+| Los demás ✅ | ✓ y el mismo texto (✓ Gasto registrado, ✓ Gasto actualizado, ✓ Ingreso actualizado, ✓ Nombre actualizado…) | Toast |
+
+*Documentos:* la guía (estado, ventana que no se cierra si falla, pies, semáforo con la barra global, avisos, toast con Deshacer, borrar en el modal, lo que no se hace); el mockup (toast con Deshacer, aviso con Reintentar, *Hoy* sin ×, dos pantallas nuevas —*Editar gasto* y el login con error al abrir el hogar— y tres comparaciones más, K, L y M); DA-41 (paso 8, el `fix` previo y las decisiones D9 a D12); `producto.md` §10. Evidencia de mockup, no de campo: renderizado sin errores de JavaScript a 1280 y 390 px, y ningún pie, fila de cifras ni pestaña desborda en un teléfono de 330 px (ajustado el relleno de los botones de los pies, que con la escala nueva desbordaba en *Guardar y empezar →* y en el pie de *Editar gasto*).
+
+---
+
+## Sesión — Validación de campo del segundo miembro y entrada de "ingresos por persona" (17 dic 2026)
+
+**Origen:** pendiente de la Fase 69. Jaime creó una tercera cuenta de Google (*Anny*) y se unió al hogar *Ibara España* (código `DTKRQH`, En pareja, reto *No nos ponemos de acuerdo*), creado por su cuenta de prueba. Versión `v2-37`.
+
+**Confirmado en campo (capturas de Jaime):**
+- *Unirse a un hogar* con el código bueno, y la pantalla *Ya eres parte de «Ibara España». Lo creó Jaime. Desde ahora ven los mismos gastos y el mismo presupuesto.*, con el logo y *Entrar →*.
+- El banner del segundo miembro: *Jaime armó el presupuesto del mes.*, *Ingresan $10.000.000 · Se van $2.600.000 · Les queda $7.400.000*, *Reto que eligió Jaime: «No nos ponemos de acuerdo»*, la pregunta y los dos botones.
+- *Tengo un ajuste* lleva a Config.
+- Config → *Mi hogar* muestra a los dos miembros y el mismo código.
+
+**Sin ver en campo:** *Se ve bien 👍* (con esta cuenta ya no se puede, porque el banner no vuelve después del ajuste), el código malo al unirse, y un gasto de Anny visto desde la cuenta de Jaime.
+
+**Observaciones de Jaime:**
+1. *Ya eres parte de «Ibara España»* debería decir *del hogar*. **Decisión (Jaime, A de la recomendación del asistente):** *Ya eres parte del hogar «X»*, en el paso 8 de DA-41, con los demás textos aprobados (sin bump propio).
+2. Con *Tengo un ajuste*, Anny llega a Config y no tiene dónde poner su ingreso. Jaime propuso que *Tengo un ajuste* abriera el onboarding.
+
+**Diagnóstico, confirmado en código (Corolario 3: la premisa era el destino del botón; la causa es otra):**
+- **Los ingresos no tienen dueño.** Al crear el hogar, la pantalla de Ingresos nombra los campos desde `perfil.miembros`, que en un hogar nuevo está vacío, así que pide y guarda *Ingreso principal* y *Segundo ingreso*.
+- **Config adivina de quién es cada ingreso por el texto.** `renderIngresosConfig` (`ui.js`) agrupa los ingresos fijos buscando el primer nombre de cada miembro dentro de la etiqueta. *Ingreso principal* no coincide con nadie y cae al bloque sin dueño; las secciones JAIME y ANNY quedan solo con *Agregar ingreso adicional*.
+- **El ingreso adicional no sirve para un sueldo:** pide *¿En qué mes aplica?*, así que es puntual, no mensual.
+- **Llevar a Anny al onboarding tampoco lo arregla.** En *Reconfigurar*, el campo del segundo ingreso escribe en la posición 1 de `income` (`setInc(1, …)`). Si solo había un ingreso, esa posición es *Otros ingresos*: el sueldo quedaría guardado como "otros ingresos". Y serían cinco pantallas para cambiar un número.
+- **Además, en pantalla ancha** el banner del segundo miembro ocupa todo el ancho, mientras las pestañas y el contenido miden 500 px. **Decisión (Jaime, A):** el contenido de las franjas se limita a `--pagina-ancho`; regla en la guía (§6.9) y en el paso 6 de DA-41.
+
+**Decisión de dónde tratarlo (Jaime, A de la recomendación del asistente):** como primer tema de la próxima sesión de diseño, junto con la Asesoría por reto, porque las dos tocan la cuenta del mes, Config → Ingresos y el resumen. Frente a una sesión propia "Segundo miembro" (dos diseños sobre las mismas pantallas) o solo cambiar el destino de *Tengo un ajuste* (deja el bug de *Otros ingresos*).
+
+**Criterios de entrada de la sesión, de Jaime.** Son la base del mockup; se ratifican con el mockup y la DA, no antes (Regla de Mockup). Jaime propuso que en Config cada quien viera solo su ingreso y, al final, la suma del hogar. El asistente planteó cuatro preguntas y Jaime respondió:
+1. **Visibles y editables.** Los ingresos de los dos se ven y los dos los pueden editar. No se ocultan: en un hogar de dos, el total menos lo mío da el del otro, y ocultarlos choca con la transparencia (`producto.md` §5) y con *no es mi presupuesto, es nuestro hogar* (`contexto_maestro.md`).
+2. **El segundo ingreso del onboarding es de la pareja.** En En pareja y Familia, el segundo ingreso que escribe quien crea el hogar es el de la otra persona, y pasa a ser suyo cuando se une.
+3. **Nombres:** *Ingresos fijos del hogar*, *Adicionales* y *Total* (no *Ingreso principal* para la suma). *Otros ingresos* desaparece: lo reemplazan los adicionales (bonos, primas, primas extralegales, ganancias ocasionales, rentas…).
+4. **Los adicionales cuentan solo en el mes donde se declaran** y suman al ingreso de ese mes: el presupuesto se lleva mes a mes.
+
+**Preguntas que quedan para la sesión:**
+- Cómo se muestra de quién es cada ingreso, y si editar el del otro deja rastro de quién lo cambió.
+- En Config, que es vista anual (DA-16, DA-18): de qué mes es el resumen con los adicionales y cómo se indica.
+- Familia con más de dos adultos. Hoy el onboarding pregunta dos ingresos.
+- Hogares que ya existen: cómo se asigna dueño a etiquetas como *Ingreso principal*, *Ingreso Jaime* (v1) y *Otros ingresos* con valor.
+- A dónde lleva *Tengo un ajuste* una vez que cada ingreso tenga dueño.
+- Qué ven el banner del segundo miembro y el resumen del onboarding (DA-36) con esto.
+
+**Pendientes.**
+- Próxima sesión de diseño: **ingresos por persona y Asesoría por reto**, con mockup y DA.
+- En campo, cuando haya ocasión: *Se ve bien 👍*, el código malo y el gasto compartido entre las dos cuentas.
+- Si el nombre *Ibara* fue un error al escribirlo, se corrige con el ✏️ de Config.
+
+---
+
+## Sesión — Diseño de ingresos por persona y Asesoría por reto (17 dic 2026)
+
+**Origen:** pendiente de la sesión "Validación de campo del segundo miembro" (los ingresos no tienen dueño) y de la Fase 69 (el ahorro en la cuenta del mes). Sesión de diseño, sin código. Canario al arrancar: `CACHE_NAME` = `organiza2-v2-37` en el repo (por SHA `f43486b`) y en la copia local; bitácora, producto, arquitectura, guía y los JS de ingresos idénticos al repo.
+
+**Hallazgos, confirmados en código (no vistos en campo):**
+- Nadie escribe `perfil/miembros` desde DA-37 (`crearHogar` deja `perfil: {_init: true}`): `buildIncomeFromPerfil` siempre da *Ingreso principal* + *Otros ingresos* y DA-11 no opera.
+- Config → Ingresos no es anual: muestra y guarda el mes navegado en *Cómo vamos* (`curM`).
+- `loadFixed` copia todas las filas de ingreso al abrir un mes sin nodo y deja en 0 las no fijas: los adicionales del mes anterior reaparecen en $0.
+- Declarar un adicional para otro mes sin nodo escribe ese mes con `defD()`: ese mes queda sin presupuesto.
+- *¿Quién pagó?* lee `miembros/{uid}/ingreso`, que nadie escribe: *Esperado según ingresos* y el veredicto no salen (`producto.md` §7 lo da por hecho).
+- *Cómo vamos* no usa los ingresos si hay presupuesto: la cifra grande es presupuesto − gastado, con el ahorro en los dos.
+- *Hipótesis* por verificar en Firebase: por código, el banner del segundo miembro debería volver después de *Tengo un ajuste*; en campo no volvió. Revisar `meta/configuradoPor` de DTKRQH.
+
+**Entregables:** mockup `docs/mockups/ingresos-y-reto.html` (tokens y componentes de DA-41 copiados sin cambios; G1 a G4 como cambios a la guía) y DA-42 y DA-43 en `docs/arquitectura.md`, como propuestas con la opción recomendada de cada decisión (D-I1 a D-I8, D-A1 a D-A9, D-D1 a D-D4). En la revisión del mockup, Jaime pidió el total de Config → Ingresos en filas (*Fijos del hogar · Adicionales del mes · Total mes*) y el selector de reto solo en las pestañas donde cambia algo. Evidencia de mockup, no de campo: Chrome sin interfaz, todas las combinaciones de tipo de hogar, pareja y reto, sin errores de JavaScript ni desbordes a 330 × 600.
+
+**Contraste con modelos de planeación (a pedido de Jaime, con fuentes en la pestaña 7):** la regla 50/30/20 confirma el orden de la cuenta (*Para gastar* = ingresos − ahorro); el aporte proporcional al ingreso confirma *Lo de cada uno*; los consejos sobre la prima confirman que los adicionales cuenten solo en su mes. Huecos: el fondo de emergencia y **las deudas, que no están en ningún lado** (la app no puede calcular la carga financiera; 30 % riesgo y 40 % vulnerabilidad según el Banco de la República).
+
+**Decisiones de Jaime en la sesión:**
+- **D-A9:** incluir el fondo de emergencia. Con el reto *ahorro*, colchón para imprevistos de un mes de lo esencial y después tres; con carga de deudas de 30 % o más, solo el de un mes.
+- **D-D4:** sin reto nuevo para las deudas; lo cubre *Siempre llegamos justos* (y *Gasto más de lo que gano* en Solo), cuyo bloque suma las cuotas y la carga desde 30 %.
+
+**Texto aprobado (Jaime):** subtítulo del reto `justo` en `RETOS` (`utils.js`): *Siempre falta un poco* → **Falta plata o las cuotas no dejan respirar**.
+
+**Pendientes.**
+- Ratificar las demás decisiones de DA-42 y DA-43 (pestaña 6 del mockup), incluidas D-D1 a D-D3; al ratificar las de deudas, evaluar sacarlas a una DA propia (cambian el catálogo, DA-10).
+- Antes de construir: exportar SNBDPA y los hogares de prueba y ver qué etiquetas de ingreso tienen (D-I4).
+- Después de ratificar: `producto.md` (§7, §10 y §10.5) y la guía (G1 a G4).
+- Orden de construcción sin cambios: `fix` `v2-38` → DA-41 pasos 1 a 8 → DA-42 y DA-43.
+
+**Ratificación (Jaime, 17 dic, misma sesión):** todas las decisiones, con la opción A: D-I1 a D-I8 (DA-42), D-A1 a D-A9 (DA-43) y D-D1 a D-D4. Las deudas salen de DA-43 a **DA-44**, porque cambian el catálogo (DA-10). Actualizados: `producto.md` (§7 con notas *ratificado y sin construir*, §10 y §10.5), `ui_guide.md` (G1 a G4 y vocabulario) y el mockup. En `producto.md` §7 se corrigió que *¿Quién pagó?* calcula la proporción esperada: no la calcula (confirmado en código).
+
+**Punto abierto, encontrado al escribir DA-44 (confirmado en código):** la hipoteca no tiene ítem propio; vive en *Arriendo / Hipoteca* (Vivienda, `finanzas.js` y `utils.js`), y el arriendo no es deuda. Opciones, por decidir antes de construir:
+- **A (recomendada):** en *Lo esencial*, el campo de Vivienda pregunta cuál pagan (*Arriendo* / *Hipoteca*) y el hogar guarda la respuesta; la carga cuenta el ítem solo si es hipoteca. Sin migrar montos.
+- **B:** partir el ítem en *Arriendo* e *Hipoteca*; hay que migrar y no se sabe de qué es cada monto existente.
+- **C:** la hipoteca no cuenta en la carga; más simple, pero calla la deuda más grande de muchos hogares.
+
+---

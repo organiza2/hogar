@@ -323,7 +323,7 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 | **Línea de valor** | bien | Resumen del onboarding completo (DA-40) | Acento lateral `--color-marca`, fondo `--color-marca-suave`, ícono y texto |
 | **Recordatorio** | bien | Franja bajo la barra superior (*Aún no tienen presupuesto*, DA-37) | Tinte verde, raya inferior de marca, título, frase y dos botones chicos |
 | **Segundo miembro** | atención | Franja (DA-37) | Tinte ámbar, raya inferior, texto, la cuenta del mes (G1), pregunta y botones |
-| **Versión nueva** | atención | Login (Fase 48) | Tinte ámbar, texto y un botón |
+| **Versión nueva** | atención | Login (Fase 48) y arriba de Config (Fase 73) | Tinte ámbar, texto y un botón. La versión (`v2.3 · build 41`) va al final de Config, en `--color-texto-suave` |
 | **Sin conexión** | alerta | Franja | Tinte de alerta, texto centrado y cuántos gastos quedan pendientes |
 | **Invitación** | neutro | Resumen del onboarding | Borde punteado, pregunta, *Compartir código* y *Lo hago después* |
 | **Error del sistema** | alerta | Dentro de la pantalla o la ventana, encima del pie o en la sección que falló | Tinte de alerta, qué pasó y qué hacer, y **Reintentar** cuando reintentar es la salida. Reemplaza al toast de error y al `alert()` (D7) |
