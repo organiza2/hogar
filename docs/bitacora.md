@@ -3039,7 +3039,11 @@ Pendiente:
 - *Límites:* Chrome, no Safari; sin DM Mono real y con el Service Worker apagado.
 
 **Pendientes.**
-- Validar en el teléfono: Análisis → Tendencia. Con los datos de SNBDPA solo diciembre lleva dos barras, porque los meses anteriores salen sin ingresos en la captura.
+- **Validado en el PC (capturas de Jaime, hogar de prueba, `build 47`, 18 dic):** las barras de Tendencia salen, y diciembre guarda la proporción (700.000 de gastos contra 10.000.000 de ingresos). De la Fase 77, el banner del segundo miembro con el ámbar nuevo.
+- **Hallazgo en esas capturas, confirmado en código:** una barra en cero muestra una punta de color, porque el ancho tiene un mínimo: 1 % en Tendencia (`wExp || 1`) y 2 % en los días de Hormiga (`w || 2`), donde se ve lo mismo con $0 en las capturas del iPhone. **Decisión (Jaime, 18 dic):** cero se ve vacío; se corrige en el paso 6. Pasó a DA-41.
+- **Validado en campo (capturas de Jaime, iPhone, hogar SNBDPA, 18 dic):** salen las barras de julio a noviembre, cada una con su largo, y las dos de diciembre. Solo diciembre lleva la de ingresos.
+- **El aviso de versión nueva en Config, con el ámbar nuevo, validado en la misma tanda** (Fase 77). Lo pintó `v2-46`, antes de actualizar.
+- **La línea de *Ingresos* (Fase 78):** con el aviso encima, que corre todo hacia abajo, la línea sí sale. Confirma en campo que depende de la posición en la pantalla y no de la sección. Que Safari la pierda por caer en media posición sigue siendo *hipótesis*. Para el paso 6: la corrección no debe depender de la posición, y la prueba se hace en el teléfono, porque Chrome no lo reproduce.
 - Siguiente sesión de código: DA-41, paso 6, con el mockup de la barra superior antes (Fase 78). Se compara contra `v2-47`.
 
 ---
