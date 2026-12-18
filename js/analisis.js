@@ -217,7 +217,7 @@ async function renderTendencia() {
     <div class="ten-row${isNow ? ' actual' : ''}">
       <div class="ten-mes">${d.lbl}</div>
       <div class="ten-barras">
-        <div class="ten-bar-wrap"><div class="ten-bar ${claseBar}" style="width:${wExp || 1}%"></div></div>
+        <div class="ten-bar-wrap"><div class="ten-bar ${claseBar}" style="width:${d.exp > 0 ? Math.max(wExp, 1) : 0}%"></div></div>
         ${d.inc > 0 ? `<div class="ten-bar-wrap ingresos"><div class="ten-ingresos" style="width:${wInc}%"></div></div>` : ''}
       </div>
       <div class="ten-val${claseVal}">${d.exp > 0 ? fmt(d.exp) : '—'}</div>
@@ -377,7 +377,7 @@ async function renderHormiga() {
           const esFin = (i === 0 || i === 6);
           return `<div class="ten-row">
             <div class="ten-mes${esFin ? ' finde' : ''}">${dia}</div>
-            <div class="ten-bar-wrap"><div class="ten-bar ${esFin ? 'alerta' : 'gastos'}" style="width:${w || 2}%"></div></div>
+            <div class="ten-bar-wrap"><div class="ten-bar ${esFin ? 'alerta' : 'gastos'}" style="width:${diaTotals[i] > 0 ? Math.max(w, 2) : 0}%"></div></div>
             <div class="ten-val">${fmt(diaTotals[i])}</div>
           </div>`;
         }).join('')}

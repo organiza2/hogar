@@ -53,7 +53,7 @@
         <p id="loginError" class="login-error oculto"></p>
         <div id="updBanner" class="upd oculto">
           <div class="upd-txt"><strong>Hay una versión nueva lista.</strong> Toca para aplicarla.</div>
-          <button onclick="location.reload()">Actualizar</button>
+          <button class="btn btn-primario chico" onclick="location.reload()">Actualizar</button>
         </div>
         <div id="appVersion" class="login-version">v2.3</div>
       </div>
@@ -67,14 +67,14 @@
            ancho y, debajo, ← Volver o la acción secundaria, centrados. Solo cuando hay dos (Crear hogar
            · 3 de 3) van en fila: ← Volver a la izquierda y la otra a la derecha (Fase 69) -->
       <div id="paso-decision" class="ventana-pagina">
+        <div class="login-hero"><img src="./logo.png" alt="Organiza2"/></div>
         <div class="ventana-cuerpo centrado">
-          <div class="login-logo">🏠</div>
           <h2 class="hogar-title">Bienvenido</h2>
           <p class="hogar-sub">¿Cómo quieres empezar?</p>
         </div>
         <div class="pie pregunta">
-          <button class="btn-google btn-hogar-primary" onclick="onbCrear()">Crear mi hogar</button>
-          <button class="btn-google" onclick="onbUnirse()">Tengo un código</button>
+          <button class="btn btn-primario ancho" onclick="onbCrear()">Crear mi hogar</button>
+          <button class="btn btn-secundario ancho" onclick="onbUnirse()">Tengo un código</button>
         </div>
       </div>
       <!-- DA-37 y DA-40: crear hogar en tres pantallas, una pregunta cada una (tipo, nombre, reto) -->
@@ -85,8 +85,8 @@
           <div id="ob-tipos" class="opciones"></div>
         </div>
         <div class="pie pregunta">
-          <button id="btn-crear-tipo" class="btn-google btn-hogar-primary" onclick="onbTipoContinuar()" disabled>Continuar →</button>
-          <button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button>
+          <button id="btn-crear-tipo" class="btn btn-primario ancho" onclick="onbTipoContinuar()" disabled>Continuar →</button>
+          <button onclick="mostrarPaso('paso-decision')" class="btn btn-texto">← Volver</button>
         </div>
       </div>
       <div id="paso-crear-nombre" class="ventana-pagina oculto">
@@ -97,8 +97,8 @@
           <input id="ob-nombre" type="text" placeholder="Ej: Ibarra Masso" class="ob-input" oninput="onbNombreInput()" onkeydown="if(event.key==='Enter') onbNombreContinuar()"/>
         </div>
         <div class="pie pregunta">
-          <button id="btn-crear-nombre" class="btn-google btn-hogar-primary" onclick="onbNombreContinuar()" disabled>Continuar →</button>
-          <button onclick="mostrarPaso('paso-crear')" class="btn-volver">← Volver</button>
+          <button id="btn-crear-nombre" class="btn btn-primario ancho" onclick="onbNombreContinuar()" disabled>Continuar →</button>
+          <button onclick="mostrarPaso('paso-crear')" class="btn btn-texto">← Volver</button>
         </div>
       </div>
       <!-- DA-40: el reto se pregunta al crear el hogar y se escribe en la misma escritura -->
@@ -111,10 +111,10 @@
           <p id="ob-error-crear" class="ob-error oculto"></p>
         </div>
         <div class="pie pregunta">
-          <button id="btn-crear-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitCrear(false)" disabled>Crear hogar</button>
+          <button id="btn-crear-hogar" class="btn btn-primario ancho" onclick="onbSubmitCrear(false)" disabled>Crear hogar</button>
           <div class="pie-fila">
-            <button onclick="mostrarPaso('paso-crear-nombre')" class="btn-volver">← Volver</button>
-            <button id="btn-crear-sin-reto" onclick="onbSubmitCrear(true)" class="btn-volver">Prefiero no decir</button>
+            <button onclick="mostrarPaso('paso-crear-nombre')" class="btn btn-texto">← Volver</button>
+            <button id="btn-crear-sin-reto" onclick="onbSubmitCrear(true)" class="btn btn-texto">Prefiero no decir</button>
           </div>
         </div>
       </div>
@@ -127,8 +127,8 @@
           <p id="ob-error-unirse" class="ob-error oculto"></p>
         </div>
         <div class="pie pregunta">
-          <button id="btn-unirse-hogar" class="btn-google btn-hogar-primary" onclick="onbSubmitUnirse()">Unirme</button>
-          <button onclick="mostrarPaso('paso-decision')" class="btn-volver">← Volver</button>
+          <button id="btn-unirse-hogar" class="btn btn-primario ancho" onclick="onbSubmitUnirse()">Unirme</button>
+          <button onclick="mostrarPaso('paso-decision')" class="btn btn-texto">← Volver</button>
         </div>
       </div>
       <!-- DA-37: quien se une ve a qué hogar entró, una sola vez -->
@@ -139,7 +139,7 @@
           <p id="unido-sub" class="paso-conf-sub"></p>
         </div>
         <div class="pie pregunta">
-          <button class="btn-google btn-hogar-primary" onclick="onbEntrarUnido()">Entrar →</button>
+          <button class="btn btn-primario ancho" onclick="onbEntrarUnido()">Entrar →</button>
         </div>
       </div>
       <div id="paso-listo" class="ventana-pagina oculto">
@@ -148,7 +148,7 @@
           <h1 class="paso-listo-title">¡Tu hogar<br><span id="listo-nombre"></span><br>está listo!</h1>
         </div>
         <div class="pie pregunta">
-          <button class="btn-google btn-hogar-primary" onclick="mostrarPaso('paso-confirmacion')">Continuar →</button>
+          <button class="btn btn-primario ancho" onclick="mostrarPaso('paso-confirmacion')">Continuar →</button>
         </div>
       </div>
       <div id="paso-confirmacion" class="ventana-pagina paso-conf oculto">
@@ -163,8 +163,8 @@
           <p id="conf-siguiente-sub" class="paso-conf-sub"></p>
         </div>
         <div class="pie pregunta">
-          <button id="btn-armar" class="btn-google btn-hogar-primary" onclick="onbArmarPresupuesto()">Armar el presupuesto →</button>
-          <button id="btn-despues" class="btn-volver" onclick="onbConfirmado()">Lo hago después</button>
+          <button id="btn-armar" class="btn btn-primario ancho" onclick="onbArmarPresupuesto()">Armar el presupuesto →</button>
+          <button id="btn-despues" class="btn btn-texto" onclick="onbConfirmado()">Lo hago después</button>
         </div>
       </div>
     </div>
@@ -176,14 +176,13 @@
     <!-- Topbar -->
     <div class="barra-sup">
       <span class="marca-app">
-        <img src="./icono-181.png" class="marca-app-img">
+        <img src="./icono-181.png" class="marca-app-img" alt="">
         Organiza2
       </span>
       <div class="conexion">
         <span class="punto" id="sdot"></span>
-        <span class="conexion-txt" id="slbl">Conectando...</span>
+        <span class="solo-lector" id="slbl">Conectando...</span>
         <span id="uChip" class="chip oculto"></span>
-        <button onclick="signOutUser()" class="btn-logout">Salir</button>
       </div>
     </div>
 
@@ -223,7 +222,7 @@
               <span class="who-label">¿Quién?</span>
               <span id="dWhoChip" class="chip"></span>
             </div>
-            <button class="btn-primary" onclick="submitDaily()">+ Registrar</button>
+            <button class="btn btn-primario ancho" onclick="submitDaily()">+ Registrar</button>
           </div>
         </div>
         <div class="seccion">
@@ -277,10 +276,10 @@
           <button class="mb" onclick="chMx(1)">&#8594;</button>
         </div>
         <div class="subpestanas">
-          <button class="subpestana on" id="ant-sem" onclick="goAn('sem')">🚦 Semáforo</button>
-          <button class="subpestana"    id="ant-ten" onclick="goAn('ten')">📉 Tendencia</button>
-          <button class="subpestana"    id="ant-hor" onclick="goAn('hor')">🐜 Hormiga</button>
-          <button class="subpestana"    id="ant-who" onclick="goAn('who')">👥 ¿Quién pagó?</button>
+          <button class="subpestana on" id="ant-sem" onclick="goAn('sem')"><span class="subpestana-ico">🚦</span>Semáforo</button>
+          <button class="subpestana"    id="ant-ten" onclick="goAn('ten')"><span class="subpestana-ico">📉</span>Tendencia</button>
+          <button class="subpestana"    id="ant-hor" onclick="goAn('hor')"><span class="subpestana-ico">🐜</span>Hormiga</button>
+          <button class="subpestana"    id="ant-who" onclick="goAn('who')"><span class="subpestana-ico">👥</span>¿Quién<br>pagó?</button>
         </div>
         <div id="an-sem" class="an-pg on"></div>
         <div id="an-ten" class="an-pg"></div>
@@ -296,7 +295,7 @@
         <!-- Versión nueva: el mismo aviso del login, para quien ya tiene la sesión abierta (Fase 73) -->
         <div id="updConfig" class="upd oculto">
           <div class="upd-txt"><strong>Hay una versión nueva lista.</strong> Toca para aplicarla.</div>
-          <button onclick="location.reload()">Actualizar</button>
+          <button class="btn btn-primario chico" onclick="location.reload()">Actualizar</button>
         </div>
 
         <!-- Mi Hogar -->
@@ -358,24 +357,24 @@
 
   <!-- Modal editar categoría -->
   <div id="cfgCatModal" class="velo oculto">
-    <div class="cfg-modal-inner">
+    <div class="ventana modal">
       <div class="cfg-modal-hdr">
         <span id="cfgCatModalTitle" class="cfg-modal-title"></span>
-        <button class="cfg-modal-close" onclick="cerrarModalCategoria()">✕</button>
+        <button class="cfg-modal-close" aria-label="Cerrar" onclick="cerrarModalCategoria()">✕</button>
       </div>
       <div id="cfgCatModalBody" class="cfg-modal-body"></div>
-      <div class="cfg-modal-foot">
-        <button class="btn-primary" onclick="cerrarModalCategoria()">Listo</button>
+      <div class="pie modal">
+        <button class="btn btn-primario" onclick="cerrarModalCategoria()">Listo</button>
       </div>
     </div>
   </div>
 
   <!-- Modal editar ingreso -->
   <div id="cfgIngModal" class="velo oculto">
-    <div class="cfg-modal-inner">
+    <div class="ventana modal">
       <div class="cfg-modal-hdr">
         <span id="cfgIngModalTitle" class="cfg-modal-title"></span>
-        <button class="cfg-modal-close" onclick="cerrarModalIngreso()">✕</button>
+        <button class="cfg-modal-close" aria-label="Cerrar" onclick="cerrarModalIngreso()">✕</button>
       </div>
       <div class="cfg-modal-body">
         <input type="hidden" id="cfgIngIndex" />
@@ -386,37 +385,37 @@
           </div>
         </div>
       </div>
-      <div class="cfg-modal-foot">
-        <button class="onb-skip" onclick="cerrarModalIngreso()">Cancelar</button>
-        <button class="btn-primary" onclick="guardarModalIngreso()">Guardar</button>
+      <div class="pie modal">
+        <button class="btn btn-texto" onclick="cerrarModalIngreso()">Cancelar</button>
+        <button class="btn btn-primario" onclick="guardarModalIngreso()">Guardar</button>
       </div>
     </div>
   </div>
 
   <!-- Modal nombre del hogar (DA-37) -->
   <div id="cfgNombreModal" class="velo oculto">
-    <div class="cfg-modal-inner">
+    <div class="ventana modal">
       <div class="cfg-modal-hdr">
         <span class="cfg-modal-title">Nombre del hogar</span>
-        <button class="cfg-modal-close" onclick="cerrarModalNombre()">✕</button>
+        <button class="cfg-modal-close" aria-label="Cerrar" onclick="cerrarModalNombre()">✕</button>
       </div>
       <div class="cfg-modal-body">
         <input type="text" id="cfgNombreInput" class="modal-text-input" placeholder="Ej: Ibarra Masso"
           onkeydown="if(event.key==='Enter') guardarModalNombre()" />
       </div>
-      <div class="cfg-modal-foot">
-        <button class="onb-skip" onclick="cerrarModalNombre()">Cancelar</button>
-        <button class="btn-primary" onclick="guardarModalNombre()">Guardar</button>
+      <div class="pie modal">
+        <button class="btn btn-texto" onclick="cerrarModalNombre()">Cancelar</button>
+        <button class="btn btn-primario" onclick="guardarModalNombre()">Guardar</button>
       </div>
     </div>
   </div>
 
   <!-- Modal agregar ingreso adicional -->
   <div id="cfgIngExtraModal" class="velo oculto">
-    <div class="cfg-modal-inner">
+    <div class="ventana modal">
       <div class="cfg-modal-hdr">
         <span id="cfgIngExtraTitulo" class="cfg-modal-title"></span>
-        <button class="cfg-modal-close" onclick="cerrarModalIngresoExtra()">✕</button>
+        <button class="cfg-modal-close" aria-label="Cerrar" onclick="cerrarModalIngresoExtra()">✕</button>
       </div>
       <div class="cfg-modal-body">
         <input type="hidden" id="cfgIngExtraQuien" />
@@ -450,19 +449,19 @@
         </div>
         <p class="modal-hint">💡 Solo aparece en el mes que selecciones</p>
       </div>
-      <div class="cfg-modal-foot">
-        <button class="onb-skip" onclick="cerrarModalIngresoExtra()">Cancelar</button>
-        <button class="btn-primary" onclick="guardarModalIngresoExtra()">Guardar</button>
+      <div class="pie modal">
+        <button class="btn btn-texto" onclick="cerrarModalIngresoExtra()">Cancelar</button>
+        <button class="btn btn-primario" onclick="guardarModalIngresoExtra()">Guardar</button>
       </div>
     </div>
   </div>
 
   <!-- ── MODAL EDITAR GASTO DIARIO ── -->
   <div id="dailyEditModal" class="velo oculto">
-    <div class="cfg-modal-inner">
+    <div class="ventana modal">
       <div class="cfg-modal-hdr">
         <span class="cfg-modal-title">Editar gasto</span>
-        <button class="cfg-modal-close" onclick="cerrarModalEditDaily()">✕</button>
+        <button class="cfg-modal-close" aria-label="Cerrar" onclick="cerrarModalEditDaily()">✕</button>
       </div>
       <div class="cfg-modal-body">
         <div class="cfg-modal-row">
@@ -485,9 +484,9 @@
           <div id="deNoteHint" class="daily-note-hint oculto"></div>
         </div>
       </div>
-      <div class="cfg-modal-foot">
-        <button class="onb-skip" onclick="cerrarModalEditDaily()">Cancelar</button>
-        <button class="btn-primary" onclick="guardarModalEditDaily()">Guardar cambios</button>
+      <div class="pie modal">
+        <button class="btn btn-texto" onclick="cerrarModalEditDaily()">Cancelar</button>
+        <button class="btn btn-primario" onclick="guardarModalEditDaily()">Guardar cambios</button>
       </div>
     </div>
   </div>

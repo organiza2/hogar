@@ -144,8 +144,8 @@ function _tpl1() {
     </div>
   </div>
   <div class="pie recorrido">
-    <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
-    <button class="onb-pri" onclick="onbNext()" ${!_onbData.tipoHogar ? 'disabled' : ''}>Continuar →</button>
+    <button class="btn btn-texto" onclick="cerrarOnboarding()">Cancelar</button>
+    <button class="btn btn-primario" onclick="onbNext()" ${!_onbData.tipoHogar ? 'disabled' : ''}>Continuar →</button>
   </div>
 </div>`;
 }
@@ -201,8 +201,8 @@ function _tpl2() {
     </div>
   </div>
   <div class="pie recorrido">
-    <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
-    <button class="onb-pri" onclick="onbNext()" ${!_onbData.reto ? 'disabled' : ''}>Continuar →</button>
+    <button class="btn btn-texto" onclick="cerrarOnboarding()">Cancelar</button>
+    <button class="btn btn-primario" onclick="onbNext()" ${!_onbData.reto ? 'disabled' : ''}>Continuar →</button>
   </div>
 </div>`;
 }
@@ -246,8 +246,8 @@ function _tpl3() {
     </div>
   </div>
   <div class="pie recorrido">
-    <button class="onb-skip" onclick="onbSkip()">Saltar por ahora</button>
-    <button class="onb-pri" onclick="onbNext()">Continuar →</button>
+    <button class="btn btn-texto" onclick="onbSkip()">Saltar por ahora</button>
+    <button class="btn btn-primario" onclick="onbNext()">Continuar →</button>
   </div>
 </div>`;
 }
@@ -328,8 +328,8 @@ window.onbCarro = function(v) { _onbData.tieneVehiculo = v; _renderStep(); };
 function _pie(pri) {
   return `
   <div class="pie recorrido">
-    <button class="onb-skip" onclick="onbSkip()">Saltar por ahora</button>
-    <button class="onb-pri" onclick="onbNext()">${pri || 'Continuar →'}</button>
+    <button class="btn btn-texto" onclick="onbSkip()">Saltar por ahora</button>
+    <button class="btn btn-primario" onclick="onbNext()">${pri || 'Continuar →'}</button>
   </div>`;
 }
 
@@ -411,8 +411,8 @@ function _tplCategorias() {
     <div class="interruptores">${_AJUSTABLES.map(fila).join('')}</div>
   </div>
   <div class="pie recorrido">
-    <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
-    <button class="onb-pri" onclick="onbNext()">Guardar cambios</button>
+    <button class="btn btn-texto" onclick="cerrarOnboarding()">Cancelar</button>
+    <button class="btn btn-primario" onclick="onbNext()">Guardar cambios</button>
   </div>
 </div>`;
 }
@@ -484,8 +484,8 @@ function _tplResumen() {
   <div class="onb-inv">
     <p>¿Quieres invitar a ${quien} para que revisen esto juntos?</p>
     <div class="onb-inv-btns">
-      <button class="onb-sec" onclick="mostrarCodigoInv()">Compartir código</button>
-      <button class="onb-ghost" onclick="this.closest('.onb-inv').classList.add('oculto')">Lo hago después</button>
+      <button class="btn btn-secundario chico" onclick="mostrarCodigoInv()">Compartir código</button>
+      <button class="btn btn-texto chico" onclick="this.closest('.onb-inv').classList.add('oculto')">Lo hago después</button>
     </div>
   </div>` : '';
 
@@ -511,8 +511,8 @@ function _tplResumen() {
     ${invHtml}
   </div>
   <div class="pie recorrido">
-    <button class="onb-skip" onclick="cerrarOnboarding()">Cancelar</button>
-    <button class="onb-pri" onclick="guardarPresupuestoBase()">Guardar y empezar →</button>
+    <button class="btn btn-texto" onclick="cerrarOnboarding()">Cancelar</button>
+    <button class="btn btn-primario" onclick="guardarPresupuestoBase()">Guardar y empezar →</button>
   </div>
 </div>`;
 }
@@ -755,8 +755,8 @@ function verificarRecordatorioPresupuesto() {
     <div class="rec-pres-t"></div>
     <div class="rec-pres-b">${t('Ármalo para ver si te alcanza el mes.', 'Ármenlo para ver si les alcanza el mes.')} Son pocas pantallas.</div>
     <div class="rec-pres-btns">
-      <button class="onb-pri sm" onclick="iniciarOnboarding()">Armarlo ahora →</button>
-      <button class="onb-ghost sm" onclick="document.getElementById('recordatorioPresupuesto').classList.add('oculto')">Después</button>
+      <button class="btn btn-primario chico" onclick="iniciarOnboarding()">Armarlo ahora →</button>
+      <button class="btn btn-texto chico" onclick="document.getElementById('recordatorioPresupuesto').classList.add('oculto')">Después</button>
     </div>
   </div>`;
   // Quien se unió lee quién creó el hogar; el nombre va como texto, no como HTML.
@@ -798,8 +798,8 @@ function renderBannerMiembro2() {
     ${retoLinea ? `<div class="m2-reto">${retoLinea}</div>` : ''}
     <div class="m2-q">¿Estás de acuerdo con estos números?</div>
     <div class="banner-m2-btns">
-      <button class="onb-pri sm" onclick="bannerAcuerdo()">Se ve bien 👍</button>
-      <button class="onb-sec sm" onclick="bannerAjuste()">Tengo un ajuste</button>
+      <button class="btn btn-primario chico" onclick="bannerAcuerdo()">Se ve bien 👍</button>
+      <button class="btn btn-secundario chico" onclick="bannerAjuste()">Tengo un ajuste</button>
     </div>
   </div>`;
   banner.classList.remove('oculto');
@@ -866,7 +866,7 @@ async function renderConfigPresupuesto() {
   if (!tieneBudget) {
     el.innerHTML = `
     <p class="cfg-empty">No hay presupuesto configurado todavía.</p>
-    <button class="btn-primary" onclick="iniciarOnboarding()">
+    <button class="btn btn-primario ancho" onclick="iniciarOnboarding()">
       Configurar presupuesto base
     </button>`;
     return;
@@ -936,7 +936,7 @@ async function renderConfigPresupuesto() {
     </div>`;
   }).join('');
 
-  el.innerHTML = cats + `
+  el.innerHTML = `<div>${cats}</div>
   <div class="cfg-bud-footer">
     <div class="cfg-bud-footer-row">
       <span class="cfg-bud-total">Total mes (${MESES_CORTO[curM]})</span>

@@ -90,10 +90,11 @@
 .cfg-mono { font-family: 'DM Mono', monospace; color: var(--color-texto); font-weight: 500; }
 .cfg-edit-btn { border: none; background: none; cursor: pointer; font-size: .8rem; padding: 0; line-height: 1; }
 .cfg-empty { font-size: .82rem; color: var(--color-texto-suave); }
+#budgetConfig .cfg-empty + .btn { margin-top: .5rem; }
 
 /* Presupuesto — acordeón por categoría */
 .cfg-cat-item { border-bottom: 0.5px solid var(--color-borde); }
-.cfg-cat-item:last-of-type { border-bottom: none; }
+.cfg-cat-item:last-child { border-bottom: none; }
 .cfg-cat-undef { opacity: .55; }
 .cfg-cat-hdr {
   display: flex; align-items: center; justify-content: space-between;
@@ -130,7 +131,8 @@
   font-size: .875rem; color: var(--color-texto-suave);
   cursor: pointer; text-align: center;
 }
-.cfg-signout-btn:hover { color: var(--color-texto); }
+@media (hover: hover) { .cfg-signout-btn:hover { color: var(--color-texto); } }
+.cfg-signout-btn:focus-visible { box-shadow: none; outline: 2px solid var(--color-marca); outline-offset: -2px; }
 
 /* Aviso de versión nueva, arriba, y versión, al final (Fase 73) */
 #updConfig { margin-bottom: .75rem; }

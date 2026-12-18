@@ -5,6 +5,7 @@
   /* Marca y acción. Los nombres y el uso de cada token: docs/ui_guide.md, sección 4 */
   --color-marca:            #1D9E75;
   --color-accion:           #0F6E56;
+  --color-accion-presionado: #085041;
   --color-sobre-accion:     #FFFFFF;
   --color-marca-tinte:      #E1F5EE;
   --color-marca-suave:      rgba(29,158,117,.07);
@@ -56,6 +57,9 @@
   --radius:          12px;
   --shadow:          0 2px 8px rgba(0,0,0,0.08);
   --font:            'DM Sans', sans-serif;
+  --foco:            0 0 0 3px rgba(29,158,117,.35);
+  --tactil:          44px;
+  --pagina-ancho:    500px;
   /* Ventana de la entrada al hogar y del onboarding: una sola medida (DA-40) */
   --ventana-ancho:   420px;
   --ventana-alto:    min(620px, calc(100vh - 2rem));
@@ -74,7 +78,7 @@
 
 body {
   font-family: var(--font);
-  background: var(--color-fondo);
+  background: var(--color-crema);
   color: var(--color-texto);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
@@ -89,3 +93,9 @@ button {
 /* Mostrar y ocultar (DA-41, paso 3). El display de cada elemento vive en su regla; el JavaScript solo
    pone o quita esta clase. Gana siempre, como el estilo en línea al que reemplaza. */
 .oculto { display: none !important; }
+
+/* Solo para el lector de pantalla: el estado de conexión, que en la barra es un punto de color */
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Foco visible con teclado. Los campos tienen además su borde (componentes.css) */
+:is(button, input, select):focus-visible { outline: none; box-shadow: var(--foco); }

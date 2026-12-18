@@ -8,13 +8,13 @@ body { padding-bottom: 80px; }
 
 .pg { display: none; }
 .pg.on { display: block; }
-.pg-inner { max-width: 500px; margin: 0 auto; padding: 1rem 1rem 2rem; }
+.pg-inner { max-width: var(--pagina-ancho); margin: 0 auto; padding: 1rem 1rem 2rem; }
 
 /* ── MES NAV ─────────────────────────────────────────────────────────────────── */
 
 .mnav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
 .mb { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--color-borde);
-  background: var(--color-superficie); font-size: 1.1rem; cursor: pointer;
+  background: var(--color-superficie); color: var(--color-texto); font-size: 1.1rem; cursor: pointer;
   display: flex; align-items: center; justify-content: center; }
 .mlbl { font-size: 1.1rem; font-weight: 700; }
 
@@ -40,6 +40,7 @@ body { padding-bottom: 80px; }
   margin-bottom: .75rem; }
 .day-lbl { font-size: 1rem; font-weight: 700; }
 .daily-form { display: flex; flex-direction: column; gap: .5rem; }
+.daily-form .btn { margin-top: .5rem; }
 .inp-amount { font-size: 1.3rem; font-family: 'DM Mono', monospace;
   text-align: center; padding: .7rem; border: 1.5px solid var(--color-borde);
   border-radius: 10px; outline: none; width: 100%; }

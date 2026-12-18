@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: var(--color-fondo);
+  background: var(--color-crema);
   padding: 1rem;
 }
 
@@ -73,8 +73,6 @@
 }
 
 /* ── Estilos del onboarding de hogar (crear/unirse) ── */
-.login-logo { font-size: 3rem; line-height: 1; }
-
 .ob-label { font-size: .85rem; font-weight: 600; display: block; margin-bottom: .4rem; }
 .ob-input {
   width: 100%; padding: .7rem; border: 1.5px solid var(--color-borde);
@@ -83,13 +81,13 @@
 }
 .ob-input:focus { border-color: var(--color-marca); }
 .ob-codigo {
-  font-size: 1.5rem; font-family: monospace; letter-spacing: .2em;
+  font-size: 1.5rem; font-family: 'DM Mono', monospace; letter-spacing: .2em;
   text-align: center; text-transform: uppercase;
 }
 .ob-error { color: var(--color-alerta-texto); font-size: .85rem; margin-bottom: .5rem; }
 .conf-codigo-box {
-  font-size: 2rem; font-weight: 700; font-family: monospace;
-  letter-spacing: .2em; color: var(--color-marca); background: var(--color-marca-tinte);
+  font-size: 1.6rem; font-weight: 500; font-family: 'DM Mono', monospace;
+  letter-spacing: .2em; color: var(--color-accion); background: var(--color-marca-tinte);
   border-radius: 10px; padding: 1rem; margin: .75rem 0; cursor: pointer;
 }
 
@@ -103,7 +101,6 @@
   padding: 1rem;
 }
 
-.login-logo            { text-align: center; }
 .hogar-title           { text-align: center; font-size: 1.2rem; }
 .hogar-sub             { text-align: center; color: var(--color-texto-suave); font-size: .9rem; }
 .hogar-step-title      { font-size: 1.2rem; margin-bottom: 1rem; }
