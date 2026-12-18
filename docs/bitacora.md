@@ -3021,6 +3021,25 @@ Pendiente:
 - **Para el mockup de la barra superior (paso 6), sin decidir:** el símbolo frente a solo la palabra *Organiza2* (idea de Jaime), y el fondo de la app, gris actual (`--color-fondo`) frente a crema con tarjetas blancas. La versión se queda al final de Config (propuesta del asistente; Jaime la había pensado bajo el título).
 - **El logo, confirmado en el repo:** no hay SVG, ni en la historia. Salió de ChatGPT en PNG (Jaime). `logo.png` ya tiene fondo transparente; `icono-181.png`, el de la barra, trae el crema pintado.
 - **Hallazgo de Jaime en campo:** en Análisis, el texto de la sub-pestaña *¿Quién pagó?* se parte mal, con el ícono al lado y no arriba como en las otras tres. Propuesta, sin ratificar: verlo en el mockup del paso 6.
-- Siguiente sesión de código: el `fix` de Tendencia (`v2-47`), contra `v2-46`. Después, DA-41, paso 6, con el mockup de la barra superior antes, contra `v2-47`.
+- Siguiente: el `fix` de Tendencia (Fase 79).
+
+---
+
+## Fase 79 — Las barras de Tendencia (`v2-47`) (18 dic 2026)
+
+**Origen:** hallazgo en las capturas de la Fase 78. `fix` propio, antes del paso 6 de DA-41 (decisión de Jaime). Base: `organiza2-v2-46` en `main`.
+
+**Qué cambió**, solo en `css/finanzas.css`; bump a `organiza2-v2-47`:
+- **Las barras miden 10 px:** `.ten-barras .ten-bar-wrap` lleva `flex: none`. Los días de Hormiga usan la misma clase en una fila y no cambian.
+- **La barra de ingresos mide el ingreso:** el borde pasó de la pista (`.ten-bar-wrap.ingresos`), siempre llena, a `.ten-ingresos`, que lleva el ancho calculado.
+
+**Evidencia (simulada, no de campo), `v2-46` contra `v2-47`:**
+- Los flujos de la Fase 77, 218 capturas por tamaño (390 × 780 y 330 × 600): los únicos estilos que cambian son los de esas barras y lo único que se mueve es la vista Tendencia. Textos y bases simuladas iguales; ningún error de JavaScript nuevo.
+- Aparte, con las cifras de SNBDPA y con un mes inventado que gasta más de lo que entra: ahí la barra de ingresos sale más corta que la de gastos.
+- *Límites:* Chrome, no Safari; sin DM Mono real y con el Service Worker apagado.
+
+**Pendientes.**
+- Validar en el teléfono: Análisis → Tendencia. Con los datos de SNBDPA solo diciembre lleva dos barras, porque los meses anteriores salen sin ingresos en la captura.
+- Siguiente sesión de código: DA-41, paso 6, con el mockup de la barra superior antes (Fase 78). Se compara contra `v2-47`.
 
 ---
