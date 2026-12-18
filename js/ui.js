@@ -275,7 +275,7 @@ function renderIngresosConfig() {
   }
 
   const total = D.income.reduce((s, r) => s + (r.value || 0), 0);
-  html += `<div class="cfg-income-total">Total: <span class="cfg-mono">${fmt(total)}</span></div>`;
+  html += `<div class="cfg-income-total"><span>Total</span><span class="cfg-mono">${fmt(total)}</span></div>`;
   el.innerHTML = html;
 }
 

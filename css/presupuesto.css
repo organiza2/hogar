@@ -85,7 +85,8 @@
 .cfg-income-lbl { color: var(--color-texto-suave); }
 .cfg-income-right { display: flex; align-items: center; gap: var(--esp-2); flex-shrink: 0; }
 .cfg-income-val { font-family: var(--fuente-numeros); font-size: var(--texto-cuerpo); color: var(--color-texto); font-weight: 500; }
-.cfg-income-total { font-size: var(--texto-chico); color: var(--color-texto-suave); padding-top: var(--esp-1); }
+/* El relleno derecho es el ancho del ✏️ y su espacio: la suma queda bajo las cifras que suma */
+.cfg-income-total { display: flex; justify-content: space-between; align-items: center; font-size: var(--texto-chico); color: var(--color-texto-suave); padding: var(--esp-2) var(--esp-6) 0 0; }
 .cfg-mono { font-family: var(--fuente-numeros); color: var(--color-texto); font-weight: 500; }
 /* ✏️: el dibujo mide 16 px y el área que se toca, 44; el margen negativo la saca del flujo */
 .cfg-edit-btn { border: none; background: none; cursor: pointer; font-size: var(--texto-chico); padding: 0; line-height: 1; width: var(--tactil); height: var(--tactil); margin: -14px; }
@@ -147,8 +148,7 @@
 .cfg-freq-sel {
   border: 1px solid var(--color-borde); border-radius: var(--radio-control);
   background: var(--color-fondo); color: var(--color-texto);
-  font-size: var(--texto-campo); padding: var(--esp-1) var(--esp-2); flex-shrink: 0;
-  min-height: var(--tactil);
+  font-family: var(--fuente); font-size: var(--texto-campo); padding: var(--esp-1) var(--esp-2); flex-shrink: 0;
 }
 .cfg-freq-sel.con-mes { border-color: var(--color-marca); background: var(--color-marca-suave); color: var(--color-accion); }
 .cfg-modal-monto { display: flex; gap: var(--esp-2); align-items: center; }
@@ -182,7 +182,7 @@
 .modal-text-input {
   width: 100%; border: 1px solid var(--color-borde);
   border-radius: var(--radio-control); padding: var(--esp-2) var(--esp-3);
-  font-size: var(--texto-campo); background: var(--color-fondo);
+  font-family: var(--fuente); font-size: var(--texto-campo); background: var(--color-fondo);
   color: var(--color-texto); box-sizing: border-box;
   min-height: var(--tactil);
 }

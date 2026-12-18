@@ -121,5 +121,8 @@ button {
 /* Solo para el lector de pantalla: el estado de conexión, que en la barra es un punto de color */
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Listas: el alto va con height. Safari no respeta min-height en un select (Fase 84) */
+select { height: var(--tactil); }
+
 /* Foco visible con teclado. Los campos tienen además su borde (componentes.css) */
 :is(button, input, select):focus-visible { outline: none; box-shadow: var(--foco); }
