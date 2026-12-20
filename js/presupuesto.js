@@ -826,6 +826,9 @@ window.bannerAjuste = function() {
 
 // ── CONFIG — SECCIÓN PRESUPUESTO BASE ─────────────────────────────────────────
 
+// true: Config se abrió antes de que llegara el presupuesto; renderAll la vuelve a pintar (Fase 85)
+let _cfgEsperaD = false;
+
 async function renderConfigPresupuesto() {
   const el = document.getElementById('budgetConfig');
   if (!el) return;
@@ -859,6 +862,17 @@ async function renderConfigPresupuesto() {
     });
   } catch(e) {
     console.warn('renderConfigPresupuesto: no se pudieron cargar todos los meses', e);
+  }
+
+  // Sin el presupuesto en memoria no se sabe si el hogar tiene uno: no se ofrece configurarlo
+  _cfgEsperaD = !D.categories;
+  if (_cfgEsperaD) { el.innerHTML = '<p class="cfg-empty">Cargando...</p>'; return; }
+
+  // Año sin meses guardados (enero): vale el presupuesto heredado que loadFixed dejó en D (Fase 85)
+  if (!Object.keys(budgetAnual).length) {
+    D.categories.forEach(cat => (cat.items || []).forEach(item => {
+      if (item.budget > 0) budgetAnual[`${cat.name}|${item.label}`] = item.budget;
+    }));
   }
 
   // Presupuesto no configurado si no hay ningún budget > 0 en ningún mes
