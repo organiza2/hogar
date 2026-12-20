@@ -3229,3 +3229,37 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Aprobar** D-R1 a D-R5 antes del código. Con fecha: sirve durante enero de 2027.
 
 ---
+
+## Fase 87 — Revisión del presupuesto al empezar el año (`v2-55`, DA-45) (19 dic 2026)
+
+**Origen:** DA-45, punto 2. Jaime aprobó D-R1 a D-R5 con la opción A (*aprobado*, 19 dic), sobre `docs/mockups/revision-anio.html`. Base: `organiza2-v2-54` en `main` (`d379ec5`).
+
+**Qué cambió;** bump a `organiza2-v2-55`:
+- **Módulo nuevo, `js/revision.js`:** franja de enero, cuatro pantallas y guardado. Va en `index.html` y en el `SHELL` de `sw.js`.
+- **`presupuestoHeredado(y, m)`** sale de `loadFixed()`, sin cambiar lo que hace, para no tener dos copias de la herencia.
+- **Config → Configuración del hogar:** fila *Revisar el presupuesto de 2027*, solo en enero.
+- **CSS:** `.cuenta` (DA-43) y `.aviso.alerta` en `componentes.css`; `.rev-*` en `presupuesto.css`.
+
+**Cómo guarda:** en una sola escritura van `pl/2027/0` y `meta/revision/2027` (quién y cuándo). Antes de escribir vuelve a leer enero y aplica solo lo que cambió. Diciembre no se toca. Sin conexión no se cierra: conserva lo escrito y muestra el error.
+
+**Textos aprobados** (ustedes / tú):
+- Franja: *Empieza 2027* · *Su presupuesto sigue igual que en diciembre. ¿Lo revisan juntos?* / *Tu presupuesto sigue igual que en diciembre. ¿Lo revisas?* · *Revisarlo →* · *Después*
+- 1: *¿Con cuánto cuentan en 2027?* / *¿Con cuánto cuentas en 2027?* · *Cambien solo lo que sea distinto. Lo demás queda igual.*
+- 2: *¿Qué cambian este año?* / *¿Qué cambia este año?* · *Esto fue lo que más se salió de lo planeado en 2026.* · *Planeado $X al mes. Gastaron $Y. $Z más de lo planeado.* · *Es fijo: no se registra día a día.* · *Igual* / *Dejar en $0* · *Usar $Y* · *Otro* · *Lo demás sigue igual* · *Total al mes* · *Lo gastado es el promedio de los N meses en que registraron gastos.*
+- 3: *Lo que llega una vez al año* · *Los valores de 2026. Cambien los que ya sepan.*
+- 4: *¿Cuánto quieren ahorrar?* · *En 2026, ahorraron $X al mes de $Y.* · *Aparte, una vez al año: $X.*
+- Toast: *✓ Presupuesto de 2027 guardado*
+
+**Decidido al escribir el código, fuera del mockup (por confirmar con Jaime):**
+- **Gasto mixto:** si una categoría tiene registros y además ítems fijos sin registros, los fijos cuentan como se planearon y la línea dice *contando lo fijo*. Sin esto, parecería que se gastó menos de lo real.
+- **Reparto (D-R4):** a miles, y la diferencia va al ítem mensual más grande, no al último.
+- **Textos nuevos:** *Sin gastos registrados para comparar.* · *En 2026 ninguna categoría se salió de lo planeado.* · *Todo sigue igual* · *No se pudo guardar. Revisa tu conexión e intenta de nuevo.*
+- **`?revision` en la dirección** abre la franja antes de enero, para validarla. Guardar ahí sí escribe enero de 2027 y deja la revisión hecha.
+
+**Evidencia (simulada, no de campo):** las 37 pantallas a 390 × 780 y 330 × 600, `v2-54` contra `v2-55`, en diciembre: mismos textos, escrituras y medidas. En enero: recorrido completo con cambios y sin cambios (los valores quedan iguales), diciembre intacto, *Después* oculta la franja y vuelve a los ocho días, sin conexión no guarda y el reintento sí, Solo, y un hogar sin registros. La franja no sale en diciembre, en febrero, con la revisión hecha, ni en un hogar creado en enero.
+
+**Pendientes.**
+- **Validar en campo:** `v2-53`, `v2-54` y `v2-55` (con `?revision`, saliendo con *Cancelar*).
+- **Paso 8 de DA-41:** los demás avisos pasan a `.aviso`.
+
+---

@@ -288,6 +288,8 @@ Una fila en `--color-superficie-suave` con borde `--color-linea`: ícono · nomb
 
 Dos píldoras para una pregunta cerrada dentro de una fila (*¿Tienen carro o moto?*). La elegida, con borde `--color-marca`, fondo `--color-marca-suave` y texto `--color-accion`. Sin contestar cuenta como No (DA-39). Área táctil completa.
 
+En la revisión de año (DA-45) lleva hasta tres píldoras (*Igual · Usar $590.000 · Otro*), siempre con una elegida. Si no caben, pasan al renglón siguiente.
+
 ### 6.6 Barras — `.barra`
 
 - **De progreso de un recorrido:** fina, pista `--color-linea`, relleno `--color-marca`, *n de m* a la derecha en `--texto-mini`.
@@ -325,6 +327,7 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 | **Nota** | neutro | Dentro de un cuerpo (diagnóstico del resumen) | Fondo `--color-superficie-suave`, texto suave, `--radio-tarjeta` |
 | **Línea de valor** | bien | Resumen del onboarding completo (DA-40) | Acento lateral `--color-marca`, fondo `--color-marca-suave`, ícono y texto |
 | **Recordatorio** | bien | Franja bajo la barra superior (*Aún no tienen presupuesto*, DA-37) | Tinte verde, raya inferior de marca, título, frase y dos botones chicos |
+| **Año nuevo** | bien | Franja, solo en enero (*Empieza 2027*, DA-45) | Igual al recordatorio. *Después* la guarda una semana en ese teléfono; al guardar la revisión se quita para todo el hogar |
 | **Segundo miembro** | atención | Franja (DA-37) | Tinte ámbar, raya inferior, texto, la cuenta del mes (G1), pregunta y botones |
 | **Versión nueva** | atención | Login (Fase 48) y arriba de Config (Fase 73) | Tinte ámbar, texto y un botón. La versión (`v2.3 · build 41`) va al final de Config, en `--color-texto-suave` |
 | **Sin conexión** | alerta | Franja | Tinte de alerta, texto centrado y cuántos gastos quedan pendientes |
