@@ -39,7 +39,7 @@ function updateOfflineUI() {
     if (!online) {
       banner.classList.add('on');
       banner.innerHTML = '📵 Sin conexión — los gastos se guardan localmente' +
-        (pending > 0 ? ` <span class="pending-badge">${pending} pendiente${pending > 1 ? 's' : ''}</span>` : '');
+        (pending > 0 ? ` <span class="insignia alerta sobre">${pending} pendiente${pending > 1 ? 's' : ''}</span>` : '');
     } else if (pending > 0) {
       banner.classList.add('on');
       banner.innerHTML = `☁️ Sincronizando ${pending} gasto${pending > 1 ? 's' : ''}...`;

@@ -80,10 +80,6 @@ body { padding-bottom: 80px; }
 .sem-sub { font-size: var(--texto-chico); color: var(--color-texto-suave); }
 .sem-der { text-align: right; }
 .sem-pct { margin-top: 2px; }
-.sem-insignia { font-size: var(--texto-mini); border-radius: var(--radio-pildora); padding: 1px var(--esp-2); }
-.sem-insignia.bien     { background: var(--color-marca-tinte); color: var(--color-marca-texto); }
-.sem-insignia.atencion { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
-.sem-insignia.alerta   { background: var(--color-alerta-tinte); color: var(--color-alerta-texto); }
 .sem-vacio { font-size: var(--texto-cuerpo); color: var(--color-texto-suave); padding: var(--esp-4) 0; }
 .sem-vacio.corto { padding: var(--esp-2) 0; }
 
@@ -193,12 +189,9 @@ body { padding-bottom: 80px; }
 .todo-bien-txt { font-size: var(--texto-chico); color: var(--color-texto-suave); }
 
 /* Ahorro del mes, dentro de #rAhorro */
-.ahorro-cab    { display: flex; align-items: center; gap: var(--esp-2); padding: var(--esp-3); }
+.ahorro-cab    { display: flex; align-items: center; gap: var(--esp-1); padding: var(--esp-3); }
 .ahorro-ico    { font-size: var(--icono); }
 .ahorro-nom    { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-marca-texto); flex: 1; }
-.ahorro-insignia { font-size: var(--texto-mini); padding: 2px var(--esp-2); border-radius: var(--radio-pildora); }
-.ahorro-insignia.cumplido { background: var(--color-marca-borde); color: var(--color-marca-texto); }
-.ahorro-insignia.falta    { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
 .ahorro-cifras { text-align: right; flex-shrink: 0; }
 .ahorro-val    { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-accion); }
 .ahorro-meta   { font-size: var(--texto-mini); color: var(--color-marca-texto); }

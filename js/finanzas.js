@@ -402,8 +402,8 @@ function renderResumen() {
       const cumplido = estado === 'bien';
       const pctBar   = Math.min(pct, 100);
       const badge    = cumplido
-        ? `<span class="ahorro-insignia cumplido">✓ cumplido</span>`
-        : `<span class="ahorro-insignia falta">faltan ${fmt(ahorroData.bud - ahorroData.act)}</span>`;
+        ? `<span class="insignia bien sobre">✓ cumplido</span>`
+        : `<span class="insignia atencion">faltan ${fmt(ahorroData.bud - ahorroData.act)}</span>`;
       ahorroEl.classList.remove('oculto');
       ahorroEl.innerHTML = `
         <div class="ahorro-cab">

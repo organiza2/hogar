@@ -101,7 +101,7 @@ function _renderSemaforoConData(sem, data, totals, mes) {
         const detalle = !(c.bud > 0) ? 'Sin presupuesto'
           : !esAhorro ? fmt(c.bud - c.act) + ' disponible'
           : estado === 'bien' ? '✓ cumplido' : 'faltan ' + fmt(c.bud - c.act);
-        const badge = c.bud > 0 ? `<span class="sem-insignia ${estado}">${pct}%</span>` : '';
+        const badge = c.bud > 0 ? `<span class="insignia ${estado}">${pct}%</span>` : '';
         return `<div class="sem-row">
           <div class="sem-dot ${estado}"></div>
           <div class="sem-cat">${ICONS[c.name] || '📁'} ${c.name}<br>

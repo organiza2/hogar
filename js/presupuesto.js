@@ -236,7 +236,7 @@ function _tpl3() {
       </div>
       ${!esSoltero ? `
       <div class="campo">
-        <label>${lbl2} <span class="onb-badge">opcional</span></label>
+        <label>${lbl2} <span class="insignia">opcional</span></label>
         <div class="campo-caja"><span class="pre">$</span>
           <input type="text" inputmode="decimal" id="oInc2"
             value="${_onbData.inc2 || ''}" placeholder="0"
@@ -254,10 +254,10 @@ function _tpl3() {
 
 // ── CAMPO DE MONTO (DA-39: lo esencial, toggles y ahorro) ───────────────────────
 
-function _campo(id, key, label, badge) {
+function _campo(id, key, label, ayuda) {
   return `
       <div class="campo">
-        <label>${label}${badge ? ` <span class="onb-badge">${badge}</span>` : ''}</label>
+        <label>${label}${ayuda ? ` <span class="ayuda">${ayuda}</span>` : ''}</label>
         <div class="campo-caja"><span class="pre">$</span>
           <input type="text" inputmode="decimal" id="${id}"
             value="${_onbData[key] || ''}" placeholder="0"
@@ -272,12 +272,12 @@ function _campo(id, key, label, badge) {
 // Pantalla 4: lo que unos hogares pagan y otros no. Pantalla 6: lo que se recorta si un mes aprieta.
 // Cada toggle, al prenderse, abre su monto ahí mismo. Seguros no lleva monto (DA-23).
 const _COMPROMISOS = [
-  { flag:'tieneTransporte', key:'transporte', icon:'🚌', name:'Transporte',          desc:'Pasajes, gasolina, apps',          campo:'Total al mes',   badge:'todo junto — lo desglosas en Config', vehiculo:true },
-  { flag:'tieneEmpleada',   key:'empleada',   icon:'🤝', name:'Servicio Doméstico',  desc:'Empleada, niñera',                 campo:'Salario al mes', badge:'primas y cesantías en Config' },
-  { flag:'tieneEducacion',  key:'educacion',  icon:'📚', name:'Educación',           desc:'Colegio, universidad, útiles',     campo:'Total al mes',   badge:'lo desglosas en Config' },
-  { flag:'tieneSalud',      key:'salud',      icon:'💊', name:'Salud y belleza',     desc:'Droguería, citas, gimnasio, peluquería', campo:'Total al mes', badge:'lo desglosas en Config' },
+  { flag:'tieneTransporte', key:'transporte', icon:'🚌', name:'Transporte',          desc:'Pasajes, gasolina, apps',          campo:'Total al mes',   ayuda:'todo junto — lo desglosas en Config', vehiculo:true },
+  { flag:'tieneEmpleada',   key:'empleada',   icon:'🤝', name:'Servicio Doméstico',  desc:'Empleada, niñera',                 campo:'Salario al mes', ayuda:'primas y cesantías en Config' },
+  { flag:'tieneEducacion',  key:'educacion',  icon:'📚', name:'Educación',           desc:'Colegio, universidad, útiles',     campo:'Total al mes',   ayuda:'lo desglosas en Config' },
+  { flag:'tieneSalud',      key:'salud',      icon:'💊', name:'Salud y belleza',     desc:'Droguería, citas, gimnasio, peluquería', campo:'Total al mes', ayuda:'lo desglosas en Config' },
   { flag:'tieneSeguros',                      icon:'🛡️', name:'Seguros e Impuestos', desc:'SOAT, predial, pólizas',           nota:true },
-  { flag:'tieneMascotas',   key:'mascota',    icon:'🐶', name:'Mascotas',            desc:'Alimento, veterinario, vacunas',   campo:'Total al mes',   badge:'lo desglosas en Config' }
+  { flag:'tieneMascotas',   key:'mascota',    icon:'🐶', name:'Mascotas',            desc:'Alimento, veterinario, vacunas',   campo:'Total al mes',   ayuda:'lo desglosas en Config' }
 ];
 const _AJUSTABLES = [
   { flag:'tieneEntretenimiento', key:'entrete',   icon:'🍿', name:'Entretenimiento y salidas', desc:'Restaurantes, streaming, cine', campo:'Total al mes' },
@@ -294,7 +294,7 @@ function _filaToggle(o, sinMonto) {
   } else if (on && o.nota) {
     cuerpo = `<div class="nota">🛡️ Casi todos se pagan una vez al año. ${_tx('Los configuras','Los configuran')} en Config, cada uno en su mes.</div>`;
   } else if (on) {
-    cuerpo = `<div class="int-monto">${_campo('o_' + o.key, o.key, o.campo, o.badge)}</div>`;
+    cuerpo = `<div class="int-monto">${_campo('o_' + o.key, o.key, o.campo, o.ayuda)}</div>`;
   }
   if (on && o.vehiculo) {
     const v = _onbData.tieneVehiculo;
@@ -919,15 +919,15 @@ async function renderConfigPresupuesto() {
     const itemRows = items.map((r, ri) => {
       const tieneMes = r.months && r.months.length;
       const mesBadge = tieneMes
-        ? `<span class="cfg-freq-badge con-mes">${MESES_CORTO[r.months[0]]}</span>`
+        ? `<span class="insignia bien">${MESES_CORTO[r.months[0]]}</span>`
         : '';
       const freqBadge = !tieneMes && r.frecuencia && r.frecuencia !== 'mensual'
-        ? `<span class="cfg-freq-badge">${r.frecuencia}</span>` : '';
+        ? `<span class="insignia">${r.frecuencia}</span>` : '';
       const badge = mesBadge || freqBadge;
       const budget = getBudget(cat.name, r.label, r.budget);
       return `
       <div class="cfg-item-row">
-        <span class="cfg-item-lbl">${r.label}${badge}</span>
+        <span class="cfg-item-lbl">${r.label} ${badge}</span>
         <span class="cfg-item-right"><span class="cfg-item-val">${budget ? fmt(budget) : '—'}</span></span>
       </div>`;
     }).join('');

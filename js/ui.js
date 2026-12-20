@@ -231,7 +231,7 @@ function renderIngresosConfig() {
       <div class="cfg-income-row">
         <span class="cfg-income-lbl">${r.label}</span>
         <span class="cfg-income-right">
-          <span class="cfg-income-badge fijo">fijo</span>
+          <span class="insignia fijo">fijo</span>
           <span class="cfg-income-val">${fmt(r.value || 0)}</span>
           <button class="cfg-edit-btn" onclick="abrirModalIngreso(${i})">✏️</button>
         </span>
@@ -245,7 +245,7 @@ function renderIngresosConfig() {
       <div class="cfg-income-row">
         <span class="cfg-income-lbl cfg-income-extra">${r.label}</span>
         <span class="cfg-income-right">
-          <span class="cfg-income-badge extra">+ extra</span>
+          <span class="insignia extra">extra</span>
           <span class="cfg-income-val">${fmt(r.value || 0)}</span>
           <button class="cfg-edit-btn" onclick="abrirModalIngreso(${i})">✏️</button>
           <button class="cfg-del-btn"  onclick="eliminarIngresoExtra(${i})">×</button>
