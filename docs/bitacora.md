@@ -3376,7 +3376,8 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 **Documentación:** el código de §7 de `arquitectura.md` (DA-8) estaba desactualizado: ponía la frecuencia antes del mes fijo, y desde la Fase 44 el mes fijo va primero (confirmado en código). Se copió el código vivo.
 
 **Pendientes.**
-- **Validar en campo:** Config en diciembre y, cuando llegue, en un mes con SOAT o predial; y lo pendiente de la Fase 89.
+- **Validado en campo (Jaime, 20 dic, `build 59`):** Config en diciembre en SNBDPA. Las siete categorías suman $14.188.818, igual al *Total mes (Dic)*. Seguros e Impuestos dice $320.000 (solo el Seguro Vehículo; SOAT, Impuestos Vehículo y Predial abiertos con su mes). El 818 sale de un ítem con frecuencia en Vivienda.
+- **Validar en campo:** Config en un mes con SOAT o predial (abril, mayo o septiembre); y lo pendiente de la Fase 89.
 - **Siguiente:** sesión de diseño de íconos propios y logo (Fase 78), después las transiciones, capas y opacidad de DA-41.
 
 ---
