@@ -3205,3 +3205,27 @@ Pendiente:
 - Siguiente: el paso 7b de DA-41, con la comparación Q ya dibujada y sin aprobar, y el mockup de la revisión de año (DA-45).
 
 ---
+
+## Fase 86 — DA-41, paso 7b: insignias a una sola clase (`v2-54`), y mockup de la revisión de año (19 dic 2026)
+
+**Origen:** los dos pendientes de la Fase 85; Jaime pidió hacer los dos (*hagámoslos*, 19 dic). Base: `organiza2-v2-53` en `main` (`1cf3250`), sin validar en campo todavía.
+
+### Insignias (comparación Q del mockup, con la opción A: las frases pasan a ayuda)
+
+**Qué cambió;** bump a `organiza2-v2-54`:
+- **Seis clases pasan a una,** `.insignia`, en `componentes.css`. Salen `.onb-badge`, `.cfg-freq-badge`, `.cfg-income-badge`, `.pending-badge`, `.sem-insignia` y `.ahorro-insignia`.
+- **Las frases del onboarding** (*arriendo o cuota, administración*; *todo junto — lo desglosas en Config*) son ahora `.ayuda`: letra suave, sin fondo.
+- *+ extra* pasa a *extra*. *2 pendientes* va sobre blanco (antes, blanco sobre `--color-alerta`: contraste de 3,87).
+- **Ajuste fuera del dibujo:** en *Ahorro del mes*, el espacio entre piezas baja de `--esp-2` a `--esp-1`. Con la letra 600, el nombre pasaba a tres renglones a 330 px.
+
+**Evidencia (simulada, no de campo), `v2-53` contra `v2-54`:** las 37 pantallas a 390 × 780 y 330 × 600, más la franja sin conexión con pendientes. Escrituras iguales; el único texto que cambia es *extra*; ningún error ni corte nuevo.
+
+### Revisión de año (DA-45): `docs/mockups/revision-anio.html`, por aprobar
+
+Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y ahorro con la cuenta del mes (DA-43). Decisiones D-R1 a D-R5, con recomendación, dentro del mockup. **Dato que manda en el diseño:** el registro diario no incluye los gastos fijos, así que una categoría sin registros no se compara (D-R3).
+
+**Pendientes.**
+- **Validar en campo:** `v2-53` (Config viendo enero) y `v2-54`: Config con una categoría de *Seguros e Impuestos* abierta, Semáforo, *Cómo vamos* y *Lo esencial* en *Reconfigurar*, saliendo sin guardar.
+- **Aprobar** D-R1 a D-R5 antes del código. Con fecha: sirve durante enero de 2027.
+
+---

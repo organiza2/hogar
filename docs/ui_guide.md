@@ -197,7 +197,7 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 
 | Token | Uso |
 |---|---|
-| `--radio-mini` | Barras finas y claves de color de una leyenda. *Deuda:* la insignia de frecuencia de Config todavía lo usa; pasa a píldora en el paso 7b |
+| `--radio-mini` | Barras finas y claves de color de una leyenda. |
 | `--radio-control` | Botones y campos |
 | `--radio-tarjeta` | Tarjetas, secciones, opciones, filas de interruptor, avisos |
 | `--radio-ventana` | Ventanas |
@@ -343,7 +343,7 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 
 ### 6.11 Insignias y chips
 
-- **Insignia** (`.insignia`): `--texto-mini`, `--radio-pildora`, tinte y texto de su familia (*opcional*, *Jun*, *fijo*, *extra*, el porcentaje en Análisis). Sobre una tarjeta de su mismo tinte, el fondo es el `-borde` de la familia (*✓ cumplido* en el ahorro). Nunca sustituye a una frase cuando hace falta explicar.
+- **Insignia** (`.insignia`): `--texto-mini`, `--radio-pildora`, tinte y texto de su familia (*opcional*, *Jun*, *fijo*, *extra*, el porcentaje en Análisis). Sin familia es neutra, sobre `--color-superficie-suave`. Encima de un fondo de su mismo tinte lleva `.sobre`: en bien, el fondo es el `-borde` de la familia (*✓ cumplido* en el ahorro); en alerta, blanco (*2 pendientes*), porque sobre el `-borde` el texto no llega al contraste mínimo. Nunca sustituye a una frase: si hace falta explicar, es ayuda (§6.2), `.ayuda`.
 - **Chip de usuario:** píldora en `--color-accion` con el nombre, en la barra superior y en *¿Quién?* de Hoy.
 
 ### 6.12 Filas
