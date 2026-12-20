@@ -3353,3 +3353,30 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - Después, la sesión de íconos propios y logo (Fase 78).
 
 ---
+
+## Fase 90 — Config: cada categoría muestra lo del mes (`v2-59`) (20 dic 2026)
+
+**Origen:** hallazgo 2 de la Fase 89. El total de cada categoría en Config sumaba el valor completo de todos sus ítems, también los de una vez al año: no cuadraba ni con el mes ni con el año (confirmado en código).
+
+**Decisión (Jaime, 20 dic), con el mockup `docs/mockups/config-totales.html`:** se queda lo ratificado el 17 dic en DA-43, punto 7 (opción B del mockup): **cada categoría muestra lo que toca pagar en el mes que se está viendo**, y las filas suman exactamente el *Total mes*. **Reemplaza la opción A de la mañana del mismo día** (*$320.000 al mes* y debajo *+ $7.800.000 una vez al año*, Fase 89), que quedó descartada. Razón de Jaime: es más claro que cada mes muestre lo que le corresponde.
+
+**Texto aprobado (Jaime, 20 dic):** una categoría sin nada que pagar este mes pero con pagos en otros meses dice ***Se paga en Abr y Sep***, nunca *$0* ni *Sin definir*. Con tres meses o más: *Se paga en Ene, Feb y Jun*.
+
+**Qué cambió;** bump a `organiza2-v2-59`:
+- `renderConfigPresupuesto` (`presupuesto.js`): la cifra de la categoría sale de `calcPresupuestoBase` del mes, como *Total mes*. Los pagos con frecuencia (bimestral, trimestral, semestral, anual sin mes) cuentan lo que se aparta cada mes, como en *Cómo vamos* (DA-8).
+- Al abrir la categoría, cada ítem sigue con su valor completo y la insignia de su mes (DA-18).
+- *Se paga en…* va en DM Sans (DM Mono solo para números). La cifra queda en una línea; a 330 px es el nombre de la categoría el que baja de renglón. De paso, *Sin definir* deja de partirse en dos líneas.
+- El pie (*Total mes*, *Total año*) no cambia: el de DA-43 (*Primero ahorran*, *Gastos*) sigue esperando a DA-42.
+
+**Evidencia (simulada, no de campo):**
+- Diciembre, abril y septiembre, con y sin seguro de vida: las filas suman exactamente el *Total mes* en los seis casos. Sin seguro de vida, en diciembre: *Se paga en Abr y Sep*.
+- Las 132 comprobaciones de la Fase 89 pasan con `v2-59`. Contra `v2-58`, las mismas escrituras en Firebase en cuatro tipos de hogar; en los textos de las pantallas solo cambia la cifra de *Seguros e Impuestos* en Config.
+- *Límites:* Chrome, no Safari; datos inventados.
+
+**Documentación:** el código de §7 de `arquitectura.md` (DA-8) estaba desactualizado: ponía la frecuencia antes del mes fijo, y desde la Fase 44 el mes fijo va primero (confirmado en código). Se copió el código vivo.
+
+**Pendientes.**
+- **Validar en campo:** Config en diciembre y, cuando llegue, en un mes con SOAT o predial; y lo pendiente de la Fase 89.
+- **Siguiente:** sesión de diseño de íconos propios y logo (Fase 78), después las transiciones, capas y opacidad de DA-41.
+
+---

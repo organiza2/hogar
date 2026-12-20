@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Organiza2 · Total de las categorías en Config</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dm-mono@5/500.css">
+<style>
+/* CSS de v2-58: base.css, componentes.css y presupuesto.css, sin cambios */
+/* css/base.css
+   Responsabilidad: variables globales, reset, tipografía, colores base. */
+
+:root {
+  /* Marca y acción. Los nombres y el uso de cada token: docs/ui_guide.md, sección 4 */
+  --color-marca:            #1D9E75;
+  --color-accion:           #0F6E56;
+  --color-accion-presionado: #085041;
+  --color-sobre-accion:     #FFFFFF;
+  --color-marca-tinte:      #E1F5EE;
+  --color-marca-suave:      rgba(29,158,117,.07);
+  --color-marca-texto:      #085041;
+  --color-marca-borde:      #9FE1CB;
+  /* Semáforo: atención y alerta (bien = familia de marca) */
+  --color-atencion:         #BA7517;
+  --color-atencion-tinte:   #FAEEDA;
+  --color-atencion-texto:   #854F0B;
+  --color-atencion-borde:   #FAC775;
+  --color-alerta:           #D85A30;
+  --color-alerta-tinte:     #FAECE7;
+  --color-alerta-texto:     #993C1D;
+  --color-alerta-borde:     #F0997B;
+  /* Neutros */
+  --color-fondo:            #F5F5F5;
+  --color-superficie:       #FFFFFF;
+  --color-superficie-suave: #F7F6F3;
+  --color-crema:            #FAF8F4;
+  --color-texto:            #1A1A1A;
+  --color-texto-suave:      #6B6B68;
+  --color-borde:            #E0E0E0;
+  --color-linea:            #ECEBE6;
+  --color-apagado:          #8E8C84;
+  --color-velo:             rgba(0,0,0,.55);
+  /* Datos (solo Análisis y las insignias de ingreso en Config) */
+  --dato-gastos:            #534AB7;
+  --dato-persona-1:         #378ADD;
+  --dato-persona-1-tinte:   #E6F1FB;
+  --dato-persona-1-texto:   #0C447C;
+  --dato-persona-2:         #D4537E;
+  --dato-persona-2-tinte:   #FBEAF0;
+  --dato-persona-2-texto:   #72243E;
+  --dato-persona-3:         var(--color-marca);
+  --dato-persona-3-tinte:   var(--color-marca-tinte);
+  --dato-persona-3-texto:   var(--color-marca-texto);
+  --dato-persona-4:         var(--color-atencion);
+  --dato-persona-4-tinte:   var(--color-atencion-tinte);
+  --dato-persona-4-texto:   var(--color-atencion-texto);
+  --dato-fijo-tinte:        #E6F1FB;
+  --dato-fijo-texto:        #185FA5;
+  --dato-extra-tinte:       #F1EFE8;
+  --dato-extra-texto:       #5F5E5A;
+
+  /* Letra */
+  --fuente:          'DM Sans', sans-serif;
+  --fuente-numeros:  'DM Mono', monospace;
+  --texto-mini:      .7rem;
+  --texto-chico:     .78rem;
+  --texto-cuerpo:    .875rem;
+  --texto-campo:     1rem;      /* lo que se escribe: más chico, el iPhone hace zoom al tocarlo */
+  --texto-titulo:    1.15rem;
+  --texto-destacado: 1.6rem;
+  --texto-cifra:     2.2rem;
+  --icono:           1.125rem;
+  --icono-grande:    2rem;
+  /* Espacio */
+  --esp-1:           .25rem;
+  --esp-2:           .5rem;
+  --esp-3:           .75rem;
+  --esp-4:           1rem;
+  --esp-5:           1.25rem;
+  --esp-6:           1.5rem;
+  /* Forma y sombra */
+  --radio-mini:      4px;
+  --radio-control:   10px;
+  --radio-tarjeta:   12px;
+  --radio-ventana:   16px;
+  --radio-pildora:   999px;
+  --sombra-tarjeta:  0 2px 8px rgba(0,0,0,.08);
+  --sombra-ventana:  0 8px 32px rgba(0,0,0,.2);
+  --foco:            0 0 0 3px rgba(29,158,117,.35);
+  --tactil:          44px;
+  --pagina-ancho:    500px;
+  /* Ventana de la entrada al hogar y del onboarding: una sola medida (DA-40) */
+  --ventana-ancho:   420px;
+  --ventana-alto:    min(620px, calc(100vh - 2rem));
+}
+
+/* dvh descuenta las barras del navegador del teléfono; 100vh queda para navegadores sin dvh */
+@supports (height: 100dvh) {
+  :root { --ventana-alto: min(620px, calc(100dvh - 2rem)); }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--fuente);
+  background: var(--color-crema);
+  color: var(--color-texto);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  font-family: var(--fuente);
+}
+
+/* Mostrar y ocultar (DA-41, paso 3). El display de cada elemento vive en su regla; el JavaScript solo
+   pone o quita esta clase. Gana siempre, como el estilo en línea al que reemplaza. */
+.oculto { display: none !important; }
+
+/* Solo para el lector de pantalla: el estado de conexión, que en la barra es un punto de color */
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Listas: el alto va con height. Safari no respeta min-height en un select (Fase 84) */
+select { height: var(--tactil); }
+
+/* Foco visible con teclado. Los campos tienen además su borde (componentes.css) */
+:is(button, input, select):focus-visible { outline: none; box-shadow: var(--foco); }
+/* css/componentes.css
+   Responsabilidad: los componentes compartidos, cada uno una sola vez (DA-41). Reglas de uso:
+   docs/ui_guide.md, sección 6. Lo propio de una pantalla va en login.css, finanzas.css o presupuesto.css.
+   Depende de: css/base.css (variables). Se carga después de base.css y antes de los demás. */
+
+/* ── VENTANA: entrada al hogar y onboarding (DA-40)
+   Alto fijo (--ventana-* en base.css): cabecera y pie quedan fijos y el scroll va en .ventana-cuerpo ── */
+.ventana {
+  background: var(--color-superficie);
+  border-radius: var(--radio-ventana);
+  width: 100%;
+  max-width: var(--ventana-ancho);
+  height: var(--ventana-alto);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--sombra-ventana);
+}
+/* Modal de Config y de Editar gasto: la misma ventana, con el alto de su contenido */
+.ventana.modal { height: auto; max-height: var(--ventana-alto); }
+.ventana-pagina { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ventana-pagina > .login-hero,
+.ventana-pagina > .progreso,
+.ventana-pagina > .onb-solo-header { flex-shrink: 0; }
+.ventana-cuerpo {
+  flex: 1; min-height: 0; overflow-y: auto;
+  padding: var(--esp-5) var(--esp-5) var(--esp-1); display: flex; flex-direction: column; gap: var(--esp-3);
+}
+/* Centrado con márgenes automáticos y no con justify-content: si el contenido no cabe, el scroll llega arriba */
+.ventana-cuerpo.centrado { text-align: center; }
+.ventana-cuerpo.centrado > :first-child { margin-top: auto; }
+.ventana-cuerpo.centrado > :last-child  { margin-bottom: auto; }
+/* Pie: .pregunta apila los botones; .recorrido y .modal los ponen en fila, la acción de texto a la
+   izquierda y el principal a la derecha, de ancho natural */
+.pie { flex-shrink: 0; padding: var(--esp-4) var(--esp-5) var(--esp-5); border-top: 1px solid var(--color-borde); display: flex; gap: var(--esp-2); }
+.pie.pregunta { flex-direction: column; }
+:is(.pie.recorrido, .pie.modal) { align-items: center; justify-content: space-between; }
+:is(.pie.recorrido, .pie.modal) .btn-primario { margin-left: auto; padding: 0 var(--esp-4); font-size: var(--texto-cuerpo); } /* cabe en 330 px con Cancelar al lado */
+:is(.pie.recorrido, .pie.modal) .btn-texto { margin-left: calc(-1 * var(--esp-1)); padding: 0 var(--esp-1); }
+.pie-fila        { display: flex; justify-content: space-between; align-items: center; }
+
+/* ── MODAL DE CONFIG Y DE EDITAR GASTO: velo, cabecera y cuerpo. La ventana y el pie son los de arriba ── */
+.velo {
+  position: fixed; inset: 0;
+  background: var(--color-velo);
+  z-index: 310;
+  display: flex;
+  align-items: center; justify-content: center;
+  padding: var(--esp-4); box-sizing: border-box;
+}
+.cfg-modal-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+  padding: var(--esp-4) var(--esp-5) var(--esp-3);
+  border-bottom: 1px solid var(--color-borde);
+}
+.cfg-modal-title { font-size: var(--texto-campo); font-weight: 700; color: var(--color-texto); }
+/* El dibujo no crece; el área que se toca, sí: los márgenes negativos la sacan del flujo */
+.cfg-modal-close { border: none; background: none; cursor: pointer; font-size: var(--texto-campo); color: var(--color-texto-suave); padding: 0; width: var(--tactil); height: var(--tactil); margin: -12px -15px -12px 0; }
+.cfg-modal-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--esp-3) var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-3); }
+.cfg-modal-row { display: flex; flex-direction: column; gap: var(--esp-1); }
+.cfg-modal-row-mt { margin-top: var(--esp-3); }
+.cfg-modal-lbl { font-size: var(--texto-chico); color: var(--color-texto-suave); }
+/* ── BOTONES: uno solo, .btn, con su variante (guía, 6.1). Un primario por pantalla ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid transparent; border-radius: var(--radio-control);
+  font-family: var(--fuente); font-weight: 600; white-space: nowrap; cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s, box-shadow .2s;
+}
+.btn.ancho { width: 100%; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn-primario, .btn-secundario { min-height: var(--tactil); padding: 0 var(--esp-5); font-size: var(--texto-campo); }
+.btn-primario   { background: var(--color-accion); color: var(--color-sobre-accion); }
+.btn-primario:active:not(:disabled) { background: var(--color-accion-presionado); }
+.btn-secundario { background: var(--color-superficie); border-color: var(--color-borde); color: var(--color-texto); }
+.btn-texto { background: none; color: var(--color-texto-suave); font-size: var(--texto-cuerpo); font-weight: 500; padding: 0 var(--esp-2); min-height: var(--tactil); }
+.btn-texto.peligro { color: var(--color-alerta-texto); }
+.btn.chico { min-height: var(--tactil); padding: 0 var(--esp-3); font-size: var(--texto-chico); }
+.pie.pregunta .btn-texto { align-self: center; }
+.pie-fila .btn-texto { padding-left: 0; padding-right: 0; }
+/* Solo "Entrar con Google" */
+.btn-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-3);
+  width: 100%;
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--color-superficie);
+  border: 1.5px solid var(--color-borde);
+  border-radius: var(--radio-control);
+  font-size: var(--texto-campo);
+  font-weight: 500;
+  color: var(--color-texto);
+  cursor: pointer;
+  font-family: var(--fuente);
+  transition: box-shadow .2s;
+  min-height: var(--tactil);
+}
+/* Hover solo con puntero: en el teléfono se queda pegado después de tocar */
+@media (hover: hover) {
+  .btn-primario:hover:not(:disabled)   { background: var(--color-accion-presionado); }
+  .btn-secundario:hover:not(:disabled) { border-color: var(--color-marca); }
+  .btn-texto:not(.peligro):hover:not(:disabled) { color: var(--color-texto); }
+  .btn-google:hover:not(:focus-visible) { box-shadow: var(--sombra-tarjeta); }
+}
+
+/* ── CAMPO ── */
+.campos { display: flex; flex-direction: column; gap: var(--esp-3); }
+.campo  { display: flex; flex-direction: column; gap: var(--esp-1); }
+.campo label { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
+.ayuda { font-size: var(--texto-chico); font-weight: 400; color: var(--color-texto-suave); }
+.campo-error { margin: 0; font-size: var(--texto-chico); line-height: 1.45; color: var(--color-alerta-texto); }
+.campo-error + .pista-nota { display: none; } /* el error dice lo mismo que la pista */
+:is(.campo-caja, .inp, .modal-text-input, .ob-input).con-error:is(*, :focus, :focus-within) { border-color: var(--color-alerta); }
+.campo-caja {
+  display: flex; align-items: center;
+  border: 1.5px solid var(--color-borde); border-radius: var(--radio-control);
+  overflow: hidden; background: var(--color-fondo);
+}
+.campo-caja:focus-within { border-color: var(--color-marca); box-shadow: var(--foco); }
+.campo-caja input:focus-visible { box-shadow: none; }
+.campo-caja .pre { padding: 0 var(--esp-2); color: var(--color-texto-suave); font-family: var(--fuente-numeros); font-size: var(--texto-cuerpo); }
+.campo-caja input {
+  flex: 1; border: none; outline: none; background: transparent;
+  font-size: var(--texto-campo); font-family: var(--fuente-numeros);
+  padding: 0 var(--esp-2) 0 0; color: var(--color-texto);
+  min-width: 0;
+  min-height: calc(var(--tactil) - 3px); /* 3 px: los dos bordes de la caja */
+}
+
+/* ── OPCIÓN ── */
+.opciones { display: flex; flex-direction: column; gap: var(--esp-2); margin-top: var(--esp-1); }
+.opcion {
+  display: flex; align-items: center; gap: var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  border: 2px solid var(--color-borde); border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie); cursor: pointer; text-align: left;
+  transition: border-color .15s, background .15s;
+}
+@media (hover: hover) { .opcion:hover { border-color: var(--color-marca); } }
+.opcion.sel   { border-color: var(--color-marca); background: var(--color-marca-suave); }
+.opcion .ico { font-size: calc(var(--icono-grande) * .7); flex-shrink: 0; }
+.opcion .tit { font-weight: 600; font-size: var(--texto-cuerpo); color: var(--color-texto); display: block; line-height: 1.2; }
+.opcion .des { font-size: var(--texto-chico); color: var(--color-texto-suave); display: block; }
+/* Título arriba y descripción debajo, alineados en todas las tarjetas (mockup opciones-onboarding) */
+.opcion .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+/* ── INTERRUPTOR (DA-39: al prenderse abre su monto) ── */
+.interruptores { display: flex; flex-direction: column; gap: var(--esp-2); margin-bottom: var(--esp-3); }
+.interruptor { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: var(--esp-2); padding: var(--esp-3) var(--esp-4); background: var(--color-superficie-suave); border-radius: var(--radio-control); border: 1px solid var(--color-linea); }
+.int-cabeza { display: flex; align-items: center; justify-content: space-between; cursor: pointer; min-height: var(--tactil); margin: calc(-1 * var(--esp-1)) 0; }
+.int-datos { display: flex; align-items: center; gap: var(--esp-3); flex: 1; }
+.int-cabeza .ico { font-size: var(--icono); flex-shrink: 0; }
+.int-cabeza .nom { font-size: var(--texto-cuerpo); font-weight: 500; color: var(--color-texto); }
+.int-cabeza .des { font-size: var(--texto-chico); color: var(--color-texto-suave); margin-top: 1px; }
+.int-sw { display: block; width: 40px; height: 22px; border-radius: var(--radio-pildora); border: none; cursor: pointer; position: relative; flex-shrink: 0; pointer-events: none; transition: background .2s; background: var(--color-apagado); }
+.int-sw.on { background: var(--color-marca); }
+.int-sw::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--color-superficie); top: 3px; left: 3px; transition: left .2s; }
+.int-sw.on::after { left: 21px; }
+.int-monto { padding: 0; }
+.int-monto .campo label { font-size: var(--texto-chico); }
+.interruptor .nota { font-size: var(--texto-chico); color: var(--color-texto-suave); line-height: 1.4; }
+
+/* ── SÍ / NO ── */
+.segmento-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); font-size: var(--texto-chico); color: var(--color-texto); }
+.segmento { display: flex; gap: var(--esp-1); }
+.segmento button { background: var(--color-superficie); color: var(--color-texto); border: 1.5px solid var(--color-borde); border-radius: var(--radio-pildora); padding: 0 var(--esp-3); font-size: var(--texto-cuerpo); min-height: var(--tactil); min-width: 56px; }
+.segmento button.sel { border-color: var(--color-marca); background: var(--color-marca-suave); color: var(--color-accion); font-weight: 600; }
+
+/* ── BARRAS ── */
+.progreso { padding: var(--esp-3) var(--esp-5) var(--esp-1); }
+.barra { height: 4px; background: var(--color-linea); border-radius: var(--radio-mini); }
+.barra-relleno { height: 4px; background: var(--color-marca); border-radius: var(--radio-mini); }
+.progreso .barra-relleno { transition: width .3s ease; }
+.n-de-m { display: block; font-size: var(--texto-mini); color: var(--color-texto-suave); text-align: right; margin-top: var(--esp-1); }
+.onb-bar-wrap { height: 7px; background: var(--color-borde); border-radius: var(--radio-mini); overflow: hidden; position: relative; }
+.onb-bar-fill { background: var(--color-marca); position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radio-mini); transition: width .4s; }
+
+/* De consumo: cuánto se ha gastado de lo planeado. El ancho es un dato y es lo único que escribe el
+   JavaScript; el color es la clase del estado (estadoSemaforo, utils.js). .sobre-*: pista sobre un tinte */
+.barra.consumo { background: var(--color-borde); border-radius: var(--radio-pildora); overflow: hidden; }
+.barra.consumo .barra-relleno { height: 100%; border-radius: var(--radio-pildora); }
+.barra.gruesa { height: 7px; }
+.barra.mini   { width: 60px; }
+.barra.sobre-bien     { background: var(--color-marca-borde); }
+.barra.sobre-atencion { background: var(--color-atencion-borde); }
+.barra.sobre-alerta   { background: var(--color-alerta-borde); }
+.barra-relleno.atencion, .onb-bar-fill.atencion { background: var(--color-atencion); }
+.barra-relleno.alerta,   .onb-bar-fill.alerta   { background: var(--color-alerta); }
+.consumo-txt { display: flex; justify-content: space-between; font-size: var(--texto-chico); color: var(--color-texto-suave); margin-bottom: var(--esp-1); }
+
+/* ── TARJETAS ── */
+.seccion { background: var(--color-superficie); border-radius: var(--radio-tarjeta); padding: var(--esp-4); margin-bottom: var(--esp-3); }
+.seccion-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--esp-3); }
+.etiqueta-seccion { font-size: var(--texto-mini); font-weight: 600; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--color-texto-suave); }
+.seccion-cifra { font-size: var(--texto-cuerpo); font-weight: 500; font-family: var(--fuente-numeros); }
+/* Plegable: las secciones de Config */
+.plegable {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  overflow: hidden;
+  margin-bottom: var(--esp-2);
+  background: var(--color-superficie);
+}
+.plegable-cab {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--esp-4); cursor: pointer;
+  background: var(--color-superficie);
+  user-select: none;
+  min-height: var(--tactil);
+}
+.plegable-tit { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
+/* Flecha de todo lo que se abre y se cierra: ▾ abierta, ▸ cerrada. El dibujo vive solo aquí */
+.chevron { flex-shrink: 0; font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.chevron::before { content: '▾'; display: inline-block; transition: transform .2s; }
+.chevron.cerrado::before { transform: rotate(-90deg); }
+.plegable-cuerpo {
+  border-top: 1px solid var(--color-linea); /* nunca menos de 1px: Safari pierde las de .5px según su posición (Fase 81) */
+  padding: var(--esp-3) var(--esp-4);
+  display: flex; flex-direction: column; gap: var(--esp-2);
+}
+.plegado { display: none !important; }
+/* Estado de una categoría en Cómo vamos: la clase del estado da el fondo y el texto */
+.estado { background: var(--color-superficie); border-radius: var(--radio-tarjeta); padding: var(--esp-3) var(--esp-4); cursor: pointer; transition: none; }
+.estado-cab  { display: flex; align-items: center; justify-content: space-between; }
+.estado-lado { display: flex; align-items: center; gap: var(--esp-2); }
+.estado-ico  { font-size: var(--icono); }
+.estado-nom  { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
+.estado-val  { font-size: var(--texto-chico); font-weight: 600; }
+.estado-det  { margin-top: var(--esp-2); }
+.estado-det .barra { margin-bottom: var(--esp-2); }
+.estado-gasto { font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.estado.atencion { background: var(--color-atencion-tinte); }
+.estado.alerta   { background: var(--color-alerta-tinte); }
+.estado.atencion :is(.estado-nom, .estado-val, .chevron, .estado-gasto) { color: var(--color-atencion-texto); }
+.estado.alerta   :is(.estado-nom, .estado-val, .chevron, .estado-gasto) { color: var(--color-alerta-texto); }
+
+/* ── AVISOS: uno solo, .aviso, con su familia o su tipo (guía, 6.9) ── */
+.aviso { display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; border-radius: var(--radio-tarjeta);
+  padding: var(--esp-3) var(--esp-4); font-size: var(--texto-cuerpo); line-height: 1.45; }
+.aviso.bien     { background: var(--color-marca-tinte); color: var(--color-marca-texto); }
+.aviso.atencion { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
+.aviso.alerta   { background: var(--color-alerta-tinte); color: var(--color-alerta-texto); }
+.aviso.nota     { display: block; background: var(--color-superficie-suave); color: var(--color-texto-suave); }
+/* Línea de valor del onboarding completo (DA-40) */
+.aviso.valor { flex-direction: row; align-items: flex-start; border-left: 3px solid var(--color-marca); border-radius: 0 var(--radio-control) var(--radio-control) 0; background: var(--color-marca-suave); color: var(--color-marca-texto); }
+.aviso.invitacion { border: 2px dashed var(--color-borde); }
+.aviso.invitacion p:not(.campo-error) { font-weight: 600; color: var(--color-texto); }
+.aviso.fila { flex-direction: row; align-items: center; }
+.aviso.fila .btn { flex-shrink: 0; }
+.aviso-txt { flex: 1; }
+.aviso-tit { font-weight: 700; }
+.aviso.bien .aviso-tit { color: var(--color-accion); }
+.aviso-ico { font-size: var(--icono); line-height: 1.2; }
+.aviso-botones { display: flex; gap: var(--esp-2); flex-wrap: wrap; }
+/* Franja: el fondo va de lado a lado y el contenido se limita a --pagina-ancho, como el de la página */
+.aviso.franja { border-radius: 0; border-bottom: 2px solid; padding: var(--esp-3) max(var(--esp-4), calc((100% - var(--pagina-ancho)) / 2 + var(--esp-4))); }
+.aviso.franja.bien     { border-bottom-color: var(--color-marca); }
+.aviso.franja.atencion { border-bottom-color: var(--color-atencion); }
+.aviso.franja.alerta   { display: block; border-bottom: 1px solid var(--color-alerta-borde); font-size: var(--texto-chico); text-align: center; }
+/* Instalar en iPhone: al final de la página, sin raya */
+#pwab { display: block; border-bottom: none; font-size: var(--texto-chico); text-align: center; }
+/* Error del sistema en una ventana: encima del pie */
+:is(.ventana, .ventana-pagina) > .aviso.alerta { flex-shrink: 0; margin: var(--esp-2) var(--esp-5) var(--esp-3); gap: 0; }
+
+/* ── TOAST ── */
+#toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem);
+  background: var(--color-texto); color: var(--color-sobre-accion); padding: var(--esp-2) var(--esp-5); border-radius: var(--radio-pildora);
+  font-size: var(--texto-chico); font-weight: 500; text-align: center; opacity: 0; pointer-events: none;
+  transition: opacity .25s; z-index: 999; }
+#toast.on { opacity: 1; }
+/* Con Deshacer: el botón da el alto, para que se toque completo */
+#toast.con-boton { pointer-events: auto; padding-top: 0; padding-bottom: 0; padding-right: var(--esp-2); }
+.toast-deshacer { min-height: var(--tactil); margin-left: var(--esp-1); padding: 0 var(--esp-3); background: none; color: var(--color-marca-borde); font-size: var(--texto-chico); font-weight: 700; }
+
+/* ── INSIGNIAS Y CHIP ── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--esp-1) var(--esp-3);
+  border-radius: var(--radio-pildora);
+  font-size: var(--texto-chico);
+  font-weight: 600;
+  background: var(--color-accion);
+  color: var(--color-sobre-accion);
+}
+/* Insignia: una sola clase, con la familia como modificador (guía, 6.11). .sobre: encima de un fondo de su mismo tinte */
+.insignia {
+  display: inline-block; white-space: nowrap; flex-shrink: 0; vertical-align: middle;
+  font-size: var(--texto-mini); font-weight: 600; line-height: 1.5;
+  border-radius: var(--radio-pildora); padding: 1px var(--esp-2);
+  background: var(--color-superficie-suave); color: var(--color-texto-suave);
+}
+.insignia.bien     { background: var(--color-marca-tinte); color: var(--color-marca-texto); }
+.insignia.atencion { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
+.insignia.alerta   { background: var(--color-alerta-tinte); color: var(--color-alerta-texto); }
+.insignia.fijo     { background: var(--dato-fijo-tinte); color: var(--dato-fijo-texto); }
+.insignia.extra    { background: var(--dato-extra-tinte); color: var(--dato-extra-texto); }
+.insignia.bien.sobre   { background: var(--color-marca-borde); }
+.insignia.alerta.sobre { background: var(--color-superficie); }
+
+/* ── LA CUENTA DEL MES (guía 6.7, DA-43): hoy solo en la revisión de año ── */
+.cuenta { background: var(--color-fondo); border-radius: var(--radio-tarjeta); padding: var(--esp-2) var(--esp-4); font-size: var(--texto-cuerpo); }
+.cuenta .fila { display: flex; justify-content: space-between; gap: var(--esp-2); padding: var(--esp-1) 0; }
+.cuenta .num { font-family: var(--fuente-numeros); }
+.cuenta .resta { color: var(--color-texto-suave); }
+.cuenta .subtotal { border-top: 1px solid var(--color-linea); }
+.cuenta .total { border-top: 1px solid var(--color-borde); font-weight: 600; color: var(--color-accion); }
+.cuenta .total.negativo { color: var(--color-alerta-texto); }
+
+/* ── FILAS ── */
+.ditem { display: flex; align-items: center; gap: var(--esp-2); padding: var(--esp-2) 0;
+  border-bottom: 1px solid var(--color-linea); cursor: pointer; }
+.ditem:last-child { border-bottom: none; }
+.ditem-icon { font-size: var(--icono); }
+.ditem-info { flex: 1; min-width: 0; }
+.ditem-cat  { font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.ditem-note { font-size: var(--texto-cuerpo); font-weight: 500; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.ditem-amt  { font-size: var(--texto-campo); font-weight: 500; font-family: var(--fuente-numeros); }
+.ditem.pending { opacity: .55; cursor: default; }
+/* Fila de acción: Config → Configuración del hogar */
+.fila-accion { display: flex; align-items: center; justify-content: space-between; padding: 0; border-bottom: 1px solid var(--color-linea); cursor: pointer; min-height: var(--tactil); }
+.fila-accion:last-child { border-bottom: none; }
+.fila-accion-txt { font-size: var(--texto-cuerpo); color: var(--color-texto); }
+.fila-accion.peligro .fila-accion-txt { color: var(--color-alerta-texto); }
+.fila-accion .flecha { font-size: var(--icono); color: var(--color-texto-suave); }
+
+/* ── BARRA SUPERIOR Y PESTAÑAS ── */
+.barra-sup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--esp-4);
+  gap: var(--esp-3);
+  height: 52px;
+  background: var(--color-crema);
+  border-bottom: 1px solid var(--color-borde);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.marca-app {
+  font-weight: 700;
+  font-size: var(--texto-titulo);
+  color: var(--color-accion);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.marca-app-img {
+  height: 24px; width: 24px;
+  border-radius: var(--radio-mini);
+  vertical-align: middle;
+  margin-right: var(--esp-2);
+}
+.conexion {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+/* Un nombre muy largo se corta; la marca no se parte */
+.conexion .chip { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* El estado es solo el punto; la palabra queda para el lector de pantalla (#slbl) */
+.punto { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--color-apagado); }
+.punto.ok      { background: var(--color-marca); }
+.punto.wait    { background: var(--color-atencion); animation: pulse 1s infinite; }
+.punto.offline { background: var(--color-alerta); }
+.punto.pending { background: var(--color-atencion); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.pestanas { background: var(--color-crema); border-bottom: 1px solid var(--color-borde);
+  display: flex; max-width: var(--pagina-ancho); margin: 0 auto;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; position: sticky; top: 52px; z-index: 90; }
+.pestana { flex: 1; padding: 0 var(--esp-2); font-size: var(--texto-chico); font-weight: 500;
+  color: var(--color-texto-suave); border: none; background: none; cursor: pointer;
+  border-bottom: 2px solid transparent; white-space: nowrap; font-family: var(--fuente); min-height: var(--tactil); }
+.pestana:focus-visible { box-shadow: none; outline: 2px solid var(--color-marca); outline-offset: -2px; }
+.pestana.on { color: var(--color-accion); border-bottom-color: var(--color-marca); font-weight: 600; }
+/* Sub-pestañas de Análisis: del mismo ancho, con el ícono en su propia línea */
+.subpestanas { display: flex; gap: var(--esp-2); margin-bottom: var(--esp-4); }
+.subpestana { flex: 1 1 0; min-width: 0; padding: var(--esp-2) 0; font-size: var(--texto-chico); font-weight: 500;
+  border: 1.5px solid var(--color-borde); border-radius: var(--radio-control);
+  background: var(--color-superficie); cursor: pointer; font-family: var(--fuente); color: var(--color-texto-suave); min-height: var(--tactil); }
+.subpestana-ico { display: block; margin-bottom: 2px; }
+.subpestana.on { background: var(--color-accion); color: var(--color-sobre-accion); border-color: var(--color-accion); }
+/* css/presupuesto.css
+   Responsabilidad: lo propio del onboarding del presupuesto, del banner del segundo miembro y de Config.
+   Depende de: css/base.css (variables) y css/componentes.css */
+
+/* ── MODAL ── */
+#presupuestoModal {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  background: var(--color-velo);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  padding: var(--esp-4);
+  box-sizing: border-box;
+}
+#onbInner .onb-resumen { padding-top: var(--esp-6); }
+
+/* ── CABECERA CORTA (Cambiar el reto, Actualizar) ── */
+.onb-solo-header { padding: var(--esp-4) var(--esp-5) var(--esp-2); font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
+
+/* ── CABECERA ── */
+.onb-emoji { font-size: var(--icono-grande); text-align: center; }
+.onb-title { font-size: var(--texto-titulo); font-weight: 700; text-align: center; color: var(--color-texto); margin: 0; }
+.onb-sub   { font-size: var(--texto-cuerpo); color: var(--color-texto-suave); text-align: center; margin: 0; line-height: 1.5; }
+
+/* ── RESUMEN ── */
+.onb-res-row { display: flex; gap: var(--esp-2); container-type: inline-size; }
+.onb-res-card {
+  flex: 1; min-width: 0; background: var(--color-fondo); border-radius: var(--radio-control);
+  padding: var(--esp-2); display: flex; flex-direction: column;
+  align-items: center; gap: 2px;
+}
+.onb-rl { font-size: var(--texto-mini); color: var(--color-texto-suave); text-align: center; }
+/* La cifra se achica con el ancho de la fila (cqw) para que $10.000.000 quepa en tres tarjetas */
+.onb-rv { font-size: min(var(--texto-cuerpo), calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: var(--fuente-numeros); color: var(--color-texto); }
+.onb-rv.g { color: var(--color-accion); }
+.onb-rv.r { color: var(--color-alerta-texto); }
+.onb-comprometido { font-size: var(--texto-mini); color: var(--color-texto-suave); display: block; text-align: right; margin-top: var(--esp-1); }
+
+/* ── BANNER MIEMBRO 2 ── */
+/* Cifras del mes en el banner (DA-37, calculadas como DA-36) */
+.m2-row  { display: flex; gap: var(--esp-1); container-type: inline-size; }
+.m2-card { flex: 1; min-width: 0; background: var(--color-superficie); border-radius: var(--radio-control); padding: var(--esp-2) var(--esp-1); text-align: center; }
+.m2-k    { font-size: var(--texto-mini); color: var(--color-texto-suave); display: block; }
+.m2-v    { color: var(--color-texto); font-size: min(var(--texto-chico), calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: var(--fuente-numeros); }
+.m2-v.g  { color: var(--color-accion); }
+.m2-v.r  { color: var(--color-alerta-texto); }
+.m2-reto { font-size: var(--texto-chico); }
+.m2-q    { font-weight: 600; }
+
+/* ── CONFIG ── */
+
+/* Hogar info */
+.cfg-info-row { display: flex; justify-content: space-between; align-items: center; font-size: var(--texto-cuerpo); padding: var(--esp-2) 0; border-bottom: 1px solid var(--color-linea); }
+.cfg-info-row:last-of-type { border-bottom: none; }
+.cfg-info-row.arriba { align-items: flex-start; }
+.cfg-info-lbl { color: var(--color-texto-suave); }
+.cfg-info-val { font-weight: 600; color: var(--color-texto); }
+.cfg-info-right { display: flex; align-items: center; gap: var(--esp-2); } /* valor + ✏️ (Nombre, DA-37) */
+.cfg-code { font-family: var(--fuente-numeros); color: var(--color-accion); letter-spacing: .08em; }
+.cfg-members-row { display: flex; gap: var(--esp-2); flex-wrap: wrap; }
+.cfg-member-chip {
+  display: flex; align-items: center; gap: var(--esp-1);
+  padding: var(--esp-1) var(--esp-2); background: var(--color-fondo);
+  border-radius: var(--radio-pildora); font-size: var(--texto-chico); color: var(--color-texto-suave);
+  border: 1px solid var(--color-borde);
+}
+.cfg-avatar {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--color-marca-tinte); display: flex; align-items: center;
+  justify-content: center; font-size: var(--texto-mini); font-weight: 600; color: var(--color-marca-texto);
+}
+
+/* Ingresos */
+.cfg-income-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: var(--texto-cuerpo); padding: 0;
+  border-bottom: 1px solid var(--color-borde);
+  min-height: var(--tactil);
+}
+.cfg-income-row:last-of-type { border-bottom: none; }
+.cfg-income-lbl { color: var(--color-texto-suave); }
+.cfg-income-right { display: flex; align-items: center; gap: var(--esp-2); flex-shrink: 0; }
+.cfg-income-val { font-family: var(--fuente-numeros); font-size: var(--texto-cuerpo); color: var(--color-texto); font-weight: 500; }
+/* El relleno derecho es el ancho del ✏️ y su espacio: la suma queda bajo las cifras que suma */
+.cfg-income-total { display: flex; justify-content: space-between; align-items: center; font-size: var(--texto-chico); color: var(--color-texto-suave); padding: var(--esp-2) var(--esp-6) 0 0; }
+.cfg-mono { font-family: var(--fuente-numeros); color: var(--color-texto); font-weight: 500; }
+/* ✏️: el dibujo mide 16 px y el área que se toca, 44; el margen negativo la saca del flujo */
+.cfg-edit-btn { border: none; background: none; cursor: pointer; font-size: var(--texto-chico); padding: 0; line-height: 1; width: var(--tactil); height: var(--tactil); margin: -14px; }
+.cfg-empty { font-size: var(--texto-cuerpo); color: var(--color-texto-suave); }
+#budgetConfig .cfg-empty + .btn { margin-top: var(--esp-2); }
+
+/* Presupuesto — acordeón por categoría */
+.cfg-cat-item { border-bottom: 1px solid var(--color-borde); }
+.cfg-cat-item:last-child { border-bottom: none; }
+.cfg-cat-undef { opacity: .55; }
+.cfg-cat-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0; cursor: pointer; user-select: none;
+  min-height: var(--tactil);
+}
+.cfg-cat-name { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
+.cfg-cat-right { display: flex; align-items: center; gap: var(--esp-2); }
+.cfg-cat-tot { font-size: var(--texto-chico); font-family: var(--fuente-numeros); color: var(--color-texto-suave); }
+
+.cfg-cat-body { padding: 0 0 0 var(--esp-2); display: flex; flex-direction: column; gap: var(--esp-1); }
+.cfg-item-row { display: flex; align-items: center; justify-content: space-between; font-size: var(--texto-chico); }
+.cfg-item-lbl { color: var(--color-texto-suave); flex: 1; }
+.cfg-item-right { display: flex; align-items: center; gap: var(--esp-2); }
+.cfg-item-val { font-family: var(--fuente-numeros); color: var(--color-texto); font-size: var(--texto-chico); }
+
+.cfg-cat-accion { display: flex; justify-content: flex-end; }
+.cfg-edit-cat-btn { border: none; background: none; cursor: pointer; font-size: var(--texto-chico); color: var(--color-accion); padding: 0; min-height: var(--tactil); }
+
+/* Footer presupuesto */
+.cfg-bud-footer {
+  display: flex; flex-direction: column; gap: var(--esp-1);
+  padding-top: var(--esp-2); margin-top: var(--esp-2);
+  border-top: 1px solid var(--color-borde);
+}
+.cfg-bud-footer-row { display: flex; justify-content: space-between; align-items: center; font-size: var(--texto-chico); }
+.cfg-bud-total { font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.cfg-bud-mes { color: var(--color-accion); }
+
+/* Cerrar sesión */
+.cfg-signout-btn {
+  width: 100%; padding: var(--esp-3) var(--esp-4);
+  border: none; background: none;
+  font-size: var(--texto-cuerpo); color: var(--color-texto-suave);
+  cursor: pointer; text-align: center;
+  min-height: var(--tactil);
+}
+@media (hover: hover) { .cfg-signout-btn:hover { color: var(--color-texto); } }
+.cfg-signout-btn:focus-visible { box-shadow: none; outline: 2px solid var(--color-marca); outline-offset: -2px; }
+
+/* Aviso de versión nueva, arriba, y versión, al final (Fase 73) */
+#updConfig { margin-bottom: var(--esp-3); }
+.cfg-version {
+  font-family: var(--fuente-numeros); font-size: var(--texto-mini); letter-spacing: .02em;
+  color: var(--color-texto-suave); text-align: center; margin-top: var(--esp-4);
+}
+
+/* Modal de categoría: lista de frecuencia o mes */
+.cfg-freq-sel {
+  border: 1px solid var(--color-borde); border-radius: var(--radio-control);
+  background: var(--color-fondo); color: var(--color-texto);
+  font-family: var(--fuente); font-size: var(--texto-campo); padding: var(--esp-1) var(--esp-2); flex-shrink: 0;
+}
+.cfg-freq-sel.con-mes { border-color: var(--color-marca); background: var(--color-marca-suave); color: var(--color-accion); }
+.cfg-modal-monto { display: flex; gap: var(--esp-2); align-items: center; }
+.cfg-modal-monto .campo-caja { flex: 1; }
+.cfg-modal-mes { font-size: var(--texto-mini); color: var(--color-accion); }
+
+/* ── Ingresos Config — agrupación por miembro ─────────────────────────────── */
+.cfg-member-section { margin-bottom: var(--esp-2); }
+.cfg-member-lbl { font-size: var(--texto-mini); font-weight: 600; color: var(--color-texto-suave); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 var(--esp-2); }
+.cfg-member-divider { border: none; border-top: 1px solid var(--color-borde); margin: var(--esp-3) 0; }
+
+.cfg-income-extra { color: var(--color-texto-suave); font-style: italic; }
+.cfg-agregar-btn {
+  display: flex; align-items: center; gap: var(--esp-2);
+  margin: var(--esp-1) 0 0;
+  padding: var(--esp-2) var(--esp-3);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio-control);
+  background: none;
+  font-size: var(--texto-chico);
+  color: var(--color-texto-suave);
+  cursor: pointer;
+  width: 100%;
+  min-height: var(--tactil);
+}
+.cfg-agregar-btn:active { background: var(--color-superficie); }
+
+/* ── MODAL INGRESO EXTRA ── */
+.modal-text-input {
+  width: 100%; border: 1px solid var(--color-borde);
+  border-radius: var(--radio-control); padding: var(--esp-2) var(--esp-3);
+  font-family: var(--fuente); font-size: var(--texto-campo); background: var(--color-fondo);
+  color: var(--color-texto); box-sizing: border-box;
+  min-height: var(--tactil);
+}
+
+.modal-hint { font-size: var(--texto-mini); color: var(--color-texto-suave); margin-top: var(--esp-2); }
+
+/* ── Separador (Actualizar nuestro hogar) y tarjeta del ahorro (DA-39) ── */
+.onb-sep {
+  font-size: var(--texto-mini); font-weight: 600; color: var(--color-texto-suave);
+  text-transform: uppercase; letter-spacing: .04em; margin-top: var(--esp-1);
+}
+.onb-ahorro-card {
+  border: 1.5px solid var(--color-marca); background: var(--color-marca-suave);
+  border-radius: var(--radio-tarjeta); padding: var(--esp-3);
+  display: flex; flex-direction: column; gap: var(--esp-1);
+}
+.onb-ahorro-card p { margin: 0; font-size: var(--texto-chico); color: var(--color-texto-suave); line-height: 1.4; }
+
+/* ── Config: fila Mi/Nuestro reto (mockup mi-hogar-reto) ── */
+.cfg-info-row.cfg-reto { align-items: flex-start; gap: var(--esp-4); }
+.cfg-info-row.cfg-reto .cfg-info-lbl { flex-shrink: 0; }
+.cfg-info-row.cfg-reto .cfg-info-val { text-align: right; line-height: 1.35; }
+.cfg-info-val.cfg-vacio { font-weight: 400; color: var(--color-texto-suave); }
+
+/* ── Resumen: nota cuando el total real incluye más que lo escrito (DA-36) ── */
+.onb-res-nota { margin: 0; font-size: var(--texto-mini); color: var(--color-texto-suave); text-align: right; }
+
+/* ── REVISIÓN DE AÑO (DA-45) ── */
+.rev-lista { display: flex; flex-direction: column; gap: var(--esp-2); }
+.rev-cat { display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3); background: var(--color-superficie-suave); border: 1px solid var(--color-linea); border-radius: var(--radio-tarjeta); }
+.rev-cab { display: flex; align-items: center; gap: var(--esp-2); font-size: var(--texto-cuerpo); font-weight: 600; }
+.rev-cab .ico { font-size: var(--icono); }
+.rev-cab .nom { flex: 1; min-width: 0; }
+.rev-cab .num, .rev-suma .num { font-family: var(--fuente-numeros); font-weight: 500; }
+.rev-lin, .rev-nota { font-size: var(--texto-chico); line-height: 1.45; color: var(--color-texto-suave); }
+.rev-lin b { font-weight: 600; color: var(--color-texto); }
+.rev-cat .segmento { flex-wrap: wrap; }
+.rev-mas { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; min-height: var(--tactil); padding: 0; background: none; border: none; border-top: 1px solid var(--color-linea); border-bottom: 1px solid var(--color-linea); font-family: var(--fuente); font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); text-align: left; cursor: pointer; }
+.rev-mas small { font-size: var(--texto-chico); font-weight: 400; color: var(--color-texto-suave); }
+.rev-suma { display: flex; justify-content: space-between; font-size: var(--texto-cuerpo); font-weight: 600; }
+.rev-nota { padding-bottom: var(--esp-2); }
+
+
+/* ── Propuesta (cambio en presupuesto.css) ── */
+.cfg-cat-cifras { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: var(--esp-1) 0; text-align: right; }
+.cfg-cat-hdr .cfg-cat-name { flex: 1; min-width: 0; }
+.prop .cfg-cat-tot, .cfg-cat-anual { white-space: nowrap; }
+.cfg-cat-tot b { font-family: var(--fuente-numeros); font-weight: 400; }
+.prop .cfg-cat-tot { font-family: var(--fuente); }
+.cfg-cat-anual { font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.cfg-cat-anual b { font-family: var(--fuente-numeros); font-weight: 400; }
+
+/* ── Mockup ── */
+body { margin: 0; padding: 20px; background: #E9E7E1; font-family: var(--fuente); color: var(--color-texto); min-height: 0; }
+.mk { max-width: 860px; margin: 0 auto; }
+.mk h1 { font-size: 20px; margin: 0 0 4px; }
+.mk-sub { font-size: 13px; color: #555; margin: 0 0 14px; line-height: 1.5; }
+.mk-ctl { display: flex; flex-wrap: wrap; gap: 10px 18px; background: #fff; border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-bottom: 14px; }
+.mk-ctl fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.mk-ctl legend { float: left; font-weight: 600; margin-right: 6px; padding: 0; }
+.mk-ctl button { border: 1px solid #ccc; background: #fff; border-radius: 999px; padding: 5px 11px; font: inherit; cursor: pointer; }
+.mk-ctl button.on { background: var(--color-accion); border-color: var(--color-accion); color: #fff; }
+.mk-cols { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+.mk-col h2 { font-size: 14px; margin: 0 0 6px; }
+.tel { background: var(--color-fondo); border-radius: 18px; padding: var(--esp-4); box-sizing: border-box; }
+.mk-nota { font-size: 12px; color: #444; line-height: 1.5; margin-top: 8px; max-width: 390px; }
+.mk-nota b { color: #000; }
+.ok { color: var(--color-accion); font-weight: 600; } .no { color: var(--color-alerta-texto); font-weight: 600; }
+.mk-dec { background: #fff; border-radius: 12px; padding: 14px 16px; margin-top: 18px; font-size: 13px; line-height: 1.55; }
+.mk-dec h3 { font-size: 15px; margin: 0 0 6px; }
+.mk-dec table { border-collapse: collapse; width: 100%; margin-top: 6px; }
+.mk-dec td, .mk-dec th { border-top: 1px solid #e4e4e4; padding: 6px 8px; vertical-align: top; text-align: left; }
+</style></head><body><div class="mk">
+<h1>Total de las categorías en Config</h1>
+<p class="mk-sub"><b>Decidido (Jaime, 20 dic, Fase 90): B</b>, con el texto <i>Se paga en Abr y Sep</i>. A queda descartada.</p>
+<p class="mk-sub">Hallazgo 2 de la Fase 89, confirmado en código: la cifra de cada categoría suma el valor completo de todos sus ítems, también los que se pagan una vez al año. Datos de ejemplo; el CSS es el de <code>v2-58</code>. Toca una categoría para abrirla o cerrarla.</p>
+<div class="mk-ctl">
+  <fieldset id="c-lec"><legend>Lectura</legend><button data-v="A">A · cifra fija + una vez al año (20 dic)</button><button data-v="B">B · cifra del mes (DA-43, punto 7)</button></fieldset>
+  <fieldset id="c-mes"><legend>Mes en Config</legend><button data-v="11">Dic</button><button data-v="3">Abr · predial</button><button data-v="8">Sep · SOAT</button></fieldset>
+  <fieldset id="c-seg"><legend>Seguro de vida</legend><button data-v="1">Sí</button><button data-v="0">No (solo pagos de una vez al año)</button></fieldset>
+  <fieldset id="c-anc"><legend>Teléfono</legend><button data-v="390">390</button><button data-v="330">330</button></fieldset>
+</div>
+<div class="mk-cols">
+  <div class="mk-col"><h2>Hoy · v2-58</h2><div class="tel" id="t-hoy"></div><div class="mk-nota" id="n-hoy"></div></div>
+  <div class="mk-col"><h2 id="h-prop">Propuesta</h2><div class="tel prop" id="t-prop"></div><div class="mk-nota" id="n-prop"></div></div>
+</div>
+<div class="mk-dec">
+<h3>Lo que hay que decidir</h3>
+<table>
+<tr><th></th><th>A · cifra fija + una vez al año</th><th>B · cifra del mes (DA-43, punto 7)</th></tr>
+<tr><td><b>Qué dice la fila</b></td><td>Lo de todos los meses; debajo, lo que se paga una vez al año. No cambia con el mes.</td><td>Lo de este mes. En abril, Seguros e Impuestos dice $7.520.000; en diciembre, $320.000.</td></tr>
+<tr><td><b>Con qué cuadra</b></td><td>Con el <i>Total año</i>: 12 × lo de cada mes + lo de una vez al año.</td><td>Con el <i>Total mes</i> del pie, fila por fila.</td></tr>
+<tr><td><b>Una categoría que solo paga en otro mes</b></td><td><i>$7.800.000</i> y debajo <i>una vez al año</i></td><td><i>Se paga en Abr y Sep</i> (el texto que DA-43 dejó para el mockup)</td></tr>
+<tr><td><b>Cambia</b></td><td>El punto 7 de DA-43 en lo de las filas; el pie de DA-43 (<i>Primero ahorran</i> y <i>Gastos</i>) no se toca, sigue con DA-42.</td><td>Nada: es lo ratificado. Reemplaza la opción A del 20 dic.</td></tr>
+</table>
+<p style="margin:10px 0 0"><b>En las dos, los pagos con frecuencia</b> (bimestral, trimestral, semestral, anual sin mes) entran en la cifra mensual con lo que se aparta cada mes, como ya los cuenta <i>Cómo vamos</i> (DA-8). Lo de <i>una vez al año</i> son los ítems con mes fijo: SOAT, predial, cesantías, primas. Ejemplos: <i>Mantenimiento Vehículo</i> ($600.000 semestral → $100.000 al mes) y <i>Matrícula</i> ($1.500.000 anual sin mes → $125.000 al mes).</p>
+</div>
+</div>
+<script>
+const MES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const fmt = n => '$' + Math.round(n).toLocaleString('es-CO').replace(/,/g, '.');
+const S = { lec: 'A', mes: 11, seg: 1, anc: 390 };
+const abiertas = { hoy: new Set(['Seguros e Impuestos']), prop: new Set(['Seguros e Impuestos']) };
+function cats() {
+  return [
+    { n: 'Vivienda', i: [{ l: 'Arriendo / Hipoteca', b: 1800000 }, { l: 'Agua y Energía', b: 300000 }, { l: 'Administración', b: 0 }] },
+    { n: 'Alimentación', i: [{ l: 'Frutas y Verduras', b: 400000 }, { l: 'Aseo y Víveres', b: 500000 }] },
+    { n: 'Transporte', i: [{ l: 'Combustible', b: 620000 }, { l: 'Mantenimiento Vehículo', b: 600000, f: 'semestral' }] },
+    { n: 'Educación', i: [{ l: 'Colegio', b: 900000 }, { l: 'Matrícula', b: 1500000, f: 'anual' }] },
+    { n: 'Salud y Belleza', i: [{ l: 'Medicina Prepagada', b: 450000 }, { l: 'Droguería', b: 100000 }] },
+    { n: 'Seguros e Impuestos', i: [{ l: 'Seguro de Vida', b: S.seg ? 320000 : 0 }, { l: 'SOAT', b: 600000, m: [8] }, { l: 'Impuesto Predial', b: 7200000, m: [3] }] },
+    { n: 'Regalos y Celebraciones', i: [{ l: 'Regalos', b: 0 }, { l: 'Celebraciones', b: 0 }] },
+    { n: 'Ahorro', i: [{ l: 'Ahorro Programado', b: 500000 }] }
+  ];
+}
+// calcPresupuestoBase de finanzas.js (DA-8), tal cual
+function calc(it, m) {
+  if (!it.b) return 0;
+  if (it.m && it.m.length) return it.m.includes(m) ? it.b : 0;
+  const f = it.f || 'mensual';
+  if (f === 'mensual') return it.b;
+  return Math.round(it.b / ({ bimestral: 2, trimestral: 3, semestral: 6, anual: 12 }[f] || 1));
+}
+const mensual = c => c.i.filter(it => !(it.m && it.m.length)).reduce((s, it) => s + calc(it, 0), 0);
+const unaVez  = c => c.i.filter(it => it.m && it.m.length).reduce((s, it) => s + it.b * it.m.length, 0);
+const mesesPago = c => [...new Set(c.i.filter(it => it.m && it.b).flatMap(it => it.m))].sort((a, b) => a - b).map(m => MES[m]);
+
+function cifra(c, modo) {
+  const sum = c.i.reduce((s, it) => s + it.b, 0);
+  if (modo === 'hoy') return sum ? `<span class="cfg-cat-tot">${fmt(sum)}</span>` : null;
+  if (modo === 'B') {
+    const v = c.i.reduce((s, it) => s + calc(it, S.mes), 0);
+    if (v) return `<span class="cfg-cat-tot"><b>${fmt(v)}</b></span>`;
+    const ms = mesesPago(c);
+    return ms.length ? `<span class="cfg-cat-tot">Se paga en ${ms.join(' y ')}</span>` : null;
+  }
+  const me = mensual(c), un = unaVez(c);
+  if (!me && !un) return null;
+  if (!un) return `<span class="cfg-cat-tot"><b>${fmt(me)}</b></span>`;
+  if (!me) return `<span class="cfg-cat-cifras"><span class="cfg-cat-tot"><b>${fmt(un)}</b></span><span class="cfg-cat-anual">una vez al año</span></span>`;
+  return `<span class="cfg-cat-cifras"><span class="cfg-cat-tot"><b>${fmt(me)}</b> al mes</span><span class="cfg-cat-anual">+ <b>${fmt(un)}</b> una vez al año</span></span>`;
+}
+
+function pintar(lado) {
+  const modo = lado === 'hoy' ? 'hoy' : S.lec;
+  const cs = cats();
+  const filas = cs.map((c, ci) => {
+    const cf = cifra(c, modo);
+    const abierta = abiertas[lado].has(c.n);
+    const items = c.i.map(it => {
+      const badge = it.m ? `<span class="insignia bien">${MES[it.m[0]]}</span>` : it.f && it.f !== 'mensual' ? `<span class="insignia">${it.f}</span>` : '';
+      return `<div class="cfg-item-row"><span class="cfg-item-lbl">${it.l} ${badge}</span><span class="cfg-item-right"><span class="cfg-item-val">${it.b ? fmt(it.b) : '—'}</span></span></div>`;
+    }).join('');
+    return `<div class="cfg-cat-item${cf ? '' : ' cfg-cat-undef'}">
+      <div class="cfg-cat-hdr" onclick="tog('${lado}','${c.n}')"><span class="cfg-cat-name">${c.n}</span>
+        <span class="cfg-cat-right">${cf || '<span class="cfg-cat-tot">Sin definir</span>'}<span class="chevron${abierta ? '' : ' cerrado'}"></span></span></div>
+      <div class="cfg-cat-body${abierta ? '' : ' plegado'}">${items}<div class="cfg-cat-accion"><button class="cfg-edit-cat-btn">✏️ Editar categoría</button></div></div></div>`;
+  }).join('');
+  const tMes = cs.reduce((s, c) => s + c.i.reduce((ss, it) => ss + calc(it, S.mes), 0), 0);
+  const tAnio = MES.reduce((s, _, m) => s + cs.reduce((x, c) => x + c.i.reduce((ss, it) => ss + calc(it, m), 0), 0), 0);
+  const el = document.getElementById('t-' + lado);
+  el.style.width = S.anc + 'px';
+  el.innerHTML = `<div class="plegable"><div class="plegable-cab"><span class="plegable-tit">📊 Presupuesto base</span><span class="chevron"></span></div>
+    <div class="plegable-cuerpo"><div id="budgetConfig"><div>${filas}</div>
+    <div class="cfg-bud-footer"><div class="cfg-bud-footer-row"><span class="cfg-bud-total">Total mes (${MES[S.mes]})</span><span class="cfg-mono cfg-bud-mes">${fmt(tMes)}</span></div>
+    <div class="cfg-bud-footer-row"><span class="cfg-bud-total">Total año</span><span class="cfg-mono">${fmt(tAnio)}</span></div></div></div></div></div>`;
+  // Con qué cuadran las filas
+  let n;
+  if (modo === 'hoy') {
+    const s = cs.reduce((a, c) => a + c.i.reduce((x, it) => x + it.b, 0), 0);
+    n = `Las filas suman ${fmt(s)}: no es el <i>Total mes</i> (${fmt(tMes)}) <span class="no">✗</span> ni el <i>Total año</i> (${fmt(tAnio)}) <span class="no">✗</span>. Transporte suma el semestral completo y Seguros e Impuestos, el SOAT y el predial.`;
+  } else if (modo === 'A') {
+    const me = cs.reduce((a, c) => a + mensual(c), 0), un = cs.reduce((a, c) => a + unaVez(c), 0);
+    n = `<b>A.</b> 12 × ${fmt(me)} al mes + ${fmt(un)} una vez al año = ${fmt(12 * me + un)}: el <i>Total año</i> <span class="${12 * me + un === tAnio ? 'ok">✓' : 'no">✗'}</span>. Con el <i>Total mes</i> cuadra solo en un mes sin pagos de una vez al año (${12 * me + un === tAnio && me === tMes ? 'este sí <span class="ok">✓</span>' : 'este no: ' + fmt(me) + ' frente a ' + fmt(tMes)}). Las cifras no cambian con el mes.`;
+  } else {
+    const s = cs.reduce((a, c) => a + c.i.reduce((x, it) => x + calc(it, S.mes), 0), 0);
+    n = `<b>B.</b> Las filas suman ${fmt(s)}: el <i>Total mes</i> <span class="${s === tMes ? 'ok">✓' : 'no">✗'}</span>. Cambia <i>Mes en Config</i> para ver que la fila de Seguros e Impuestos sube en abril y en septiembre.`;
+  }
+  document.getElementById('n-' + lado).innerHTML = n;
+}
+function tog(lado, n) { abiertas[lado].has(n) ? abiertas[lado].delete(n) : abiertas[lado].add(n); pintar(lado); }
+function todo() {
+  for (const [k, id] of [['lec', 'c-lec'], ['mes', 'c-mes'], ['seg', 'c-seg'], ['anc', 'c-anc']])
+    document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('on', String(S[k]) === b.dataset.v));
+  document.getElementById('h-prop').textContent = 'Propuesta · ' + (S.lec === 'A' ? 'A' : 'B');
+  pintar('hoy'); pintar('prop');
+}
+for (const [k, id] of [['lec', 'c-lec'], ['mes', 'c-mes'], ['seg', 'c-seg'], ['anc', 'c-anc']])
+  document.querySelectorAll('#' + id + ' button').forEach(b => b.onclick = () => { S[k] = isNaN(b.dataset.v) ? b.dataset.v : +b.dataset.v; todo(); });
+todo();
+</script></body></html>
