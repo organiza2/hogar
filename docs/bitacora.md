@@ -3275,3 +3275,29 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 **Validar en campo:** lo pendiente de la Fase 87, sobre `v2-56`.
 
 ---
+
+## Fase 88 — Revisión de año validada en campo y *en promedio* en el texto (`v2-57`) (20 dic 2026)
+
+**Origen:** capturas de Jaime de `v2-56` en iPhone, con los datos reales de SNBDPA. Base: `56a748c`.
+
+**Confirmado en campo:**
+- `v2-56` arregló Config: *Configuración del hogar* vuelve a salir con sus tres filas, y en diciembre no sale la de la revisión.
+- Con `?revision` sale la franja y abren las cuatro pantallas. La cuenta cuadra con el *Total año* de Config: $162.465.816.
+- *Planearon ahorrar $500.000* es correcto: el hogar no registró ahorro en 2026.
+
+**Qué cambió;** bump a `organiza2-v2-57`. Solo texto, en la pantalla 2 (aprobado por Jaime, 20 dic):
+- Con plan: *Planeado $580.000 al mes. Gastaron en promedio $926.065. $346.065 más de lo planeado.*
+- Sin plan: *Gastaron en promedio $373.292 al mes. No lo habían planeado.* En Solo, *Gastaste* y *No lo habías planeado*.
+
+**Por qué:** la línea sin plan no decía si era al mes o al año, y hay categorías sin gasto todos los meses. El cálculo no cambia: lo del año dividido entre los meses en que el hogar registró algo.
+
+**Modo oscuro de iOS en Safari:** la app no tiene modo oscuro, pero el iPhone de Jaime oscurece la página en Safari (no la app instalada). Se lee bien. No se hace nada por ahora.
+
+**Commits con mensaje corrido:** además de los tres anotados en la Fase 87, `f46ce1e` dice `v2-55` y es `v2-56`.
+
+**Pendientes.**
+- **En enero:** guardar la revisión de verdad, los dos juntos, y ver que la franja se quita en ambos teléfonos. Quitar después `?revision` de `js/revision.js`.
+- **Validar en campo:** `v2-53` (Config viendo enero) y `v2-54` (insignias).
+- **Paso 8 de DA-41.**
+
+---
