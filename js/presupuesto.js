@@ -916,8 +916,17 @@ async function renderConfigPresupuesto() {
     // ci es el índice en D.categories (no en catsVisibles) — necesario para abrirModalCategoria
     const ci = D.categories.findIndex(c => c.name === cat.name);
     const items = planItems(cat);
-    const total = items.reduce((s, r) => s + getBudget(cat.name, r.label, r.budget), 0);
-    const sinDef = total === 0;
+    // DA-43, punto 7: la cifra es la del mes, como Total mes, y las filas suman exactamente Total mes.
+    // Los ítems de abajo siguen con su valor completo y la insignia de su mes (DA-18).
+    const total = items.reduce((s, r) => s + calcPresupuestoBase({ ...r, budget: getBudget(cat.name, r.label, r.budget) }, curM), 0);
+    // Nada que pagar este mes, pero sí en otros: "Se paga en Abr y Sep", nunca $0 ni Sin definir
+    const otrosMeses = total ? [] : [...new Set(items
+      .filter(r => r.months && r.months.length && getBudget(cat.name, r.label, r.budget) > 0)
+      .flatMap(r => r.months))].sort((a, b) => a - b).map(m => MESES_CORTO[m]);
+    const sinDef = total === 0 && !otrosMeses.length;
+    const cifra = total ? fmt(total)
+      : otrosMeses.length ? `Se paga en ${otrosMeses.slice(0, -1).join(', ')}${otrosMeses.length > 1 ? ' y ' : ''}${otrosMeses.at(-1)}`
+      : 'Sin definir';
     const itemRows = items.map((r, ri) => {
       const tieneMes = r.months && r.months.length;
       const mesBadge = tieneMes
@@ -939,7 +948,7 @@ async function renderConfigPresupuesto() {
       <div class="cfg-cat-hdr" onclick="cfgCatToggle(${ci})">
         <span class="cfg-cat-name">${cat.name}</span>
         <span class="cfg-cat-right">
-          <span class="cfg-cat-tot">${sinDef ? 'Sin definir' : fmt(total)}</span>
+          <span class="cfg-cat-tot${otrosMeses.length ? ' texto' : ''}">${cifra}</span>
           <span class="chevron cerrado" id="cfg-cat-chev-${ci}"></span>
         </span>
       </div>
