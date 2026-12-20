@@ -169,7 +169,7 @@ function _revTarjeta(c) {
   else {
     const dif = !c.plan ? _revTx('No lo habías planeado.', 'No lo habían planeado.')
       : c.gasto > c.plan ? `<b>${fmt(c.gasto - c.plan)} más</b> de lo planeado.` : '';
-    linea = `${plan} ${_revTx('Gastaste', 'Gastaron')} ${fmt(c.gasto)}${c.fijos ? ', contando lo fijo' : ''}. ${dif}`;
+    linea = `${plan} ${_revTx('Gastaste', 'Gastaron')} en promedio ${fmt(c.gasto)}${c.plan ? '' : ' al mes'}${c.fijos ? ', contando lo fijo' : ''}. ${dif}`;
   }
   const b = (modo, txt) => `<button class="${c.modo === modo ? 'sel' : ''}" aria-pressed="${c.modo === modo}" onclick="revModo(${i},'${modo}')">${txt}</button>`;
   return `
