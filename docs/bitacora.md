@@ -3250,7 +3250,7 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - 4: *¿Cuánto quieren ahorrar?* · *En 2026, ahorraron $X al mes de $Y.* · *Aparte, una vez al año: $X.*
 - Toast: *✓ Presupuesto de 2027 guardado*
 
-**Decidido al escribir el código, fuera del mockup (por confirmar con Jaime):**
+**Decidido al escribir el código, fuera del mockup (aprobado por Jaime, 19 dic):**
 - **Gasto mixto:** si una categoría tiene registros y además ítems fijos sin registros, los fijos cuentan como se planearon y la línea dice *contando lo fijo*. Sin esto, parecería que se gastó menos de lo real.
 - **Reparto (D-R4):** a miles, y la diferencia va al ítem mensual más grande, no al último.
 - **Textos nuevos:** *Sin gastos registrados para comparar.* · *En 2026 ninguna categoría se salió de lo planeado.* · *Todo sigue igual* · *No se pudo guardar. Revisa tu conexión e intenta de nuevo.*
@@ -3261,5 +3261,17 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 **Pendientes.**
 - **Validar en campo:** `v2-53`, `v2-54` y `v2-55` (con `?revision`, saliendo con *Cancelar*).
 - **Paso 8 de DA-41:** los demás avisos pasan a `.aviso`.
+
+---
+
+### Corrección: `v2-55` salió sin `index.html` (`v2-56`, 19 dic 2026)
+
+**Confirmado en código** (`567bdc9`): se publicó todo menos `index.html`, porque se corrió el bloque de comandos de la Fase 86, que no lo incluía. Por eso tres commits de la Fase 87 llevan los mensajes de la Fase 86 (`7b05efa`, `dc9a5e5`, `567bdc9`).
+
+**Qué fallaba (simulado con los archivos publicados):** sin la etiqueta de `revision.js`, Config no pintaba las filas de *Configuración del hogar* y la franja no salía. Registrar gastos y guardar ingresos funcionaban igual, con las mismas escrituras.
+
+**Arreglo:** `index.html` y bump a `organiza2-v2-56`. El bump hace falta: el teléfono que ya instaló `v2-55` guardó el `index.html` viejo, y sin versión nueva no lo vuelve a pedir.
+
+**Validar en campo:** lo pendiente de la Fase 87, sobre `v2-56`.
 
 ---
