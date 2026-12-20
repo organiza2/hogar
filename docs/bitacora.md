@@ -3301,3 +3301,55 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Paso 8 de DA-41.**
 
 ---
+
+## Fase 89 — DA-41, paso 8: mensajes, borrar y avisos (`v2-58`) (20 dic 2026)
+
+**Origen:** último paso de DA-41. Canario al arrancar: `organiza2-v2-57` en el repo y en la copia local (`6e56b1e`).
+
+**Validado en campo (Jaime, 20 dic):**
+- `v2-53`: Config viendo enero de 2027, con lo heredado.
+- `v2-54`: insignias en Config, Semáforo y *Cómo vamos*. *Sin ver:* *Lo esencial*, en *Reconfigurar*.
+
+**Hallazgos de Jaime en Config, confirmados en código:**
+1. **La flecha de las categorías está al revés:** ▸ abierta, ▾ cerrada. `cfgCatToggle` gira la flecha al abrir, y la categoría empieza cerrada con la flecha sin girar. Entra en el paso 8, con una sola regla para toda la app: **▸ cerrada, ▾ abierta.**
+2. **El total de cada categoría suma lo mensual con lo de una vez al año.** `renderConfigPresupuesto` suma el monto de todos los ítems, tengan mes fijo o no. **Decisión (Jaime, A, 20 dic):** *$320.000 al mes* y debajo *+ $7.800.000 una vez al año*; las categorías sin pagos anuales siguen con una sola cifra. Va después del paso 8, con mockup antes del código.
+
+**Aprobado por Jaime (20 dic)** antes del código: lo que cambia a la vista, el antes y después de flechas y avisos (comparación R, `docs/mockups/paso8-antes-despues.png`) y los textos que D12 no cubría:
+
+| Cuándo | Texto |
+|---|---|
+| *Cambiar nuestro reto* · *Actualizar nuestro hogar* | ✓ Reto guardado · ✓ Hogar actualizado |
+| Falla borrar | No se pudo borrar. Revisa tu conexión e intenta de nuevo. |
+| Fallan los gastos de un día que no es hoy | No pudimos traer los gastos de este día. Revisa tu conexión. |
+| Falla crear el hogar · unirse | No se pudo crear el hogar. · No pudimos unirte al hogar. (+ Revisa tu conexión e intenta de nuevo.) |
+| No se puede copiar el código | No se pudo copiar. El código es ABC123. |
+| Falla entrar con Google | No se pudo entrar con Google. Intenta de nuevo. |
+
+**Qué cambió;** bump a `organiza2-v2-58`:
+- **Mensajes:** el toast solo confirma éxitos, con ✓. Lo que falta por llenar se dice bajo su campo; lo que falla, en un aviso encima del pie. No queda ningún `alert()`.
+- **Nada se confirma sin guardarse:** presupuesto, reto, tipo de hogar, nombre y *Se ve bien 👍* esperan la respuesta de Firebase. Si falla, la ventana no se cierra y la copia en memoria no cambia.
+- **Borrar:** sale la × de las filas. *Borrar gasto* y *Borrar ingreso* (solo en los adicionales) van en la ventana de edición, con *Deshacer* por 6 segundos. Cambiar de mes en *Cómo vamos* quita el *Deshacer*.
+- **Avisos:** una sola clase, `.aviso`, con su familia o su tipo; las franjas son `.aviso.franja`. Salen `.offline-banner`, `.rec-pres`, `.banner-m2`, `.upd`, `.onb-valor`, `.onb-insight` y `.onb-inv`.
+- **Flechas:** una sola clase, `.chevron`. El dibujo vive en el CSS; el JavaScript solo pone o quita `.cerrado`.
+- *Tengo un ajuste* abre Config con *Presupuesto base* desplegado. *Ya eres parte del hogar «X»*.
+- Salen los dos últimos tokens provisionales.
+
+**Decidido al escribir el código:**
+- **Sin conexión, Firebase no falla: se queda esperando.** Por eso los avisos no habrían salido nunca. `conLimite` (`utils.js`) falla de una vez si no hay conexión, o a los 15 segundos.
+- **Abrir la app sin conexión** muestra *No pudimos abrir tu hogar* en la tarjeta del login. Antes quedaba la app vacía. Al volver la conexión reintenta sola.
+- **Borrar sin conexión no se pone en la cola:** la fila seguiría a la vista con un mensaje de borrado. Registrar y editar sí siguen en la cola.
+- **Crear hogar no tiene límite de tiempo:** reintentar una escritura que sí va a llegar crearía dos hogares.
+- La pista de la nota en *Otros* queda en gris y pasa a error al intentar guardar.
+
+**Evidencia (simulada, no de campo):**
+- 132 comprobaciones a 390 × 780 y 330 × 600: cada error, cada reintento, *Deshacer*, sin conexión y la revisión de año. Ningún error de JavaScript.
+- `v2-57` contra `v2-58`, en cuatro tipos de hogar: las mismas escrituras al registrar, editar, guardar ingresos, nombre, reto, tipo, *Reconfigurar* y el onboarding. En los textos de las pantallas solo cambian las × y las flechas.
+- *Límites:* Chrome, no Safari; Service Worker apagado; datos inventados.
+
+**Pendientes.**
+- **Validar en campo:** borrar y deshacer un gasto y un ingreso extra; registrar sin monto; abrir la app en modo avión y volver; las flechas en Config y *Cómo vamos*; y *Lo esencial* (`v2-54`).
+- **Las transiciones, las capas, la opacidad y `prefers-reduced-motion`** que la guía nombra: un paso propio, sin cambios a la vista (Jaime, 20 dic).
+- **Siguiente:** el total de las categorías en Config (hallazgo 2), con mockup antes. Por definir ahí: los pagos bimestrales, trimestrales y semestrales, que la opción A no cubre.
+- Después, la sesión de íconos propios y logo (Fase 78).
+
+---

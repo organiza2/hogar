@@ -9,7 +9,7 @@
 >
 > **Cambia** cuando cambia un componente o una regla de interfaz. Lo propone una sesión de diseño, lo aprueba un mockup.
 >
-> **Estado:** aprobada con su mockup (`docs/mockups/sistema-diseno.html`) en la sesión "Sistema de diseño" (17 dic 2026, DA-41, decisiones D1 a D12). Cambios G1 a G4 aprobados con `docs/mockups/ingresos-y-reto.html` (DA-42 y DA-43, 17 dic). El código todavía no la cumple: el orden de la migración está en DA-41.
+> **Estado:** aprobada con su mockup (`docs/mockups/sistema-diseno.html`) en la sesión "Sistema de diseño" (17 dic 2026, DA-41, decisiones D1 a D12). Cambios G1 a G4 aprobados con `docs/mockups/ingresos-y-reto.html` (DA-42 y DA-43, 17 dic). El código la cumple desde la Fase 89, salvo las deudas anotadas aquí y los tokens de transición, capas y opacidad (DA-41).
 
 ---
 
@@ -237,6 +237,8 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 
 ## 6. Componentes
 
+**Flecha de lo que se abre y se cierra** (`.chevron`): ▾ abierta, ▸ cerrada, en toda la app (Jaime, 20 dic). El dibujo vive en el CSS; el JavaScript solo pone o quita `.cerrado`.
+
 Cada componente vive **una sola vez** en `css/componentes.css` (DA-41). Una pantalla nueva no crea variantes: si necesita otro tamaño, usa un modificador, no una copia.
 
 ### 6.1 Botón — `.btn`
@@ -318,7 +320,9 @@ Es la pieza central del producto. Anatomía, en orden de peso:
 
 El ahorro (§5) es la misma tarjeta con tinte verde y su insignia.
 
-### 6.9 Avisos
+### 6.9 Avisos — `.aviso`
+
+Una sola clase, con su familia (`.bien`, `.atencion`, `.alerta`) o su tipo (`.nota`, `.valor`, `.invitacion`). `.franja` la lleva de lado a lado y `.fila` pone el botón a la derecha.
 
 Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su contenido se limita a `--pagina-ancho`, centrado, como el cuerpo de la página. Sin ese límite, en una pantalla ancha las tres cifras del banner del segundo miembro se estiran a tarjetas de 600 px (confirmado en campo, 17 dic).
 
@@ -342,7 +346,7 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 - Píldora oscura (`--color-texto` de fondo, texto `--color-sobre-accion`, `--texto-chico`) centrada abajo, en la capa más alta. Se va sola, sin botón de cerrar. `role="status"`.
 - **Con Deshacer** (D10): después de borrar, el toast lleva el botón **Deshacer** a la derecha y dura más (*✓ Gasto borrado · Deshacer*). Deshacer vuelve a escribir lo borrado tal como estaba. Es el único botón que puede llevar un toast.
 - **Texto:** ✓ y qué se guardó, sin otros emojis delante.
-- **Deuda:** hoy el toast lleva errores y avisos con ❌ y ⚠️, y hay cinco `alert()` (confirmado en código). Se migran en el paso 8 de DA-41 (D9), con los textos aprobados en la bitácora (sesión "Sistema de diseño").
+- Los textos aprobados están en la bitácora (sesión "Sistema de diseño" y Fase 89).
 
 ### 6.11 Insignias y chips
 
@@ -412,7 +416,7 @@ Barra fija, sobre `--color-crema` con línea inferior: ícono oficial y *Organiz
 
 ## 10. Accesibilidad
 
-- **Área táctil:** todo lo que se toca mide al menos `--tactil` de alto real, con relleno incluido. En una lista (`<select>`) el alto va con `height`: Safari no respeta `min-height` (Fase 84). Si el dibujo es más chico (✕, ✏️, ×), se envuelve en un área invisible de esa medida. Esa área sale del flujo con márgenes negativos, para no separar lo que la rodea (✏️, ✕). *Deuda:* no lo cumplen los × de borrar un gasto y un ingreso extra, a propósito: salen en el paso 8, y agrandar un borrado que no se puede deshacer sería peor (Fase 83).
+- **Área táctil:** todo lo que se toca mide al menos `--tactil` de alto real, con relleno incluido. En una lista (`<select>`) el alto va con `height`: Safari no respeta `min-height` (Fase 84). Si el dibujo es más chico (✕, ✏️), se envuelve en un área invisible de esa medida. Esa área sale del flujo con márgenes negativos, para no separar lo que la rodea (✏️, ✕).
 - **Contraste:** 4,5:1 para texto y 3:1 para bordes y controles. Por eso existe `--color-accion` (D8).
 - **Foco visible** con `:focus-visible` en todo lo interactivo. Lo tienen los botones, los campos y las listas. *Deuda:* lo que se toca y no es un botón (interruptores, filas de acción, cabeceras plegables, filas de gasto) no recibe foco con el teclado (confirmado en código).
 - **El color nunca es el único aviso** (§2, principio 2).
