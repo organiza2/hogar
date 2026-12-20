@@ -259,9 +259,10 @@ function subMonth() {
   });
 }
 
-async function loadFixed() {
+// El presupuesto que hereda un mes sin nodo (DA-24). La usan loadFixed y la revisión de año (DA-45).
+async function presupuestoHeredado(y, m) {
   // Buscar hacia atrás hasta 12 meses para encontrar un mes con budgets configurados
-  let py = curY, pm = curM - 1;
+  let py = y, pm = m - 1;
   if (pm < 0) { pm = 11; py--; }
   let prev = null;
   for (let i = 0; i < 12; i++) {
@@ -282,12 +283,16 @@ async function loadFixed() {
     if (prev.categories) nd.categories = prev.categories.map(c => ({
       ...c,
       items: planItems(c).map(r => {
-        const ok = !r.months || r.months.includes(curM);
+        const ok = !r.months || r.months.includes(m);
         return { ...r, label: canonicalLabel(r.label || ''), value: (r.fixed && ok) ? r.value : 0 };
       })
     }));
   }
-  D = nd;
+  return nd;
+}
+
+async function loadFixed() {
+  D = await presupuestoHeredado(curY, curM);
   renderAll();
   if (typeof syncDailyMonth === 'function') syncDailyMonth();
   setSS('ok');

@@ -286,7 +286,11 @@ function renderConfigHogarAcciones() {
   if (!el) return;
   const meta = (window.HOGAR && window.HOGAR.meta) || {};
   const uno  = meta.tipoHogar === 'soltero'; // mi / nuestro, como _tx() del onboarding
-  el.innerHTML = `
+  el.innerHTML = `${_revAnio ? `
+    <div class="fila-accion" onclick="abrirRevisionAnio()">
+      <span class="fila-accion-txt">Revisar el presupuesto de ${_revAnio}</span>
+      <span class="flecha">›</span>
+    </div>` : ''}
     <div class="fila-accion" onclick="abrirActualizarHogar()">
       <span class="fila-accion-txt">${uno ? 'Actualizar mi hogar' : 'Actualizar nuestro hogar'}</span>
       <span class="flecha">›</span>

@@ -52,6 +52,8 @@ async function onHogarReady() {
   }
   // Recordatorio para cualquier miembro mientras el hogar no tenga presupuesto (DA-37)
   if (typeof verificarRecordatorioPresupuesto === 'function') verificarRecordatorioPresupuesto();
+  // Invitación a revisar el presupuesto, solo en enero (DA-45)
+  verificarRevisionAnio().catch(e => console.warn('revisión de año:', e));
 }
 
 // Llamado por finanzas.js cuando todo está listo para mostrar la app.
