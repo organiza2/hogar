@@ -3175,11 +3175,33 @@ Pendiente:
 **Pendientes.**
 - **Validado en campo (capturas de Jaime, iPhone, hogar SNBDPA, 19 dic):** las listas de *Hoy* y de *Editar categoría* miden 44 px, así que Safari sí respeta `height` (la hipótesis queda confirmada), y usan DM Sans en el modal. El total de *Ingresos* termina bajo las cifras que suma. *Sin ver:* las listas de *Editar gasto*, que usan la misma regla.
 - **Cambio de año (pregunta de Jaime, 19 dic), con fecha: antes del 1 de enero de 2027.** El presupuesto se hereda: `loadFixed` busca hasta 12 meses atrás, también en el año anterior. Cuatro hallazgos, confirmados en código; a, b y d, además, en simulación con `v2-52`; ninguno visto en campo:
-  - (a) **Config dice *No hay presupuesto configurado todavía*.** `renderConfigPresupuesto` solo mira los 12 meses de `curY`, y en enero el año nuevo está vacío. El botón que ofrece abre el onboarding en blanco: guardarlo reescribe los ingresos y apaga lo opcional que no se marque. Se corrige solo cuando algo guarda enero (por ejemplo, editar un ingreso).
+  - (a) *Corregido en la Fase 85.* **Config dice *No hay presupuesto configurado todavía*.** `renderConfigPresupuesto` solo mira los 12 meses de `curY`, y en enero el año nuevo está vacío. El botón que ofrece abre el onboarding en blanco: guardarlo reescribe los ingresos y apaga lo opcional que no se marque. Se corrige solo cuando algo guarda enero (por ejemplo, editar un ingreso).
   - (b) **Un presupuesto que nadie toca en más de 12 meses desaparece:** el de junio de 2026 se ve en junio de 2027 y en julio ya no.
   - (c) **Un ingreso adicional para enero, declarado en diciembre, se guarda en enero del año que termina** (`dKey(curY, mes)`). Lo resuelve DA-42, sin construir.
   - (d) El adicional del mes anterior reaparece en $0 (ya anotado en DA-42, c).
   - Sin relación con el año: el mes y el día se fijan al abrir la app; si queda abierta pasada la medianoche, sigue en el día anterior.
 - Siguiente: el paso 7b de DA-41, con su comparación en el mockup antes del código. Se compara contra `v2-52`.
+
+---
+
+## Fase 85 — Config en el cambio de año (`v2-53`) (19 dic 2026)
+
+**Origen:** pregunta de Jaime (19 dic) y hallazgo (a) de la Fase 84. Base: `organiza2-v2-52` en `main` (`3d38047`).
+
+**Decisión (Jaime, A, 19 dic):** el presupuesto se hereda y la app invita a revisarlo juntos (DA-45). Su idea inicial era arrancar enero en $0, para que la familia se reuniera a hacerlo de nuevo. Primero este `fix`, antes del paso 7b; después, el diseño de la invitación.
+
+**Qué cambió,** en `presupuesto.js` y `finanzas.js`; bump a `organiza2-v2-53`:
+- **Config muestra el presupuesto heredado** cuando ningún mes del año tiene uno guardado. Solo lo muestra: no escribe en Firebase; enero se guarda cuando alguien cambia algo, como siempre.
+- **Si Config se abre antes de que llegue el presupuesto, dice *Cargando...*** y se completa sola. Antes dejaba la lista vacía o, en enero, ofrecía configurarlo desde cero. La lista vacía se ve en una captura de Jaime del 18 dic (2:21, con el punto en rojo); que sea esta causa es *hipótesis*.
+
+**Evidencia (simulada, no de campo):**
+- **Cambio de año, `v2-52` contra `v2-53`:** el 1 de enero, y en diciembre pasando a enero con la flecha, Config muestra el presupuesto con *Total mes (Ene)* y *Total año*, y no escribe nada. Editar una categoría en enero crea ese mes con todo lo heredado, y febrero lo toma de ahí. Un hogar sin presupuesto sigue viendo la invitación a configurarlo.
+- **Lo demás:** las 37 pantallas de la Fase 83 a 390 × 780 y 330 × 600, sin ninguna diferencia.
+
+**Pendientes.**
+- **Validar en campo:** en *Cómo vamos*, pasar a enero con la flecha y abrir Config, sin cambiar nada. Se puede hacer en diciembre.
+- **Antes de que termine diciembre, sin corregir:** un ingreso adicional para enero se guarda en el enero que ya pasó (Fase 84, c). Mientras tanto, agregarlo cuando ya sea enero.
+- **Sin corregir:** el presupuesto que nadie toca en más de 12 meses (Fase 84, b).
+- Siguiente: el paso 7b de DA-41, con la comparación Q ya dibujada y sin aprobar, y el mockup de la revisión de año (DA-45).
 
 ---
