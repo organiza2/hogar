@@ -75,6 +75,7 @@
 .btn-primario:active:not(:disabled) { background: var(--color-accion-presionado); }
 .btn-secundario { background: var(--color-superficie); border-color: var(--color-borde); color: var(--color-texto); }
 .btn-texto { background: none; color: var(--color-texto-suave); font-size: var(--texto-cuerpo); font-weight: 500; padding: 0 var(--esp-2); min-height: var(--tactil); }
+.btn-texto.peligro { color: var(--color-alerta-texto); }
 .btn.chico { min-height: var(--tactil); padding: 0 var(--esp-3); font-size: var(--texto-chico); }
 .pie.pregunta .btn-texto { align-self: center; }
 .pie-fila .btn-texto { padding-left: 0; padding-right: 0; }
@@ -101,7 +102,7 @@
 @media (hover: hover) {
   .btn-primario:hover:not(:disabled)   { background: var(--color-accion-presionado); }
   .btn-secundario:hover:not(:disabled) { border-color: var(--color-marca); }
-  .btn-texto:hover:not(:disabled)      { color: var(--color-texto); }
+  .btn-texto:not(.peligro):hover:not(:disabled) { color: var(--color-texto); }
   .btn-google:hover:not(:focus-visible) { box-shadow: var(--sombra-tarjeta); }
 }
 
@@ -109,7 +110,10 @@
 .campos { display: flex; flex-direction: column; gap: var(--esp-3); }
 .campo  { display: flex; flex-direction: column; gap: var(--esp-1); }
 .campo label { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
-.campo .ayuda { font-size: var(--texto-chico); font-weight: 400; color: var(--color-texto-suave); }
+.ayuda { font-size: var(--texto-chico); font-weight: 400; color: var(--color-texto-suave); }
+.campo-error { margin: 0; font-size: var(--texto-chico); line-height: 1.45; color: var(--color-alerta-texto); }
+.campo-error + .pista-nota { display: none; } /* el error dice lo mismo que la pista */
+:is(.campo-caja, .inp, .modal-text-input, .ob-input).con-error:is(*, :focus, :focus-within) { border-color: var(--color-alerta); }
 .campo-caja {
   display: flex; align-items: center;
   border: 1.5px solid var(--color-borde); border-radius: var(--radio-control);
@@ -209,8 +213,10 @@
   min-height: var(--tactil);
 }
 .plegable-tit { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
-.chevron { font-size: var(--texto-chico); color: var(--color-texto-suave); transition: transform .2s; }
-.chevron-cerrado { transform: rotate(-90deg); }
+/* Flecha de todo lo que se abre y se cierra: ▾ abierta, ▸ cerrada. El dibujo vive solo aquí */
+.chevron { flex-shrink: 0; font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.chevron::before { content: '▾'; display: inline-block; transition: transform .2s; }
+.chevron.cerrado::before { transform: rotate(-90deg); }
 .plegable-cuerpo {
   border-top: 1px solid var(--color-linea); /* nunca menos de 1px: Safari pierde las de .5px según su posición (Fase 81) */
   padding: var(--esp-3) var(--esp-4);
@@ -224,74 +230,51 @@
 .estado-ico  { font-size: var(--icono); }
 .estado-nom  { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
 .estado-val  { font-size: var(--texto-chico); font-weight: 600; }
-.estado-chev { font-size: var(--texto-mini); color: var(--color-texto); opacity: .6; }
 .estado-det  { margin-top: var(--esp-2); }
 .estado-det .barra { margin-bottom: var(--esp-2); }
 .estado-gasto { font-size: var(--texto-chico); color: var(--color-texto-suave); }
 .estado.atencion { background: var(--color-atencion-tinte); }
 .estado.alerta   { background: var(--color-alerta-tinte); }
-.estado.atencion :is(.estado-nom, .estado-val, .estado-chev, .estado-gasto) { color: var(--color-atencion-texto); }
-.estado.alerta   :is(.estado-nom, .estado-val, .estado-chev, .estado-gasto) { color: var(--color-alerta-texto); }
+.estado.atencion :is(.estado-nom, .estado-val, .chevron, .estado-gasto) { color: var(--color-atencion-texto); }
+.estado.alerta   :is(.estado-nom, .estado-val, .chevron, .estado-gasto) { color: var(--color-alerta-texto); }
 
-/* ── AVISOS ──
-   Franjas: el fondo va de lado a lado y el contenido se limita a --pagina-ancho, como el de la página */
-.offline-banner, .rec-pres, .banner-m2 { --franja-lado: calc((100% - var(--pagina-ancho)) / 2 + var(--esp-4)); }
-.offline-banner { display: none; background: var(--color-alerta-tinte); border-bottom: 1px solid var(--color-alerta-borde);
-  padding: var(--esp-2) max(var(--esp-4), var(--franja-lado)); font-size: var(--texto-chico); color: var(--color-alerta-texto); text-align: center; }
-.offline-banner.on { display: block; }
-/* Recordatorio "Aún no tienen presupuesto" (DA-37) */
-.rec-pres { background: var(--color-marca-tinte); border-bottom: 2px solid var(--color-marca); padding: var(--esp-3) max(var(--esp-4), var(--franja-lado)); display: flex; flex-direction: column; gap: var(--esp-2); }
-.rec-pres-t { font-size: var(--texto-cuerpo); font-weight: 700; color: var(--color-accion); }
-.rec-pres-b { font-size: var(--texto-cuerpo); color: var(--color-marca-texto); line-height: 1.45; }
-.rec-pres-btns { display: flex; gap: var(--esp-2); }
-/* Segundo miembro (DA-37) */
-.banner-m2 {
-  background: var(--color-atencion-tinte); border-bottom: 2px solid var(--color-atencion);
-  padding: var(--esp-3) max(var(--esp-4), var(--franja-lado)); display: flex; flex-direction: column; gap: var(--esp-2);
-}
-.banner-m2-txt { font-size: var(--texto-cuerpo); color: var(--color-atencion-texto); line-height: 1.45; }
-.m2-reto { font-size: var(--texto-chico); color: var(--color-atencion-texto); }
-.m2-q    { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-atencion-texto); }
-.banner-m2-btns { display: flex; gap: var(--esp-2); }
-/* Versión nueva (Fase 48) */
-.upd {
-  display: flex;
-  align-items: center;
-  gap: var(--esp-2);
-  background: var(--color-atencion-tinte);
-  border: 1px solid var(--color-atencion-borde);
-  border-radius: var(--radio-control);
-  padding: var(--esp-2) var(--esp-3);
-}
-.upd-txt { flex: 1; font-size: var(--texto-chico); color: var(--color-atencion-texto); line-height: 1.35; }
-.upd .btn { flex-shrink: 0; }
-/* Línea de valor del onboarding completo (DA-40), nota e invitación */
-.onb-valor { display: flex; gap: var(--esp-2); align-items: flex-start; border-left: 3px solid var(--color-marca); background: var(--color-marca-suave); border-radius: 0 var(--radio-control) var(--radio-control) 0; padding: var(--esp-2) var(--esp-3); font-size: var(--texto-cuerpo); line-height: 1.45; color: var(--color-marca-texto); }
-.onb-valor .vi { font-size: var(--icono); line-height: 1.2; }
-.onb-insight {
-  font-size: var(--texto-cuerpo); color: var(--color-texto-suave); background: var(--color-fondo);
-  border-radius: var(--radio-control); padding: var(--esp-2) var(--esp-3); line-height: 1.5; margin: 0;
-}
-.onb-inv {
-  border: 2px dashed var(--color-borde); border-radius: var(--radio-tarjeta);
-  padding: var(--esp-3); display: flex; flex-direction: column; gap: var(--esp-2);
-}
-.onb-inv p { margin: 0; font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
-/* Instalar en iPhone */
-#pwab {
-  background: var(--color-marca-tinte);
-  padding: var(--esp-3) var(--esp-4);
-  font-size: var(--texto-chico);
-  text-align: center;
-  color: var(--color-marca-texto);
-}
+/* ── AVISOS: uno solo, .aviso, con su familia o su tipo (guía, 6.9) ── */
+.aviso { display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; border-radius: var(--radio-tarjeta);
+  padding: var(--esp-3) var(--esp-4); font-size: var(--texto-cuerpo); line-height: 1.45; }
+.aviso.bien     { background: var(--color-marca-tinte); color: var(--color-marca-texto); }
+.aviso.atencion { background: var(--color-atencion-tinte); color: var(--color-atencion-texto); }
+.aviso.alerta   { background: var(--color-alerta-tinte); color: var(--color-alerta-texto); }
+.aviso.nota     { display: block; background: var(--color-superficie-suave); color: var(--color-texto-suave); }
+/* Línea de valor del onboarding completo (DA-40) */
+.aviso.valor { flex-direction: row; align-items: flex-start; border-left: 3px solid var(--color-marca); border-radius: 0 var(--radio-control) var(--radio-control) 0; background: var(--color-marca-suave); color: var(--color-marca-texto); }
+.aviso.invitacion { border: 2px dashed var(--color-borde); }
+.aviso.invitacion p:not(.campo-error) { font-weight: 600; color: var(--color-texto); }
+.aviso.fila { flex-direction: row; align-items: center; }
+.aviso.fila .btn { flex-shrink: 0; }
+.aviso-txt { flex: 1; }
+.aviso-tit { font-weight: 700; }
+.aviso.bien .aviso-tit { color: var(--color-accion); }
+.aviso-ico { font-size: var(--icono); line-height: 1.2; }
+.aviso-botones { display: flex; gap: var(--esp-2); flex-wrap: wrap; }
+/* Franja: el fondo va de lado a lado y el contenido se limita a --pagina-ancho, como el de la página */
+.aviso.franja { border-radius: 0; border-bottom: 2px solid; padding: var(--esp-3) max(var(--esp-4), calc((100% - var(--pagina-ancho)) / 2 + var(--esp-4))); }
+.aviso.franja.bien     { border-bottom-color: var(--color-marca); }
+.aviso.franja.atencion { border-bottom-color: var(--color-atencion); }
+.aviso.franja.alerta   { display: block; border-bottom: 1px solid var(--color-alerta-borde); font-size: var(--texto-chico); text-align: center; }
+/* Instalar en iPhone: al final de la página, sin raya */
+#pwab { display: block; border-bottom: none; font-size: var(--texto-chico); text-align: center; }
+/* Error del sistema en una ventana: encima del pie */
+:is(.ventana, .ventana-pagina) > .aviso.alerta { flex-shrink: 0; margin: var(--esp-2) var(--esp-5) var(--esp-3); gap: 0; }
 
 /* ── TOAST ── */
-#toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+#toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem);
   background: var(--color-texto); color: var(--color-sobre-accion); padding: var(--esp-2) var(--esp-5); border-radius: var(--radio-pildora);
-  font-size: var(--texto-cuerpo); font-weight: 500; opacity: 0; pointer-events: none;
-  transition: opacity .25s; z-index: 999; white-space: nowrap; }
+  font-size: var(--texto-chico); font-weight: 500; text-align: center; opacity: 0; pointer-events: none;
+  transition: opacity .25s; z-index: 999; }
 #toast.on { opacity: 1; }
+/* Con Deshacer: el botón da el alto, para que se toque completo */
+#toast.con-boton { pointer-events: auto; padding-top: 0; padding-bottom: 0; padding-right: var(--esp-2); }
+.toast-deshacer { min-height: var(--tactil); margin-left: var(--esp-1); padding: 0 var(--esp-3); background: none; color: var(--color-marca-borde); font-size: var(--texto-chico); font-weight: 700; }
 
 /* ── INSIGNIAS Y CHIP ── */
 .chip {
@@ -328,9 +311,6 @@
 .cuenta .total { border-top: 1px solid var(--color-borde); font-weight: 600; color: var(--color-accion); }
 .cuenta .total.negativo { color: var(--color-alerta-texto); }
 
-/* Error del sistema (guía 6.9), encima del pie. El paso 8 de DA-41 trae aquí los demás avisos */
-.aviso.alerta { flex-shrink: 0; margin: 0 var(--esp-5) var(--esp-3); padding: var(--esp-3); border-radius: var(--radio-control); background: var(--color-alerta-tinte); color: var(--color-alerta-texto); font-size: var(--texto-chico); line-height: 1.45; }
-
 /* ── FILAS ── */
 .ditem { display: flex; align-items: center; gap: var(--esp-2); padding: var(--esp-2) 0;
   border-bottom: 1px solid var(--color-linea); cursor: pointer; }
@@ -341,9 +321,6 @@
 .ditem-note { font-size: var(--texto-cuerpo); font-weight: 500; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; }
 .ditem-amt  { font-size: var(--texto-campo); font-weight: 500; font-family: var(--fuente-numeros); }
-.ditem-del  { background: none; border: none; color: var(--prov-gris-borrar); font-size: var(--texto-cuerpo);
-  cursor: pointer; padding: var(--esp-1); border-radius: var(--radio-mini); }
-@media (hover: hover) { .ditem-del:hover { color: var(--color-alerta); } }
 .ditem.pending { opacity: .55; cursor: default; }
 /* Fila de acción: Config → Configuración del hogar */
 .fila-accion { display: flex; align-items: center; justify-content: space-between; padding: 0; border-bottom: 1px solid var(--color-linea); cursor: pointer; min-height: var(--tactil); }

@@ -318,6 +318,7 @@ function save() {
 // ── NAVEGACIÓN MES ────────────────────────────────────────────────────────────
 
 window.chM = function(d) {
+  ocultarToast(); // un Deshacer pendiente es del mes que se deja
   curM += d;
   if (curM > 11) { curM = 0; curY++; }
   if (curM < 0)  { curM = 11; curY--; }
@@ -438,7 +439,6 @@ function renderResumen() {
       : `Gastado ${fmt(c.act)} de ${fmt(c.bud)}` + (abierto ? '' : ` · quedan ${fmt(c.bud - c.act)}`);
 
     const pctBar  = c.bud > 0 ? Math.min(c.pct, 100) : 0;
-    const chevron = abierto ? '▲' : '▼';
     const barra   = extra => `
         <div class="barra consumo${extra}">
           <div class="barra-relleno ${c.estado}" style="width:${pctBar}%"></div>
@@ -453,7 +453,7 @@ function renderResumen() {
         </div>
         <div class="estado-lado">
           ${badge ? `<span class="estado-val">${badge}</span>` : barra(' mini')}
-          <span class="estado-chev">${chevron}</span>
+          <span class="chevron${abierto ? '' : ' cerrado'}"></span>
         </div>
       </div>
       <div class="estado-det${abierto ? '' : ' plegado'}">
@@ -509,9 +509,8 @@ function renderResumen() {
 
 // Toggle expand/colapsar tarjeta de categoría en Resumen
 window.toggleResCat = function(el) {
-  const chevron = el.querySelector('.estado-chev');
   const cerrado = el.querySelector('.estado-det').classList.toggle('plegado');
-  if (chevron) chevron.textContent = cerrado ? '▼' : '▲';
+  el.querySelector('.chevron').classList.toggle('cerrado', cerrado);
 };
 
 // ── FIN finanzas.js ───────────────────────────────────────────────────────────

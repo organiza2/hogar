@@ -37,14 +37,14 @@ function updateOfflineUI() {
 
   if (banner) {
     if (!online) {
-      banner.classList.add('on');
+      banner.classList.remove('oculto');
       banner.innerHTML = '📵 Sin conexión — los gastos se guardan localmente' +
         (pending > 0 ? ` <span class="insignia alerta sobre">${pending} pendiente${pending > 1 ? 's' : ''}</span>` : '');
     } else if (pending > 0) {
-      banner.classList.add('on');
+      banner.classList.remove('oculto');
       banner.innerHTML = `☁️ Sincronizando ${pending} gasto${pending > 1 ? 's' : ''}...`;
     } else {
-      banner.classList.remove('on');
+      banner.classList.add('oculto');
     }
   }
 
@@ -78,13 +78,11 @@ async function syncOfflineQueue() {
   updateOfflineUI();
 
   if (failed.length === 0 && q.length > 0) {
-    toast(`✅ ${q.length} gasto${q.length > 1 ? 's' : ''} sincronizado${q.length > 1 ? 's' : ''}`);
+    toast(`✓ ${q.length} gasto${q.length > 1 ? 's' : ''} sincronizado${q.length > 1 ? 's' : ''}`);
     setSS('ok');
     if (typeof refreshDaily  === 'function') refreshDaily();
     if (typeof syncDailyMonth === 'function') syncDailyMonth();
-  } else if (failed.length > 0) {
-    toast(`⚠️ ${failed.length} gasto${failed.length > 1 ? 's' : ''} pendiente${failed.length > 1 ? 's' : ''}`);
-  }
+  } // lo que quede pendiente lo dice la franja
 }
 
 // ── EVENTOS DE CONECTIVIDAD ───────────────────────────────────────────────────

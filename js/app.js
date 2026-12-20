@@ -12,15 +12,30 @@ async function onUserReady(firebaseUser) {
   window.UID          = firebaseUser.uid;
   window.CURRENT_USER = { nombre: (firebaseUser.displayName || '').split(' ')[0], email: firebaseUser.email };
   try {
-    const codigo = await getCodigoHogar(window.UID);
+    const codigo = await conLimite(() => getCodigoHogar(window.UID));
     if (!codigo) { mostrarOnboarding(); return; }
-    await loadHogar(codigo);
+    await conLimite(() => loadHogar(codigo));
     onHogarReady();
   } catch(e) {
     console.error('Error al verificar hogar:', e);
-    alert('Error de conexión. Recarga la página.');
+    errorAbrirHogar();
   }
 }
+
+// "No pudimos abrir tu hogar", en la tarjeta del login (guía 6.9). Al volver la conexión reintenta solo.
+function errorAbrirHogar() {
+  document.getElementById('loginCard').classList.add('sin-hogar');
+  showLoginScreen();
+}
+
+window.reintentarHogar = function() {
+  const card = document.getElementById('loginCard');
+  if (!card.classList.contains('sin-hogar') || !auth.currentUser) return;
+  card.classList.remove('sin-hogar');
+  onLoginSuccess(auth.currentUser);
+};
+
+window.addEventListener('online', window.reintentarHogar);
 
 // Se llama cuando el hogar está cargado en window.HOGAR.
 async function onHogarReady() {

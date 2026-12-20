@@ -74,13 +74,108 @@ function setSS(s) {
 }
 
 // ── TOAST ─────────────────────────────────────────────────────────────────────
+// Solo confirma éxitos (guía 6.10). deshacer: función que devuelve lo borrado; agrega el botón y dura más.
 
-function toast(msg) {
+let _toastReloj = null;
+
+function toast(msg, deshacer) {
   const t = document.getElementById('toast');
   if (!t) return;
+  clearTimeout(_toastReloj);
   t.textContent = msg;
+  if (deshacer) {
+    const b = document.createElement('button');
+    b.className = 'toast-deshacer';
+    b.textContent = 'Deshacer';
+    b.onclick = () => { ocultarToast(); deshacer(); };
+    t.appendChild(b);
+  }
+  t.classList.toggle('con-boton', !!deshacer);
   t.classList.add('on');
-  setTimeout(() => t.classList.remove('on'), 2500);
+  _toastReloj = setTimeout(ocultarToast, deshacer ? 6000 : 2500);
+}
+
+function ocultarToast() {
+  clearTimeout(_toastReloj);
+  document.getElementById('toast').classList.remove('on', 'con-boton');
+}
+
+// ── ERRORES (guía 6.2 y 6.9) ──────────────────────────────────────────────────
+
+const REVISA_CONEXION = 'Revisa tu conexión e intenta de nuevo.';
+
+function avisoError(titulo, detalle = REVISA_CONEXION) {
+  return `<div class="aviso alerta" role="alert"><b>${titulo}</b><span>${detalle}</span></div>`;
+}
+
+// Aviso encima del pie de una ventana. Sin título, lo quita.
+function avisoVentana(id, titulo) {
+  const pie = document.querySelector('#' + id + ' .pie');
+  if (!pie) return;
+  const previo = pie.previousElementSibling;
+  if (previo && previo.matches('.aviso.alerta')) previo.remove();
+  if (!titulo) return;
+  ocultarToast(); // que un ✓ anterior no quede encima del error
+  pie.insertAdjacentHTML('beforebegin', avisoError(titulo));
+}
+
+// Error debajo de su campo, con el borde en rojo. Sin mensaje, lo quita; también se va al escribir.
+function errorCampo(id, msg) {
+  const campo = document.getElementById(id);
+  if (!campo) return;
+  const caja = campo.closest('.campo-caja') || campo;
+  const previo = document.getElementById('err-' + id);
+  if (previo) previo.remove();
+  caja.classList.toggle('con-error', !!msg);
+  if (!msg) { campo.removeAttribute('aria-invalid'); campo.removeAttribute('aria-describedby'); return; }
+  campo.setAttribute('aria-invalid', 'true');
+  campo.setAttribute('aria-describedby', 'err-' + id);
+  const p = document.createElement('p');
+  p.id = 'err-' + id;
+  p.className = 'campo-error';
+  p.setAttribute('role', 'alert');
+  p.textContent = '⚠ ' + msg;
+  caja.insertAdjacentElement('afterend', p);
+  ['input', 'change'].forEach(ev => campo.addEventListener(ev, () => errorCampo(id, ''), { once: true }));
+}
+
+// Muestra los errores de [id, mensaje] que traigan mensaje y lleva al primero. true si hay alguno.
+function hayErrores(pares) {
+  pares.forEach(([id, msg]) => errorCampo(id, msg));
+  const malo = pares.find(([, msg]) => msg);
+  if (malo) document.getElementById(malo[0]).focus();
+  return !!malo;
+}
+
+// Escribe en Firebase desde una ventana: el botón dice qué pasa mientras tanto y, si falla, la ventana no
+// se cierra, conserva lo escrito y muestra el aviso. Devuelve true solo si quedó guardado.
+async function guardarEnVentana(id, boton, gerundio, fn, error) {
+  if (boton.disabled) return false;
+  const botones = [...document.querySelectorAll('#' + id + ' .pie .btn')];
+  const texto = boton.textContent;
+  avisoVentana(id, '');
+  botones.forEach(b => { b.disabled = true; });
+  boton.textContent = gerundio;
+  try {
+    await conLimite(fn);
+    return true;
+  } catch(e) {
+    console.error(id + ':', e);
+    avisoVentana(id, error);
+    return false;
+  } finally {
+    botones.forEach(b => { b.disabled = false; });
+    boton.textContent = texto;
+  }
+}
+
+// Copia el código del hogar. Si el teléfono no deja, lo escribe en el elemento idError.
+function copiarCodigo(codigo, idError) {
+  const el = document.getElementById(idError);
+  const falla = () => { el.innerHTML = `No se pudo copiar. El código es <span class="cfg-code">${escHtml(codigo)}</span>.`; el.classList.remove('oculto'); };
+  el.classList.add('oculto');
+  if (!navigator.clipboard) { falla(); return; }
+  navigator.clipboard.writeText(codigo).then(() => toast('✓ Código copiado')).catch(falla);
 }
 
 // ── LABEL DÍA ─────────────────────────────────────────────────────────────────
@@ -105,7 +200,12 @@ function cfgToggle(id) {
   if (!body) return;
   const open = !body.classList.contains('plegado');
   body.classList.toggle('plegado', open);
-  if (chev) chev.classList.toggle('chevron-cerrado', open);
+  if (chev) chev.classList.toggle('cerrado', open);
+}
+
+// Deja desplegada una sección de Config
+function cfgAbrir(id) {
+  if (document.getElementById('cfg-body-' + id).classList.contains('plegado')) cfgToggle(id);
 }
 
 function renderConfigHogar() {
@@ -168,6 +268,8 @@ window.abrirModalNombre = function() {
   const input = document.getElementById('cfgNombreInput');
   if (!modal || !input || !window.HOGAR) return;
   input.value = window.HOGAR.meta.nombre || '';
+  errorCampo('cfgNombreInput', '');
+  avisoVentana('cfgNombreModal', '');
   modal.classList.remove('oculto');
   input.focus();
 };
@@ -177,18 +279,18 @@ window.cerrarModalNombre = function() {
   if (modal) modal.classList.add('oculto');
 };
 
-window.guardarModalNombre = function() {
+window.guardarModalNombre = async function() {
   const nombre = (document.getElementById('cfgNombreInput').value || '').trim();
-  if (!nombre) { toast('⚠️ Escribe un nombre para el hogar'); return; }
+  if (hayErrores([['cfgNombreInput', !nombre && 'Escribe el nombre del hogar.']])) return;
   const meta = window.HOGAR && window.HOGAR.meta;
   if (!meta) return;
   if (nombre !== meta.nombre) {
-    // Sin await: sin conexión la promesa no resuelve hasta reconectar, y Firebase la envía entonces.
-    db.ref(`hogares/${window.HOGAR.codigoHogar}/meta/nombre`).set(nombre)
-      .catch(e => { console.error('guardarModalNombre:', e); toast('❌ No se pudo guardar el nombre. Intenta de nuevo.'); });
+    const ok = await guardarEnVentana('cfgNombreModal', document.getElementById('cfgNombreGuardar'), 'Guardando…',
+      () => db.ref(`hogares/${window.HOGAR.codigoHogar}/meta/nombre`).set(nombre), 'No se pudo guardar.');
+    if (!ok) return;
     meta.nombre = nombre;
     renderConfigHogar();
-    toast('✅ Nombre actualizado');
+    toast('✓ Nombre actualizado');
   }
   window.cerrarModalNombre();
 };
@@ -248,7 +350,6 @@ function renderIngresosConfig() {
           <span class="insignia extra">extra</span>
           <span class="cfg-income-val">${fmt(r.value || 0)}</span>
           <button class="cfg-edit-btn" onclick="abrirModalIngreso(${i})">✏️</button>
-          <button class="cfg-del-btn"  onclick="eliminarIngresoExtra(${i})">×</button>
         </span>
       </div>`;
     });

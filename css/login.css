@@ -72,6 +72,10 @@
   text-align: center;
 }
 
+/* No se pudo abrir el hogar: la tarjeta queda con el logo y el aviso */
+.login-card:not(.sin-hogar) .login-sin-hogar,
+.login-card.sin-hogar :is(.login-benefits, .btn-google, .login-error) { display: none; }
+
 /* ── Estilos del onboarding de hogar (crear/unirse) ── */
 .ob-label { font-size: var(--texto-cuerpo); font-weight: 600; display: block; margin-bottom: var(--esp-2); }
 .ob-input {
@@ -85,7 +89,7 @@
   font-size: var(--texto-destacado); font-family: var(--fuente-numeros); letter-spacing: .2em;
   text-align: center; text-transform: uppercase;
 }
-.ob-error { color: var(--color-alerta-texto); font-size: var(--texto-cuerpo); margin-bottom: var(--esp-2); }
+.ob-input.con-error { margin-bottom: calc(-1 * var(--esp-2)); } /* el error va pegado a su campo */
 .conf-codigo-box {
   font-size: var(--texto-destacado); font-weight: 500; font-family: var(--fuente-numeros);
   letter-spacing: .2em; color: var(--color-accion); background: var(--color-marca-tinte);

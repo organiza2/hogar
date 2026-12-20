@@ -22,11 +22,16 @@
 
   <!-- ── PANTALLA DE LOGIN ── -->
   <div id="loginScreen">
-    <div class="login-card">
+    <div class="login-card" id="loginCard">
       <div class="login-hero">
         <img src="./logo.png" alt="Organiza2"/>
       </div>
       <div class="login-body">
+        <!-- Sale con .sin-hogar en la tarjeta y reemplaza los beneficios y el botón de Google (errorAbrirHogar, app.js) -->
+        <div class="aviso alerta login-sin-hogar" role="alert">
+          <span>No pudimos abrir tu hogar. Revisa tu conexión.</span>
+          <div class="aviso-botones"><button class="btn btn-primario chico" onclick="reintentarHogar()">Reintentar</button></div>
+        </div>
         <div class="login-benefits">
           <div class="login-benefit">
             <span class="login-benefit-icon">✅</span>
@@ -50,9 +55,9 @@
           </svg>
           Entrar con Google
         </button>
-        <p id="loginError" class="login-error oculto"></p>
-        <div id="updBanner" class="upd oculto">
-          <div class="upd-txt"><strong>Hay una versión nueva lista.</strong> Toca para aplicarla.</div>
+        <p id="loginError" class="login-error oculto" role="alert"></p>
+        <div id="updBanner" class="aviso atencion fila oculto">
+          <div class="aviso-txt"><strong>Hay una versión nueva lista.</strong> Toca para aplicarla.</div>
           <button class="btn btn-primario chico" onclick="location.reload()">Actualizar</button>
         </div>
         <div id="appVersion" class="login-version">v2.3</div>
@@ -108,7 +113,6 @@
           <h2 id="ob-reto-titulo" class="hogar-title"></h2>
           <p id="ob-reto-sub" class="hogar-sub"></p>
           <div id="ob-retos" class="opciones"></div>
-          <p id="ob-error-crear" class="ob-error oculto"></p>
         </div>
         <div class="pie pregunta">
           <button id="btn-crear-hogar" class="btn btn-primario ancho" onclick="onbSubmitCrear(false)" disabled>Crear hogar</button>
@@ -124,7 +128,6 @@
           <label class="ob-label">Código del hogar</label>
           <input id="ob-codigo" type="text" placeholder="Ej: K8M4XQ" maxlength="6" class="ob-input ob-codigo"
             oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter') onbSubmitUnirse()"/>
-          <p id="ob-error-unirse" class="ob-error oculto"></p>
         </div>
         <div class="pie pregunta">
           <button id="btn-unirse-hogar" class="btn btn-primario ancho" onclick="onbSubmitUnirse()">Unirme</button>
@@ -135,7 +138,7 @@
       <div id="paso-unido" class="ventana-pagina paso-conf oculto">
         <div class="login-hero"><img src="./logo.png" alt="Organiza2"/></div>
         <div class="ventana-cuerpo centrado">
-          <h2 class="hogar-title">Ya eres parte de<br>«<span id="unido-nombre"></span>»</h2>
+          <h2 class="hogar-title">Ya eres parte del hogar<br>«<span id="unido-nombre"></span>»</h2>
           <p id="unido-sub" class="paso-conf-sub"></p>
         </div>
         <div class="pie pregunta">
@@ -157,6 +160,7 @@
             <p id="conf-compartir-txt" class="paso-conf-sub"></p>
             <div id="conf-codigo" onclick="onbCopiarCodigo()" class="conf-codigo-box"></div>
             <p class="paso-conf-hint">Tócalo para copiarlo. También queda en ⚙️ Config.</p>
+            <p id="conf-codigo-error" class="campo-error oculto" role="alert"></p>
             <div class="hogar-sep"></div>
           </div>
           <p id="conf-siguiente" class="hogar-siguiente"></p>
@@ -195,7 +199,7 @@
     <div id="revisionAnio" class="oculto"></div>
 
     <!-- Banner offline -->
-    <div id="offlineBanner" class="offline-banner"></div>
+    <div id="offlineBanner" class="aviso franja alerta oculto"></div>
 
     <!-- Tabs -->
     <div class="pestanas" id="tabBar">
@@ -220,7 +224,7 @@
             <select id="dCat" class="inp inp-select" onchange="onDailyCatChange()"></select>
             <select id="dItem" class="inp inp-select" onchange="onDailyItemChange()"></select>
             <input id="dNote" type="text" placeholder="Nota (opcional)" class="inp inp-note"/>
-            <div id="dNoteHint" class="daily-note-hint oculto"></div>
+            <div id="dNoteHint" class="ayuda pista-nota oculto">Agrega una nota para poder analizarlo después</div>
             <div class="daily-who">
               <span class="who-label">¿Quién?</span>
               <span id="dWhoChip" class="chip"></span>
@@ -296,8 +300,8 @@
       <div class="pg-inner">
 
         <!-- Versión nueva: el mismo aviso del login, para quien ya tiene la sesión abierta (Fase 73) -->
-        <div id="updConfig" class="upd oculto">
-          <div class="upd-txt"><strong>Hay una versión nueva lista.</strong> Toca para aplicarla.</div>
+        <div id="updConfig" class="aviso atencion fila oculto">
+          <div class="aviso-txt"><strong>Hay una versión nueva lista.</strong> Toca para aplicarla.</div>
           <button class="btn btn-primario chico" onclick="location.reload()">Actualizar</button>
         </div>
 
@@ -305,7 +309,7 @@
         <div class="plegable" id="cfg-sec-hogar">
           <div class="plegable-cab" onclick="cfgToggle('hogar')">
             <span class="plegable-tit">🏠 Mi hogar</span>
-            <span class="chevron" id="cfg-chev-hogar">▾</span>
+            <span class="chevron" id="cfg-chev-hogar"></span>
           </div>
           <div class="plegable-cuerpo" id="cfg-body-hogar">
             <div id="hogarInfo"></div>
@@ -316,7 +320,7 @@
         <div class="plegable" id="cfg-sec-ing">
           <div class="plegable-cab" onclick="cfgToggle('ing')">
             <span class="plegable-tit">💵 Ingresos</span>
-            <span class="chevron" id="cfg-chev-ing">▾</span>
+            <span class="chevron" id="cfg-chev-ing"></span>
           </div>
           <div class="plegable-cuerpo" id="cfg-body-ing">
             <div id="ingresosConfig"></div>
@@ -327,7 +331,7 @@
         <div class="plegable" id="cfg-sec-bud">
           <div class="plegable-cab" onclick="cfgToggle('bud')">
             <span class="plegable-tit">📊 Presupuesto base</span>
-            <span class="chevron" id="cfg-chev-bud">▾</span>
+            <span class="chevron" id="cfg-chev-bud"></span>
           </div>
           <div class="plegable-cuerpo" id="cfg-body-bud">
             <div id="budgetConfig"></div>
@@ -338,7 +342,7 @@
         <div class="plegable" id="cfg-sec-acc">
           <div class="plegable-cab" onclick="cfgToggle('acc')">
             <span class="plegable-tit">🔄 Configuración del hogar</span>
-            <span class="chevron" id="cfg-chev-acc">▾</span>
+            <span class="chevron" id="cfg-chev-acc"></span>
           </div>
           <div class="plegable-cuerpo" id="cfg-body-acc">
             <div id="hogarAcciones"></div>
@@ -389,7 +393,8 @@
         </div>
       </div>
       <div class="pie modal">
-        <button class="btn btn-texto" onclick="cerrarModalIngreso()">Cancelar</button>
+        <button class="btn btn-texto" id="cfgIngCancelar" onclick="cerrarModalIngreso()">Cancelar</button>
+        <button class="btn btn-texto peligro oculto" id="cfgIngBorrar" onclick="borrarIngresoEditado()">Borrar ingreso</button>
         <button class="btn btn-primario" onclick="guardarModalIngreso()">Guardar</button>
       </div>
     </div>
@@ -408,7 +413,7 @@
       </div>
       <div class="pie modal">
         <button class="btn btn-texto" onclick="cerrarModalNombre()">Cancelar</button>
-        <button class="btn btn-primario" onclick="guardarModalNombre()">Guardar</button>
+        <button class="btn btn-primario" id="cfgNombreGuardar" onclick="guardarModalNombre()">Guardar</button>
       </div>
     </div>
   </div>
@@ -454,7 +459,7 @@
       </div>
       <div class="pie modal">
         <button class="btn btn-texto" onclick="cerrarModalIngresoExtra()">Cancelar</button>
-        <button class="btn btn-primario" onclick="guardarModalIngresoExtra()">Guardar</button>
+        <button class="btn btn-primario" id="cfgIngExtraGuardar" onclick="guardarModalIngresoExtra()">Guardar</button>
       </div>
     </div>
   </div>
@@ -484,21 +489,21 @@
         <div class="cfg-modal-row cfg-modal-row-mt">
           <label class="cfg-modal-lbl">Nota</label>
           <input type="text" id="deNote" placeholder="Nota (opcional)" class="modal-text-input" />
-          <div id="deNoteHint" class="daily-note-hint oculto"></div>
+          <div id="deNoteHint" class="ayuda pista-nota oculto">Agrega una nota para poder analizarlo después</div>
         </div>
       </div>
       <div class="pie modal">
-        <button class="btn btn-texto" onclick="cerrarModalEditDaily()">Cancelar</button>
+        <button class="btn btn-texto peligro" id="deBorrar" onclick="borrarGastoEditado()">Borrar gasto</button>
         <button class="btn btn-primario" onclick="guardarModalEditDaily()">Guardar cambios</button>
       </div>
     </div>
   </div>
 
   <!-- Toast -->
-  <div id="toast"></div>
+  <div id="toast" role="status"></div>
 
   <!-- PWA Banner iOS -->
-  <div id="pwab" class="oculto">
+  <div id="pwab" class="aviso franja bien oculto">
     📱 <strong>Instalar en iPhone:</strong> Safari → botón compartir ⬆️ → "Agregar a pantalla de inicio"
   </div>
 

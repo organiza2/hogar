@@ -17,10 +17,11 @@ function initLogin() {
 }
 
 function loginWithGoogle() {
+  document.getElementById('loginError').classList.add('oculto');
   auth.signInWithPopup(provider)
     .catch(function(err) {
       console.error('Error login Google:', err.message);
-      showLoginError(err.message);
+      showLoginError('No se pudo entrar con Google. Intenta de nuevo.');
     });
 }
 

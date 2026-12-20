@@ -184,7 +184,7 @@ function _tpl2() {
   }
   const desc = _onbData._retoDescartado && RETOS[_onbData._retoDescartado];
   const aviso = !desc ? '' : `
-    <p class="onb-insight">El reto anterior era «${desc.label[desc.para === 'uno' ? 0 : 1]}», que es ${desc.para === 'uno' ? 'para una persona' : 'para parejas y familias'}. ${_tx('Elige el que te queda ahora.','Elijan el que les queda ahora.')}</p>`;
+    <p class="aviso nota">El reto anterior era «${desc.label[desc.para === 'uno' ? 0 : 1]}», que es ${desc.para === 'uno' ? 'para una persona' : 'para parejas y familias'}. ${_tx('Elige el que te queda ahora.','Elijan el que les queda ahora.')}</p>`;
   // DA-40: esta pantalla ya solo la abre "Cambiar nuestro reto" (cambiarMeta): una sola pantalla, sin barra.
   return `
 <div class="ventana-pagina">
@@ -473,7 +473,7 @@ function _tplResumen() {
 
   // Línea de valor (DA-40): igual para todos los retos; también si saltaron los números (D2 de la Fase 68).
   const valorHtml = !completo ? '' : `
-    <div class="onb-valor"><span class="vi">📲</span><span>${_tx(
+    <div class="aviso valor"><span class="aviso-ico">📲</span><span>${_tx(
       'Desde hoy: anota cada gasto en <b>Hoy</b> y mira en <b>Cómo vamos</b> si el mes va como lo planeaste.',
       'Desde hoy: anoten cada gasto en <b>Hoy</b> y vean en <b>Cómo vamos</b> si el mes va como lo planearon.')}</span></div>`;
 
@@ -481,11 +481,12 @@ function _tplResumen() {
   const miembros = Object.keys((window.HOGAR && window.HOGAR.miembros) || {}).length;
   const quien    = conQuienSeComparte(_onbData.tipoHogar);
   const invHtml  = miembros < 2 && quien ? `
-  <div class="onb-inv">
+  <div class="aviso invitacion">
     <p>¿Quieres invitar a ${quien} para que revisen esto juntos?</p>
-    <div class="onb-inv-btns">
+    <p id="onb-codigo-error" class="campo-error oculto" role="alert"></p>
+    <div class="aviso-botones">
       <button class="btn btn-secundario chico" onclick="mostrarCodigoInv()">Compartir código</button>
-      <button class="btn btn-texto chico" onclick="this.closest('.onb-inv').classList.add('oculto')">Lo hago después</button>
+      <button class="btn btn-texto chico" onclick="this.closest('.aviso').classList.add('oculto')">Lo hago después</button>
     </div>
   </div>` : '';
 
@@ -505,7 +506,7 @@ function _tplResumen() {
     </div>
     <span class="onb-comprometido">${pct}% comprometido</span>` : ''}
     ${incluyeMas ? `<p class="onb-res-nota">${_tx('Incluye todo tu presupuesto, no solo lo de estas pantallas.','Incluye todo su presupuesto, no solo lo de estas pantallas.')}</p>` : ''}
-    ${insight ? `<p class="onb-insight">${insight}</p>` : ''}
+    ${insight ? `<p class="aviso nota">${insight}</p>` : ''}
     ` : `<p class="onb-sub">Saltaron los números — pueden configurarlos desde ⚙️ Config en cualquier momento.</p>`}
     ${valorHtml}
     ${invHtml}
@@ -519,14 +520,7 @@ function _tplResumen() {
 
 window.mostrarCodigoInv = function() {
   const codigo = window.HOGAR && window.HOGAR.codigoHogar;
-  if (!codigo) return;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(codigo)
-      .then(() => toast('📋 Código copiado: ' + codigo))
-      .catch(() => toast('Código del hogar: ' + codigo));
-  } else {
-    toast('Código del hogar: ' + codigo);
-  }
+  if (codigo) copiarCodigo(codigo, 'onb-codigo-error');
 };
 
 // ── NAVEGACIÓN ────────────────────────────────────────────────────────────────
@@ -569,54 +563,56 @@ window.guardarPresupuestoBase = async function() {
   const conTipo   = _onbData._conTipo   === true; // Actualizar mi hogar: también guarda tipoHogar
   const soloMeta  = _onbData._soloMeta  === true;
   const esFlujoParcial = soloFlags || soloMeta;
-  if (!esFlujoParcial) _aplicarOnbDataAD();
   const cH = window.HOGAR && window.HOGAR.codigoHogar;
+  let flags = null;
   if (cH) {
-    try {
-      const updates = {};
-      // Quién guarda: el banner del segundo miembro nombra a esta persona (DA-37)
-      const yo = { uid: window.UID,
-                   nombre: (window.HOGAR.miembros && window.HOGAR.miembros[window.UID] && window.HOGAR.miembros[window.UID].nombre)
-                           || (window.CURRENT_USER && window.CURRENT_USER.nombre) || '' };
-      // Flujo completo o Reconfigurar presupuesto
-      if (!esFlujoParcial) {
-        updates['meta/presupuestoBase'] = true;
-        updates['meta/configuradoPor']  = yo;
-      }
-      // Guardar tipoHogar: flujo completo, Reconfigurar o Actualizar mi hogar
-      if ((conTipo || !esFlujoParcial) && _onbData.tipoHogar) {
-        updates['meta/tipoHogar'] = _onbData.tipoHogar;
-        if (window.HOGAR.meta) window.HOGAR.meta.tipoHogar = _onbData.tipoHogar;
-      }
-      // Guardar reto: solo "Cambiar nuestro reto" (DA-40: el onboarding ya no lo pregunta)
-      if (soloMeta && _onbData.reto) {
-        updates['meta/reto'] = _onbData.reto;
-      }
-      // Quién eligió el reto, cada vez que se guarda (Jaime, sesión v2.4: opción B)
-      if (updates['meta/reto']) updates['meta/retoPor'] = yo;
-      // Guardar flags de perfil: soloFlags o flujo completo/reconfigurar
-      if (!soloMeta) {
-        // DA-35 y DA-39: se guardan los diez como true o false explícito — un toggle sin tocar queda
-        // en false. Los flujos que no preguntan los cinco de DA-39 los precargan como el hogar los ve.
-        const flags = _flagsOnb();
-        Object.keys(flags).forEach(k => { updates['perfil/' + k] = flags[k]; });
-        updates['perfil/perfilCompleto'] = true;
-        window.HOGAR.perfil = Object.assign(window.HOGAR.perfil || {}, flags, { perfilCompleto: true });
-      }
-      await db.ref(`hogares/${cH}`).update(updates);
-      // La copia en memoria tiene que quedar igual a Firebase: si no, el siguiente flujo
-      // (Reconfigurar, Cambiar mi meta) precarga el reto viejo y lo vuelve a escribir.
-      if (updates['meta/reto'] && window.HOGAR.meta) window.HOGAR.meta.reto = updates['meta/reto'];
-      if (updates['meta/presupuestoBase'] && window.HOGAR.meta) window.HOGAR.meta.presupuestoBase = true;
-      if (updates['meta/configuradoPor'] && window.HOGAR.meta) window.HOGAR.meta.configuradoPor = yo;
-      if (updates['meta/retoPor'] && window.HOGAR.meta) window.HOGAR.meta.retoPor = yo;
-    } catch(e) { console.error('guardarPresupuestoBase:', e); }
-  }
+    const updates = {};
+    // Quién guarda: el banner del segundo miembro nombra a esta persona (DA-37)
+    const yo = { uid: window.UID,
+                 nombre: (window.HOGAR.miembros && window.HOGAR.miembros[window.UID] && window.HOGAR.miembros[window.UID].nombre)
+                         || (window.CURRENT_USER && window.CURRENT_USER.nombre) || '' };
+    // Flujo completo o Reconfigurar presupuesto
+    if (!esFlujoParcial) {
+      updates['meta/presupuestoBase'] = true;
+      updates['meta/configuradoPor']  = yo;
+    }
+    // Guardar tipoHogar: flujo completo, Reconfigurar o Actualizar mi hogar
+    if ((conTipo || !esFlujoParcial) && _onbData.tipoHogar) {
+      updates['meta/tipoHogar'] = _onbData.tipoHogar;
+    }
+    // Guardar reto: solo "Cambiar nuestro reto" (DA-40: el onboarding ya no lo pregunta)
+    if (soloMeta && _onbData.reto) {
+      updates['meta/reto'] = _onbData.reto;
+    }
+    // Quién eligió el reto, cada vez que se guarda (Jaime, sesión v2.4: opción B)
+    if (updates['meta/reto']) updates['meta/retoPor'] = yo;
+    // Guardar flags de perfil: soloFlags o flujo completo/reconfigurar
+    if (!soloMeta) {
+      // DA-35 y DA-39: se guardan los diez como true o false explícito — un toggle sin tocar queda
+      // en false. Los flujos que no preguntan los cinco de DA-39 los precargan como el hogar los ve.
+      flags = _flagsOnb();
+      Object.keys(flags).forEach(k => { updates['perfil/' + k] = flags[k]; });
+      updates['perfil/perfilCompleto'] = true;
+    }
+    // Si no se guarda, la ventana sigue abierta y en memoria no cambia nada (DA-41, paso 8)
+    const ok = await guardarEnVentana('presupuestoModal', document.querySelector('#onbInner .pie .btn-primario'), 'Guardando…',
+      () => db.ref(`hogares/${cH}`).update(updates), 'No se pudo guardar.');
+    if (!ok) return;
+    if (!esFlujoParcial) _aplicarOnbDataAD();
+    // La copia en memoria tiene que quedar igual a Firebase: si no, el siguiente flujo
+    // (Reconfigurar, Cambiar mi meta) precarga el reto viejo y lo vuelve a escribir.
+    if (updates['meta/tipoHogar'] && window.HOGAR.meta) window.HOGAR.meta.tipoHogar = updates['meta/tipoHogar'];
+    if (flags) window.HOGAR.perfil = Object.assign(window.HOGAR.perfil || {}, flags, { perfilCompleto: true });
+    if (updates['meta/reto'] && window.HOGAR.meta) window.HOGAR.meta.reto = updates['meta/reto'];
+    if (updates['meta/presupuestoBase'] && window.HOGAR.meta) window.HOGAR.meta.presupuestoBase = true;
+    if (updates['meta/configuradoPor'] && window.HOGAR.meta) window.HOGAR.meta.configuradoPor = yo;
+    if (updates['meta/retoPor'] && window.HOGAR.meta) window.HOGAR.meta.retoPor = yo;
+  } else if (!esFlujoParcial) _aplicarOnbDataAD();
   if (!esFlujoParcial) save();
   // Reconfigurar (_orig) no es un onboarding nuevo: no se registra (Fase 52)
   if (!esFlujoParcial && !_onbData._orig && typeof trackEvent === 'function') trackEvent('onboarding_completado');
   cerrarOnboarding();
-  toast('✅ Guardado');
+  toast(soloMeta ? '✓ Reto guardado' : soloFlags ? '✓ Hogar actualizado' : '✓ Presupuesto guardado');
   if (typeof renderAll === 'function') renderAll();
   if (!esFlujoParcial) renderConfigPresupuesto();
   // "Mi hogar" muestra tipo y reto, y las acciones dicen mi/nuestro según el tipo: se repintan siempre.
@@ -751,17 +747,17 @@ function verificarRecordatorioPresupuesto() {
   const uno = meta.tipoHogar === 'soltero';
   const t   = (a, b) => uno ? a : b;
   el.innerHTML = `
-  <div class="rec-pres">
-    <div class="rec-pres-t"></div>
-    <div class="rec-pres-b">${t('Ármalo para ver si te alcanza el mes.', 'Ármenlo para ver si les alcanza el mes.')} Son pocas pantallas.</div>
-    <div class="rec-pres-btns">
+  <div class="aviso franja bien">
+    <div class="aviso-tit"></div>
+    <div>${t('Ármalo para ver si te alcanza el mes.', 'Ármenlo para ver si les alcanza el mes.')} Son pocas pantallas.</div>
+    <div class="aviso-botones">
       <button class="btn btn-primario chico" onclick="iniciarOnboarding()">Armarlo ahora →</button>
       <button class="btn btn-texto chico" onclick="document.getElementById('recordatorioPresupuesto').classList.add('oculto')">Después</button>
     </div>
   </div>`;
   // Quien se unió lee quién creó el hogar; el nombre va como texto, no como HTML.
   const creador = meta.creadoPor && meta.creadoPor !== window.UID && meta.nombreCreador;
-  el.querySelector('.rec-pres-t').textContent = creador
+  el.querySelector('.aviso-tit').textContent = creador
     ? `${meta.nombreCreador} creó el hogar, pero aún no tienen presupuesto`
     : t('Aún no tienes presupuesto', 'Aún no tienen presupuesto');
   el.classList.remove('oculto');
@@ -788,8 +784,8 @@ function renderBannerMiembro2() {
     : b.retoAutor ? `Reto que eligió ${escHtml(b.retoAutor)}: «${retoTxt}»`
     : `Reto del hogar: «${retoTxt}»`; // reto anterior a meta/retoPor: no se adivina quién lo eligió
   banner.innerHTML = `
-  <div class="banner-m2">
-    <div class="banner-m2-txt"><strong>${escHtml(b.autor)}</strong> armó el presupuesto del mes.</div>
+  <div class="aviso franja atencion">
+    <div><strong>${escHtml(b.autor)}</strong> armó el presupuesto del mes.</div>
     <div class="m2-row">
       <div class="m2-card"><span class="m2-k">Ingresan</span><span class="m2-v g">${fmt(inc)}</span></div>
       <div class="m2-card"><span class="m2-k">Se van</span><span class="m2-v">${fmt(gastos)}</span></div>
@@ -797,31 +793,37 @@ function renderBannerMiembro2() {
     </div>
     ${retoLinea ? `<div class="m2-reto">${retoLinea}</div>` : ''}
     <div class="m2-q">¿Estás de acuerdo con estos números?</div>
-    <div class="banner-m2-btns">
-      <button class="btn btn-primario chico" onclick="bannerAcuerdo()">Se ve bien 👍</button>
+    ${b.error ? avisoError('No se pudo guardar.') : ''}
+    <div class="aviso-botones">
+      <button class="btn btn-primario chico" onclick="bannerAcuerdo(this)">Se ve bien 👍</button>
       <button class="btn btn-secundario chico" onclick="bannerAjuste()">Tengo un ajuste</button>
     </div>
   </div>`;
   banner.classList.remove('oculto');
 }
 
-window.bannerAcuerdo = async function() {
+window.bannerAcuerdo = async function(boton) {
   const uid = firebase.auth(firebase.app('fp')).currentUser?.uid;
   const cH  = window.HOGAR && window.HOGAR.codigoHogar;
   if (uid && cH) {
-    try { await db.ref(`hogares/${cH}/miembros/${uid}/acuerdoPresupuesto`).set(true); }
-    catch(e) { console.error(e); }
+    boton.disabled = true;
+    try { await conLimite(() => db.ref(`hogares/${cH}/miembros/${uid}/acuerdoPresupuesto`).set(true)); }
+    catch(e) {
+      console.error('bannerAcuerdo:', e);
+      if (_bannerM2) { _bannerM2.error = true; renderBannerMiembro2(); }
+      return;
+    }
   }
   _bannerM2 = null;
   document.getElementById('bannerMiembro2').classList.add('oculto');
-  toast('✅ ¡Están sincronizados!');
+  toast('✓ Quedaron de acuerdo con el presupuesto.');
 };
 
 window.bannerAjuste = function() {
   _bannerM2 = null;
   document.getElementById('bannerMiembro2').classList.add('oculto');
-  if (typeof go === 'function') go('c');
-  toast('💬 Ajusta los valores en Config > Presupuesto');
+  go('c');
+  cfgAbrir('bud');
 };
 
 // ── CONFIG — SECCIÓN PRESUPUESTO BASE ─────────────────────────────────────────
@@ -938,7 +940,7 @@ async function renderConfigPresupuesto() {
         <span class="cfg-cat-name">${cat.name}</span>
         <span class="cfg-cat-right">
           <span class="cfg-cat-tot">${sinDef ? 'Sin definir' : fmt(total)}</span>
-          <span class="cfg-cat-chev" id="cfg-cat-chev-${ci}">▾</span>
+          <span class="chevron cerrado" id="cfg-cat-chev-${ci}"></span>
         </span>
       </div>
       <div class="cfg-cat-body plegado" id="cfg-cat-body-${ci}">
@@ -967,8 +969,8 @@ window.cfgCatToggle = function(ci) {
   const body = document.getElementById('cfg-cat-body-' + ci);
   const chev = document.getElementById('cfg-cat-chev-' + ci);
   if (!body) return;
-  body.classList.toggle('plegado');
-  if (chev) chev.classList.toggle('chevron-cerrado');
+  const cerrado = body.classList.toggle('plegado');
+  if (chev) chev.classList.toggle('cerrado', cerrado);
 };
 
 // ── MODAL EDITAR CATEGORÍA ────────────────────────────────────────────────────
@@ -1086,6 +1088,8 @@ window.updMes = function(ci, ri, val) {
 
 // ── MODAL INGRESO ADICIONAL (EXTRA) ──────────────────────────────────────────
 
+let _extraReintento = false; // true si el intento anterior falló: pudo llegar tarde y no se debe duplicar
+
 window.abrirModalIngresoExtra = function(quien) {
   const modal = document.getElementById('cfgIngExtraModal');
   if (!modal) return;
@@ -1093,6 +1097,9 @@ window.abrirModalIngresoExtra = function(quien) {
   document.getElementById('cfgIngExtraLabel').value  = '';
   document.getElementById('cfgIngExtraMonto').value  = '';
   document.getElementById('cfgIngExtraMes').value    = String(curM);
+  ['cfgIngExtraLabel', 'cfgIngExtraMonto'].forEach(c => errorCampo(c, ''));
+  avisoVentana('cfgIngExtraModal', '');
+  _extraReintento = false;
   document.getElementById('cfgIngExtraTitulo').textContent = `Ingreso adicional — ${quien.charAt(0).toUpperCase() + quien.slice(1).toLowerCase()}`;
   modal.classList.remove('oculto');
 };
@@ -1108,8 +1115,10 @@ window.guardarModalIngresoExtra = async function() {
   const val   = parseFloat((document.getElementById('cfgIngExtraMonto').value || '').replace(/[^0-9.]/g,'')) || 0;
   const mes   = parseInt(document.getElementById('cfgIngExtraMes').value);
 
-  if (!label) { toast('⚠️ Escribe un nombre para este ingreso'); return; }
-  if (!val)   { toast('⚠️ Ingresa un monto'); return; }
+  if (hayErrores([
+    ['cfgIngExtraLabel', !label && 'Escribe qué es este ingreso.'],
+    ['cfgIngExtraMonto', !val && 'Escribe el monto.']
+  ])) return;
 
   // Si el mes seleccionado es el mes actual, agregar a D.income directamente
   if (mes === curM) {
@@ -1118,29 +1127,33 @@ window.guardarModalIngresoExtra = async function() {
     recalc(); save();
   } else {
     // Guardar en el nodo del mes seleccionado
-    try {
-      const snap = await db.ref(dKey(curY, mes)).once('value');
+    const ruta = dKey(curY, mes), reintento = _extraReintento;
+    const ok = await guardarEnVentana('cfgIngExtraModal', document.getElementById('cfgIngExtraGuardar'), 'Guardando…', async () => {
+      const snap = await db.ref(ruta).once('value');
       const data = snap.val() || defD();
       if (!data.income) data.income = [];
-      data.income.push({ label, value: val, extra: true, quien, fixed: false });
-      await db.ref(dKey(curY, mes)).set(data);
-    } catch(e) {
-      toast('❌ Error al guardar. Intenta de nuevo.');
-      console.error(e); return;
-    }
+      const yaEsta = reintento && data.income.some(r => r.extra && r.label === label && r.value === val && r.quien === quien);
+      if (!yaEsta) data.income.push({ label, value: val, extra: true, quien, fixed: false });
+      await db.ref(ruta).set(data);
+    }, 'No se pudo guardar.');
+    if (!ok) { _extraReintento = true; return; }
   }
 
-  toast('✅ Ingreso adicional guardado');
+  toast('✓ Ingreso adicional guardado');
   cerrarModalIngresoExtra();
   if (typeof renderIngresosConfig === 'function') renderIngresosConfig();
 };
 
-window.eliminarIngresoExtra = function(i) {
-  if (!D.income || !D.income[i]) return;
-  D.income.splice(i, 1);
-  recalc(); save();
-  toast('🗑️ Ingreso eliminado');
-  if (typeof renderIngresosConfig === 'function') renderIngresosConfig();
+// Borrar (DA-41, D10): desde Editar ingreso, solo los adicionales, con Deshacer. save() lo pone en la cola
+// si no hay conexión. Cambiar de mes quita el Deshacer (chM).
+window.borrarIngresoEditado = function() {
+  const i = parseInt(document.getElementById('cfgIngIndex').value);
+  if (!D.income || !D.income[i] || !D.income[i].extra) return;
+  const [ingreso] = D.income.splice(i, 1);
+  const pintar = () => { recalc(); save(); renderIngresosConfig(); };
+  pintar();
+  cerrarModalIngreso();
+  toast('✓ Ingreso borrado', () => { D.income.splice(i, 0, ingreso); pintar(); });
 };
 
 // ── MODAL EDITAR INGRESO ──────────────────────────────────────────────────────
@@ -1153,6 +1166,9 @@ window.abrirModalIngreso = function(i) {
   document.getElementById('cfgIngModalTitle').textContent = inc.label;
   document.getElementById('cfgIngInput').value = inc.value || '';
   document.getElementById('cfgIngIndex').value = i;
+  // Un adicional se puede borrar: Borrar ocupa el lugar de Cancelar, porque la ✕ cierra
+  document.getElementById('cfgIngCancelar').classList.toggle('oculto', !!inc.extra);
+  document.getElementById('cfgIngBorrar').classList.toggle('oculto', !inc.extra);
   modal.classList.remove('oculto');
 };
 
@@ -1167,7 +1183,7 @@ window.guardarModalIngreso = function() {
   if (D.income && D.income[i] !== undefined) {
     D.income[i].value = val;
     recalc(); save();
-    toast('✅ Ingreso actualizado');
+    toast('✓ Ingreso actualizado');
   }
   cerrarModalIngreso();
   if (typeof renderIngresosConfig === 'function') renderIngresosConfig();

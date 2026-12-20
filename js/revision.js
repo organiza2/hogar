@@ -42,10 +42,10 @@ function renderFranjaRevision() {
   const ver = _revAnio && !hecha && Date.now() >= luego;
   el.classList.toggle('oculto', !ver);
   el.innerHTML = !ver ? '' : `
-  <div class="rec-pres">
-    <div class="rec-pres-t">Empieza ${_revAnio}</div>
-    <div class="rec-pres-b">${_revTx('Tu presupuesto sigue igual que en diciembre. ¿Lo revisas?', 'Su presupuesto sigue igual que en diciembre. ¿Lo revisan juntos?')}</div>
-    <div class="rec-pres-btns">
+  <div class="aviso franja bien">
+    <div class="aviso-tit">Empieza ${_revAnio}</div>
+    <div>${_revTx('Tu presupuesto sigue igual que en diciembre. ¿Lo revisas?', 'Su presupuesto sigue igual que en diciembre. ¿Lo revisan juntos?')}</div>
+    <div class="aviso-botones">
       <button class="btn btn-primario chico" onclick="abrirRevisionAnio()">Revisarlo →</button>
       <button class="btn btn-texto chico" onclick="revDespues()">Después</button>
     </div>
@@ -207,7 +207,7 @@ function _revCuerpo(pantalla) {
       : _revTx('Cambia solo lo que sea distinto.', 'Cambien solo lo que sea distinto.');
     return _revCab('🗣️', _revTx('¿Qué cambia este año?', '¿Qué cambian este año?'), sub)
       + (arriba.length ? `<div class="rev-lista">${arriba.map(_revTarjeta).join('')}</div>` : '')
-      + (resto.length ? `<button class="rev-mas" aria-expanded="${_rev.abierto}" onclick="revAbrir()"><span>${arriba.length ? 'Lo demás sigue igual' : 'Todo sigue igual'} <small>${resto.length} ${resto.length === 1 ? 'categoría' : 'categorías'}</small></span><span>${_rev.abierto ? '▾' : '▸'}</span></button>` : '')
+      + (resto.length ? `<button class="rev-mas" aria-expanded="${_rev.abierto}" onclick="revAbrir()"><span>${arriba.length ? 'Lo demás sigue igual' : 'Todo sigue igual'} <small>${resto.length} ${resto.length === 1 ? 'categoría' : 'categorías'}</small></span><span class="chevron${_rev.abierto ? '' : ' cerrado'}"></span></button>` : '')
       + (_rev.abierto ? `<div class="rev-lista">${resto.map(_revTarjeta).join('')}</div>` : '')
       + `<div class="rev-suma"><span>Total al mes</span><span class="num" id="revSuma">${fmt(_revTotal())}</span></div>`
       + (_rev.meses ? `<p class="rev-nota">Lo gastado es ${_rev.meses === 1 ? 'lo del único mes' : `el promedio de los ${_rev.meses} meses`} en que ${_revTx('registraste', 'registraron')} gastos.</p>` : '');
@@ -236,7 +236,7 @@ function _revPinta() {
   <div class="ventana-pagina">
     <div class="progreso"><div class="barra"><div class="barra-relleno" style="width:${Math.round(n / total * 100)}%"></div></div><span class="n-de-m">${n} de ${total}</span></div>
     <div class="ventana-cuerpo">${_revCuerpo(_rev.pasos[n - 1])}</div>
-    ${_rev.error ? `<div class="aviso alerta" role="alert">${_rev.error}</div>` : ''}
+    ${_rev.error ? avisoError(_rev.error) : ''}
     <div class="pie recorrido">
       <button class="btn btn-texto" onclick="${n === 1 ? 'cerrarRevisionAnio()' : `revIr(${n - 1})`}" ${_rev.guardando ? 'disabled' : ''}>${n === 1 ? 'Cancelar' : '← Volver'}</button>
       <button class="btn btn-primario" onclick="${ultima ? 'guardarRevisionAnio()' : `revIr(${n + 1})`}" ${_rev.guardando ? 'disabled' : ''}>${!ultima ? 'Continuar →' : _rev.guardando ? 'Guardando…' : `Guardar ${_revAnio}`}</button>
@@ -286,14 +286,12 @@ window.guardarRevisionAnio = async function() {
   _rev.guardando = true; _rev.error = '';
   _revPinta();
   try {
-    if (!navigator.onLine) throw new Error('sin conexión');
-    const limite = new Promise((_, no) => setTimeout(() => no(new Error('tardó demasiado')), 15000));
-    await Promise.race([_revEscribir(), limite]);
+    await conLimite(_revEscribir);
   } catch(e) {
     console.error('guardarRevisionAnio:', e);
     if (!_rev) return;
     _rev.guardando = false;
-    _rev.error = 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.';
+    _rev.error = 'No se pudo guardar.';
     _revPinta();
     return;
   }

@@ -37,19 +37,17 @@
 .onb-rv.g { color: var(--color-accion); }
 .onb-rv.r { color: var(--color-alerta-texto); }
 .onb-comprometido { font-size: var(--texto-mini); color: var(--color-texto-suave); display: block; text-align: right; margin-top: var(--esp-1); }
-.onb-inv-btns { display: flex; gap: var(--esp-2); flex-wrap: wrap; }
 
 /* ── BANNER MIEMBRO 2 ── */
 /* Cifras del mes en el banner (DA-37, calculadas como DA-36) */
 .m2-row  { display: flex; gap: var(--esp-1); container-type: inline-size; }
 .m2-card { flex: 1; min-width: 0; background: var(--color-superficie); border-radius: var(--radio-control); padding: var(--esp-2) var(--esp-1); text-align: center; }
 .m2-k    { font-size: var(--texto-mini); color: var(--color-texto-suave); display: block; }
-.m2-v    { font-size: min(var(--texto-chico), calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: var(--fuente-numeros); }
+.m2-v    { color: var(--color-texto); font-size: min(var(--texto-chico), calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: var(--fuente-numeros); }
 .m2-v.g  { color: var(--color-accion); }
 .m2-v.r  { color: var(--color-alerta-texto); }
-
-/* ── TAB HOY — hint nota obligatoria ── */
-.daily-note-hint { font-size: var(--texto-chico); color: var(--color-alerta-texto); padding: 0 var(--esp-1); }
+.m2-reto { font-size: var(--texto-chico); }
+.m2-q    { font-weight: 600; }
 
 /* ── CONFIG ── */
 
@@ -105,7 +103,6 @@
 .cfg-cat-name { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
 .cfg-cat-right { display: flex; align-items: center; gap: var(--esp-2); }
 .cfg-cat-tot { font-size: var(--texto-chico); font-family: var(--fuente-numeros); color: var(--color-texto-suave); }
-.cfg-cat-chev { font-size: var(--texto-mini); color: var(--color-texto-suave); transition: transform .2s; }
 
 .cfg-cat-body { padding: 0 0 0 var(--esp-2); display: flex; flex-direction: column; gap: var(--esp-1); }
 .cfg-item-row { display: flex; align-items: center; justify-content: space-between; font-size: var(--texto-chico); }
@@ -161,8 +158,6 @@
 .cfg-member-divider { border: none; border-top: 1px solid var(--color-borde); margin: var(--esp-3) 0; }
 
 .cfg-income-extra { color: var(--color-texto-suave); font-style: italic; }
-/* position: queda por encima del área del ✏️ vecino. Sale en el paso 8 de DA-41 */
-.cfg-del-btn { background: none; border: none; font-size: var(--texto-campo); color: var(--prov-borrar); cursor: pointer; padding: 2px var(--esp-1); flex-shrink: 0; position: relative; }
 .cfg-agregar-btn {
   display: flex; align-items: center; gap: var(--esp-2);
   margin: var(--esp-1) 0 0;

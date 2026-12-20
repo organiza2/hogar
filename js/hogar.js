@@ -45,7 +45,7 @@ async function crearHogar(uid, nombre, tipo, reto) {
 async function unirseHogar(uid, codigoHogar) {
   const codigo = codigoHogar.trim().toUpperCase();
   const snap = await db.ref(`hogares/${codigo}/meta`).once('value');
-  if (!snap.exists()) throw new Error('Código incorrecto. Verifica con quien te lo compartió.');
+  if (!snap.exists()) throw Object.assign(new Error('Código incorrecto. Verifica con quien te lo compartió.'), { delCodigo: true });
   const miembroSnap = await db.ref(`hogares/${codigo}/miembros/${uid}`).once('value');
   if (miembroSnap.exists()) {
     await db.ref(`usuarios/${uid}/codigoHogar`).set(codigo);
@@ -103,13 +103,6 @@ function mostrarPaso(id) {
   });
 }
 
-function hogarError(id, msg) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.toggle('oculto', !msg);
-}
-
 // Tarjetas de tipo: las mismas de P1 (catálogo TIPOS_HOGAR en utils.js)
 function _renderTiposCrear() {
   const el = document.getElementById('ob-tipos');
@@ -135,7 +128,7 @@ function _renderRetosCrear() {
 // ── HANDLERS (llamados desde onclick en el HTML) ──────────────────────────────
 
 window.onbCrear    = function() { mostrarPaso('paso-crear'); _renderTiposCrear(); };
-window.onbUnirse   = function() { mostrarPaso('paso-unirse'); document.getElementById('ob-codigo').focus(); };
+window.onbUnirse   = function() { mostrarPaso('paso-unirse'); errorCampo('ob-codigo', ''); avisoVentana('paso-unirse', ''); document.getElementById('ob-codigo').focus(); };
 window.mostrarPaso = mostrarPaso;
 
 // Un reto ya elegido que no es opción del tipo nuevo (sobregasto es solo para una persona) se descarta
@@ -166,7 +159,7 @@ window.onbNombreContinuar = function() {
   document.getElementById('ob-reto-titulo').textContent = _txNuevo('¿Qué es lo que más te pesa hoy?', '¿Qué es lo que más les pesa hoy?');
   document.getElementById('ob-reto-sub').textContent    =
     `Empezamos por la plata del mes: es lo primero que Organiza2 ${_txNuevo('te', 'les')} ayuda a ordenar.`;
-  hogarError('ob-error-crear', '');
+  avisoVentana('paso-crear-reto', '');
   mostrarPaso('paso-crear-reto');
   _renderRetosCrear();
 };
@@ -180,12 +173,14 @@ window.onbSubmitCrear = async function(sinReto) {
   if (!_tipoNuevo) { mostrarPaso('paso-crear'); _renderTiposCrear(); return; }
   if (!nombre)     { mostrarPaso('paso-crear-nombre'); window.onbNombreInput(); return; }
   if (!sinReto && !reto) return;
-  hogarError('ob-error-crear', '');
+  avisoVentana('paso-crear-reto', '');
   _creandoHogar = true;
   btn.disabled = true;
   document.getElementById('btn-crear-sin-reto').disabled = true;
   if (!sinReto) btn.textContent = 'Creando...';
   try {
+    // Sin límite de tiempo: reintentar una escritura que sí va a llegar crearía dos hogares
+    if (!navigator.onLine) throw new Error('sin conexión');
     const codigo = await crearHogar(window.UID, nombre, _tipoNuevo, reto);
     document.getElementById('listo-nombre').textContent       = nombre;
     document.getElementById('conf-codigo').textContent        = codigo;
@@ -198,7 +193,7 @@ window.onbSubmitCrear = async function(sinReto) {
       `Son pocas pantallas. ${_txNuevo('Puedes', 'Pueden')} saltar lo que todavía no ${_txNuevo('sepas', 'sepan')}.`;
     mostrarPaso('paso-listo');
   } catch(e) {
-    hogarError('ob-error-crear', 'Error al crear el hogar. Intenta de nuevo.');
+    avisoVentana('paso-crear-reto', 'No se pudo crear el hogar.');
     console.error(e);
   } finally {
     _creandoHogar = false;
@@ -211,13 +206,12 @@ window.onbSubmitCrear = async function(sinReto) {
 window.onbSubmitUnirse = async function() {
   const codigo = document.getElementById('ob-codigo').value.trim().toUpperCase();
   const btn    = document.getElementById('btn-unirse-hogar');
-  if (!codigo)             { hogarError('ob-error-unirse', 'Ingresa el código del hogar.'); return; }
-  if (codigo.length !== 6) { hogarError('ob-error-unirse', 'El código debe tener 6 caracteres.'); return; }
-  hogarError('ob-error-unirse', '');
+  if (hayErrores([['ob-codigo', !codigo ? 'Ingresa el código del hogar.' : codigo.length !== 6 && 'El código debe tener 6 caracteres.']])) return;
+  avisoVentana('paso-unirse', '');
   btn.disabled = true; btn.textContent = 'Verificando...';
   try {
-    await unirseHogar(window.UID, codigo);
-    const hogar = await loadHogar(codigo);
+    await conLimite(() => unirseHogar(window.UID, codigo));
+    const hogar = await conLimite(() => loadHogar(codigo));
     // DA-37: antes de entrar, a qué hogar entró y quién lo creó (el código funciona como contraseña)
     const meta    = hogar.meta || {};
     const creador = meta.creadoPor && meta.creadoPor !== window.UID &&
@@ -227,7 +221,8 @@ window.onbSubmitUnirse = async function() {
       `${creador ? `Lo creó ${creador}. ` : ''}Desde ahora ven los mismos gastos y el mismo presupuesto.`;
     mostrarPaso('paso-unido');
   } catch(e) {
-    hogarError('ob-error-unirse', e.message || 'Error al unirse. Intenta de nuevo.');
+    if (e.delCodigo) errorCampo('ob-codigo', e.message);
+    else avisoVentana('paso-unirse', 'No pudimos unirte al hogar.');
     console.error(e);
   } finally {
     btn.disabled = false; btn.textContent = 'Unirme';
@@ -244,13 +239,14 @@ window.onbEntrarUnido = function() {
 async function _entrarAlHogarNuevo() {
   const codigo = document.getElementById('conf-codigo').textContent;
   try {
-    await loadHogar(codigo);
+    await conLimite(() => loadHogar(codigo));
     ocultarOnboarding();
     if (typeof onHogarReady === 'function') onHogarReady();
     return true;
   } catch(e) {
     console.error(e);
-    alert('Error al cargar el hogar. Recarga la página.');
+    ocultarOnboarding();
+    errorAbrirHogar();
     return false;
   }
 }
@@ -264,12 +260,5 @@ window.onbArmarPresupuesto = async function() {
 };
 
 window.onbCopiarCodigo = function() {
-  const codigo = document.getElementById('conf-codigo').textContent;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(codigo)
-      .then(() => alert('Código copiado: ' + codigo))
-      .catch(() => alert('Tu código: ' + codigo));
-  } else {
-    alert('Tu código: ' + codigo);
-  }
+  copiarCodigo(document.getElementById('conf-codigo').textContent, 'conf-codigo-error');
 };

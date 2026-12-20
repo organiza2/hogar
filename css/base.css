@@ -50,10 +50,6 @@
   --dato-extra-tinte:       #F1EFE8;
   --dato-extra-texto:       #5F5E5A;
 
-  /* PROVISIONALES (DA-41, paso 1): los dos que quedan. No usar en código nuevo. */
-  --prov-borrar:             #E24B4A;               /* sale con el × de la fila (paso 8) */
-  --prov-gris-borrar:        #DDDDDD;               /* sale con el × de la fila (paso 8) */
-
   /* Letra */
   --fuente:          'DM Sans', sans-serif;
   --fuente-numeros:  'DM Mono', monospace;

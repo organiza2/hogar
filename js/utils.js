@@ -199,6 +199,15 @@ function retoCanonico(meta) {
 // ── ESCAPE HTML ───────────────────────────────────────────────────────────────
 // Para textos que escribe una persona (nombre del hogar, nombres de miembros) dentro de innerHTML.
 
+// Escritura o lectura que la pantalla espera. Sin conexión, Firebase no falla: se queda esperando. Por eso
+// aquí falla de una vez si no hay conexión, o a los 15 segundos, y quien llama puede mostrar el aviso.
+async function conLimite(fn) {
+  if (!navigator.onLine) throw new Error('sin conexión');
+  let reloj;
+  const limite = new Promise((_, no) => { reloj = setTimeout(() => no(new Error('tardó demasiado')), 15000); });
+  try { return await Promise.race([fn(), limite]); } finally { clearTimeout(reloj); }
+}
+
 function escHtml(t) {
   return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 }

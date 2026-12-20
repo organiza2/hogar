@@ -9,18 +9,25 @@
 let dailyDate    = new Date();
 let dailyUnsub   = null;
 let dailyRefPath = '';
+let dailyCargado = ''; // ruta del día que ya llegó: una lectura que falla después no borra la lista
 
 // ── SUBSCRIBE DÍA ─────────────────────────────────────────────────────────────
 
 function subDaily() {
+  updateDayLabel();
+  populateCatSel();
+  suscribirDia();
+}
+
+// Aparte de subDaily para que Reintentar no toque lo que esté a medio escribir en el formulario
+window.suscribirDia = function() {
   if (dailyUnsub && dailyRefPath) {
     db.ref(dailyRefPath).off('value', dailyUnsub);
     dailyUnsub = null;
   }
-  updateDayLabel();
-  populateCatSel();
   const path = dayKey(dailyDate);
   dailyRefPath = path;
+  dailyCargado = '';
   loadDailyPath(path);
   dailyUnsub = db.ref(path).on('value', snap => {
     if (path !== dailyRefPath) return;
@@ -29,14 +36,14 @@ function subDaily() {
   }, e => {
     console.error('subDaily:', e);
     loadDailyPath(path);
-    toast('No se pudieron cargar los gastos del día');
   });
-}
+};
 
 let dailyItemsCache = [];
 
 function renderDailyData(path, data) {
   if (path !== dailyRefPath) return;
+  dailyCargado = path;
   const items = Object.keys(data || {}).map(id => ({ id, ...data[id] }));
   items.sort((a, b) => new Date(b.ts || 0) - new Date(a.ts || 0));
   dailyItemsCache = items;
@@ -49,8 +56,18 @@ async function loadDailyPath(path) {
     renderDailyData(path, snap.val());
   } catch(e) {
     console.error('loadDailyPath:', e);
-    if (path === dailyRefPath) renderDailyList([]);
+    if (path === dailyRefPath && dailyCargado !== path) renderDailyError();
   }
+}
+
+function renderDailyError() {
+  const esHoy = dailyDate.toDateString() === new Date().toDateString();
+  document.getElementById('dDayTotal').textContent = '—';
+  document.getElementById('dList').innerHTML = `
+    <div class="aviso alerta" role="alert">
+      <span>No pudimos traer los gastos de ${esHoy ? 'hoy' : 'este día'}. Revisa tu conexión.</span>
+      <div class="aviso-botones"><button class="btn btn-primario chico" onclick="suscribirDia()">Reintentar</button></div>
+    </div>`;
 }
 
 window.refreshDaily = function() {
@@ -115,13 +132,16 @@ function updateNoteRequired() {
   const noteEl   = document.getElementById('dNote');
   const hintEl   = document.getElementById('dNoteHint');
   if (!itemSel || !noteEl) return;
+  errorCampo('dNote', '');
   const isOtros = itemSel.value === 'Otros';
   noteEl.placeholder = isOtros ? '¿Qué fue? (obligatorio)' : 'Nota (opcional)';
   if (hintEl) {
     hintEl.classList.toggle('oculto', !isOtros);
-    hintEl.textContent = isOtros ? '⚠️ Agrega una nota para poder analizarlo después' : '';
   }
 }
+
+const NOTA_OBLIGATORIA = 'Agrega una nota para poder analizarlo después';
+const GUARDADO_SIN_CONEXION = '✓ Guardado. Se sube cuando haya conexión.';
 
 // ── SUBMIT GASTO ──────────────────────────────────────────────────────────────
 
@@ -132,17 +152,14 @@ window.submitDaily = async function() {
   const noteEl  = document.getElementById('dNote');
   const note    = noteEl ? noteEl.value.trim() : '';
 
-  if (!amt) { toast('Ingresa un monto'); return; }
-  if (!catSel || !catSel.value) { toast('Selecciona una categoría'); return; }
-
   const cat      = catSel.value;
   const itemName = itemSel ? itemSel.value : cat;
 
-  if (itemName === 'Otros' && !note) {
-    toast('⚠️ Escribe una nota para continuar');
-    if (noteEl) noteEl.focus();
-    return;
-  }
+  if (hayErrores([
+    ['dAmt',  !amt && 'Escribe cuánto fue el gasto.'],
+    ['dCat',  !cat && 'Elige en qué categoría va.'],
+    ['dNote', itemName === 'Otros' && !note && NOTA_OBLIGATORIA]
+  ])) return;
 
   const entry = {
     amount:   amt,
@@ -185,7 +202,7 @@ window.submitDaily = async function() {
   if (!navigator.onLine) {
     oqAdd({ type:'push', path:dayKey(dailyDate), data:entry });
     updateOfflineUI();
-    toast('💾 Guardado offline');
+    toast(GUARDADO_SIN_CONEXION);
     // El gasto se registra igual via cola offline - la telemetria debe contarlo (Fase 46)
     if (typeof trackEvent === 'function') trackEvent('gasto_registrado');
     return;
@@ -195,23 +212,17 @@ window.submitDaily = async function() {
   try {
     await db.ref(dayKey(dailyDate)).push(entry);
     setSS('ok');
-    toast('✅ Gasto registrado');
+    toast('✓ Gasto registrado');
     if (typeof trackEvent === 'function') trackEvent('gasto_registrado');
     refreshDaily();
   } catch(e) {
     console.error('submitDaily:', e);
     oqAdd({ type:'push', path:dayKey(dailyDate), data:entry });
     updateOfflineUI();
-    toast('💾 Guardado offline');
+    toast(GUARDADO_SIN_CONEXION);
     // Mismo caso: el gasto queda en cola y se sincroniza - contarlo (Fase 46)
     if (typeof trackEvent === 'function') trackEvent('gasto_registrado');
   }
-};
-
-window.delDaily = function(id) {
-  db.ref(dayKey(dailyDate) + '/' + id).remove()
-    .then(() => { toast('🗑️ Gasto eliminado'); refreshDaily(); syncDailyMonth(); })
-    .catch(e => { console.error(e); toast('Error al eliminar'); });
 };
 
 // ── RENDER LISTA ──────────────────────────────────────────────────────────────
@@ -241,7 +252,6 @@ function renderDailyList(items) {
         <div class="ditem-cat">${item.category} · ${item.who || '?'} · ${time}</div>
       </div>
       <div class="ditem-amt">${fmt(item.amount)}</div>
-      <button class="ditem-del" onclick="event.stopPropagation();delDaily('${item.id}')">&#215;</button>
     </div>`;
   }).join('');
 }
@@ -260,6 +270,8 @@ window.editDaily = function(id) {
   populateEditCatSel(item.category);
   populateEditItemSel(item.category, item.item);
   document.getElementById('deNote').value = item.note || '';
+  ['deAmt', 'deNote'].forEach(c => errorCampo(c, ''));
+  avisoVentana('dailyEditModal', '');
 
   document.getElementById('dailyEditModal').classList.remove('oculto');
 };
@@ -312,11 +324,11 @@ function updateEditNoteRequired() {
   const noteEl  = document.getElementById('deNote');
   const hintEl  = document.getElementById('deNoteHint');
   if (!itemSel || !noteEl) return;
+  errorCampo('deNote', '');
   const isOtros = itemSel.value === 'Otros';
   noteEl.placeholder = isOtros ? '¿Qué fue? (obligatorio)' : 'Nota (opcional)';
   if (hintEl) {
     hintEl.classList.toggle('oculto', !isOtros);
-    hintEl.textContent = isOtros ? '⚠️ Agrega una nota para poder analizarlo después' : '';
   }
 }
 
@@ -333,12 +345,10 @@ window.guardarModalEditDaily = async function() {
   const itemVal = document.getElementById('deItem').value;
   const note    = document.getElementById('deNote').value.trim();
 
-  if (!amt) { toast('Ingresa un monto'); return; }
-  if (itemVal === 'Otros' && !note) {
-    toast('⚠️ Escribe una nota para continuar');
-    document.getElementById('deNote').focus();
-    return;
-  }
+  if (hayErrores([
+    ['deAmt',  !amt && 'Escribe cuánto fue el gasto.'],
+    ['deNote', itemVal === 'Otros' && !note && NOTA_OBLIGATORIA]
+  ])) return;
 
   const updates = { amount: amt, category: cat, item: itemVal, note: note || '' };
   const path = dayKey(dailyDate) + '/' + editingDailyId;
@@ -348,7 +358,7 @@ window.guardarModalEditDaily = async function() {
   if (!navigator.onLine) {
     oqAdd({ type:'update', path, data:updates });
     updateOfflineUI();
-    toast('💾 Guardado offline');
+    toast(GUARDADO_SIN_CONEXION);
     return;
   }
 
@@ -356,15 +366,40 @@ window.guardarModalEditDaily = async function() {
   try {
     await db.ref(path).update(updates);
     setSS('ok');
-    toast('✅ Gasto actualizado');
+    toast('✓ Gasto actualizado');
     refreshDaily();
     syncDailyMonth();
   } catch(e) {
     console.error('guardarModalEditDaily:', e);
     oqAdd({ type:'update', path, data:updates });
     updateOfflineUI();
-    toast('💾 Guardado offline');
+    toast(GUARDADO_SIN_CONEXION);
   }
+};
+
+// Borrar (DA-41, D10): sin confirmar, con Deshacer. Sin conexión no se borra: queda el aviso en la ventana.
+window.borrarGastoEditado = async function() {
+  const gasto = dailyItemsCache.find(i => i.id === editingDailyId);
+  if (!gasto) return;
+  const { id, ...datos } = gasto;
+  const path = dayKey(dailyDate) + '/' + id;
+  const ok = await guardarEnVentana('dailyEditModal', document.getElementById('deBorrar'), 'Borrando…',
+    () => db.ref(path).remove(), 'No se pudo borrar.');
+  if (!ok) return;
+  if (editingDailyId === id) cerrarModalEditDaily();
+  refreshDaily();
+  syncDailyMonth();
+  toast('✓ Gasto borrado', async () => {
+    try {
+      await conLimite(() => db.ref(path).set(datos));
+    } catch(e) {
+      console.error('deshacer borrado:', e);
+      oqAdd({ type:'set', path, data:datos });
+      toast(GUARDADO_SIN_CONEXION);
+    }
+    refreshDaily();
+    syncDailyMonth();
+  });
 };
 
 // ── SYNC TOTALES CON MES — DA-1 ───────────────────────────────────────────────
