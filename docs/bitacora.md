@@ -3173,7 +3173,13 @@ Pendiente:
 **Evidencia (simulada, no de campo), `v2-51` contra `v2-52`:** las 37 pantallas de la Fase 83 a 390 × 780 y 330 × 600. Escrituras iguales; el único texto que cambia es *Total*; ningún error de JavaScript ni corte nuevo. La cifra del total termina en el mismo píxel que las de arriba. *Límite:* Chrome no reproduce la falla de las listas, así que esta prueba no confirma su arreglo.
 
 **Pendientes.**
-- **Validar en campo:** el alto de las listas en *Hoy*, *Editar categoría* y *Editar gasto*, y el total de *Ingresos*. Si las listas siguen bajas, la salida es quitarles el aspecto del sistema (`appearance: none`) y dibujar la flecha.
+- **Validado en campo (capturas de Jaime, iPhone, hogar SNBDPA, 19 dic):** las listas de *Hoy* y de *Editar categoría* miden 44 px, así que Safari sí respeta `height` (la hipótesis queda confirmada), y usan DM Sans en el modal. El total de *Ingresos* termina bajo las cifras que suma. *Sin ver:* las listas de *Editar gasto*, que usan la misma regla.
+- **Cambio de año (pregunta de Jaime, 19 dic), con fecha: antes del 1 de enero de 2027.** El presupuesto se hereda: `loadFixed` busca hasta 12 meses atrás, también en el año anterior. Cuatro hallazgos, confirmados en código; a, b y d, además, en simulación con `v2-52`; ninguno visto en campo:
+  - (a) **Config dice *No hay presupuesto configurado todavía*.** `renderConfigPresupuesto` solo mira los 12 meses de `curY`, y en enero el año nuevo está vacío. El botón que ofrece abre el onboarding en blanco: guardarlo reescribe los ingresos y apaga lo opcional que no se marque. Se corrige solo cuando algo guarda enero (por ejemplo, editar un ingreso).
+  - (b) **Un presupuesto que nadie toca en más de 12 meses desaparece:** el de junio de 2026 se ve en junio de 2027 y en julio ya no.
+  - (c) **Un ingreso adicional para enero, declarado en diciembre, se guarda en enero del año que termina** (`dKey(curY, mes)`). Lo resuelve DA-42, sin construir.
+  - (d) El adicional del mes anterior reaparece en $0 (ya anotado en DA-42, c).
+  - Sin relación con el año: el mes y el día se fijan al abrir la app; si queda abierta pasada la medianoche, sigue en el día anterior.
 - Siguiente: el paso 7b de DA-41, con su comparación en el mockup antes del código. Se compara contra `v2-52`.
 
 ---
