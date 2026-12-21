@@ -3541,3 +3541,29 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** DA-43, paso 3 (`v2-69`): *Cómo vamos* y las cuatro tarjetas de Semáforo, estas con mockup antes del código.
 
 ---
+
+## Fase 97 — DA-43, paso 3: la cifra grande de Cómo vamos y Semáforo (`v2-69`) (21 dic 2026)
+
+**Origen:** tercer paso de DA-43. Canario al arrancar: `organiza2-v2-68` en `0ed8106`.
+
+**Decisión (Jaime, A, 21 dic, sobre capturas de la app con los datos de SNBDPA):** *Cómo vamos* con la cifra nueva, y Semáforo con cuatro tarjetas que explican su resultado: *Ingresan · Primero ahorran · Gastado · Disponible*. Descartada la cuenta completa en Semáforo: repite la de *Cómo vamos* y baja las categorías.
+
+**Qué cambió:**
+- **Cifra grande:** lo que entra − el ahorro planeado − lo gastado sin Ahorro. Sin ingresos, lo planeado sin ahorro − lo gastado.
+- **Barra:** contra lo planeado sin ahorro, y lo dice (*de $X planeado*). Sin presupuesto, contra lo que entra.
+- **Más del mes → La cuenta del mes,** plegada; termina en la cifra grande. En el mes en curso, *Se van hasta hoy*. No sale sin ingresos. Queda abierta mientras se registra o se cambia de mes.
+- **Semáforo:** las cuatro tarjetas; lo planeado pasa al título de *Por categoría*. El detalle por categoría no cambia.
+- **Una sola función,** `disponibleDelMes`, para las dos pantallas. `recalc` deja de calcular la cifra por su cuenta y sin el filtro del perfil (hallazgo de la Fase 94).
+
+**Riesgo aceptado, a mirar en campo:** lo que falta por anotar se ve como disponible, aunque ya esté pagado. En SNBDPA, en el export del 20 dic, Vivienda no tiene gastos anotados en diciembre.
+
+**Evidencia (simulada, no de campo):** 1.177 comprobaciones sin fallas, con la app completa: los 9 hogares con sus 12 miembros, seis meses cada uno, contra `v2-68`. La cifra de *Cómo vamos*, la última línea de la cuenta y el *Disponible* de Semáforo dan lo mismo, abierto desde ese mes o desde otro. Tarjetas de categoría, ahorro, Tendencia, Hormiga, *¿Quién pagó?*, Config, resumen y escrituras, idénticos. Casos inventados: sin ingresos, sin presupuesto, en rojo, Solo y un gasto nuevo con la cuenta abierta.
+- *Límites:* Chrome, no Safari; Service Worker apagado; Firebase simulado sobre el export.
+
+**Hallazgo sin tocar (*confirmado en simulación*):** a 330 px, las tarjetas de Semáforo se salen 2 px con ingresos de ocho cifras. Ya pasaba en `v2-68`; a 375 px no pasa.
+
+**Pendientes.**
+- **Validar en campo:** la cifra grande en SNBDPA y si *La cuenta del mes* la explica.
+- **Siguiente:** DA-43, paso 4: *En qué se va*, *Lo de cada uno* y el reto que abre su bloque.
+
+---
