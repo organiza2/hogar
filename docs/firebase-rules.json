@@ -35,6 +35,20 @@
 
         "daily": {
           ".write": "auth != null && root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists()"
+        },
+
+        "adicionales": {
+          ".write": "auth != null && root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists()",
+          "$anio": {
+            ".validate": "$anio.matches(/^20[0-9][0-9]$/)",
+            "$mes": {
+              ".validate": "$mes.matches(/^([0-9]|1[01])$/)",
+              "$id": {
+                ".validate": "newData.hasChildren(['label','value','por','en']) && newData.child('label').isString() && newData.child('label').val().length > 0 && newData.child('label').val().length <= 60 && newData.child('value').isNumber() && newData.child('value').val() > 0 && newData.child('por').isString() && newData.child('en').isNumber()",
+                "duenio": { ".validate": "newData.isString()" }
+              }
+            }
+          }
         }
 
       }
