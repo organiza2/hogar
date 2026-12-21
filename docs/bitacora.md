@@ -3594,3 +3594,32 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** la barra del ahorro; después, DA-43, paso 4: *En qué se va*, *Lo de cada uno* y el reto que abre su bloque.
 
 ---
+
+## Fase 99 — La barra del ahorro y la meta sugerida (`v2-71`) (21 dic 2026)
+
+**Origen:** Jaime pidió una barra de % al editar el ahorro. Adelanta la meta sugerida de DA-43 (punto 4). Canario al arrancar: `organiza2-v2-70` en `7afedc5`.
+
+**Decisiones (Jaime, A, 21 dic, con mockup sobre la app):**
+- Barra de 0 a 30 % de los ingresos fijos, con marcas en 10 y 20. No empieza en 10: SNBDPA está por debajo, y la app no obliga a un mínimo.
+- El fondo para imprevistos, en meses y con la misma barra: *Fondo para imprevistos: con $X al mes completan un mes de lo esencial en N meses.* Descartada una segunda barra: dos porcentajes por decidir en una pantalla.
+- Referencias consultadas: de 3 a 6 meses de lo esencial (Portafolio); 5 % del sueldo para empezar, sin que sea obligatorio (Bancolombia); al menos 10 % del ingreso (Valora Analitik). No es asesoría financiera.
+
+**Qué cambió:**
+- **Config → Editar ahorro y pantalla del ahorro del onboarding:** la misma barra, junto a la caja del monto. El % cuenta también lo que ya va a *Fondo Emergencia*; la barra mueve *Ahorro Programado*.
+- **Sin ahorro,** abre en la meta. *Listo* o *Continuar* la guardan; ✕ y *Saltar por ahora*, no. En *Reconfigurar* no se propone.
+- **La meta** es el 10 % de los fijos, sin pasar de la mitad de lo que queda después de lo esencial y lo de cada mes. Si no queda nada, no hay sugerencia.
+
+**Error de antes, corregido (*confirmado en simulación* en `v2-70`):** Config mostraba siempre el máximo del año de cada ítem (DA-18). Bajar un monto se guardaba, pero la pantalla seguía mostrando el anterior; subirlo se veía solo al volver a entrar. Ahora manda el mes abierto. Ninguna cifra de los 9 hogares cambia.
+
+**Evidencia (simulada, no de campo):** 456 comprobaciones contra `v2-70` con los 9 hogares, y 27 propias de la barra, sin fallas: arrastre y teclado reales, monto escrito, con fondo, trimestral, sin ingresos, sin ahorro, sin que alcance, Solo, hogar nuevo, *Saltar* y 330 px. Abrir, y *Listo* sin tocar nada, no escriben; *Reconfigurar* sin tocar escribe lo mismo que antes.
+- *Límites:* Chrome, no Safari; la barra tiene estilos propios para Safari que solo se confirman en el iPhone.
+
+**Hallazgos sin tocar:**
+- *Confirmado en código:* las cajas de monto leen el punto como decimal: escribir *500.000* guarda 500. Candidato propio: una sola función para leer montos.
+- *Lo esencial* (Vivienda, Alimentación) deja fuera Transporte, que Bancolombia sí cuenta. La meta del fondo queda más baja que la de esa fuente.
+
+**Pendientes.**
+- **Validar en campo:** arrastrar la barra en el iPhone, en Config; bajar un monto y ver que cambia.
+- **Siguiente:** DA-43, paso 4 (`v2-72`): *En qué se va*, *Lo de cada uno* y el reto que abre su bloque.
+
+---

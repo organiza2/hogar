@@ -297,6 +297,8 @@ En la revisión de año (DA-45) lleva hasta tres píldoras (*Igual · Usar $590.
 - **De progreso de un recorrido:** fina, pista `--color-linea`, relleno `--color-marca`, *n de m* a la derecha en `--texto-mini`.
 - **De consumo:** pista según la familia (`-borde` sobre tinte, `--color-linea` sobre blanco), relleno de la base de la familia, `--transicion-barra`. Nunca pasa del 100 % del ancho; el exceso lo dice el texto.
 
+- **De porcentaje** (`.barra-pct`, `_pintarBarraAhorro`; Editar ahorro en Config y pantalla del ahorro del onboarding): se arrastra. Va debajo de la caja del monto y las dos se mueven juntas. Arriba, *De lo que les entra* y el % en `--fuente-numeros` y `--color-accion`; pista de 7 px, relleno `--color-marca`, control de 28 px en `--color-superficie` con borde `--color-marca`, y área táctil completa. Marcas: *0 %*, *10 % para empezar*, *20 % referencia*, *30 %*. Debajo, en `--texto-chico`: la sugerencia (aviso en bien, con *Usar $X*) solo si se está por debajo; cuánto les queda, o cuánto les falta en `--color-atencion-texto`; y en cuánto tiempo completan un mes de lo esencial. **No obliga a un mínimo ni cambia sola lo que el hogar ya escribió.** El fondo para imprevistos se dice en meses, no con otro porcentaje.
+
 ### 6.7 Tarjetas
 
 | Tarjeta | Anatomía |
