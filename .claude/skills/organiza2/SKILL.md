@@ -36,7 +36,7 @@ El desarrollo completo -- que es, que NO es, ADN -- vive en `docs/contexto_maest
 | **Perfil del hogar** | Flags configurados en P1.5 del onboarding (`tieneVehiculo`, `tieneEmpleada`, `tieneEducacion`, `tieneSeguros`). Controlan toda la UX |
 | **Presupuesto Base** | La configuracion anual del hogar. No es la vista del mes |
 | **Semaforo** | El indicador de color que responde "como vamos" sin cifras |
-| **Piloto** | La validacion con familias reales que habilita (o no) el Planeador |
+| **Piloto** | La validacion con familias reales. Decide si el producto se abre al publico, no si se construye un modulo |
 | **DA-###** | Decision de arquitectura ratificada. Viven en `docs/arquitectura.md` |
 | **Fase ##** | Una sesion de trabajo cerrada. Viven en `docs/bitacora.md` |
 
