@@ -348,6 +348,7 @@ Es la pieza central del producto. Anatomía, en orden:
 2. **La meta** (`.reto-meta`, `--texto-titulo`, 600): qué quieren lograr, en una frase.
 3. **El dato de hoy** (`.reto-dato`), con **una sola cifra** (`.reto-cifra`, `--fuente-numeros`), y una línea de apoyo (`.reto-sub`).
 4. **Un solo botón,** el paso de hoy. Primario y verde en todos los retos.
+   Debajo del botón cabe un aviso (`.aviso`) solo si cambia la decisión: hoy, el de las cuotas (DA-44), en atención o en alerta.
 5. **La historia,** bajo una línea: un círculo por mes, con ✓ si se logró, o una barra por mes si el reto se mide con un número. Un mes no logrado queda vacío: ni rojo ni ✕.
 
 Debajo, la **línea del mes** (`.mes-linea`): *gastado $X de $Y planeado* y *Ver Semáforo ›*. Toda la línea es el toque. **Enlace** (`.enlace`): texto en `--color-accion`, 600, terminado en ›; lleva a otra pantalla.

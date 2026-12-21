@@ -3713,3 +3713,24 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente, para enero:** las deudas (DA-44); luego la revisión de año con ahorro, deudas y el reto del año.
 
 ---
+
+## Fase 104 — Las deudas (`v2-76`) (21 dic 2026)
+
+**Origen:** DA-44, ratificada el 17 dic. Jaime aprobó hoy el lugar en el onboarding sobre capturas de la app, y confirmó `v2-75` en campo. Canario al arrancar: `organiza2-v2-75` en `b6ac7d8`.
+
+**Qué cambió:**
+- Categoría opcional *Deudas*, como Mascotas: `defD`, `DAILY_ITEMS`, `migrateCategories` y el flag `tieneDeudas` juntos (DA-10). Va en *¿Qué más pagan cada mes?*, en *Actualizar nuestro hogar*, en Config, en Hoy y en Análisis cuando está prendida.
+- El aviso de las cuotas, en el resumen, el banner del segundo miembro y la tarjeta de los retos *justo* y *sobregasto*.
+- Subtítulo del reto *justo*: *Falta plata o las cuotas no dejan respirar*.
+
+**Lo que se escribe en Firebase al abrir:** cada mes guardado que se abre gana *Deudas* en cero, igual que pasó con Mascotas (DA-31). No se ve hasta prenderla. Comprobado en 9 meses de los 9 hogares: ningún monto ni ingreso cambia.
+
+**Evidencia (simulada, no de campo):** 120 comprobaciones contra `v2-75`. Con *Deudas* apagada, las pantallas de los 9 hogares son idénticas y, aparte de la categoría en cero, se escribe lo mismo. Prendida, con cuotas de 29, 32 y 45 %, a 330 px: aviso, guardado, Semáforo, Hoy, precarga de *Reconfigurar* y apagarla sin perder el monto.
+
+**Corrección al entorno de pruebas:** el Firebase simulado avisaba a todos los oyentes en cada escritura, y hacía parecer que *Reconfigurar* no guardaba. Ahora avisa solo a los de la ruta que cambió, como el real. No era un error de la app.
+
+**Pendientes.**
+- **Validar en campo:** prender *Deudas* en *Actualizar nuestro hogar*, ponerle un monto en Config y ver el aviso si pasa de 30 %.
+- **Siguiente (`v2-77`):** la revisión de año con el ahorro en segundo lugar, las deudas y el reto del año.
+
+---
