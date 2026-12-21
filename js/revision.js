@@ -9,7 +9,6 @@ let _rev = null;        // la revisión abierta
 let _revAnio = null;    // el año que se puede revisar; null = no hay invitación
 
 const _revTx = (uno, varios) => ((window.HOGAR.meta || {}).tipoHogar === 'soltero' ? uno : varios);
-const _revNum = v => parseInt(String(v).replace(/[^0-9]/g, ''), 10) || 0;
 const _revMensuales = cat => planItems(cat).filter(r => !(r.months && r.months.length));
 const _revPlan = cat => _revMensuales(cat).reduce((s, r) => s + calcPresupuestoBase(r, 0), 0);
 const _revTieneBudget = d => !!(d && d.categories && d.categories.some(c => (c.items || []).some(r => r.budget > 0)));
@@ -252,12 +251,12 @@ function _revPinta() {
 window.revIr      = function(n) { _rev.paso = n; _rev.error = ''; _revPinta(); };
 window.revAbrir   = function() { _rev.abierto = !_rev.abierto; _revPinta(); };
 window.revModo    = function(i, modo) { _rev.cats[i].modo = modo; _revPinta(); };
-window.revIngreso = function(i, v) { _rev.ingresos[i].val = _revNum(v); };
-window.revAnual   = function(i, v) { _rev.anuales[i].val = _revNum(v); };
-window.revAhorro  = function(v) { _rev.ahorro.val = _revNum(v); document.getElementById('revCuenta').innerHTML = _revCuenta(); };
+window.revIngreso = function(i, v) { _rev.ingresos[i].val = leerMonto(v); };
+window.revAnual   = function(i, v) { _rev.anuales[i].val = leerMonto(v); };
+window.revAhorro  = function(v) { _rev.ahorro.val = leerMonto(v); document.getElementById('revCuenta').innerHTML = _revCuenta(); };
 // Mientras se escribe no se repinta la pantalla, para no cerrar el teclado
 window.revOtro = function(i, v) {
-  _rev.cats[i].otro = _revNum(v);
+  _rev.cats[i].otro = leerMonto(v);
   document.getElementById('revV' + i).textContent = fmt(_rev.cats[i].otro);
   document.getElementById('revSuma').textContent = fmt(_revTotal());
 };

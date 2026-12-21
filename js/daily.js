@@ -146,7 +146,7 @@ const GUARDADO_SIN_CONEXION = '✓ Guardado. Se sube cuando haya conexión.';
 // ── SUBMIT GASTO ──────────────────────────────────────────────────────────────
 
 window.submitDaily = async function() {
-  const amt     = parseFloat(document.getElementById('dAmt').value) || 0;
+  const amt     = leerMonto(document.getElementById('dAmt').value);
   const catSel  = document.getElementById('dCat');
   const itemSel = document.getElementById('dItem');
   const noteEl  = document.getElementById('dNote');
@@ -340,7 +340,7 @@ window.cerrarModalEditDaily = function() {
 window.guardarModalEditDaily = async function() {
   if (!editingDailyId) return;
 
-  const amt     = parseFloat(document.getElementById('deAmt').value) || 0;
+  const amt     = leerMonto(document.getElementById('deAmt').value);
   const cat     = document.getElementById('deCat').value;
   const itemVal = document.getElementById('deItem').value;
   const note    = document.getElementById('deNote').value.trim();

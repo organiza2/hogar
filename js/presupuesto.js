@@ -229,7 +229,7 @@ function _campoIngreso(id, key, label, ayuda, varios) {
         <div class="campo-caja"><span class="pre">$</span>
           <input type="text" inputmode="decimal" id="${id}" ${varios ? 'readonly' : ''}
             value="${_onbData[key] || ''}" placeholder="0"
-            oninput="_onbData.${key}=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
+            oninput="_onbData.${key}=leerMonto(this.value)"/>
         </div>
         ${varios ? '<span class="ayuda">Son varios ingresos: se cambian en Config.</span>' : ayuda ? `<span class="ayuda">${ayuda}</span>` : ''}
       </div>`;
@@ -274,7 +274,7 @@ function _campo(id, key, label, ayuda) {
         <div class="campo-caja"><span class="pre">$</span>
           <input type="text" inputmode="decimal" id="${id}"
             value="${_onbData[key] || ''}" placeholder="0"
-            oninput="_onbData.${key}=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
+            oninput="_onbData.${key}=leerMonto(this.value)"/>
         </div>
       </div>`;
 }
@@ -650,7 +650,7 @@ window.onbSkip = function() {
 function _leerCampos(step) {
   const g = id => {
     const el = document.getElementById(id);
-    return el ? (parseFloat(el.value.replace(/[^0-9.]/g, '')) || 0) : 0;
+    return el ? leerMonto(el.value) : 0;
   };
   if (step === 3) { _onbData.inc1 = g('oInc1'); _onbData.inc2 = g('oInc2'); }
   // DA-39: los montos de las pantallas 3 a 6 los escribe _campo en _onbData con oninput.
@@ -1197,7 +1197,7 @@ function _getOrCreateItem(ci, label) {
 window.updBudgetModal = function(ci, label, val) {
   const ri = _getOrCreateItem(ci, label);
   if (ri < 0) return;
-  D.categories[ci].items[ri].budget = parseFloat((val||'').replace(/[^0-9.]/g,'')) || 0;
+  D.categories[ci].items[ri].budget = leerMonto(val);
   recalc(); save();
 };
 
@@ -1250,7 +1250,7 @@ function _opcionesDuenio(sel) {
   return ops.map(([v, t]) => `<option value="${v}"${v === sel ? ' selected' : ''}>${escHtml(t)}</option>`).join('');
 }
 
-const _montoDe = id => parseFloat((document.getElementById(id).value || '').replace(/[^0-9.]/g, '')) || 0;
+const _montoDe = id => leerMonto(document.getElementById(id).value);
 
 // ── Ingreso fijo: agregar (i = -1), editar o borrar. Vive en el mes que se está viendo, como hoy. ──
 
@@ -1436,7 +1436,7 @@ window.borrarIngresoExtra = async function() {
 };
 
 window.updBudget = function(ci, ri, v) {
-  const val = parseFloat((v || '').replace(/[^0-9.]/g, '')) || 0;
+  const val = leerMonto(v);
   if (D.categories && D.categories[ci] && D.categories[ci].items[ri]) {
     D.categories[ci].items[ri].budget = val;
     recalc();

@@ -344,7 +344,7 @@ window.onbUnidoIngreso = async function() {
   const familia = (window.HOGAR.meta || {}).tipoHogar === 'familia';
   if (familia && _esMio === false) { _porAsignar = null; _entrarUnido(); return; }
   const inp   = document.getElementById('unidoInc');
-  const valor = inp ? (parseFloat(inp.value.replace(/[^0-9.]/g, '')) || 0) : null;
+  const valor = inp ? leerMonto(inp.value) : null;
   const ok = await guardarEnVentana('paso-unido-ingreso', document.getElementById('btn-unido-ing'), 'Guardando…',
     () => _reclamarIngreso(valor), 'No se pudo guardar.');
   if (!ok) return;

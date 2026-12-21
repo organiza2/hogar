@@ -25,6 +25,17 @@ const ICONS = {
   'Otros':                     '💸'
 };
 
+// ── LEER UN MONTO ESCRITO ─────────────────────────────────────────────────────
+// ÚNICA función para pasar a número lo que se escribe en una caja de monto. En pesos no hay centavos: punto y
+// coma separan miles ($500.000, 500,000 y 500000 son lo mismo). Solo son decimales si después del último
+// quedan una o dos cifras (12500.50), y se redondean. Nunca usar parseFloat en un monto: lee 500.000 como 500.
+function leerMonto(v) {
+  const s = String(v == null ? '' : v).replace(/[^0-9.,]/g, '');
+  const m = s.match(/^(.*\d)[.,](\d{1,2})$/);
+  const n = m ? parseFloat(m[1].replace(/[.,]/g, '') + '.' + m[2]) : parseInt(s.replace(/[.,]/g, ''), 10);
+  return Math.round(n) || 0;
+}
+
 // ── GRUPOS DE GASTO — DA-43, punto 5 ─────────────────────────────────────────
 // Según la pantalla del onboarding donde se pregunta cada categoría. Las demás son lo que se puede ajustar.
 const GRUPO_ESENCIAL = ['Vivienda', 'Alimentación'];
