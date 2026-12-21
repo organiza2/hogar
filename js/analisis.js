@@ -390,33 +390,51 @@ async function renderHormiga() {
 }
 
 // ── ¿QUIÉN PAGÓ? ──────────────────────────────────────────────────────────────
-// Balance por miembro vs proporción esperada según ingresos del perfil
+// Cuánto anotó cada persona en Hoy y, si se puede comparar, lo esperado según sus ingresos fijos (DA-42).
+// Mide quién anotó, no quién pagó: `who` es quien tenía la sesión abierta. Por eso va en porcentajes y sin saldos.
+
+const QUIEN_MARGEN = 0.05; // hasta 5 puntos de diferencia, van parejos
+
+// uid de quien anotó un gasto: `who` guarda el nombre. null si no coincide con un solo miembro.
+function _uidDeQuien(who, miembros) {
+  const iguales = Object.keys(miembros).filter(u => _normTxt(miembros[u] && miembros[u].nombre) === _normTxt(who));
+  return iguales.length === 1 ? iguales[0] : miembroPorNombre(who, miembros);
+}
 
 async function renderQuienPago() {
   const el = document.getElementById('an-who');
   if (!el) return;
 
+  const y = curYx, m = curMx; // si se cambia de mes mientras carga, esta pasada no pinta
   el.innerHTML = `<div class="an-cargando">Cargando...</div>`;
 
   try {
-    const mm   = String(curMx + 1).padStart(2, '0');
-    const snap = await db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${curYx}/${mm}`).once('value');
+    const mm   = String(m + 1).padStart(2, '0');
+    const snap = await db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${y}/${mm}`).once('value');
+    if (y !== curYx || m !== curMx) return;
 
-    // Acumular totales y por categoría por miembro
+    const personas = window.HOGAR.miembros || {};
+
+    // Acumular totales y por categoría. La clave es el uid; si el nombre no es de un miembro, el nombre
     const totales = {};
     const porCat  = {};
 
     snap.forEach(daySnap => daySnap.forEach(itemSnap => {
       const v   = itemSnap.val();
       if (!v.who || !v.amount) return;
-      totales[v.who] = (totales[v.who] || 0) + v.amount;
+      const quien = _uidDeQuien(v.who, personas) || v.who;
+      totales[quien] = (totales[quien] || 0) + v.amount;
       const rawCat = (v.category || 'Otros').replace(/^\S+\s/, '');
       const cat    = CAT_RENAMES[rawCat] || rawCat;
       if (!porCat[cat]) porCat[cat] = {};
-      porCat[cat][v.who] = (porCat[cat][v.who] || 0) + v.amount;
+      porCat[cat][quien] = (porCat[cat][quien] || 0) + v.amount;
     }));
 
-    const miembros = Object.keys(totales);
+    // Mismo orden que Config: primero quien creó el hogar. El color sale de ese orden, no de quién anotó
+    // primero en el mes, para que cada persona conserve el suyo de un mes a otro.
+    const orden    = Object.keys(personas).sort((a, b) => (personas[b].rol === 'propietario') - (personas[a].rol === 'propietario'));
+    const todos    = orden.concat(Object.keys(totales).filter(q => !personas[q]));
+    const miembros = todos.filter(q => totales[q]);
     const total    = Object.values(totales).reduce((s, v) => s + v, 0);
 
     if (!miembros.length || !total) {
@@ -428,35 +446,35 @@ async function renderQuienPago() {
       return;
     }
 
-    // Color por miembro, según su posición: clases persona-1 a persona-4 (finanzas.css)
-    const colMap = {};
-    miembros.forEach((m, i) => { colMap[m] = 'persona-' + (i % 4 + 1); });
+    const colMap = {}, nombres = {};
+    todos.forEach((q, i) => {
+      colMap[q] = 'persona-' + (i % 4 + 1); // clases persona-1 a persona-4 (finanzas.css)
+      const corto    = personas[q] ? nombreMiembro(q) : q;
+      const repetido = orden.filter(u => nombreMiembro(u) === corto).length > 1;
+      nombres[q] = escHtml(repetido && personas[q] ? personas[q].nombre : corto);
+    });
 
-    // Proporción esperada desde ingresos del perfil
-    let ingTotPerfil = 0;
-    const ingPerfil = {};
-    if (window.HOGAR && window.HOGAR.miembros) {
-      Object.values(window.HOGAR.miembros).forEach(mbr => {
-        if (mbr.nombre && mbr.ingreso) {
-          ingPerfil[mbr.nombre] = mbr.ingreso;
-          ingTotPerfil += mbr.ingreso;
-        }
-      });
+    // Sin los ingresos la vista sigue sirviendo: se muestra sin lo esperado
+    let esperado = null;
+    if (miembros.length > 1) {
+      try { esperado = parteSegunIngresos(await incomeDeMes(y, m), miembros.map(q => personas[q] ? q : null)); }
+      catch(e) { console.error('incomeDeMes:', e); }
+      if (y !== curYx || m !== curMx) return;
     }
 
     // ── BALANCE GLOBAL ────────────────────────────────────────────────────────
-    const filasBalance = miembros.map(nombre => {
-      const monto  = totales[nombre] || 0;
-      const pctReal = Math.round((monto / total) * 100);
-      const col    = colMap[nombre];
-      const ini    = nombre.substring(0, 2).toUpperCase();
+    const pct = parte => Math.round(parte * 100);
+    const filasBalance = miembros.map(q => {
+      const pctReal = pct(totales[q] / total);
+      const col     = colMap[q];
+      const ini     = Array.from(personas[q] ? nombreMiembro(q) : q).slice(0, 2).join('').toUpperCase();
       return `
         <div class="who-fila">
-          <div class="who-avatar ${col}">${ini}</div>
+          <div class="who-avatar ${col}">${escHtml(ini)}</div>
           <div class="who-info">
             <div class="who-cab">
-              <span>${nombre}</span>
-              <span>${fmt(monto)} · ${pctReal}%</span>
+              <span>${nombres[q]}</span>
+              <span>${fmt(totales[q])} · ${pctReal}%</span>
             </div>
             <div class="barra consumo who-barra">
               <div class="barra-relleno ${col}" style="width:${pctReal}%"></div>
@@ -465,41 +483,27 @@ async function renderQuienPago() {
         </div>`;
     }).join('');
 
-    // Proporción esperada según ingresos
+    // ── ESPERADO Y VEREDICTO ──────────────────────────────────────────────────
+    // Textos aprobados por Jaime (21 dic): porcentajes, sin pesos y sin «de más». No son saldos entre personas.
     let esperadoHtml = '';
-    if (ingTotPerfil > 0 && miembros.length > 1) {
-      const partes = miembros.map(n => {
-        const pct = ingPerfil[n] ? Math.round((ingPerfil[n] / ingTotPerfil) * 100) : 0;
-        return `${n} ${pct}%`;
-      }).join(' · ');
+    if (esperado) {
+      const partes = miembros.map(q => `${nombres[q]} ${pct(esperado[q])}%`).join(' · ');
+      const mayor  = miembros
+        .map(q => ({ q, real: totales[q] / total, dif: totales[q] / total - esperado[q] }))
+        .reduce((a, b) => b.dif > a.dif ? b : a);
+      const parejos = Number(mayor.dif.toFixed(4)) <= QUIEN_MARGEN; // 65 % contra 60 % son 5 puntos justos
+      const texto   = parejos
+        ? 'Este mes van parejos con lo que le entra a cada uno.'
+        : `Este mes ${nombres[mayor.q]} anotó el ${pct(mayor.real)}% de los gastos. Según lo que le entra a cada uno, sería el ${pct(esperado[mayor.q])}%.`;
       esperadoHtml = `
         <div class="who-esperado">
           <span>Esperado según ingresos</span>
           <span>${partes}</span>
+        </div>
+        <div class="aviso ${parejos ? 'bien' : 'nota'} who-aviso">
+          <div>${texto}</div>
+          <div class="who-aviso-pie">Cuenta lo que cada uno anotó en Hoy.</div>
         </div>`;
-    }
-
-    // ── VEREDICTO ─────────────────────────────────────────────────────────────
-    let veredictoHtml = '';
-    if (ingTotPerfil > 0 && miembros.length > 1) {
-      const diffs = miembros.map(nombre => {
-        const pctReal = (totales[nombre] || 0) / total;
-        const pctEsp  = ingPerfil[nombre] ? ingPerfil[nombre] / ingTotPerfil : 0;
-        return { nombre, diff: Math.round((pctReal - pctEsp) * total) };
-      });
-      const maxDiff = diffs.reduce((a, b) => Math.abs(a.diff) > Math.abs(b.diff) ? a : b);
-      const umbral  = total * 0.05;
-      if (Math.abs(maxDiff.diff) <= umbral) {
-        veredictoHtml = `
-          <div class="who-veredicto bien">
-            ✅ Están nivelados. La proporción de pagos va acorde a sus ingresos.
-          </div>`;
-      } else if (maxDiff.diff > 0) {
-        veredictoHtml = `
-          <div class="who-veredicto atencion">
-            ⚖️ <strong>${maxDiff.nombre}</strong> ha pagado ${fmt(Math.abs(maxDiff.diff))} más de lo esperado este mes.
-          </div>`;
-      }
     }
 
     // ── POR CATEGORÍA ─────────────────────────────────────────────────────────
@@ -513,10 +517,10 @@ async function renderQuienPago() {
 
     const filasCat = catsOrdenadas.map(([cat, vals]) => {
       const catTotal = Object.values(vals).reduce((s, v) => s + v, 0);
-      const barras   = miembros.map(nombre => {
-        const monto = vals[nombre] || 0;
+      const barras   = miembros.map(q => {
+        const monto = vals[q] || 0;
         const w     = catTotal > 0 ? Math.round((monto / catTotal) * 100) : 0;
-        const col   = colMap[nombre];
+        const col   = colMap[q];
         return `
           <div class="who-cat-fila">
             <div class="barra consumo who-cat-barra">
@@ -533,9 +537,9 @@ async function renderQuienPago() {
     }).join('');
 
     // Leyenda
-    const leyenda = miembros.map(nombre => {
+    const leyenda = miembros.map(q => {
       return `<div class="an-clave">
-        <div class="who-clave-color ${colMap[nombre]}"></div>${nombre}
+        <div class="who-clave-color ${colMap[q]}"></div>${nombres[q]}
       </div>`;
     }).join('');
 
@@ -545,7 +549,6 @@ async function renderQuienPago() {
         ${filasBalance}
         ${esperadoHtml}
       </div>
-      ${veredictoHtml}
       <div class="seccion">
         <div class="seccion-cab"><span class="etiqueta-seccion">Por categoría</span></div>
         <div class="who-leyenda">${leyenda}</div>
@@ -554,6 +557,7 @@ async function renderQuienPago() {
 
   } catch(e) {
     console.error('renderQuienPago:', e);
+    if (y !== curYx || m !== curMx) return;
     el.innerHTML = '<div class="seccion an-nada">Sin datos disponibles</div>';
   }
 }

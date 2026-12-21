@@ -280,6 +280,31 @@ function ingresosDelMes(income, adicionales, hogar) {
   return { fijos, adicionales: extras, total: suma(fijos) + suma(extras) };
 }
 
+// ÚNICO cálculo de lo esperado según ingresos (DA-42): { uid: parte } con partes que suman 1, o null si no se
+// puede comparar. Solo cuentan los fijos del mes: una prima no cambia lo que le toca a cada uno.
+// uids: quienes anotaron gastos en el mes; null si alguno no es miembro del hogar.
+// Se compara solo si esas personas son las mismas que tienen ingreso fijo, y son dos o más: quien no tiene ingreso
+// gasta plata del hogar, y de quien no anotó no se sabe si pagó. Con un ingreso sin dueño, la parte sería falsa.
+function parteSegunIngresos(income, uids) {
+  const miembros = (window.HOGAR && window.HOGAR.miembros) || {};
+  const fijos    = ingresosDelMes(income, null).fijos.filter(f => f.value > 0);
+  if (fijos.some(f => !f.duenio || !miembros[f.duenio])) return null;
+  const porUid = {};
+  fijos.forEach(f => { porUid[f.duenio] = (porUid[f.duenio] || 0) + f.value; });
+  const con = Object.keys(porUid);
+  if (con.length < 2 || con.length !== uids.length || !uids.every(u => u && porUid[u])) return null;
+  const total = con.reduce((s, u) => s + porUid[u], 0);
+  con.forEach(u => { porUid[u] /= total; });
+  return porUid;
+}
+
+// Los ingresos guardados de cualquier mes; un mes sin nodo los hereda, como en Cómo vamos (DA-24)
+async function incomeDeMes(y, m) {
+  if (_mesD === y + '-' + m) return D.income;
+  const mes = (await db.ref(dKey(y, m)).once('value')).val();
+  return (mes || await presupuestoHeredado(y, m)).income;
+}
+
 // Los ingresos del mes que se está viendo
 function ingresosMesActual() {
   return ingresosDelMes(D.income, ADIC);
