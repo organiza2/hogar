@@ -12,6 +12,16 @@
 > - **El diseño visual del mockup es anterior a la guía** (`docs/ui_guide.md`, DA-41): al construir mandan los componentes de la guía.
 > - **Las metas de ahorro y el colchón para imprevistos** (DA-43) hablan de la misma plata. Decidirlos sin que la app muestre dos cuentas distintas del ahorro.
 
+> **Revisión del mockup, recomendaciones acogidas por Jaime (21 dic 2026). Son el punto de partida de la próxima sesión; lo que diga Anny pesa más:**
+>
+> 1. **Primero lo de hoy, después crear.** El mockup abre con el formulario y deja los vencidos abajo. Va al revés: qué hay para hoy arriba, y crear en un solo botón.
+> 2. **Recordatorio o Compromiso: quizá sobra la pregunta.** No se distinguen a primera vista. Si Anny duda, buscar una forma de crear sin elegir tipo. Cambia el modelo de la sección 1.
+> 3. **Sin duplicar en *Cómo vamos*.** Sus dos pantallas repiten las de Hoy (5.4).
+> 4. **Lo que se repite cada semana** (*lonchera los martes*) no existe en este diseño y puede ser lo más útil para el colegio. Falta en el modelo de la sección 1.
+> 5. **El estilo se rehace con la guía** (`docs/ui_guide.md`).
+>
+> **Prueba con Anny:** `docs/mockups/planeador-anny.html`, igual al mockup pero sin textos técnicos, con el campo vacío y *Guardar* funcionando. Se le pide una sola cosa, sin explicar nada: *«anota que mañana hay que llevar la lonchera»*. Mirar dónde se detiene, si duda entre Recordatorio y Compromiso y si encuentra lo que guardó.
+
 **Compañero de este documento:** el mockup interactivo `docs/mockups/planeador.html` construido en la misma sesión. Este documento explica el razonamiento y la lógica; el mockup es la referencia visual y de comportamiento real — ninguno de los dos reemplaza al otro.
 
 ---

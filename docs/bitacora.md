@@ -3767,7 +3767,8 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 1. Canario: `organiza2-v2-77`.
 2. Leer `docs/propuestas/planeador.md`, primero el recuadro de estado y las secciones 5 y 6; luego DA-47, DA-46 y DA-14, y el mockup `docs/mockups/planeador.html`.
 3. Preguntar a Jaime qué dijo Anny al ver el mockup y qué día empieza el colegio.
-4. Proponer, sin código: los textos (5.1), dónde va en la app (5.4) y las reglas de Firebase (5.2).
+4. Partir de las cinco recomendaciones que Jaime acogió, al inicio de `propuestas/planeador.md`. La prueba con Anny usa `docs/mockups/planeador-anny.html`: en el mockup original *Guardar* no funciona y la lista ya trae una lonchera para mañana.
+5. Proponer, sin código: los textos (5.1), dónde va en la app (5.4), lo que se repite cada semana y las reglas de Firebase (5.2).
 
 **Pendientes que vienen de antes:**
 - **Validar en campo:** las deudas (`v2-76`) y el recorrido de la revisión con `?revision`, sin tocar *Empezar 2027* (`v2-77`).
