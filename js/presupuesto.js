@@ -435,14 +435,14 @@ function _tplCategorias() {
 // DA-36: las cifras del resumen salen del presupuesto, no de los campos del onboarding.
 // Se aplica lo del onboarding a una copia de D (misma función que al guardar), se filtra con los
 // toggles elegidos (DA-39) y se suma con calcPresupuestoBase del mes actual, igual que Cómo vamos.
-// Ingresos y gastos del mes actual de un presupuesto, como Cómo vamos (DA-36). flags opcional:
+// La cuenta del mes de un presupuesto (DA-36, DA-43): lo que entra, el ahorro y los gastos sin el ahorro. flags opcional:
 // sin flags filtra con el perfil guardado. Lo usan el resumen del onboarding y el banner del segundo miembro.
 function _totalesPresupuesto(pres, flags) {
   const cats = filtrarCategoriasPorPerfil((pres && pres.categories) || [], flags);
-  return {
-    inc:    ingresosDelMes(pres && pres.income, ADIC).total, // fijos + adicionales del mes (DA-42)
-    gastos: cats.reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, curM), 0), 0)
-  };
+  const ing  = ingresosDelMes(pres && pres.income, ADIC); // fijos + adicionales del mes (DA-42)
+  const plan = cs => cs.reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, curM), 0), 0);
+  const esAhorro = c => c.name.includes('Ahorro');
+  return { ing, inc: ing.total, ahorro: plan(cats.filter(esAhorro)), gastos: plan(cats.filter(c => !esAhorro(c))) };
 }
 
 function _totalesResumen() {
@@ -452,7 +452,7 @@ function _totalesResumen() {
 }
 
 function _tplResumen() {
-  const { inc, gastos } = _totalesResumen();
+  const { ing, inc, ahorro, gastos } = _totalesResumen();
   // Lo escrito en estas pantallas: si difiere del total real, una línea lo aclara.
   // DA-35 y DA-39: los montos de toggle solo cuentan si el toggle está prendido (el valor puede venir precargado).
   const si = (flag, key) => _flagOn(flag) ? (_onbData[key] || 0) : 0;
@@ -467,9 +467,9 @@ function _tplResumen() {
                  si('tieneRegalos',         'regalos') +
                  si('tieneVestuario',       'vestuario');
   const incOnb = (_onbData.inc1 || 0) + (_onbData.inc2 || 0);
-  const incluyeMas = gastos !== sumaOnb || inc !== incOnb;
-  const libre  = inc - gastos;
-  const { pct, estado } = estadoSemaforo(gastos, inc); // la misma regla de Cómo vamos
+  const incluyeMas = ahorro + gastos !== sumaOnb || inc !== incOnb;
+  const libre  = inc - ahorro - gastos;
+  const { pct, estado } = estadoSemaforo(ahorro + gastos, inc); // la misma regla de Cómo vamos
 
   // DA-40: el onboarding completo suma una línea de valor y el diagnóstico pierde su segunda frase para
   // no repetirla; Reconfigurar no lleva la línea y conserva el diagnóstico entero (Jaime, D1 de la Fase 68).
@@ -509,15 +509,7 @@ function _tplResumen() {
     <div class="onb-emoji">✅</div>
     <h2 class="onb-title">Así queda el mes</h2>
     ${inc > 0 ? `
-    <div class="onb-res-row">
-      <div class="onb-res-card"><span class="onb-rl">${_tx('Ingresa','Ingresan')}</span><span class="onb-rv g">${fmt(inc)}</span></div>
-      <div class="onb-res-card"><span class="onb-rl">Se van</span><span class="onb-rv">${fmt(gastos)}</span></div>
-      <div class="onb-res-card"><span class="onb-rl">${_tx('Te queda','Les queda')}</span><span class="onb-rv ${libre >= 0 ? 'g' : 'r'}">${fmt(libre)}</span></div>
-    </div>
-    ${pct > 0 ? `<div class="onb-bar-wrap">
-      <div class="onb-bar-fill ${estado}" style="width:${Math.min(pct,100)}%"></div>
-    </div>
-    <span class="onb-comprometido">${pct}% comprometido</span>` : ''}
+    <div class="cuenta">${filasCuenta({ inc, ahorro, gastos, uno: _tx(true, false), detalle: detalleIngresos(ing, _tx(true, false)) })}</div>
     ${incluyeMas ? `<p class="onb-res-nota">${_tx('Incluye todo tu presupuesto, no solo lo de estas pantallas.','Incluye todo su presupuesto, no solo lo de estas pantallas.')}</p>` : ''}
     ${insight ? `<p class="aviso nota">${insight}</p>` : ''}
     ` : `<p class="onb-sub">Saltaron los números — pueden configurarlos desde ⚙️ Config en cualquier momento.</p>`}
@@ -794,8 +786,7 @@ function renderBannerMiembro2() {
   if (!banner) return;
   if (!_bannerM2) { banner.classList.add('oculto'); return; }
   if (!D || !D.income) return; // sin presupuesto cargado todavía: renderAll lo vuelve a llamar
-  const { inc, gastos } = _totalesPresupuesto(D);
-  const libre = inc - gastos;
+  const { ing, inc, ahorro, gastos } = _totalesPresupuesto(D);
   const b = _bannerM2;
   const retoTxt = b.reto ? retoTexto(b.reto, b.tipoHogar) : null;
   const retoLinea = !retoTxt ? '' : b.retoYo ? `Reto que elegiste: «${retoTxt}»`
@@ -804,11 +795,7 @@ function renderBannerMiembro2() {
   banner.innerHTML = `
   <div class="aviso franja atencion">
     <div><strong>${escHtml(b.autor)}</strong> armó el presupuesto del mes.</div>
-    <div class="m2-row">
-      <div class="m2-card"><span class="m2-k">Ingresan</span><span class="m2-v g">${fmt(inc)}</span></div>
-      <div class="m2-card"><span class="m2-k">Se van</span><span class="m2-v">${fmt(gastos)}</span></div>
-      <div class="m2-card"><span class="m2-k">Les queda</span><span class="m2-v ${libre >= 0 ? 'g' : 'r'}">${fmt(libre)}</span></div>
-    </div>
+    <div class="cuenta">${filasCuenta({ inc, ahorro, gastos, uno: false, detalle: detalleIngresos(ing, false) })}</div>
     ${retoLinea ? `<div class="m2-reto">${retoLinea}</div>` : ''}
     <div class="m2-q">¿Estás de acuerdo con estos números?</div>
     ${b.error ? avisoError('No se pudo guardar.') : ''}
@@ -919,29 +906,21 @@ async function renderConfigPresupuesto() {
   };
 
   // A3: Config solo muestra las categorías que aplican al perfil del hogar
-  const catsVisibles = filtrarCategoriasPorPerfil(D.categories || []);
+  // El ahorro va de primero (DA-43, punto 7)
+  const esAhorro     = c => c.name.includes('Ahorro');
+  const catsVisibles = filtrarCategoriasPorPerfil(D.categories || []).sort((a, b) => esAhorro(b) - esAhorro(a));
 
-  // Total mes actual — ítems de catsVisibles aplicando calcPresupuestoBase para curM
-  const totalMes = catsVisibles.reduce((s, cat) =>
-    s + planItems(cat).reduce((cs, r) => {
-      const b = getBudget(cat.name, r.label, r.budget);
-      return cs + calcPresupuestoBase({ ...r, budget: b }, curM);
-    }, 0), 0);
-
-  // Total año — mismos ítems, iterando los 12 meses
-  const totalAnio = Array.from({ length: 12 }, (_, m) =>
-    catsVisibles.reduce((s, cat) =>
-      s + planItems(cat).reduce((cs, r) => {
-        const b = getBudget(cat.name, r.label, r.budget);
-        return cs + calcPresupuestoBase({ ...r, budget: b }, m);
-      }, 0), 0)
-  ).reduce((a, b) => a + b, 0);
+  // Lo planeado de unas categorías en un mes, y en los doce
+  const totalMes = (cs, m) => cs.reduce((s, cat) =>
+    s + planItems(cat).reduce((ss, r) =>
+      ss + calcPresupuestoBase({ ...r, budget: getBudget(cat.name, r.label, r.budget) }, m), 0), 0);
+  const totalAnio = cs => Array.from({ length: 12 }, (_, m) => totalMes(cs, m)).reduce((a, b) => a + b, 0);
 
   const cats = catsVisibles.map((cat) => {
     // ci es el índice en D.categories (no en catsVisibles) — necesario para abrirModalCategoria
     const ci = D.categories.findIndex(c => c.name === cat.name);
     const items = planItems(cat);
-    // DA-43, punto 7: la cifra es la del mes, como Total mes, y las filas suman exactamente Total mes.
+    // DA-43, punto 7: la cifra es la del mes, y las filas suman exactamente Primero ahorran + Gastos.
     // Los ítems de abajo siguen con su valor completo y la insignia de su mes (DA-18).
     const total = items.reduce((s, r) => s + calcPresupuestoBase({ ...r, budget: getBudget(cat.name, r.label, r.budget) }, curM), 0);
     // Nada que pagar este mes, pero sí en otros: "Se paga en Abr y Sep", nunca $0 ni Sin definir
@@ -986,16 +965,16 @@ async function renderConfigPresupuesto() {
     </div>`;
   }).join('');
 
+  // El ahorro no se suma a los gastos: Gastos da lo mismo que Se van (DA-43, punto 7)
+  const filaPie = (nombre, cs) => `
+    <span class="cfg-bud-total">${nombre}</span>
+    <span class="cfg-mono cfg-bud-mes">${fmt(totalMes(cs, curM))}</span>
+    <span class="cfg-mono">${fmt(totalAnio(cs))}</span>`;
   el.innerHTML = `<div>${cats}</div>
   <div class="cfg-bud-footer">
-    <div class="cfg-bud-footer-row">
-      <span class="cfg-bud-total">Total mes (${MESES_CORTO[curM]})</span>
-      <span class="cfg-mono cfg-bud-mes">${fmt(totalMes)}</span>
-    </div>
-    <div class="cfg-bud-footer-row">
-      <span class="cfg-bud-total">Total año</span>
-      <span class="cfg-mono">${fmt(totalAnio)}</span>
-    </div>
+    <span></span><span class="cfg-bud-cab">${MESES_CORTO[curM]}</span><span class="cfg-bud-cab">Año</span>
+    ${filaPie(esHogarSolo() ? 'Primero ahorras' : 'Primero ahorran', catsVisibles.filter(esAhorro))}
+    ${filaPie('Gastos', catsVisibles.filter(c => !esAhorro(c)))}
   </div>`;
 }
 

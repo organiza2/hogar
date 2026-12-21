@@ -24,28 +24,7 @@
 .onb-title { font-size: var(--texto-titulo); font-weight: 700; text-align: center; color: var(--color-texto); margin: 0; }
 .onb-sub   { font-size: var(--texto-cuerpo); color: var(--color-texto-suave); text-align: center; margin: 0; line-height: 1.5; }
 
-/* ── RESUMEN ── */
-.onb-res-row { display: flex; gap: var(--esp-2); container-type: inline-size; }
-.onb-res-card {
-  flex: 1; min-width: 0; background: var(--color-fondo); border-radius: var(--radio-control);
-  padding: var(--esp-2); display: flex; flex-direction: column;
-  align-items: center; gap: 2px;
-}
-.onb-rl { font-size: var(--texto-mini); color: var(--color-texto-suave); text-align: center; }
-/* La cifra se achica con el ancho de la fila (cqw) para que $10.000.000 quepa en tres tarjetas */
-.onb-rv { font-size: min(var(--texto-cuerpo), calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: var(--fuente-numeros); color: var(--color-texto); }
-.onb-rv.g { color: var(--color-accion); }
-.onb-rv.r { color: var(--color-alerta-texto); }
-.onb-comprometido { font-size: var(--texto-mini); color: var(--color-texto-suave); display: block; text-align: right; margin-top: var(--esp-1); }
-
 /* ── BANNER MIEMBRO 2 ── */
-/* Cifras del mes en el banner (DA-37, calculadas como DA-36) */
-.m2-row  { display: flex; gap: var(--esp-1); container-type: inline-size; }
-.m2-card { flex: 1; min-width: 0; background: var(--color-superficie); border-radius: var(--radio-control); padding: var(--esp-2) var(--esp-1); text-align: center; }
-.m2-k    { font-size: var(--texto-mini); color: var(--color-texto-suave); display: block; }
-.m2-v    { color: var(--color-texto); font-size: min(var(--texto-chico), calc(4.3cqw - 1px)); white-space: nowrap; font-weight: 500; font-family: var(--fuente-numeros); }
-.m2-v.g  { color: var(--color-accion); }
-.m2-v.r  { color: var(--color-alerta-texto); }
 .m2-reto { font-size: var(--texto-chico); }
 .m2-q    { font-weight: 600; }
 
@@ -116,12 +95,13 @@
 
 /* Footer presupuesto */
 .cfg-bud-footer {
-  display: flex; flex-direction: column; gap: var(--esp-1);
+  display: grid; grid-template-columns: 1fr auto auto; gap: var(--esp-1) var(--esp-4); align-items: baseline;
   padding-top: var(--esp-2); margin-top: var(--esp-2);
   border-top: 1px solid var(--color-borde);
+  font-size: var(--texto-chico);
 }
-.cfg-bud-footer-row { display: flex; justify-content: space-between; align-items: center; font-size: var(--texto-chico); }
-.cfg-bud-total { font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.cfg-bud-footer > :not(:nth-child(3n + 1)) { text-align: right; }
+.cfg-bud-total, .cfg-bud-cab { color: var(--color-texto-suave); }
 .cfg-bud-mes { color: var(--color-accion); }
 
 /* Cerrar sesión */

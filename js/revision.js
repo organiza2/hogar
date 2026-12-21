@@ -191,14 +191,7 @@ function _revEtiquetaIngreso(f) {
 
 function _revCuenta() {
   const entra = _rev.ingresos.reduce((s, r) => s + r.val, 0);
-  const queda = entra - _rev.ahorro.val - _revTotal();
-  const menos = n => n ? '−' + fmt(n) : fmt(0);
-  const fila = (a, b, cl) => `<div class="fila ${cl || ''}"><span>${a}</span><span class="num">${b}</span></div>`;
-  return fila(_revTx('Ingresa', 'Ingresan'), fmt(entra))
-    + fila(_revTx('Primero ahorras', 'Primero ahorran'), menos(_rev.ahorro.val), 'resta')
-    + fila('Para gastar', fmt(entra - _rev.ahorro.val), 'subtotal')
-    + fila('Se van', menos(_revTotal()), 'resta')
-    + fila(_revTx('Te queda', 'Les queda'), fmt(queda), 'total' + (queda < 0 ? ' negativo' : ''));
+  return filasCuenta({ inc: entra, ahorro: _rev.ahorro.val, gastos: _revTotal(), uno: _revTx(true, false) });
 }
 
 function _revCuerpo(pantalla) {
