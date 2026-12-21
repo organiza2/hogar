@@ -3440,3 +3440,37 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente (`producto.md` §10):** conectar *¿Quién pagó?* con los ingresos con dueño, con la condición del ingreso único (Fase 91) → DA-43 → DA-44 → retiro del código heredado → íconos y logo → transiciones de DA-41.
 
 ---
+
+## Fase 93 — *¿Quién pagó?* con los ingresos con dueño (`v2-65`) (21 dic 2026)
+
+**Origen:** primer punto del orden pendiente (`producto.md` §10). Canario al arrancar: `organiza2-v2-64` en la copia local y en `99416b9`.
+
+**Hallazgos:**
+- *Confirmado en código:* `who` es quien tenía la sesión abierta. La vista mide quién anotó, no quién pagó.
+- *Confirmado en código y en simulación:* el veredicto anterior dependía del orden. Con dos personas solo salía si quien iba por encima aparecía de segundo en el mes; conectar los ingresos sin más habría dejado junio de SNBDPA con esperado y sin veredicto.
+- *Confirmado en datos (export del 20 dic):* seis de los ocho meses con gastos de SNBDPA no tienen nodo en `pl`, y solo en junio anotaron los dos.
+- *Confirmado en código, sin tocar:* en un mes sin nodo, Semáforo usa los ingresos fijos del mes que se ve en *Cómo vamos* y Tendencia los cuenta en 0. *¿Quién pagó?* hereda, como *Cómo vamos*.
+
+**Decisiones de Jaime (A en todo, 21 dic):** (1) solo los fijos del mes, sin adicionales; (2) con un ingreso por asignar o sin dueño, sin esperado; (3) los meses anteriores se traducen al leer o heredan; (4) se compara solo si quienes anotaron son los mismos que tienen ingreso fijo, y son dos o más; (5) veredicto en porcentajes, sin pesos. El razonamiento está en DA-42.
+
+**Mockup aprobado:** `docs/mockups/quien-pago.html`, con dos ajustes más: el color fijo por persona, en el orden de Config, y el nombre como en Config (*Anny*, no *ANNY*).
+
+**Textos aprobados (Jaime, 21 dic):**
+- *Este mes van parejos con lo que le entra a cada uno.*
+- *Este mes [Nombre] anotó el X% de los gastos. Según lo que le entra a cada uno, sería el Y%.*
+- *Cuenta lo que cada uno anotó en Hoy.*
+
+**Qué cambió:** `parteSegunIngresos` e `incomeDeMes` en `finanzas.js`; `renderQuienPago` agrupa por uid y no por el texto del nombre; el aviso usa `.aviso` y salen las clases `.who-veredicto`. Se mantiene el margen de 5 puntos. Si no se pueden leer los ingresos, salen las barras sin lo esperado. Si se cambia de mes mientras carga, la lectura vieja ya no pinta encima.
+
+**Evidencia (simulada, no de campo):** 409 comprobaciones sin fallas, con la app completa.
+- Los 9 hogares del export con sus 12 miembros, nueve meses hacia atrás desde diciembre, contra `v2-64`: Semáforo, Tendencia y Hormiga idénticos, y las mismas escrituras. En *¿Quién pagó?* cambia el texto de junio de SNBDPA (sale lo esperado) y el nombre en GXNSCB.
+- 23 casos inventados a 390 × 780 y 330 × 600, más el color fijo, la lectura de ingresos que falla y el cambio rápido de mes.
+- *Límites:* Chrome, no Safari; Service Worker apagado; Firebase simulado sobre el export.
+
+**Abierto, como *hipótesis*:** parejas con dos ingresos que juntan todo. El texto en porcentajes lo suaviza, no lo resuelve.
+
+**Pendientes.**
+- **Validar en campo:** Análisis → *¿Quién pagó?* en SNBDPA: junio con lo esperado, y julio a diciembre solo con las barras.
+- **Siguiente (`producto.md` §10):** DA-43 (cuenta del mes, Asesoría por reto y pie de Config) → DA-44 → retiro del código heredado → íconos y logo → transiciones de DA-41.
+
+---

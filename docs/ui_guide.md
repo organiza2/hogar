@@ -161,7 +161,7 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 | Token | Uso |
 |---|---|
 | `--dato-gastos` | Serie de gastos en Tendencia |
-| `--dato-persona-1` … `--dato-persona-4` (cada uno con `-tinte` y `-texto`) | ¿Quién pagó?: un color por persona, en orden. Las personas 3 y 4 reusan los colores de bien y atención; eso está aceptado porque en esa vista no significan estado |
+| `--dato-persona-1` … `--dato-persona-4` (cada uno con `-tinte` y `-texto`) | ¿Quién pagó?: un color por persona, en el orden de Config (primero quien creó el hogar), para que cada una conserve el suyo de un mes a otro. Las personas 3 y 4 reusan los colores de bien y atención; eso está aceptado porque en esa vista no significan estado |
 | `--dato-fijo`, `--dato-extra` (con `-tinte` y `-texto`) | Insignias de ingreso fijo o extra en Config |
 
 **Excepciones declaradas, solo dos:** los cuatro colores del logo de Google en *Entrar con Google*, que son de la marca de Google y se quedan literales dentro de su SVG; y el `theme-color` de `index.html`, porque un `<meta>` no lee variables. Este último repite el valor de `--color-marca`: si cambia uno, se cambia el otro.
@@ -329,6 +329,7 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 | Aviso | Familia | Dónde | Anatomía |
 |---|---|---|---|
 | **Nota** | neutro | Dentro de un cuerpo (diagnóstico del resumen) | Fondo `--color-superficie-suave`, texto suave, `--radio-tarjeta` |
+| **Lo esperado** | neutro; bien si van parejos | *¿Quién pagó?*, dentro de *Balance del mes* | Una frase en porcentajes y una línea chica con lo que cuenta. Nunca en atención: no hay nada que corregir (Fase 93) |
 | **Línea de valor** | bien | Resumen del onboarding completo (DA-40) | Acento lateral `--color-marca`, fondo `--color-marca-suave`, ícono y texto |
 | **Recordatorio** | bien | Franja bajo la barra superior (*Aún no tienen presupuesto*, DA-37) | Tinte verde, raya inferior de marca, título, frase y dos botones chicos |
 | **Año nuevo** | bien | Franja, solo en enero (*Empieza 2027*, DA-45) | Igual al recordatorio. *Después* la guarda una semana en ese teléfono; al guardar la revisión se quita para todo el hogar |
