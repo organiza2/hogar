@@ -204,17 +204,6 @@ function filtrarCategoriasPorPerfil(categories, flags) {
   }));
 }
 
-// ── INGRESOS DINÁMICOS — DA-11 ────────────────────────────────────────────────
-
-function buildIncomeFromPerfil(perfil) {
-  const miembros = Object.values((perfil && perfil.miembros) || {})
-    .filter(m => m.rol === 'adulto' && m.nombre);
-  const income = miembros.map(m => ({ label: 'Ingreso ' + m.nombre, value: 0, fixed: true }));
-  if (!income.length) income.push({ label: 'Ingreso principal', value: 0, fixed: true });
-  income.push({ label: 'Otros ingresos', value: 0, fixed: false });
-  return income;
-}
-
 // ── INGRESOS POR PERSONA — DA-42 ──────────────────────────────────────────────
 // ÚNICA función que lee los ingresos de un mes. Los fijos viven en pl/{año}/{mes}/income;
 // los adicionales, en adicionales/{año}/{mes}. Las filas sin `duenio` (hogares anteriores a DA-42)
@@ -244,8 +233,13 @@ function ingresosDelMes(income, adicionales, hogar) {
   const principal = esMbr(confUid) ? confUid : (esMbr(meta.creadoPor) ? meta.creadoPor : null);
   // Con dos miembros, el segundo ingreso es del otro, sea pareja o familia (Jaime, 20 dic)
   const otro      = (uids.length === 2 && principal) ? uids.find(u => u !== principal) : 'pareja';
-  // Quien reclamó el ingreso por asignar (D-I8)
-  const resolver  = d => (d === 'pareja' && meta.pareja && esMbr(meta.pareja.uid)) ? meta.pareja.uid : d;
+  // El ingreso por asignar es de quien lo reclamó (D-I8); en En pareja, de quien se unió: pasa a ser suyo
+  // al unirse (criterio 2 de Jaime). En Familia espera a que alguien diga que es suyo.
+  const resolver  = d => {
+    if (d !== 'pareja') return d;
+    if (meta.pareja && esMbr(meta.pareja.uid)) return meta.pareja.uid;
+    return (meta.tipoHogar === 'pareja' && otro !== 'pareja') ? otro : d;
+  };
 
   const porEtiqueta = label => {
     const t = _normTxt(label);

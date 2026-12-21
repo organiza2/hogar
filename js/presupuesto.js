@@ -211,38 +211,51 @@ window.onbReto = function(r) { _onbData.reto = r; _renderStep(); };
 
 // ── PANTALLA 3 — ¿Con cuánto cuentan? ────────────────────────────────────────
 
+// De quién es el segundo campo (D-I3): la otra persona si ya está en el hogar; si no, queda por asignar.
+// Con más de dos miembros también queda por asignar: cada adulto confirma el suyo o lo agrega en Config.
+function _duenioSegundoCampo() {
+  const tipo = _onbData.tipoHogar || (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.tipoHogar) || '';
+  if (tipo === 'soltero') return null;
+  const otros = Object.keys((window.HOGAR && window.HOGAR.miembros) || {}).filter(u => u !== miUid());
+  return otros.length === 1 ? otros[0] : 'pareja';
+}
+
+// Un campo de ingreso del onboarding. Si la persona tiene más de un fijo, muestra la suma y se cambia
+// en Config (D-I3).
+function _campoIngreso(id, key, label, ayuda, varios) {
+  return `
+      <div class="campo">
+        <label for="${id}">${label}</label>
+        <div class="campo-caja"><span class="pre">$</span>
+          <input type="text" inputmode="decimal" id="${id}" ${varios ? 'readonly' : ''}
+            value="${_onbData[key] || ''}" placeholder="0"
+            oninput="_onbData.${key}=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
+        </div>
+        ${varios ? '<span class="ayuda">Son varios ingresos: se cambian en Config.</span>' : ayuda ? `<span class="ayuda">${ayuda}</span>` : ''}
+      </div>`;
+}
+
 function _tpl3() {
-  const perfil     = (window.HOGAR && window.HOGAR.perfil) || {};
-  const miembros   = Object.values(perfil.miembros || {}).filter(m => m.rol === 'adulto' && m.nombre);
-  const tipoHogar  = _onbData.tipoHogar || (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.tipoHogar) || '';
-  const esSoltero  = tipoHogar === 'soltero';
-  const lbl1 = miembros[0] ? 'Ingreso de ' + miembros[0].nombre : 'Ingreso principal';
-  const lbl2 = miembros[1] ? 'Ingreso de ' + miembros[1].nombre : 'Segundo ingreso';
+  const tipoHogar = _onbData.tipoHogar || (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.tipoHogar) || '';
+  const otro      = _duenioSegundoCampo();
+  let lbl2 = '', ayuda2 = '';
+  if (otro && otro !== 'pareja') {
+    lbl2 = `El de ${escHtml(nombreMiembro(otro))}`; ayuda2 = `${escHtml(nombreMiembro(otro))} verá que lo escribiste tú.`;
+  } else if (tipoHogar === 'familia') {
+    lbl2 = 'El de quien organiza el hogar contigo'; ayuda2 = 'Cuando se una, le preguntamos si es suyo.';
+  } else {
+    lbl2 = 'El de tu pareja'; ayuda2 = 'Cuando se una, lo verá como suyo y lo podrá cambiar.';
+  }
   return `
 <div class="ventana-pagina">
   ${_prog(2)}
   <div class="ventana-cuerpo">
     <div class="onb-emoji">💵</div>
-    <h2 class="onb-title">${_tx('¿Con cuánto cuentas este mes?','¿Con cuánto cuentan este mes?')}</h2>
-    <p class="onb-sub">${_tx('Solo el total que recibes. Los detalles los ajustas después.','Solo el total que llega al hogar. Los detalles los ajustan después.')}</p>
+    <h2 class="onb-title">${_tx('¿Con cuánto cuentas cada mes?','¿Con cuánto cuentan cada mes?')}</h2>
+    <p class="onb-sub">${_tx('Lo que te entra fijo cada mes. Bonos y primas los agregas después, en el mes que lleguen.','Lo que les entra fijo cada mes. Bonos y primas los agregan después, en el mes que lleguen.')}</p>
     <div class="campos">
-      <div class="campo">
-        <label>${lbl1}</label>
-        <div class="campo-caja"><span class="pre">$</span>
-          <input type="text" inputmode="decimal" id="oInc1"
-            value="${_onbData.inc1 || ''}" placeholder="0"
-            oninput="_onbData.inc1=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
-        </div>
-      </div>
-      ${!esSoltero ? `
-      <div class="campo">
-        <label>${lbl2} <span class="insignia">opcional</span></label>
-        <div class="campo-caja"><span class="pre">$</span>
-          <input type="text" inputmode="decimal" id="oInc2"
-            value="${_onbData.inc2 || ''}" placeholder="0"
-            oninput="_onbData.inc2=parseFloat(this.value.replace(/[^0-9.]/g,''))||0"/>
-        </div>
-      </div>` : ''}
+      ${_campoIngreso('oInc1', 'inc1', 'Tu ingreso fijo', '', _onbData._inc1Varios)}
+      ${otro ? _campoIngreso('oInc2', 'inc2', `${lbl2} <span class="insignia">opcional</span>`, ayuda2, _onbData._inc2Varios) : ''}
     </div>
   </div>
   <div class="pie recorrido">
@@ -629,9 +642,6 @@ function _aplicarOnbDataAD(T) {
     T = D;
   }
 
-  const perfil   = (window.HOGAR && window.HOGAR.perfil) || {};
-  const miembros = Object.values(perfil.miembros || {}).filter(m => m.rol === 'adulto' && m.nombre);
-
   // Reconfigurar trae _orig (lo precargado): solo se escribe lo que la persona cambió.
   // Onboarding inicial (sin _orig): se escribe todo lo que tenga valor, como siempre.
   // Antes Reconfigurar reescribía todo: Agua y Energía absorbía Gas + Internet sin quitarlos
@@ -639,28 +649,36 @@ function _aplicarOnbDataAD(T) {
   const orig   = _onbData._orig || null;
   const cambio = key => !orig || (_onbData[key] || 0) !== (orig[key] || 0);
 
-  // Ingresos
+  // Ingresos por dueño (DA-42, D-I3): «Tu ingreso fijo» es de quien llena la pantalla y el segundo campo
+  // de la otra persona, o por asignar. Sin Ingreso principal ni Otros ingresos. Reemplaza setInc(0/1) de DA-32.
+  const yo    = miUid();
+  const otroD = _duenioSegundoCampo();
+  // Quién lo escribió, cuando no es el dueño (D-I1)
+  const conRastro = f => {
+    if (f.duenio === yo) delete f.editadoPor;
+    else f.editadoPor = { uid: yo, nombre: user, en: Date.now() };
+    return f;
+  };
   if (!orig) {
     T.income = [];
-    if (_onbData.inc1) {
-      T.income.push({ label: miembros[0] ? 'Ingreso ' + miembros[0].nombre : 'Ingreso principal', value: _onbData.inc1, fixed: true });
-    }
-    if (_onbData.inc2) {
-      T.income.push({ label: miembros[1] ? 'Ingreso ' + miembros[1].nombre : 'Segundo ingreso', value: _onbData.inc2, fixed: true });
-    }
-    if (!T.income.length) T.income = buildIncomeFromPerfil(perfil);
-    if (!T.income.find(r => r.label === 'Otros ingresos'))
-      T.income.push({ label: 'Otros ingresos', value: 0, fixed: false });
+    if (_onbData.inc1) T.income.push({ label: 'Ingreso fijo', value: _onbData.inc1, fixed: true, duenio: yo });
+    if (_onbData.inc2 && otroD) T.income.push(conRastro({ label: 'Ingreso fijo', value: _onbData.inc2, fixed: true, duenio: otroD }));
+    // Una fila aunque sea en 0: un mes sin income no se pinta
+    if (!T.income.length) T.income = [{ label: 'Ingreso fijo', value: 0, fixed: true, duenio: yo }];
   } else {
-    // Conserva nombres y demás filas (Otros ingresos incluido): solo cambia el valor tocado.
-    // Mismas posiciones que lee _leerDActual (income[0] e income[1]).
     if (!T.income) T.income = [];
-    const setInc = (i, val, labelDef) => {
-      if (T.income[i]) T.income[i].value = val;
-      else if (val) T.income.push({ label: labelDef, value: val, fixed: true });
+    // Antes de cambiar nada, cada fijo queda con su dueño escrito: guardar cambia configuradoPor y de él
+    // depende de quién es Ingreso principal en los meses sin la forma nueva (caso 3 de D-I4, Jaime 20 dic)
+    const ing = ingresosDelMes(T.income, null);
+    ing.fijos.forEach(f => { if (T.income[f.i].duenio === undefined && f.duenio) T.income[f.i].duenio = f.duenio; });
+    const porDuenio = (duenio, val) => {
+      const suyos = ing.fijos.filter(f => f.duenio === duenio);
+      if (suyos.length > 1) return; // varios fijos: el campo muestra la suma y se cambian en Config
+      if (suyos.length === 1) T.income[suyos[0].i] = conRastro({ ...T.income[suyos[0].i], value: val });
+      else if (val) T.income.push(conRastro({ label: 'Ingreso fijo', value: val, fixed: true, duenio }));
     };
-    if (cambio('inc1')) setInc(0, _onbData.inc1 || 0, 'Ingreso principal');
-    if (cambio('inc2')) setInc(1, _onbData.inc2 || 0, 'Segundo ingreso');
+    if (cambio('inc1')) porDuenio(yo, _onbData.inc1 || 0);
+    if (cambio('inc2') && otroD) porDuenio(otroD, _onbData.inc2 || 0);
   }
 
   // Helper para poner budget en un ítem de una categoría.
@@ -1119,8 +1137,10 @@ window.abrirModalIngreso = function(i) {
   const solo  = esHogarSolo();
   const yo    = miUid();
   const d     = nuevo ? yo : f.duenio;
-  // ¿De quién? al agregar y cuando el ingreso no tiene dueño (D-I4: ¿De quién es?)
-  const pregunta = !solo && (nuevo || !d);
+  // ¿De quién? al agregar y cuando el ingreso no tiene dueño (D-I4: ¿De quién es?), o está por asignar
+  // y ya hay alguien más en el hogar
+  const varios   = Object.keys((window.HOGAR && window.HOGAR.miembros) || {}).length > 1;
+  const pregunta = !solo && (nuevo || !d || (d === 'pareja' && varios));
   document.getElementById('cfgIngIndex').value = i;
   document.getElementById('cfgIngLabel').value = nuevo ? '' : (f.label || '');
   document.getElementById('cfgIngInput').value = nuevo ? '' : (f.value || '');
@@ -1134,7 +1154,7 @@ window.abrirModalIngreso = function(i) {
   // Editar el de otro deja rastro y la ventana lo dice (D-I1)
   document.getElementById('cfgIngAyuda').textContent =
     (solo || nuevo || !d || d === yo) ? ''
-    : d === 'pareja' ? `Cuando ${nombrePorAsignar(true)} se una, lo verá como suyo.`
+    : d === 'pareja' ? (varios ? '' : `Cuando ${nombrePorAsignar(true)} se una, lo verá como suyo.`)
     : `${nombreMiembro(d)} verá que lo cambiaste tú.`;
   document.getElementById('cfgIngCancelar').classList.toggle('oculto', !nuevo);
   document.getElementById('cfgIngBorrar').classList.toggle('oculto', nuevo);
@@ -1343,8 +1363,15 @@ function _leerDActual() {
     return (item && item.budget) || 0;
   };
   return {
-    inc1:       (D.income && D.income[0] && D.income[0].value) || 0,
-    inc2:       (D.income && D.income[1] && D.income[1].value) || 0,
+    // Por dueño, no por posición (DA-42, D-I3): lo mío y lo de la otra persona; con varios, la suma
+    ...(() => {
+      const fijos = ingresosMesActual().fijos;
+      const de    = d => fijos.filter(f => f.duenio === d);
+      const suma  = d => de(d).reduce((s, f) => s + f.value, 0);
+      const otroD = _duenioSegundoCampo();
+      return { inc1: suma(miUid()), _inc1Varios: de(miUid()).length > 1,
+               inc2: otroD ? suma(otroD) : 0, _inc2Varios: !!otroD && de(otroD).length > 1 };
+    })(),
     arriendo:   g('Vivienda',                'Arriendo / Hipoteca'),
     servicios:  g('Vivienda',                'Agua y Energía') + g('Vivienda','Gas') + g('Vivienda','Internet'),
     transporte: g('Transporte','Combustible') + g('Transporte','Transporte Público') +

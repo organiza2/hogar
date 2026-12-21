@@ -345,7 +345,10 @@ function renderIngresosConfig() {
       const e = f.editadoPor;
       const escribio = (e && e.uid && e.uid !== f.duenio) ? `Lo escribió ${escHtml(nombreMiembro(e.uid) || e.nombre || '')}` : '';
       let sub = '';
-      if (d === 'pareja')    sub = `<span class="insignia">aún no se une</span>${escribio ? ' ' + escribio : ''}`;
+      // Por asignar: si nadie más se ha unido, todavía no hay de quién; si ya hay, que digan de quién es
+      const solito = Object.keys(miembros).length < 2;
+      if (d === 'pareja' && solito) sub = `<span class="insignia">aún no se une</span>${escribio ? ' ' + escribio : ''}`;
+      else if (d === 'pareja') sub = '¿De quién es?';
       else if (d === null && !solo) sub = '¿De quién es?';
       else if (escribio)     sub = `${escribio} · ${fechaCorta(e.en)}`;
       html += fila(escHtml(f.label || 'Ingreso fijo'), sub, f.value, `abrirModalIngreso(${f.i})`);
