@@ -38,13 +38,14 @@ function renderSemaforo() {
   const mismomes = (curYx === curY && curMx === curM);
 
   if (mismomes) {
-    _renderSemaforoConData(sem, D, dailyTotals, curM);
+    _renderSemaforoConData(sem, D, dailyTotals, curM, ADIC);
   } else {
     const mm = String(curMx + 1).padStart(2, '0');
     Promise.all([
       db.ref(dKey(curYx, curMx)).once('value'),
-      db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${curYx}/${mm}`).once('value')
-    ]).then(([snapMes, snapDaily]) => {
+      db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${curYx}/${mm}`).once('value'),
+      db.ref(adKey(curYx, curMx)).once('value')
+    ]).then(([snapMes, snapDaily, snapAdic]) => {
       // Si el mes no tiene datos en Firebase, usar D como fuente de budgets con valores en 0
       const raw = snapMes.val();
       const d = raw || {
@@ -64,14 +65,14 @@ function renderSemaforo() {
           totals[cat] = (totals[cat] || 0) + v.amount;
         });
       });
-      _renderSemaforoConData(sem, d, totals, curMx);
+      _renderSemaforoConData(sem, d, totals, curMx, snapAdic.val());
     });
   }
 }
 
-function _renderSemaforoConData(sem, data, totals, mes) {
+function _renderSemaforoConData(sem, data, totals, mes, adicionales) {
   if (!data.categories) { sem.innerHTML = '<div class="sem-vacio">Sin datos este mes</div>'; return; }
-  const tInc = data.income ? data.income.reduce((s, r) => s + (r.value || 0), 0) : 0;
+  const tInc = ingresosDelMes(data.income, adicionales).total; // fijos + adicionales del mes (DA-42)
   // A3: aplicar filtro de perfil — mismo comportamiento que renderResumen
   const _catsF = filtrarCategoriasPorPerfil(data.categories);
   const tExp = _catsF.reduce((s, c) =>
@@ -136,9 +137,10 @@ async function renderTendencia() {
   const datos = await Promise.all(meses.map(async ({ m, y, lbl }) => {
     try {
       const mm = String(m + 1).padStart(2, '0');
-      const [snapMes, snapDaily] = await Promise.all([
+      const [snapMes, snapDaily, snapAdic] = await Promise.all([
         db.ref(dKey(y, m)).once('value'),
-        db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${y}/${mm}`).once('value')
+        db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${y}/${mm}`).once('value'),
+        db.ref(adKey(y, m)).once('value')
       ]);
 
       const d = snapMes.val();
@@ -146,9 +148,7 @@ async function renderTendencia() {
         ? d.categories.reduce((s, c) =>
             s + (c.items || []).filter(it => !it.auto).reduce((ss, r) => ss + (r.value || 0), 0), 0)
         : 0;
-      const inc = d && d.income
-        ? d.income.reduce((s, r) => s + (r.value || 0), 0)
-        : 0;
+      const inc = ingresosDelMes(d && d.income, snapAdic.val()).total; // DA-42
 
       // Sumar gastos daily del mes
       let expDaily = 0;

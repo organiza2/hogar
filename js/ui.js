@@ -375,7 +375,7 @@ function renderIngresosConfig() {
     });
   }
 
-  const total = D.income.reduce((s, r) => s + (r.value || 0), 0);
+  const total = ingresosMesActual().total; // fijos + adicionales del mes (DA-42)
   html += `<div class="cfg-income-total"><span>Total</span><span class="cfg-mono">${fmt(total)}</span></div>`;
   el.innerHTML = html;
 }

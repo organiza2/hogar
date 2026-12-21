@@ -7,7 +7,10 @@
 let curY = new Date().getFullYear();
 let curM = new Date().getMonth();
 let D    = {};
+let ADIC = {}; // adicionales/{curY}/{curM} (DA-42): { pushId: { label, value, duenio, por, en } }
 let unsub    = null;
+let refAdic = null, unsubAdic = null;
+let _mesD    = null; // de qué mes es D: los adicionales que llegan antes que su mes no se pintan con el D anterior
 let wTimer   = null;
 let dailyTotals = {};
 let _migrating  = false;
@@ -211,6 +214,73 @@ function buildIncomeFromPerfil(perfil) {
   return income;
 }
 
+// ── INGRESOS POR PERSONA — DA-42 ──────────────────────────────────────────────
+// ÚNICA función que lee los ingresos de un mes. Los fijos viven en pl/{año}/{mes}/income;
+// los adicionales, en adicionales/{año}/{mes}. Las filas sin `duenio` (hogares anteriores a DA-42)
+// se traducen al leer (D-I4), sin reescribir Firebase. duenio: uid, 'pareja' (por asignar desde
+// el onboarding) o null (sin dueño). `i` es la posición de la fila en income.
+
+const _normTxt      = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const _primerNombre = s => _normTxt(s).split(/\s+/)[0] || '';
+
+// uid del único miembro cuyo primer nombre coincide; null si no hay ninguno o hay dos.
+function miembroPorNombre(nombre, miembros) {
+  const n = _primerNombre(nombre);
+  if (!n) return null;
+  const uids = Object.keys(miembros || {}).filter(u => _primerNombre(miembros[u] && miembros[u].nombre) === n);
+  return uids.length === 1 ? uids[0] : null;
+}
+
+function ingresosDelMes(income, adicionales, hogar) {
+  const h        = hogar || window.HOGAR || {};
+  const meta     = h.meta || {};
+  const miembros = h.miembros || {};
+  const uids     = Object.keys(miembros);
+  const esMbr    = u => !!(u && miembros[u]);
+
+  // Quien configuró el presupuesto (DA-37), si no quien creó el hogar
+  const confUid   = meta.configuradoPor && meta.configuradoPor.uid;
+  const principal = esMbr(confUid) ? confUid : (esMbr(meta.creadoPor) ? meta.creadoPor : null);
+  // Con dos miembros, el segundo ingreso es del otro, sea pareja o familia (Jaime, 20 dic)
+  const otro      = (uids.length === 2 && principal) ? uids.find(u => u !== principal) : 'pareja';
+  // Quien reclamó el ingreso por asignar (D-I8)
+  const resolver  = d => (d === 'pareja' && meta.pareja && esMbr(meta.pareja.uid)) ? meta.pareja.uid : d;
+
+  const porEtiqueta = label => {
+    const t = _normTxt(label);
+    if (t === 'ingreso principal' || t === 'salario') return principal;
+    if (t === 'segundo ingreso') return otro;
+    const m = t.match(/^ingreso (?:de )?(.+)$/);
+    return m ? miembroPorNombre(m[1], miembros) : null;
+  };
+
+  const fijos = [], extras = [];
+  (income || []).forEach((r, i) => {
+    if (!r) return;
+    const value = r.value || 0;
+    if (r.fixed && !r.extra) {
+      fijos.push({ ...r, value, i, duenio: resolver(r.duenio !== undefined ? r.duenio : porEtiqueta(r.label)) });
+    } else if (value > 0) {
+      // Filas no fijas de pl: adicional de su mes; `quien` (v2.3) dice de quién es
+      const duenio = r.duenio !== undefined ? r.duenio : miembroPorNombre(r.quien, miembros);
+      extras.push({ label: r.label, value, i, duenio: resolver(duenio), enPl: true });
+    }
+    // Otros ingresos en 0 y demás filas no fijas sin valor: desaparecen
+  });
+  Object.keys(adicionales || {}).forEach(id => {
+    const a = adicionales[id];
+    if (a && a.value > 0) extras.push({ ...a, id, duenio: resolver(a.duenio === undefined ? null : a.duenio) });
+  });
+
+  const suma = rows => rows.reduce((s, r) => s + r.value, 0);
+  return { fijos, adicionales: extras, total: suma(fijos) + suma(extras) };
+}
+
+// Los ingresos del mes que se está viendo
+function ingresosMesActual() {
+  return ingresosDelMes(D.income, ADIC);
+}
+
 // ── PRESUPUESTO BASE — DA-8 ───────────────────────────────────────────────────
 // ÚNICA función que calcula provisión mensual. Nunca calcular inline.
 
@@ -231,7 +301,16 @@ function calcPresupuestoBase(item, mesActual) {
 
 function subMonth() {
   if (unsub) { db.ref(dKey(curY, curM)).off('value', unsub); unsub = null; }
+  if (refAdic) { refAdic.off('value', unsubAdic); refAdic = null; }
+  ADIC  = {};
+  _mesD = null;
   renderMLabel();
+  const mes = curY + '-' + curM;
+  refAdic   = db.ref(adKey(curY, curM));
+  unsubAdic = refAdic.on('value', snap => {
+    ADIC = snap.val() || {};
+    if (_mesD === mes) renderAll();
+  });
   unsub = db.ref(dKey(curY, curM)).on('value', snap => {
     if (_migrating) return;
     const v = snap.val();
@@ -244,6 +323,7 @@ function subMonth() {
       }));
       const result = migrateCategories(v);
       D = stripAutoItems(result.data || result);
+      _mesD = curY + '-' + curM;
       if (result.changed) db.ref(dKey(curY, curM)).set(stripAutoItems(JSON.parse(JSON.stringify(D))));
       _migrating = false;
       if (D.categories) D.categories.forEach(cat => cat.items.forEach(item => {
@@ -292,7 +372,11 @@ async function presupuestoHeredado(y, m) {
 }
 
 async function loadFixed() {
-  D = await presupuestoHeredado(curY, curM);
+  const mes = curY + '-' + curM;
+  const nd  = await presupuestoHeredado(curY, curM);
+  if (mes !== curY + '-' + curM) return; // se cambió de mes mientras se buscaba el heredado
+  D = nd;
+  _mesD = mes;
   renderAll();
   if (typeof syncDailyMonth === 'function') syncDailyMonth();
   setSS('ok');
@@ -330,7 +414,7 @@ window.chM = function(d) {
 
 function recalc() {
   if (!D.income) return;
-  const tInc = D.income.reduce((s, r) => s + (r.value || 0), 0);
+  const tInc = ingresosMesActual().total;
   const tExp = D.categories.reduce((s, c) => {
     return s + planItems(c).reduce((ss, r) => ss + (r.value || 0), 0) + (dailyTotals[c.name] || 0);
   }, 0);
@@ -375,7 +459,7 @@ function renderResumen() {
 
   const cats = window._catsFiltradas || D.categories || [];
 
-  const tInc = D.income.reduce((s, r) => s + (r.value || 0), 0);
+  const tInc = ingresosMesActual().total;
   const tExp = cats.reduce((s, c) => {
     return s + planItems(c).reduce((ss, r) => ss + (r.value || 0), 0) + (dailyTotals[c.name] || 0);
   }, 0);

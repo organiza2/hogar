@@ -427,7 +427,7 @@ function _tplCategorias() {
 function _totalesPresupuesto(pres, flags) {
   const cats = filtrarCategoriasPorPerfil((pres && pres.categories) || [], flags);
   return {
-    inc:    ((pres && pres.income) || []).reduce((s, r) => s + (r.value || 0), 0),
+    inc:    ingresosDelMes(pres && pres.income, ADIC).total, // fijos + adicionales del mes (DA-42)
     gastos: cats.reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, curM), 0), 0)
   };
 }
