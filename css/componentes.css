@@ -304,8 +304,7 @@
 .cuenta { background: var(--color-fondo); border-radius: var(--radio-tarjeta); padding: var(--esp-2) var(--esp-4); font-size: var(--texto-cuerpo); color: var(--color-texto); }
 .cuenta .fila { display: flex; justify-content: space-between; gap: var(--esp-2); padding: var(--esp-1) 0; }
 .cuenta .num { font-family: var(--fuente-numeros); white-space: nowrap; }
-.cuenta small { display: block; font-size: var(--texto-chico); color: var(--color-texto-suave); }
-.cuenta small span { white-space: nowrap; } /* parte la línea entre personas, nunca entre el nombre y su cifra */
+.cuenta .parte { padding: 0 0 var(--esp-1) var(--esp-3); font-size: var(--texto-chico); color: var(--color-texto-suave); } /* de quién es cada ingreso */
 .cuenta .resta { color: var(--color-texto-suave); }
 .cuenta .subtotal { border-top: 1px solid var(--color-linea); }
 .cuenta .total { border-top: 1px solid var(--color-borde); font-weight: 600; color: var(--color-accion); }

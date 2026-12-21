@@ -402,7 +402,7 @@ function calcPresupuestoBase(item, mesActual) {
 
 // ── LA CUENTA DEL MES — DA-43 (guía 6.7) ──────────────────────────────────────
 // ÚNICA función que la pinta: el ahorro va primero y no entra en Se van. Filas para un .cuenta.
-// c: { inc, ahorro, gastos, uno, detalle }. uno: hogar de una persona. detalle: línea bajo Ingresan (HTML).
+// c: { inc, ahorro, gastos, uno, detalle }. uno: hogar de una persona. detalle: filas bajo Ingresan (detalleIngresos).
 // Sin ingresos no hay cuenta que hacer (Jaime, 21 dic): quedan solo Primero ahorran y Se van.
 function filasCuenta({ inc, ahorro, gastos, uno, detalle }) {
   const menos = n => n ? '−' + fmt(n) : fmt(0);
@@ -411,30 +411,30 @@ function filasCuenta({ inc, ahorro, gastos, uno, detalle }) {
   const filaAhorro = fila(uno ? 'Primero ahorras' : 'Primero ahorran', inc > 0 ? menos(ahorro) : fmt(ahorro), 'resta');
   const filaSeVan  = fila('Se van', inc > 0 ? menos(gastos) : fmt(gastos), 'resta');
   if (!(inc > 0)) return filaAhorro + filaSeVan;
-  return fila((uno ? 'Ingresa' : 'Ingresan') + (detalle ? `<small>${detalle}</small>` : ''), fmt(inc))
+  return fila(uno ? 'Ingresa' : 'Ingresan', fmt(inc)) + (detalle || '')
     + filaAhorro
     + fila('Para gastar', fmt(inc - ahorro), 'subtotal')
     + filaSeVan
     + fila(uno ? 'Te queda' : 'Les queda', fmt(queda), 'total' + (queda < 0 ? ' negativo' : ''));
 }
 
-// De quién es cada ingreso, bajo Ingresan (D-I6): «Jaime $X · tú $Y · adicionales $Z», en el orden de Config.
+// De quién es cada ingreso, bajo Ingresan (D-I6): una fila por persona y otra de adicionales, en el orden de Config.
 // ing: lo que devuelve ingresosDelMes. '' si hay una sola parte: repetiría el total.
 function detalleIngresos(ing, uno) {
   const miembros = (window.HOGAR && window.HOGAR.miembros) || {};
   const suma     = rows => rows.reduce((s, r) => s + r.value, 0);
   const partes   = [];
-  if (uno) partes.push(['fijo', suma(ing.fijos)]);
+  if (uno) partes.push(['Fijo', suma(ing.fijos)]);
   else {
     const orden = Object.keys(miembros).sort((a, b) => (miembros[b].rol === 'propietario') - (miembros[a].rol === 'propietario'));
-    orden.forEach(u => partes.push([u === miUid() ? 'tú' : nombreMiembro(u), suma(ing.fijos.filter(f => f.duenio === u))]));
-    partes.push([nombrePorAsignar(true), suma(ing.fijos.filter(f => f.duenio === 'pareja'))]);
-    partes.push(['sin asignar', suma(ing.fijos.filter(f => f.duenio !== 'pareja' && !miembros[f.duenio]))]);
+    orden.forEach(u => partes.push([u === miUid() ? 'Tú' : nombreMiembro(u), suma(ing.fijos.filter(f => f.duenio === u))]));
+    partes.push([nombrePorAsignar(), suma(ing.fijos.filter(f => f.duenio === 'pareja'))]);
+    partes.push(['Sin asignar', suma(ing.fijos.filter(f => f.duenio !== 'pareja' && !miembros[f.duenio]))]);
   }
-  partes.push(['adicionales', suma(ing.adicionales)]);
+  partes.push(['Adicionales', suma(ing.adicionales)]);
   const con = partes.filter(p => p[1] > 0);
   if (con.length < 2) return '';
-  return con.map(([k, v], i) => `<span>${escHtml(i ? k : k.charAt(0).toUpperCase() + k.slice(1))} ${fmt(v)}</span>`).join(' · ');
+  return con.map(([k, v]) => `<div class="fila parte"><span>${escHtml(k)}</span><span class="num">${fmt(v)}</span></div>`).join('');
 }
 
 // ── SUBSCRIBE MES ─────────────────────────────────────────────────────────────

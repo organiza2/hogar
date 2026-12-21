@@ -477,7 +477,7 @@ function _tplResumen() {
   const registra = (uno, varios) => completo ? '' : ' ' + _tx(uno, varios);
   let insight = '';
   if (inc > 0) {
-    if (estado === 'alerta') insight = `⚠️ Los gastos planeados superan los ingresos. ${_tx('Ajusta algún valor antes de guardar.','Ajusten algún valor antes de guardar.')}`;
+    if (estado === 'alerta') insight = `⚠️ ${gastos > inc ? 'Los gastos planeados superan los ingresos.' : _tx('Con ese ahorro no te alcanza para lo que planeaste.','Con ese ahorro no les alcanza para lo que planearon.')} ${_tx('Ajusta algún valor antes de guardar.','Ajusten algún valor antes de guardar.')}`;
     else if (pct > 90) insight = `📊 ${_tx('Estás muy ajustado.','Están muy ajustados.')} Cualquier gasto extra puede desequilibrar el mes.`;
     else if (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.reto === 'ahorro' && !_onbData.ahorro) insight = `💡 ${_tx('Pusiste ahorro en cero — configúralo aunque sea con poco para crear el hábito.','Pusieron ahorro en cero — configúrenlo aunque sea con poco para crear el hábito.')}`;
     else if (libre > inc * 0.2) insight = `🎉 Buen margen disponible.${registra('Registra los gastos diarios para ver la foto completa.','Registren los gastos diarios para ver la foto completa.')}`;
@@ -920,7 +920,7 @@ async function renderConfigPresupuesto() {
     // ci es el índice en D.categories (no en catsVisibles) — necesario para abrirModalCategoria
     const ci = D.categories.findIndex(c => c.name === cat.name);
     const items = planItems(cat);
-    // DA-43, punto 7: la cifra es la del mes, y las filas suman exactamente Primero ahorran + Gastos.
+    // DA-43, punto 7: la cifra es la del mes, y las filas suman exactamente Ahorro + Gastos del mes.
     // Los ítems de abajo siguen con su valor completo y la insignia de su mes (DA-18).
     const total = items.reduce((s, r) => s + calcPresupuestoBase({ ...r, budget: getBudget(cat.name, r.label, r.budget) }, curM), 0);
     // Nada que pagar este mes, pero sí en otros: "Se paga en Abr y Sep", nunca $0 ni Sin definir
@@ -966,15 +966,17 @@ async function renderConfigPresupuesto() {
   }).join('');
 
   // El ahorro no se suma a los gastos: Gastos da lo mismo que Se van (DA-43, punto 7)
-  const filaPie = (nombre, cs) => `
-    <span class="cfg-bud-total">${nombre}</span>
-    <span class="cfg-mono cfg-bud-mes">${fmt(totalMes(cs, curM))}</span>
-    <span class="cfg-mono">${fmt(totalAnio(cs))}</span>`;
+  const ahorro = catsVisibles.filter(esAhorro), gastos = catsVisibles.filter(c => !esAhorro(c));
+  const pie = (titulo, total) => `
+    <span class="etiqueta-seccion">${titulo}</span>
+    <div class="cuenta">
+      <div class="fila"><span>Ahorro</span><span class="num">${fmt(total(ahorro))}</span></div>
+      <div class="fila"><span>Gastos</span><span class="num">${fmt(total(gastos))}</span></div>
+    </div>`;
   el.innerHTML = `<div>${cats}</div>
   <div class="cfg-bud-footer">
-    <span></span><span class="cfg-bud-cab">${MESES_CORTO[curM]}</span><span class="cfg-bud-cab">Año</span>
-    ${filaPie(esHogarSolo() ? 'Primero ahorras' : 'Primero ahorran', catsVisibles.filter(esAhorro))}
-    ${filaPie('Gastos', catsVisibles.filter(c => !esAhorro(c)))}
+    ${pie(`Lo que ${esHogarSolo() ? 'planeaste' : 'planearon'} para ${MONTHS[curM].toLowerCase()}`, cs => totalMes(cs, curM))}
+    ${pie(`Para todo ${curY}`, totalAnio)}
   </div>`;
 }
 
