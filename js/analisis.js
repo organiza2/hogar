@@ -20,7 +20,8 @@ window.chMx = function(d) {
 
 async function renderAnalisis() {
   updateXLabel();
-  // Las cuatro a la vez y con el mismo lector: ninguna espera a otra ni repite lecturas
+  // Las cuatro a la vez y con el mismo lector: ninguna espera a otra ni repite lecturas.
+  // goAn (ui.js) las llama de a una y sin lector: por eso cada una crea el suyo si no lo recibe
   const leer = lectorUnico();
   renderSemaforo(leer);
   await Promise.all([renderTendencia(leer), renderHormiga(leer), renderQuienPago(leer)]);
@@ -29,7 +30,7 @@ async function renderAnalisis() {
 
 // ── SEMÁFORO ──────────────────────────────────────────────────────────────────
 
-function renderSemaforo(leer) {
+function renderSemaforo(leer = lectorUnico()) {
   const sem = document.getElementById('an-sem');
   if (!sem) return;
 
@@ -112,7 +113,7 @@ function _renderSemaforoConData(sem, data, totals, mes, adicionales) {
 
 // ── TENDENCIA ─────────────────────────────────────────────────────────────────
 
-async function renderTendencia(leer) {
+async function renderTendencia(leer = lectorUnico()) {
   const el = document.getElementById('an-ten');
   if (!el) return;
 
@@ -252,7 +253,7 @@ async function renderTendencia(leer) {
 
 const HORMIGA_UMBRAL = 20000;
 
-async function renderHormiga(leer) {
+async function renderHormiga(leer = lectorUnico()) {
   const el = document.getElementById('an-hor');
   if (!el) return;
 
@@ -397,7 +398,7 @@ function _uidDeQuien(who, miembros) {
   return iguales.length === 1 ? iguales[0] : miembroPorNombre(who, miembros);
 }
 
-async function renderQuienPago(leer) {
+async function renderQuienPago(leer = lectorUnico()) {
   const el = document.getElementById('an-who');
   if (!el) return;
 
