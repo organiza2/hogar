@@ -3404,7 +3404,7 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **`v2-62`:** *Ingreso principal*, *Segundo ingreso* e *Ingreso [Nombre]* se leen y se guardan como *Ingreso fijo*. La revisión de enero dice *Tu ingreso fijo* e *Ingreso fijo de Jaime*.
 - **`v2-63` (paso 5, D-I3):** onboarding *¿Con cuánto cuentan cada mes?* con *Tu ingreso fijo* y *El de Anny* / *El de tu pareja* / *El de quien organiza el hogar contigo*. *Reconfigurar* por dueño en vez de `setInc(0/1)`; varios fijos de una persona muestran la suma y no se editan ahí. En En pareja, el por asignar pasa a ser de quien se une (criterio 2); en Familia, Config pregunta *¿De quién es?*. Sale `buildIncomeFromPerfil` (DA-11).
 
-**Textos nuevos sin mockup, por aprobar:** *Son varios ingresos: se cambian en Config.*; en la revisión de enero, *Tu ingreso fijo* / *Ingreso fijo de [Nombre]*. **La ayuda de Familia del mockup** (*Cuando se una, le preguntamos si es suyo*) promete D-I8, que aún no existe.
+**Textos aprobados por Jaime (21 dic), que no estaban en el mockup:** *Son varios ingresos: se cambian en Config.* (onboarding, con más de un fijo); en la revisión de enero, *Tu ingreso fijo* / *Ingreso fijo de [Nombre]*. **La ayuda de Familia del mockup** (*Cuando se una, le preguntamos si es suyo*) promete D-I8, que aún no existe.
 
 **Evidencia (simulada, no de campo):**
 - Los 9 hogares del export con sus 12 miembros, en diciembre, junio y noviembre, contra la versión anterior: *Cómo vamos* y Análisis idénticos; Config con el mismo total; las mismas escrituras al abrir; sin errores de JavaScript.
@@ -3417,5 +3417,26 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 **Pendientes.**
 - **Validar en campo:** Config → Ingresos en SNBDPA (*JAIME · Ingreso fijo*, *ANNY · Ingreso fijo*); un adicional que sume a *Total mes* y al Semáforo; *Lo escribió Jaime* en el teléfono de Anny; *Reconfigurar* con *El de Anny*; en enero, la revisión por persona.
 - **Siguiente:** paso 6, *Unirse · 2 de 2* (D-I8); paso 7, *Tengo un ajuste* (D-I5). Después, *¿Quién pagó?* con los ingresos con dueño y la condición del ingreso único.
+
+---
+
+## Fase 92 — DA-42 completa: *Unirse · 2 de 2* y *Tengo un ajuste* (`v2-64`) (21 dic 2026)
+
+**Origen:** los dos pasos que faltaban de DA-42 después de la Fase 91. Un solo bump para los dos.
+
+**Paso 6, *Unirse · 2 de 2* (D-I8):**
+- Si hay un ingreso por asignar (`duenio: "pareja"` en el mes más reciente con ingresos, sin `meta/pareja`), *Ya eres parte del hogar «X»* dice *Continuar →* y sigue la segunda pantalla. Si no, *Entrar →* como antes.
+- **En pareja:** *¿Cuánto te entra cada mes?*, *[Nombre] escribió este valor como tu ingreso fijo. Si no es así, cámbialo.*, el valor puesto, *Bonos y primas los agregas en Config, en el mes que lleguen.*, *Así está, entrar →* y *Lo hago después*. Los dos botones lo dejan como suyo (criterio 2).
+- **En Familia:** *¿Este ingreso es tuyo?*, con *Sí, es mío* / *No, es de otra persona* (*Tu ingreso lo agregas en Config*). *Entrar →* no se activa hasta contestar. *Sí* muestra su campo con *Si no es así, cámbialo.*; *No* y *Lo hago después* lo dejan por asignar.
+- Reclamar escribe `meta/pareja` (`{uid, nombre}`), sin reescribir los meses. Solo si cambió el valor se escribe esa fila, con su dueño y sin *Lo escribió…*, en la misma escritura. Ya reclamado, no se vuelve a ofrecer.
+- **Texto aprobado por Jaime (21 dic):** en Familia, ***[Nombre] escribió $X como el ingreso fijo de quien organiza el hogar.*** El mockup decía *…con él*: la app no sabe si quien lo escribió es hombre o mujer.
+
+**Paso 7, *Tengo un ajuste* (D-I5):** abre Config con *Ingresos* y *Presupuesto base* abiertos, *Mi hogar* y *Configuración del hogar* plegados, y la fila del ingreso propio marcada (G3: fondo `--color-marca-suave` y acento a la izquierda). Sin toast. La marca dura hasta salir de Config.
+
+**Evidencia (simulada, no de campo):** 36 pruebas de unirse (pareja corrigiendo el valor y con *Lo hago después*; Familia con *No* y con *Sí*; un hogar sin nada por asignar; uno ya reclamado), 7 de *Tengo un ajuste* con Anny en SNBDPA; las 34 del onboarding y las 64 de escritura de la Fase 91, de nuevo, sin fallas. Pantallas miradas a 330 × 600. *Límites:* Chrome, no Safari; Firebase simulado sobre el export.
+
+**Pendientes.**
+- **Validar en campo:** lo de la Fase 91, y *Tengo un ajuste* desde el banner de Anny. *Unirse · 2 de 2* solo se ve con un hogar nuevo y alguien que se una: se valida con un hogar de prueba.
+- **Siguiente (`producto.md` §10):** conectar *¿Quién pagó?* con los ingresos con dueño, con la condición del ingreso único (Fase 91) → DA-43 → DA-44 → retiro del código heredado → íconos y logo → transiciones de DA-41.
 
 ---
