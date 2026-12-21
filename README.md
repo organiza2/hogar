@@ -33,7 +33,7 @@ Organiza2 **no** es una aplicación financiera. Finanzas es uno de sus módulos.
 
 Todo dato vive bajo `hogares/[codigoHogar]/`.
 
-⛔ **No construir Planeador ni Alimentación hasta cumplir los criterios de salida del piloto.** Los criterios y el estado del piloto viven en [`docs/producto.md`](./docs/producto.md) §9 y §11; el seguimiento en vivo, en `admin.html`.
+**Un módulo a la vez.** Finanzas está en uso y el Planeador es el que sigue; Alimentación espera a que el Planeador esté en uso en el primer hogar. Abrir el producto al público sí depende de validarlo con familias: la regla y sus criterios viven en [`docs/producto.md`](./docs/producto.md) §9 y §11; el seguimiento en vivo, en `admin.html`.
 
 ---
 

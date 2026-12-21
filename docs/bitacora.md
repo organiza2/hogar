@@ -3754,3 +3754,25 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** el Planeador, para el año escolar (`docs/propuestas/planeador.md`).
 
 ---
+
+## Fase 106 — Cierre de Finanzas para enero y arranque del Planeador (21 dic 2026)
+
+**Origen:** Jaime pidió el roadmap, separar el Planeador de la app nativa y dejar la documentación lista para una sesión nueva. Solo documentación: el código sigue en `organiza2-v2-77` (`6c76220`).
+
+**Decisión (DA-47):** el Planeador va primero en la app web, sin cuenta de Apple. La app nativa queda aparte y después.
+
+**Documentos que se contradecían, corregidos:** README y `contexto_maestro.md` seguían frenando el Planeador hasta cumplir el piloto, y el skill decía que el piloto lo habilita. Desde diciembre eso no manda (`producto.md` §9). `propuestas/planeador.md` abre ahora con lo que cambió desde agosto.
+
+**Para arrancar la próxima sesión, el Planeador:**
+1. Canario: `organiza2-v2-77`.
+2. Leer `docs/propuestas/planeador.md`, primero el recuadro de estado y las secciones 5 y 6; luego DA-47, DA-46 y DA-14, y el mockup `docs/mockups/planeador.html`.
+3. Preguntar a Jaime qué dijo Anny al ver el mockup y qué día empieza el colegio.
+4. Proponer, sin código: los textos (5.1), dónde va en la app (5.4) y las reglas de Firebase (5.2).
+
+**Pendientes que vienen de antes:**
+- **Validar en campo:** las deudas (`v2-76`) y el recorrido de la revisión con `?revision`, sin tocar *Empezar 2027* (`v2-77`).
+- **En enero:** guardar la revisión juntos en SNBDPA; después, quitar `?revision`.
+- **Con otra persona:** unirse a un hogar (*Unirse · 2 de 2* y el código malo).
+- **Jaime:** revisar los cinco gastos del 14 de mayo que quedaron por menos de 1.000 pesos (Fase 100).
+
+---

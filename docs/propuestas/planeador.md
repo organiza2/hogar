@@ -4,7 +4,15 @@
 
 **Este documento es autónomo.** No requiere pegarse dentro de otro archivo ni fragmentarse — se agrega tal cual al repo.
 
-**Compañero de este documento:** el mockup interactivo `mockup_planeador.html` construido en la misma sesión. Este documento explica el razonamiento y la lógica; el mockup es la referencia visual y de comportamiento real — ninguno de los dos reemplaza al otro.
+> **Estado al 21 dic 2026: es lo que sigue.** Finanzas quedó cerrada para enero y Jaime lo quiere listo para el año escolar. Lo que cambió desde agosto, y manda sobre el texto de abajo:
+>
+> - **La Regla de Validación ya no lo frena** (`producto.md` §9): construir y validar son decisiones distintas. La sección 0 queda como histórico.
+> - **Va en la app web, sin cuenta de Apple** (DA-47). Los avisos sí entran, como último paso, si la prueba en el iPhone funciona: reemplaza la fila *¿Notificaciones push?* de la sección 3.
+> - ***Cómo vamos* ya no es la pantalla de agosto** (DA-46): es la tarjeta del reto. El mockup le agrega *Pendientes* y *Metas*; hay que volver a decidir dónde van (5.4).
+> - **El diseño visual del mockup es anterior a la guía** (`docs/ui_guide.md`, DA-41): al construir mandan los componentes de la guía.
+> - **Las metas de ahorro y el colchón para imprevistos** (DA-43) hablan de la misma plata. Decidirlos sin que la app muestre dos cuentas distintas del ahorro.
+
+**Compañero de este documento:** el mockup interactivo `docs/mockups/planeador.html` construido en la misma sesión. Este documento explica el razonamiento y la lógica; el mockup es la referencia visual y de comportamiento real — ninguno de los dos reemplaza al otro.
 
 ---
 
@@ -123,14 +131,18 @@ Estos tres puntos no están completos. Etiquetarlos aquí es mejor que descubrir
 
 **5.2 — Reglas de seguridad de Firebase para `items/` y `metas/`.** Verificado en `firebase-rules.json`: **no existen hoy.** Ningún nodo de Planeador tiene `.read`/`.write` definidos. Hay que diseñarlas siguiendo el mismo patrón que ya usa el resto del árbol (`auth != null && miembro del hogar`), pero no se diseñaron en esta sesión — es trabajo de implementación, no de mockup.
 
-**5.3 — El mockup es la referencia visual real, este documento no la reemplaza.** Cualquier detalle de espaciado, color exacto, o comportamiento de animación vive en `mockup_planeador.html`, no en prosa aquí. Antes de implementar, hay que volver a ese archivo, no reconstruir desde la memoria de esta conversación.
+**5.3 — El mockup es la referencia visual real, este documento no la reemplaza.** Cualquier detalle de espaciado, color exacto, o comportamiento de animación vive en `docs/mockups/planeador.html`, no en prosa aquí. Antes de implementar, hay que volver a ese archivo, no reconstruir desde la memoria de esta conversación.
+
+**5.4 — Dónde van Pendientes y Metas en la app (21 dic 2026).** El mockup los pone como sub-pestañas en Hoy (se actúa) y en *Cómo vamos* (solo se mira). Con DA-46, repetirlos en *Cómo vamos* choca con *una pregunta por pantalla*. Se decide con opciones A/B/C y captura, después de oír a Anny.
 
 ---
 
 ## 6. Antes de escribir código de producción
 
+0. **Preguntar a Jaime qué día empieza el colegio:** con esa fecha se cuadra el orden de las entregas.
 1. Mostrar el mockup a Anny sin el contexto acumulado de la sesión — su reacción cruda pesa más que seguir puliendo entre Jaime y Claude.
 2. Cerrar 5.1 (copy) con la ronda de opciones ya prometida.
 3. Diseñar 5.2 (reglas de Firebase) como su propia tarea, no de pasada.
 4. Decidir si el reparto de proyección entre múltiples metas activas hace falta — hoy es hipótesis, no confirmado.
-5. Agregar a `docs/arquitectura.md` la extensión de DA-14 a Pendientes/Metas como una DA nueva y numerada, no como nota suelta en un documento de sesión.
+5. Decidir 5.4: dónde van en la app.
+6. Agregar a `docs/arquitectura.md` la extensión de DA-14 a Pendientes/Metas como una DA nueva y numerada, no como nota suelta en un documento de sesión.
