@@ -3623,3 +3623,26 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** DA-43, paso 4 (`v2-72`): *En qué se va*, *Lo de cada uno* y el reto que abre su bloque.
 
 ---
+
+## Fase 100 — Montos con punto de miles y Análisis más rápido (`v2-72`) (21 dic 2026)
+
+**Origen:** Jaime. El error de los montos quedó anotado en la Fase 99; la demora de Análisis, *confirmada en campo* por él, en la Fase 94. Canario al arrancar: `organiza2-v2-71` en `e214683`. Dos arreglos en una versión, en archivos distintos y con un commit cada uno.
+
+**Montos:**
+- *Confirmado en código:* ocho lugares leían el punto como decimal. En Hoy, también la coma: *500,000* se guardaba como 500. La revisión de año era la única que lo hacía bien.
+- **Qué cambió:** una sola función, `leerMonto`, en Hoy, editar gasto, onboarding, Config, ingresos, quien se une y revisión de año. Punto y coma separan miles; solo son decimales con una o dos cifras al final, y se redondean.
+- *Confirmado en datos (export del 20 dic):* ningún monto guardado tiene decimales. SNBDPA tiene cinco gastos del 14 de mayo por menos de 1.000 pesos, y es *hipótesis* que vienen de este error. No se tocaron.
+
+**Análisis:**
+- *Confirmado en código:* las pestañas cargaban una después de otra, y los meses sin presupuesto se buscaban uno por uno. La Fase 94 sumó lecturas.
+- **Qué cambió:** las cuatro pestañas cargan a la vez, con un lector que no repite lecturas y pide el presupuesto por año entero.
+- **Medido en simulación, con 150 ms por lectura:** en diciembre, de 40 lecturas a 8, y la última pestaña de 1,4 s a 0,2 s; en agosto, de 69 a 9, y de 2,5 s a 0,3 s. En el iPhone el tiempo real depende de la red.
+
+**Evidencia (simulada, no de campo):** 596 comprobaciones sin fallas contra `v2-71`: las cuatro pestañas idénticas en los 9 hogares, 16 meses cada uno; montos con punto, coma y sin nada en Hoy, Config, ingresos, onboarding y revisión de año. Cambio rápido de mes, sin mezcla. Las 27 de la barra del ahorro siguen pasando. Las reglas de Firebase ya permiten leer el año entero.
+
+**Pendientes.**
+- **Validar en campo:** registrar un gasto con punto o coma en Hoy, y cuánto tarda Análisis.
+- **Revisar (Jaime):** los cinco gastos del 14 de mayo.
+- **Siguiente:** DA-43, paso 4 (`v2-73`): *En qué se va*, *Lo de cada uno* y el reto que abre su bloque.
+
+---

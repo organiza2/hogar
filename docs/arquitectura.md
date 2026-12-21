@@ -188,6 +188,8 @@ organiza2-a09ef (Realtime Database)
 | `_flagsOnb()` | `presupuesto.js` | Los diez flags de `_onbData` para filtrar el resumen y guardar; sin Transporte, `tieneVehiculo` es `false` (DA-39) |
 | `presupuestoHeredado(y, m)` | `finanzas.js` | El presupuesto que hereda un mes sin nodo (DA-24). Hereda solo los ingresos fijos, con su dueño (DA-42). La usan `loadFixed()` y la revisión de año; no toca `D` ni escribe |
 | `_totalesPresupuesto(pres, flags)` | `presupuesto.js` | La cuenta del mes de un presupuesto (DA-36, DA-43): `{ ing, inc, ahorro, gastos }`, con *gastos* sin el ahorro. Resumen del onboarding y banner del segundo miembro |
+| `leerMonto(v)` | `utils.js` | ÚNICA función para leer un monto escrito: punto y coma separan miles. Nunca `parseFloat` en un monto (Fase 100) |
+| `leerRuta(ruta)` · `lectorUnico()` | `firebase-paths.js` | Lectura de una ruta, y lector sin repeticiones para pantallas que miran muchos meses (Análisis): pide `pl` y `adicionales` por año entero |
 | `disponibleDelMes(cats, totales, ing, mes)` | `finanzas.js` | ÚNICA función de la cifra grande de *Cómo vamos* y del *Disponible* de Semáforo (DA-43): `{ inc, ahorro, planeado, gastos, disponible }` |
 | `filasCuenta({ inc, ahorro, gastos, uno, detalle, hastaHoy })` | `finanzas.js` | ÚNICA función que pinta la cuenta del mes (DA-43): resumen, banner, revisión de año y *Cómo vamos*. Sin ingresos, solo *Primero ahorran* y *Se van* |
 | `cuadroResumen(titulo, filas, total)` | `ui.js` | Los cuadros resumen de Config: título, filas y su suma (guía, 6.7) |

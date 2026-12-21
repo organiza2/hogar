@@ -412,7 +412,7 @@ Barra fija, sobre `--color-crema` con línea inferior: ícono oficial y *Organiz
 5. **Una idea por frase.** Títulos en pregunta cuando se pide algo (*¿Qué más pagan cada mes?*); subtítulo de una línea que dice qué hacer.
 6. **Los botones dicen qué pasa** (§6.1), y **las salidas no culpan**: *Saltar por ahora*, *Lo hago después*, *Prefiero no decir*.
 7. **Errores:** qué pasó y qué hacer, sin códigos técnicos (*No se pudo guardar. Revisa tu conexión e intenta de nuevo.*).
-8. **Montos** con `$` y punto de miles (`fmt`). Los porcentajes, solo donde ayudan (*Ana anotó el 80%*).
+8. **Montos** con `$` y punto de miles (`fmt`). Lo que se escribe en una caja se acepta con punto, con coma o sin nada: *500.000*, *500,000* y *500000* son lo mismo (`leerMonto`). Los porcentajes, solo donde ayudan (*Ana anotó el 80%*).
 9. **Los textos aprobados se anotan en la bitácora en el momento** (lección de `REGLAS_IA.md`).
 
 ---
