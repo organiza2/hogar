@@ -40,20 +40,16 @@ function renderSemaforo() {
   if (mismomes) {
     _renderSemaforoConData(sem, D, dailyTotals, curM, ADIC);
   } else {
-    const mm = String(curMx + 1).padStart(2, '0');
+    const y = curYx, m = curMx; // si se cambia de mes mientras carga, esta pasada no pinta
+    const mm = String(m + 1).padStart(2, '0');
     Promise.all([
-      db.ref(dKey(curYx, curMx)).once('value'),
-      db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${curYx}/${mm}`).once('value'),
-      db.ref(adKey(curYx, curMx)).once('value')
-    ]).then(([snapMes, snapDaily, snapAdic]) => {
-      // Si el mes no tiene datos en Firebase, usar D como fuente de budgets con valores en 0
-      const raw = snapMes.val();
-      const d = raw || {
-        income: (D && D.income) ? D.income.map(r => ({ ...r, value: r.fixed ? r.value : 0 })) : [],
-        categories: (D && D.categories) ? D.categories.map(c => ({
-          ...c, items: (c.items || []).map(r => ({ ...r, value: 0 }))
-        })) : []
-      };
+      db.ref(dKey(y, m)).once('value'),
+      db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${y}/${mm}`).once('value'),
+      db.ref(adKey(y, m)).once('value')
+    ]).then(async ([snapMes, snapDaily, snapAdic]) => {
+      // Un mes sin nodo hereda ingresos y presupuesto, como en Cómo vamos (DA-24)
+      const d = snapMes.val() || await presupuestoHeredado(y, m);
+      if (y !== curYx || m !== curMx) return;
       // Acumular gastos daily por categoría (sin emoji, igual que syncDailyMonth)
       const totals = {};
       snapDaily.forEach(daySnap => {
@@ -65,7 +61,7 @@ function renderSemaforo() {
           totals[cat] = (totals[cat] || 0) + v.amount;
         });
       });
-      _renderSemaforoConData(sem, d, totals, curMx, snapAdic.val());
+      _renderSemaforoConData(sem, d, totals, m, snapAdic.val());
     });
   }
 }
@@ -123,6 +119,7 @@ async function renderTendencia() {
   const el = document.getElementById('an-ten');
   if (!el) return;
 
+  const y0 = curYx, m0 = curMx; // si se cambia de mes mientras carga, esta pasada no pinta
   el.innerHTML = `<div class="an-cargando">Cargando...</div>`;
 
   // Construir lista de 6 meses hacia atrás desde curMx
@@ -148,7 +145,8 @@ async function renderTendencia() {
         ? d.categories.reduce((s, c) =>
             s + (c.items || []).filter(it => !it.auto).reduce((ss, r) => ss + (r.value || 0), 0), 0)
         : 0;
-      const inc = ingresosDelMes(d && d.income, snapAdic.val()).total; // DA-42
+      // Un mes sin nodo hereda los ingresos, como en Cómo vamos (DA-24)
+      const inc = ingresosDelMes(d ? d.income : await incomeDeMes(y, m), snapAdic.val()).total; // DA-42
 
       // Sumar gastos daily del mes
       let expDaily = 0;
@@ -159,6 +157,7 @@ async function renderTendencia() {
       return { lbl, exp: expMes + expDaily, inc };
     } catch(e) { return { lbl, exp: 0, inc: 0 }; }
   }));
+  if (y0 !== curYx || m0 !== curMx) return;
 
   // Calcular promedio de los 5 meses anteriores (excluye el actual)
   const anteriores = datos.slice(0, 5).filter(d => d.exp > 0);
