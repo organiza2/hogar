@@ -391,11 +391,11 @@ const _redondo = (n, fijos) => { const u = fijos < 1000000 ? 1000 : 10000; retur
 let _barraA = null;
 
 function _datosAhorro() {
-  const { pres, flags } = _barraA.leer();
-  const t    = _totalesPresupuesto(pres, flags);
+  const { pres, flags, mes = curM, adic = ADIC } = _barraA.leer(); // la revisión de año mira enero, no el mes abierto
+  const t    = _totalesPresupuesto(pres, flags, mes, adic);
   const cats = filtrarCategoriasPorPerfil((pres && pres.categories) || [], flags);
   const plan = nombres => cats.filter(c => nombres.includes(c.name))
-    .reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, curM), 0), 0);
+    .reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, mes), 0), 0);
   // El % es sobre los fijos: una prima no es de todos los meses (DA-42)
   const fijos    = t.ing.fijos.reduce((s, f) => s + f.value, 0);
   const esencial = plan(GRUPO_ESENCIAL);
@@ -532,10 +532,10 @@ function _tplCategorias() {
 // toggles elegidos (DA-39) y se suma con calcPresupuestoBase del mes actual, igual que Cómo vamos.
 // La cuenta del mes de un presupuesto (DA-36, DA-43): lo que entra, el ahorro y los gastos sin el ahorro. flags opcional:
 // sin flags filtra con el perfil guardado. Lo usan el resumen del onboarding y el banner del segundo miembro.
-function _totalesPresupuesto(pres, flags) {
+function _totalesPresupuesto(pres, flags, mes = curM, adic = ADIC) {
   const cats = filtrarCategoriasPorPerfil((pres && pres.categories) || [], flags);
-  const ing  = ingresosDelMes(pres && pres.income, ADIC); // fijos + adicionales del mes (DA-42)
-  const plan = cs => cs.reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, curM), 0), 0);
+  const ing  = ingresosDelMes(pres && pres.income, adic); // fijos + adicionales del mes (DA-42)
+  const plan = cs => cs.reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, mes), 0), 0);
   const esAhorro = c => c.name.includes('Ahorro');
   return { cats, ing, inc: ing.total, ahorro: plan(cats.filter(esAhorro)), gastos: plan(cats.filter(c => !esAhorro(c))) };
 }

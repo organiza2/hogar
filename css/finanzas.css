@@ -192,6 +192,9 @@ body { padding-bottom: 80px; }
 .reto-barra { width: 100%; border-radius: var(--radio-mini); background: var(--reto); }
 .reto-punto { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--color-borde); display: flex; align-items: center; justify-content: center;
   font-size: var(--texto-mini); font-weight: 700; color: var(--color-sobre-accion); }
+.reto-punto.pend { border-style: dashed; }
+.reto-meses.anio { gap: var(--esp-1); }
+.reto-meses.anio .reto-mes { min-width: 0; }
 .reto-punto.si { background: var(--color-accion); border-color: var(--color-accion); }
 .enlace { border: none; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--color-accion); cursor: pointer; white-space: nowrap; }
 .mes-linea { width: 100%; min-height: var(--tactil); border: none; display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3);

@@ -195,11 +195,11 @@
 .rev-cab { display: flex; align-items: center; gap: var(--esp-2); font-size: var(--texto-cuerpo); font-weight: 600; }
 .rev-cab .ico { font-size: var(--icono); }
 .rev-cab .nom { flex: 1; min-width: 0; }
-.rev-cab .num, .rev-suma .num { font-family: var(--fuente-numeros); font-weight: 500; }
+.rev-cab .num { font-family: var(--fuente-numeros); font-weight: 500; }
 .rev-lin, .rev-nota { font-size: var(--texto-chico); line-height: 1.45; color: var(--color-texto-suave); }
 .rev-lin b { font-weight: 600; color: var(--color-texto); }
 .rev-cat .segmento { flex-wrap: wrap; }
 .rev-mas { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; min-height: var(--tactil); padding: 0; background: none; border: none; border-top: 1px solid var(--color-linea); border-bottom: 1px solid var(--color-linea); font-family: var(--fuente); font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); text-align: left; cursor: pointer; }
 .rev-mas small { font-size: var(--texto-chico); font-weight: 400; color: var(--color-texto-suave); }
-.rev-suma { display: flex; justify-content: space-between; font-size: var(--texto-cuerpo); font-weight: 600; }
+.rev-cuenta { display: flex; flex-direction: column; gap: var(--esp-3); }
 .rev-nota { padding-bottom: var(--esp-2); }

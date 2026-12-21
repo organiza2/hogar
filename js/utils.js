@@ -262,19 +262,24 @@ function conQuienSeComparte(tipoHogar) {
 // ── CATÁLOGO DE RETOS ─────────────────────────────────────────────────────────
 // Única fuente de los retos de P2 (presupuesto.js) y de la fila "Mi/Nuestro reto" de Config (ui.js).
 // label: [singular, plural] según el tipo de hogar. para: 'uno' (soltero), 'varios' (pareja/familia)
-// o ausente (todos). El orden del objeto es el orden en pantalla.
+// o ausente (todos). meta: qué se quiere lograr (tarjeta del reto y revisión de año). El orden del objeto es el orden en pantalla.
 
 const RETOS = {
   invisible:  { icon:'💸', label:['No sé en qué se va el dinero', 'No sé en qué se va el dinero'],
-                sub:'El mes acaba y no queda nada' },
+                sub:'El mes acaba y no queda nada',
+                meta:'Saber en qué se fue lo que entró' },
   acuerdo:    { icon:'🤝', label:['No nos ponemos de acuerdo', 'No nos ponemos de acuerdo'],
-                sub:'Cada uno ve el dinero diferente', para:'varios' },
+                sub:'Cada uno ve el dinero diferente',
+                meta:'Hablarlo 10 minutos al mes y decidir una cosa', para:'varios' },
   sobregasto: { icon:'😰', label:['Gasto más de lo que gano', 'Gasto más de lo que gano'],
-                sub:'Siempre falta antes de que acabe el mes', para:'uno' },
+                sub:'Siempre falta antes de que acabe el mes',
+                meta:'Gastar menos de lo que entra', para:'uno' },
   justo:      { icon:'😓', label:['Siempre llego muy justo', 'Siempre llegamos muy justos'],
-                sub:'Falta plata o las cuotas no dejan respirar' },
+                sub:'Falta plata o las cuotas no dejan respirar',
+                meta:'Que la plata de mercado y salidas alcance todo el mes' },
   ahorro:     { icon:'🏦', label:['Quiero ahorrar pero no logro', 'Queremos ahorrar pero no logramos'],
-                sub:'La plata siempre se gasta primero' }
+                sub:'La plata siempre se gasta primero',
+                meta:'Separar el ahorro antes de gastar' }
 };
 
 // Opciones de P2 para un tipo de hogar: [{ id, icon, label, sub }]

@@ -63,6 +63,7 @@ function cupoSemana(limite, gastado, porDia, hoy) {
 // ── QUÉ DICE CADA RETO ────────────────────────────────────────────────────────
 // c: { uno, vivo, cerrado, meses, hoy, mes }. vivo: el mes en curso, o null si se mira uno cerrado.
 // cerrado: el último mes cerrado con gastos, o null. Devuelve { meta, dato, sub, boton: [texto, acción], historia, logro }.
+// enCurso: el mes puede quedar logrado antes de cerrar. valor: la historia va en barras.
 
 const _mesTxt   = r => MONTHS[r.m].toLowerCase();
 const _cifra    = n => `<b class="reto-cifra">${typeof n === 'number' ? fmt(n) : n}</b>`;
@@ -108,7 +109,7 @@ const RETO_TARJETA = {
 
   sobregasto(c) {
     const salio = r => r.gastos + r.ahorro.act;
-    const t = { meta: 'Gastar menos de lo que entra', historia: 'Meses en que lo lograste', logro: r => r.inc > 0 && salio(r) <= r.inc };
+    const t = { meta: RETOS.sobregasto.meta, historia: 'Meses en que lo lograste', logro: r => r.inc > 0 && salio(r) <= r.inc };
     const r = c.vivo || c.cerrado;
     if (!r) return t;
     const pasado = r.inc > 0 && salio(r) > r.inc;
@@ -121,7 +122,7 @@ const RETO_TARJETA = {
   invisible(c) {
     const pct = r => r.inc > 0 ? Math.min(100, Math.round((r.gastos + r.ahorro.act) / r.inc * 100)) : 0;
     const sabe = c.uno ? 'sabes' : 'saben';
-    const t = { meta: 'Saber en qué se fue lo que entró', historia: `De cada $100, cuánto ${sabe}`, valor: pct };
+    const t = { meta: RETOS.invisible.meta, historia: `De cada $100, cuánto ${sabe}`, valor: pct, logro: r => pct(r) >= 90, deAnio: 'con casi todo anotado' };
     const r = c.cerrado;
     if (!r) return { ...t, dato: `${c.uno ? 'Anota' : 'Anoten'} todo lo que ${c.uno ? 'pagues' : 'paguen'} este mes, también lo grande: arriendo, servicios, colegio.`,
       sub: `Al cerrar el mes ${c.uno ? 'verás' : 'verán'} aquí cuánto ${sabe}.`, boton: c.vivo ? _BOTON_GASTO : null };
@@ -137,7 +138,7 @@ const RETO_TARJETA = {
   },
 
   ahorro(c) {
-    const t = { meta: 'Separar el ahorro antes de gastar', historia: c.uno ? 'Meses en que ahorraste' : 'Meses en que ahorraron', logro: r => r.ahorro.act > 0 };
+    const t = { enCurso: true, meta: RETOS.ahorro.meta, historia: c.uno ? 'Meses en que ahorraste' : 'Meses en que ahorraron', logro: r => r.ahorro.act > 0 };
     const r = c.vivo || c.cerrado;
     if (!r) return t;
     const { act, bud } = r.ahorro, mes = _mesTxt(r);
@@ -152,7 +153,7 @@ const RETO_TARJETA = {
   acuerdo(c) {
     const hablado = (window.HOGAR.meta && window.HOGAR.meta.retoHablado) || {};
     const clave   = r => r.y + '-' + String(r.m + 1).padStart(2, '0');
-    const t = { meta: 'Hablarlo 10 minutos al mes y decidir una cosa', historia: 'Meses en que lo hablaron', logro: r => !!hablado[clave(r)],
+    const t = { enCurso: true, meta: RETOS.acuerdo.meta, historia: 'Meses en que lo hablaron', logro: r => !!hablado[clave(r)],
       desde: Object.keys(hablado).sort()[0] || '9999' };
     if (!c.vivo) return { ...t, dato: hablado[clave(c.mes)] ? `✓ En ${_mesTxt(c.mes)} lo hablaron` : `En ${_mesTxt(c.mes)} no quedó anotado que lo hablaran` };
     const ya = hablado[clave(c.vivo)];
@@ -183,6 +184,20 @@ function _historiaReto(t, meses) {
     return `<div class="reto-mes"><span class="reto-punto${si ? ' si' : ''}" role="img" aria-label="${si ? 'Sí' : 'No'}">${si ? '✓' : ''}</span><span>${mes}</span></div>`;
   };
   return `<div class="reto-historia"><p>${t.historia}</p><div class="reto-meses">${ms.map(col).join('')}</div></div>`;
+}
+
+// El reto del año (DA-45, DA-46): los 12 meses, si el hogar hizo la revisión de ese año. meses: los que ya empezaron.
+function _anioReto(t, y, meses, hoy, uno) {
+  const esActual = r => r.y === hoy.getFullYear() && r.m === hoy.getMonth();
+  const si = r => (r.hay || !!t.desde) && t.logro(r) && (!esActual(r) || !!t.enCurso);
+  const col = (_, k) => {
+    const r = meses[k], letra = `<span aria-hidden="true">${MONTHS[k][0]}</span>`;
+    if (t.valor && r && !esActual(r)) { const v = r.hay ? t.valor(r) : 0; return `<div class="reto-mes"><b>${v}</b><div class="reto-barra" style="height:${Math.max(3, Math.round(v * .6))}px"></div>${letra}</div>`; }
+    const pend = !r || (esActual(r) && !si(r)), ok = !!r && si(r);
+    return `<div class="reto-mes"><span class="reto-punto${ok ? ' si' : pend ? ' pend' : ''}" role="img" aria-label="${MONTHS[k]}: ${ok ? 'sí' : pend ? 'por cerrar' : 'no'}">${ok ? '✓' : ''}</span>${letra}</div>`;
+  };
+  const n = meses.filter(si).length;
+  return `<div class="reto-historia"><p>${uno ? 'Tu' : 'Su'} reto de ${y}: <b>${n} de 12 meses</b>${t.deAnio ? ' ' + t.deAnio : ''}</p><div class="reto-meses anio">${Array.from({ length: 12 }, col).join('')}</div></div>`;
 }
 
 // La carga de las cuotas, en los dos retos donde la plata no alcanza (DA-44)
@@ -219,7 +234,7 @@ async function renderReto() {
       ${t.dato ? `<p class="reto-dato">${t.dato}</p>` : ''}
       ${t.sub ? `<p class="reto-sub">${t.sub}</p>` : ''}
       ${t.boton ? `<div><button class="btn btn-primario chico" onclick="${t.boton[1]}">${t.boton[0]}</button></div>` : ''}
-      ${c ? _deudasReto(id, c) + _hormigaReto(id, t, c) + _historiaReto(t, c.meses) : ''}</div>`;
+      ${c ? _deudasReto(id, c) + _hormigaReto(id, t, c) + (c.anio && t.logro ? _anioReto(t, y, c.anio, hoy, uno) : _historiaReto(t, c.meses)) : ''}</div>`;
   };
   const enCurso = visto === ahora;
   if (enCurso && (dailyMes.clave !== y + '-' + m)) { if (!el.innerHTML) pintar({ sub: 'Cargando...' }); return; } // llega con syncDailyMonth
@@ -238,7 +253,13 @@ async function renderReto() {
       vivo = _resumenReto(D, dailyTotals, ADIC, y, m);
       vivo.porDia = cats => Object.fromEntries(Object.entries(dailyMes.dias).map(([d, t]) => [d, cats.reduce((s, n) => s + (t[n] || 0), 0)]));
     }
-    const c = { uno, vivo, hoy, meses, mes: { y, m }, cerrado: fin && fin.hay ? fin : null };
+    // Con la revisión de ese año hecha, la historia son los 12 meses del reto del año
+    let anio = null;
+    if ((meta.revision || {})[y]) {
+      anio = await Promise.all(Array.from({ length: 12 }, (_, k) => k).filter(k => orden(y, k) <= ahora).map(k => _mesReto(y, k, leer)));
+      if (turno !== _retoTurno) return;
+    }
+    const c = { uno, vivo, hoy, meses, anio, mes: { y, m }, cerrado: fin && fin.hay ? fin : null };
     if (visto > ahora) { const t = RETO_TARJETA[id](c); pintar({ ...t, dato: '', sub: `Empieza el 1 de ${MONTHS[m].toLowerCase()}.`, boton: null }, { ...c, cerrado: null }); return; }
     const t = RETO_TARJETA[id](c);
     if (!t.dato) t.sub = `No hay gastos anotados en ${MONTHS[m].toLowerCase()}.`;
