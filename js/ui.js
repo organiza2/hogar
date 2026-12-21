@@ -368,7 +368,8 @@ function renderIngresosConfig() {
 
   // Adicionales del año, cada uno con su mes (como DA-18)
   html += `<div class="seccion-cab cfg-cab-sep"><span class="etiqueta-seccion">Adicionales</span><span class="etiqueta-seccion cfg-cab-nota">solo cuentan en su mes</span></div>`;
-  adicionalesDelAnio().forEach(a => {
+  const delAnio = adicionalesDelAnio();
+  delAnio.forEach(a => {
     const quien = (!solo && a.duenio && a.duenio !== 'pareja') ? escHtml(nombreMiembro(a.duenio)) : '';
     const ref   = a.id ? `'${a.id}'` : `null`;
     html += fila(escHtml(a.label), quien, a.value, `abrirModalIngresoExtra(${a.mes}, ${ref}, ${a.enPl ? a.i : -1})`,
@@ -378,13 +379,21 @@ function renderIngresosConfig() {
 
   const fijosMes = ing.fijos.reduce((s, f) => s + f.value, 0);
   const adicMes  = ing.adicionales.reduce((s, a) => s + a.value, 0);
-  const cfila = (k, v, cl) => `<div class="fila ${cl || ''}"><span>${k}</span><span class="num">${fmt(v)}</span></div>`;
-  html += `<div class="cuenta cfg-income-cuenta">`
-    + cfila(solo ? 'Fijos' : 'Fijos del hogar', fijosMes)
-    + cfila('Adicionales del mes', adicMes)
-    + cfila('Total mes', fijosMes + adicMes, 'total')
+  const fijos    = solo ? 'Fijos' : 'Fijos del hogar';
+  // El año, como el del presupuesto: doce meses de lo fijo de hoy, más los adicionales, cada uno una vez
+  html += `<div class="cfg-resumen">`
+    + cuadroResumen(`Lo que ingresa en ${MONTHS[curM].toLowerCase()}`, [[fijos, fijosMes], ['Adicionales del mes', adicMes]], 'Total mes')
+    + cuadroResumen(`Para todo ${curY}`, [[fijos, fijosMes * 12], ['Adicionales del año', delAnio.reduce((s, a) => s + a.value, 0)]], 'Total año')
     + `</div>`;
   el.innerHTML = html;
+}
+
+// Cuadro resumen de Config (guía 6.7): título, filas [etiqueta, valor] y su suma en verde.
+// Con una sola parte, la fila repetiría el total: queda solo el total
+function cuadroResumen(titulo, filas, total) {
+  const fila = ([k, v], cl) => `<div class="fila${cl || ''}"><span>${k}</span><span class="num">${fmt(v)}</span></div>`;
+  return `<span class="etiqueta-seccion">${titulo}</span>
+    <div class="cuenta">${filas.length > 1 ? filas.map(f => fila(f)).join('') : ''}${fila([total, filas.reduce((s, f) => s + f[1], 0)], ' total')}</div>`;
 }
 
 // ── CONFIGURACIÓN DEL HOGAR — sección al final de Config ─────────────────────

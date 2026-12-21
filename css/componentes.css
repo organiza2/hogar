@@ -308,6 +308,7 @@
 .cuenta .resta { color: var(--color-texto-suave); }
 .cuenta .subtotal { border-top: 1px solid var(--color-linea); }
 .cuenta .total { border-top: 1px solid var(--color-borde); font-weight: 600; color: var(--color-accion); }
+.cuenta .total:first-child { border-top: none; }
 .cuenta .total.negativo { color: var(--color-alerta-texto); }
 
 /* ── FILAS ── */

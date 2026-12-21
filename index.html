@@ -341,10 +341,21 @@
           </div>
         </div>
 
-        <!-- Presupuesto Base -->
+        <!-- Ahorro: aparte de los gastos (DA-43). Oculta mientras no haya presupuesto -->
+        <div class="plegable oculto" id="cfg-sec-aho">
+          <div class="plegable-cab" onclick="cfgToggle('aho')">
+            <span class="plegable-tit">🐷 Ahorro</span>
+            <span class="chevron" id="cfg-chev-aho"></span>
+          </div>
+          <div class="plegable-cuerpo" id="cfg-body-aho">
+            <div id="ahorroConfig"></div>
+          </div>
+        </div>
+
+        <!-- Presupuesto de gastos -->
         <div class="plegable" id="cfg-sec-bud">
           <div class="plegable-cab" onclick="cfgToggle('bud')">
-            <span class="plegable-tit">📊 Presupuesto base</span>
+            <span class="plegable-tit">📊 Presupuesto de gastos</span>
             <span class="chevron" id="cfg-chev-bud"></span>
           </div>
           <div class="plegable-cuerpo" id="cfg-body-bud">

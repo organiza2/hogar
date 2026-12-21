@@ -85,6 +85,7 @@
 .cfg-cat-tot.texto { font-family: var(--fuente); } /* DM Mono solo para números */
 
 .cfg-cat-body { padding: 0 0 0 var(--esp-2); display: flex; flex-direction: column; gap: var(--esp-1); }
+.cfg-ahorro { display: flex; flex-direction: column; gap: var(--esp-1); }
 .cfg-item-row { display: flex; align-items: center; justify-content: space-between; font-size: var(--texto-chico); }
 .cfg-item-lbl { color: var(--color-texto-suave); flex: 1; }
 .cfg-item-right { display: flex; align-items: center; gap: var(--esp-2); }
@@ -93,9 +94,9 @@
 .cfg-cat-accion { display: flex; justify-content: flex-end; }
 .cfg-edit-cat-btn { border: none; background: none; cursor: pointer; font-size: var(--texto-chico); color: var(--color-accion); padding: 0; min-height: var(--tactil); }
 
-/* Footer presupuesto */
-.cfg-bud-footer { display: flex; flex-direction: column; gap: var(--esp-2); padding-top: var(--esp-3); margin-top: var(--esp-2); border-top: 1px solid var(--color-borde); }
-.cfg-bud-footer .cuenta + .etiqueta-seccion { margin-top: var(--esp-1); }
+/* Cuadros resumen al final de Ingresos y de Presupuesto base */
+.cfg-resumen { display: flex; flex-direction: column; gap: var(--esp-2); padding-top: var(--esp-3); margin-top: var(--esp-2); border-top: 1px solid var(--color-borde); }
+.cfg-resumen .cuenta + .etiqueta-seccion { margin-top: var(--esp-1); }
 
 /* Cerrar sesión */
 .cfg-signout-btn {
@@ -141,7 +142,6 @@
 .cfg-income-row.marcada { background: var(--color-marca-suave); box-shadow: inset 3px 0 0 var(--color-marca);
   margin: 0 calc(-1 * var(--esp-4)); padding: 0 var(--esp-4); }
 .cfg-cab-sep { margin-top: var(--esp-4); }
-.cfg-income-cuenta { margin-top: var(--esp-3); }
 .cfg-agregar-btn {
   display: flex; align-items: center; gap: var(--esp-2);
   margin: var(--esp-1) 0 0;

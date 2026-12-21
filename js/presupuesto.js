@@ -824,7 +824,7 @@ window.bannerAcuerdo = async function(boton) {
   toast('✓ Quedaron de acuerdo con el presupuesto.');
 };
 
-// D-I5: Config con Ingresos y Presupuesto base abiertos, lo demás plegado, y la fila propia marcada (G3).
+// D-I5: Config con Ingresos, Ahorro y Presupuesto de gastos abiertos, lo demás plegado, y la fila propia marcada (G3).
 // Sin toast (D12): la fila marcada dice dónde mirar.
 window.bannerAjuste = function() {
   _bannerM2 = null;
@@ -832,13 +832,12 @@ window.bannerAjuste = function() {
   marcarMisIngresos = true;
   go('c');
   ['hogar', 'acc'].forEach(cfgPlegar);
-  cfgAbrir('ing');
-  cfgAbrir('bud');
+  ['ing', 'aho', 'bud'].forEach(cfgAbrir);
   const fila = document.querySelector('#ingresosConfig .cfg-income-row.marcada');
   if (fila) fila.scrollIntoView({ block: 'center' });
 };
 
-// ── CONFIG — SECCIÓN PRESUPUESTO BASE ─────────────────────────────────────────
+// ── CONFIG — SECCIONES AHORRO Y PRESUPUESTO DE GASTOS ─────────────────────────────────────────
 
 // true: Config se abrió antes de que llegara el presupuesto; renderAll la vuelve a pintar (Fase 85)
 let _cfgEsperaD = false;
@@ -880,6 +879,8 @@ async function renderConfigPresupuesto() {
 
   // Sin el presupuesto en memoria no se sabe si el hogar tiene uno: no se ofrece configurarlo
   _cfgEsperaD = !D.categories;
+  const secAhorro = document.getElementById('cfg-sec-aho');
+  secAhorro.classList.add('oculto');
   if (_cfgEsperaD) { el.innerHTML = '<p class="cfg-empty">Cargando...</p>'; return; }
 
   // Año sin meses guardados (enero): vale el presupuesto heredado que loadFixed dejó en D (Fase 85)
@@ -906,9 +907,10 @@ async function renderConfigPresupuesto() {
   };
 
   // A3: Config solo muestra las categorías que aplican al perfil del hogar
-  // El ahorro va de primero (DA-43, punto 7)
-  const esAhorro     = c => c.name.includes('Ahorro');
-  const catsVisibles = filtrarCategoriasPorPerfil(D.categories || []).sort((a, b) => esAhorro(b) - esAhorro(a));
+  // El ahorro nunca se suma con los gastos: tiene su propia sección (DA-43, punto 7)
+  const esAhorro = c => c.name.includes('Ahorro');
+  const visibles = filtrarCategoriasPorPerfil(D.categories || []);
+  const ahorro   = visibles.filter(esAhorro), gastos = visibles.filter(c => !esAhorro(c));
 
   // Lo planeado de unas categorías en un mes, y en los doce
   const totalMes = (cs, m) => cs.reduce((s, cat) =>
@@ -916,11 +918,32 @@ async function renderConfigPresupuesto() {
       ss + calcPresupuestoBase({ ...r, budget: getBudget(cat.name, r.label, r.budget) }, m), 0), 0);
   const totalAnio = cs => Array.from({ length: 12 }, (_, m) => totalMes(cs, m)).reduce((a, b) => a + b, 0);
 
-  const cats = catsVisibles.map((cat) => {
-    // ci es el índice en D.categories (no en catsVisibles) — necesario para abrirModalCategoria
-    const ci = D.categories.findIndex(c => c.name === cat.name);
+  // ci es el índice en D.categories (no en las visibles) — necesario para abrirModalCategoria
+  const indice = cat => D.categories.findIndex(c => c.name === cat.name);
+
+  // Los ítems de una categoría, con su botón de editar
+  const detalle = (cat, editar) => planItems(cat).map(r => {
+    const tieneMes = r.months && r.months.length;
+    const mesBadge = tieneMes
+      ? `<span class="insignia bien">${MESES_CORTO[r.months[0]]}</span>`
+      : '';
+    const freqBadge = !tieneMes && r.frecuencia && r.frecuencia !== 'mensual'
+      ? `<span class="insignia">${r.frecuencia}</span>` : '';
+    const budget = getBudget(cat.name, r.label, r.budget);
+    return `
+      <div class="cfg-item-row">
+        <span class="cfg-item-lbl">${r.label} ${mesBadge || freqBadge}</span>
+        <span class="cfg-item-right"><span class="cfg-item-val">${budget ? fmt(budget) : '—'}</span></span>
+      </div>`;
+  }).join('') + `
+        <div class="cfg-cat-accion">
+          <button class="cfg-edit-cat-btn" onclick="abrirModalCategoria(${indice(cat)})">✏️ ${editar}</button>
+        </div>`;
+
+  const cats = gastos.map((cat) => {
+    const ci = indice(cat);
     const items = planItems(cat);
-    // DA-43, punto 7: la cifra es la del mes, y las filas suman exactamente Ahorro + Gastos del mes.
+    // DA-43, punto 7: la cifra es la del mes, y las filas suman exactamente el Total mes.
     // Los ítems de abajo siguen con su valor completo y la insignia de su mes (DA-18).
     const total = items.reduce((s, r) => s + calcPresupuestoBase({ ...r, budget: getBudget(cat.name, r.label, r.budget) }, curM), 0);
     // Nada que pagar este mes, pero sí en otros: "Se paga en Abr y Sep", nunca $0 ni Sin definir
@@ -931,21 +954,6 @@ async function renderConfigPresupuesto() {
     const cifra = total ? fmt(total)
       : otrosMeses.length ? `Se paga en ${otrosMeses.slice(0, -1).join(', ')}${otrosMeses.length > 1 ? ' y ' : ''}${otrosMeses.at(-1)}`
       : 'Sin definir';
-    const itemRows = items.map((r, ri) => {
-      const tieneMes = r.months && r.months.length;
-      const mesBadge = tieneMes
-        ? `<span class="insignia bien">${MESES_CORTO[r.months[0]]}</span>`
-        : '';
-      const freqBadge = !tieneMes && r.frecuencia && r.frecuencia !== 'mensual'
-        ? `<span class="insignia">${r.frecuencia}</span>` : '';
-      const badge = mesBadge || freqBadge;
-      const budget = getBudget(cat.name, r.label, r.budget);
-      return `
-      <div class="cfg-item-row">
-        <span class="cfg-item-lbl">${r.label} ${badge}</span>
-        <span class="cfg-item-right"><span class="cfg-item-val">${budget ? fmt(budget) : '—'}</span></span>
-      </div>`;
-    }).join('');
 
     return `
     <div class="cfg-cat-item${sinDef ? ' cfg-cat-undef' : ''}">
@@ -957,27 +965,23 @@ async function renderConfigPresupuesto() {
         </span>
       </div>
       <div class="cfg-cat-body plegado" id="cfg-cat-body-${ci}">
-        ${itemRows}
-        <div class="cfg-cat-accion">
-          <button class="cfg-edit-cat-btn" onclick="abrirModalCategoria(${ci})">✏️ Editar categoría</button>
-        </div>
+        ${detalle(cat, 'Editar categoría')}
       </div>
     </div>`;
   }).join('');
 
-  // El ahorro no se suma a los gastos: Gastos da lo mismo que Se van (DA-43, punto 7)
-  const ahorro = catsVisibles.filter(esAhorro), gastos = catsVisibles.filter(c => !esAhorro(c));
-  const pie = (titulo, total) => `
-    <span class="etiqueta-seccion">${titulo}</span>
-    <div class="cuenta">
-      <div class="fila"><span>Ahorro</span><span class="num">${fmt(total(ahorro))}</span></div>
-      <div class="fila"><span>Gastos</span><span class="num">${fmt(total(gastos))}</span></div>
-    </div>`;
-  el.innerHTML = `<div>${cats}</div>
-  <div class="cfg-bud-footer">
-    ${pie(`Lo que ${esHogarSolo() ? 'planeaste' : 'planearon'} para ${MONTHS[curM].toLowerCase()}`, cs => totalMes(cs, curM))}
-    ${pie(`Para todo ${curY}`, totalAnio)}
+  // Los mismos dos cuadros en las dos secciones; el total de gastos da lo mismo que Se van
+  const cuadros = (verbo, cs) => `
+  <div class="cfg-resumen">
+    ${cuadroResumen(`Lo que ${esHogarSolo() ? 'planeaste' : 'planearon'} ${verbo} en ${MONTHS[curM].toLowerCase()}`, [['', totalMes(cs, curM)]], 'Total mes')}
+    ${cuadroResumen(`Para todo ${curY}`, [['', totalAnio(cs)]], 'Total año')}
   </div>`;
+  el.innerHTML = `<div>${cats}</div>${cuadros('gastar', gastos)}`;
+  if (ahorro.length) {
+    document.getElementById('ahorroConfig').innerHTML =
+      `<div class="cfg-ahorro">${ahorro.map(c => detalle(c, 'Editar ahorro')).join('')}</div>${cuadros('ahorrar', ahorro)}`;
+    secAhorro.classList.remove('oculto');
+  }
 }
 
 window.cfgCatToggle = function(ci) {
