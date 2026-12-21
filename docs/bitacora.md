@@ -3381,3 +3381,41 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** sesión de diseño de íconos propios y logo (Fase 78), después las transiciones, capas y opacidad de DA-41.
 
 ---
+
+## Fase 91 — DA-42: ingresos por persona, pasos 1 a 5 (`v2-60` a `v2-63`) (20 y 21 dic 2026)
+
+**Origen:** primer punto del orden pendiente (`producto.md` §10). Canario al arrancar: `organiza2-v2-59` en la copia local y en `d7cd8e9` (`sw.js` idéntico salvo fines de línea).
+
+**Export de Firebase (20 dic, toda la base).** Vive en `Claude outputs/`, que `.gitignore` excluye; aquí solo etiquetas, estructura y conteos, sin montos. *Confirmado en datos:*
+- SNBDPA (Familia, 2 miembros): *Ingreso principal*, *Segundo ingreso*, *Otros ingresos* en 0. PCW9BB (Familia, 2): *Ingreso principal* y *Otros* en 0; Luis sin ingreso y con 2 de los 3 gastos. GXNSCB (pareja por `meta/tipo`, 1 miembro): *Salario* en 0 y dos adicionales de junio con `extra` y `quien`. DTKRQH (prueba, pareja, 2): *Ingreso principal*, con `configuradoPor` = Anny. Los otros cinco de prueba, de una persona.
+- Ningún hogar tiene *Ingreso [Nombre]*. `configuradoPor` es `{uid, nombre}`, no un uid. Ningún `miembros/{uid}/ingreso`.
+
+**Decisiones de Jaime:**
+- **Casos que D-I4 no resolvía (A, 20 dic):** (i) *Segundo ingreso* es del otro en cualquier hogar con dos miembros (SNBDPA → Anny); (ii) un adicional con `quien` es del miembro cuyo nombre coincide (GXNSCB → Xiomara); (iii) se mantiene `configuradoPor`, y *Reconfigurar* escribe el dueño de cada fijo antes de cambiarlo.
+- **Pareja con un solo ingreso y dos que gastan (A, 20 dic):** con un solo ingreso fijo, *¿Quién pagó?* y *Lo de cada uno* no muestran *Esperado según ingresos* ni veredicto, solo cuánto registró cada uno: quien no tiene ingreso gasta plata del hogar y el veredicto le reprocharía gastar. Condición del paso de *¿Quién pagó?*. Abierto como *hipótesis*: parejas con dos ingresos que juntan todo.
+- **Orden (A, 21 dic):** las escrituras y Config → Ingresos en un mismo paso. La pantalla vieja trabaja sobre posiciones de `D.income` y no vería los adicionales en su nodo.
+
+**Desvío encontrado por Jaime y corregido (21 dic):** `v2-61` mostraba *JAIME · Ingreso principal* y *ANNY · Segundo ingreso*. El mockup aprobado (vocabulario, criterio 3) saca *Ingreso principal* de la app, justo para que un ingreso de la pareja no quede por encima del otro. Se tradujo al leer en `v2-62`. Lección: el mockup tenía las filas como *Ingreso fijo* y el código mostró la etiqueta guardada sin compararla.
+
+**Qué cambió:**
+- **`v2-60` (paso 2), sin cambios a la vista:** `ingresosDelMes` es la única lectura de ingresos (*Cómo vamos*, resumen, banner, Semáforo, Tendencia, Config) y escucha los adicionales del mes en `adicionales/{año}/{mes}`; desde `v2-61`, los del año.
+- **Regla `adicionales`** publicada (paso 1): escriben miembros; mes 0–11; `label` de 1 a 60, `value` > 0, `por` y `en`; `duenio` opcional. Rules Playground: las seis pruebas como se esperaba; consola idéntica al archivo antes de publicar.
+- **`v2-61` (pasos 3 y 4):** Config → Ingresos del mockup (D-I1, D-I2): fijos por persona, *Lo escribió Jaime · fecha* cuando lo cambió otro, *Adicionales* del año con su mes, *Fijos del hogar · Adicionales del mes · Total mes*. Modal de fijo (agregar, editar, borrar con *Deshacer*; *¿De quién?* al agregar y sin dueño) y de adicional (*¿De quién?*, *¿En qué mes llega?*). Los meses nuevos heredan solo fijos. Un adicional no crea el mes. Guardar un mes pasa sus filas no fijas al nodo en una sola escritura.
+- **`v2-62`:** *Ingreso principal*, *Segundo ingreso* e *Ingreso [Nombre]* se leen y se guardan como *Ingreso fijo*. La revisión de enero dice *Tu ingreso fijo* e *Ingreso fijo de Jaime*.
+- **`v2-63` (paso 5, D-I3):** onboarding *¿Con cuánto cuentan cada mes?* con *Tu ingreso fijo* y *El de Anny* / *El de tu pareja* / *El de quien organiza el hogar contigo*. *Reconfigurar* por dueño en vez de `setInc(0/1)`; varios fijos de una persona muestran la suma y no se editan ahí. En En pareja, el por asignar pasa a ser de quien se une (criterio 2); en Familia, Config pregunta *¿De quién es?*. Sale `buildIncomeFromPerfil` (DA-11).
+
+**Textos nuevos sin mockup, por aprobar:** *Son varios ingresos: se cambian en Config.*; en la revisión de enero, *Tu ingreso fijo* / *Ingreso fijo de [Nombre]*. **La ayuda de Familia del mockup** (*Cuando se una, le preguntamos si es suyo*) promete D-I8, que aún no existe.
+
+**Evidencia (simulada, no de campo):**
+- Los 9 hogares del export con sus 12 miembros, en diciembre, junio y noviembre, contra la versión anterior: *Cómo vamos* y Análisis idénticos; Config con el mismo total; las mismas escrituras al abrir; sin errores de JavaScript.
+- 64 pruebas de escritura (fijos y adicionales, rastro, herencia de enero de 2027, GXNSCB al nodo nuevo sin duplicar, Solo, revisión de enero) y 34 del onboarding y *Reconfigurar*; todas las escrituras a `adicionales` cumplen la regla. 15 pruebas de la traducción.
+- Pantallas miradas a 390 × 780 y 330 × 600.
+- *Límites:* Chrome, no Safari; Service Worker apagado; Firebase simulado sobre el export.
+
+**Límites conocidos:** cambiar el dueño de un fijo que ya lo tiene es borrarlo y agregarlo (DTKRQH, de prueba, quedó con Anny); guardar un adicional pide conexión; el mes de un adicional se elige dentro del año que se ve.
+
+**Pendientes.**
+- **Validar en campo:** Config → Ingresos en SNBDPA (*JAIME · Ingreso fijo*, *ANNY · Ingreso fijo*); un adicional que sume a *Total mes* y al Semáforo; *Lo escribió Jaime* en el teléfono de Anny; *Reconfigurar* con *El de Anny*; en enero, la revisión por persona.
+- **Siguiente:** paso 6, *Unirse · 2 de 2* (D-I8); paso 7, *Tengo un ajuste* (D-I5). Después, *¿Quién pagó?* con los ingresos con dueño y la condición del ingreso único.
+
+---
