@@ -254,13 +254,22 @@ function ingresosDelMes(income, adicionales, hogar) {
     const m = t.match(/^ingreso (?:de )?(.+)$/);
     return m ? miembroPorNombre(m[1], miembros) : null;
   };
+  // Ingreso principal y Segundo ingreso ponen un ingreso de la pareja por encima del otro, e Ingreso [Nombre]
+  // repite el nombre que ya está en el encabezado: se leen como «Ingreso fijo» (vocabulario del mockup
+  // aprobado, criterio 3 de Jaime) y así se guardan cuando el hogar guarda el mes.
+  const etiqueta = label => {
+    const t = _normTxt(label);
+    if (t === 'ingreso principal' || t === 'segundo ingreso') return 'Ingreso fijo';
+    const m = t.match(/^ingreso (?:de )?(.+)$/);
+    return (m && miembroPorNombre(m[1], miembros)) ? 'Ingreso fijo' : label;
+  };
 
   const fijos = [], extras = [];
   (income || []).forEach((r, i) => {
     if (!r) return;
     const value = r.value || 0;
     if (r.fixed && !r.extra) {
-      fijos.push({ ...r, value, i, duenio: resolver(r.duenio !== undefined ? r.duenio : porEtiqueta(r.label)) });
+      fijos.push({ ...r, label: etiqueta(r.label), value, i, duenio: resolver(r.duenio !== undefined ? r.duenio : porEtiqueta(r.label)) });
     } else if (value > 0) {
       // Filas no fijas de pl: adicional de su mes; `quien` (v2.3) dice de quién es
       const duenio = r.duenio !== undefined ? r.duenio : miembroPorNombre(r.quien, miembros);

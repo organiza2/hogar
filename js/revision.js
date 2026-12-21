@@ -127,7 +127,8 @@ window.abrirRevisionAnio = async function() {
     };
     _rev = {
       paso: 1, abierto: false, guardando: false, error: '', meses: gastos.meses,
-      ingresos: (T.income || []).map((r, i) => ({ i, label: r.label, orig: r.value || 0, val: r.value || 0, fixed: r.fixed })).filter(r => r.fixed),
+      // Los fijos con su dueño (DA-42): cada uno se nombra por la persona, no como principal o segundo
+      ingresos: ingresosDelMes(T.income, null).fijos.map(f => ({ i: f.i, guardada: T.income[f.i].label, label: _revEtiquetaIngreso(f), orig: f.value, val: f.value, fixed: true })),
       cats: visibles.filter(c => c !== ahorro).map(c => {
         const plan = _revPlan(c), g = _revGasto(c, gastos);
         return { nom: c.name, plan, gasto: g && g.total, fijos: g && g.fijos, usar: g ? Math.ceil(g.total / 10000) * 10000 : 0, modo: 'igual', otro: plan, fija: plan > 0 && _revMensuales(c).every(r => r.fixed || !r.budget), reg: gastos.cats[c.name] || {} };
@@ -179,6 +180,13 @@ function _revTarjeta(c) {
     <div class="segmento">${b('igual', c.plan ? 'Igual' : 'Dejar en $0')}${c.gasto !== null && c.usar !== c.plan ? b('usar', 'Usar ' + fmt(c.usar)) : ''}${b('otro', 'Otro')}</div>
     ${c.modo === 'otro' ? _revCaja(c.otro, `revOtro(${i},this.value)`) : ''}
   </div>`;
+}
+
+function _revEtiquetaIngreso(f) {
+  if (f.label !== 'Ingreso fijo') return f.label;
+  if (esHogarSolo() || f.duenio === miUid()) return 'Tu ingreso fijo';
+  if (f.duenio === 'pareja') return `Ingreso fijo de ${nombrePorAsignar(true)}`;
+  return f.duenio ? `Ingreso fijo de ${nombreMiembro(f.duenio)}` : 'Ingreso fijo';
 }
 
 function _revCuenta() {
@@ -306,7 +314,7 @@ window.guardarRevisionAnio = async function() {
 async function _revEscribir() {
   const T = await _revCargarEnero();
   _rev.ingresos.filter(r => r.val !== r.orig).forEach(r => {
-    const fila = T.income[r.i] && T.income[r.i].label === r.label ? T.income[r.i] : T.income.find(x => x.label === r.label);
+    const fila = T.income[r.i] && T.income[r.i].label === r.guardada ? T.income[r.i] : T.income.find(x => x.label === r.guardada);
     if (fila) fila.value = r.val;
   });
   // filtrarCategoriasPorPerfil copia las categorías pero no los ítems: escribir en ellos escribe en T
