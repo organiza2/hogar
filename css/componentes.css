@@ -177,14 +177,9 @@
 .n-de-m { display: block; font-size: var(--texto-mini); color: var(--color-texto-suave); text-align: right; margin-top: var(--esp-1); }
 
 /* De consumo: cuánto se ha gastado de lo planeado. El ancho es un dato y es lo único que escribe el
-   JavaScript; el color es la clase del estado (estadoSemaforo, utils.js). .sobre-*: pista sobre un tinte */
+   JavaScript; el color es la clase del estado (estadoSemaforo, utils.js) */
 .barra.consumo { background: var(--color-borde); border-radius: var(--radio-pildora); overflow: hidden; }
 .barra.consumo .barra-relleno { height: 100%; border-radius: var(--radio-pildora); }
-.barra.gruesa { height: 7px; }
-.barra.mini   { width: 60px; }
-.barra.sobre-bien     { background: var(--color-marca-borde); }
-.barra.sobre-atencion { background: var(--color-atencion-borde); }
-.barra.sobre-alerta   { background: var(--color-alerta-borde); }
 .barra-relleno.atencion { background: var(--color-atencion); }
 .barra-relleno.alerta   { background: var(--color-alerta); }
 .consumo-txt { display: flex; justify-content: space-between; font-size: var(--texto-chico); color: var(--color-texto-suave); margin-bottom: var(--esp-1); }
@@ -238,21 +233,6 @@
   display: flex; flex-direction: column; gap: var(--esp-2);
 }
 .plegado { display: none !important; }
-/* Estado de una categoría en Cómo vamos: la clase del estado da el fondo y el texto */
-.estado { background: var(--color-superficie); border-radius: var(--radio-tarjeta); padding: var(--esp-3) var(--esp-4); cursor: pointer; transition: none; }
-.estado-cab  { display: flex; align-items: center; justify-content: space-between; }
-.estado-lado { display: flex; align-items: center; gap: var(--esp-2); }
-.estado-ico  { font-size: var(--icono); }
-.estado-nom  { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-texto); }
-.estado-val  { font-size: var(--texto-chico); font-weight: 600; }
-.estado-det  { margin-top: var(--esp-2); }
-.estado-det .barra { margin-bottom: var(--esp-2); }
-.estado-gasto { font-size: var(--texto-chico); color: var(--color-texto-suave); }
-.estado.atencion { background: var(--color-atencion-tinte); }
-.estado.alerta   { background: var(--color-alerta-tinte); }
-.estado.atencion :is(.estado-nom, .estado-val, .chevron, .estado-gasto) { color: var(--color-atencion-texto); }
-.estado.alerta   :is(.estado-nom, .estado-val, .chevron, .estado-gasto) { color: var(--color-alerta-texto); }
-
 /* ── AVISOS: uno solo, .aviso, con su familia o su tipo (guía, 6.9) ── */
 .aviso { display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; border-radius: var(--radio-tarjeta);
   padding: var(--esp-3) var(--esp-4); font-size: var(--texto-cuerpo); line-height: 1.45; }

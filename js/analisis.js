@@ -50,20 +50,31 @@ function renderSemaforo(leer = lectorUnico()) {
       // Un mes sin nodo hereda ingresos y presupuesto, como en Cómo vamos (DA-24)
       const d = snapMes.val() || await presupuestoHeredado(y, m, leer);
       if (y !== curYx || m !== curMx) return;
-      // Acumular gastos daily por categoría (sin emoji, igual que syncDailyMonth)
-      const totals = {};
-      snapDaily.forEach(daySnap => {
-        daySnap.forEach(item => {
-          const v = item.val();
-          if (!v.amount) return;
-          const rawCat = (v.category || '').replace(/^\S+\s/, '');
-          const cat = CAT_RENAMES[rawCat] || rawCat;
-          totals[cat] = (totals[cat] || 0) + v.amount;
-        });
-      });
-      _renderSemaforoConData(sem, d, totals, m, snapAdic.val());
+      _renderSemaforoConData(sem, d, totalesDiarios(snapDaily), m, snapAdic.val());
     });
   }
+}
+
+// Gastos diarios de un mes por categoría, sin emoji. snap: el nodo daily/{año}/{mes}
+function totalesDiarios(snap) {
+  const totals = {};
+  snap.forEach(dia => { dia.forEach(item => {
+    const v = item.val();
+    if (!v.amount) return;
+    const rawCat = (v.category || '').replace(/^\S+\s/, '');
+    const cat = CAT_RENAMES[rawCat] || rawCat;
+    totals[cat] = (totals[cat] || 0) + v.amount;
+  }); });
+  return totals;
+}
+
+// Categorías de un mes con lo gastado y lo planeado: { name, act, bud }. Semáforo y la tarjeta del reto
+function categoriasDelMes(data, totals, mes) {
+  return filtrarCategoriasPorPerfil(data.categories || []).map(c => {
+    const act = planItems(c).reduce((s, r) => s + (r.value || 0), 0) + (totals[c.name] || 0);
+    const bud = planItems(c).reduce((s, r) => s + calcPresupuestoBase(r, mes), 0);
+    return { name: c.name, act, bud };
+  }).filter(c => c.act > 0 || c.bud > 0);
 }
 
 function _renderSemaforoConData(sem, data, totals, mes, adicionales) {
@@ -74,11 +85,7 @@ function _renderSemaforoConData(sem, data, totals, mes, adicionales) {
   // La misma cifra de Cómo vamos (DA-43)
   const { inc, ahorro, planeado, gastos, disponible } = disponibleDelMes(_catsF, totals, ing, mes);
 
-  const cats = _catsF.map(c => {
-    const act = planItems(c).reduce((s, r) => s + (r.value || 0), 0) + (totals[c.name] || 0);
-    const bud = planItems(c).reduce((s, r) => s + calcPresupuestoBase(r, mes), 0);
-    return { name: c.name, act, bud };
-  }).filter(c => c.act > 0 || c.bud > 0);
+  const cats = categoriasDelMes(data, totals, mes);
 
   const uno = esHogarSolo();
   sem.innerHTML = `

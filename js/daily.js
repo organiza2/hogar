@@ -9,6 +9,7 @@
 let dailyDate    = new Date();
 let dailyUnsub   = null;
 let dailyRefPath = '';
+let dailyMes     = { clave: '', dias: {} }; // lo de dailyTotals, por día: { día: { categoría: gastado } }
 let dailyCargado = ''; // ruta del día que ya llegó: una lectura que falla después no borra la lista
 
 // ── SUBSCRIBE DÍA ─────────────────────────────────────────────────────────────
@@ -413,6 +414,7 @@ async function syncDailyMonth() {
     const mm   = String(m + 1).padStart(2, '0');
     const snap = await db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${y}/${mm}`).once('value');
     dailyTotals = {};
+    const dias = {};
     snap.forEach(daySnap => daySnap.forEach(itemSnap => {
       const v = itemSnap.val();
       // Compatibilidad v1 (solo category) y v2 (category con emoji)
@@ -422,7 +424,10 @@ async function syncDailyMonth() {
       const catKey = rawCat.replace(/^\S+\s/, '') || rawCat;
       if (!dailyTotals[catKey]) dailyTotals[catKey] = 0;
       dailyTotals[catKey] += v.amount || 0;
+      const dia = dias[+daySnap.key] = dias[+daySnap.key] || {};
+      dia[catKey] = (dia[catKey] || 0) + (v.amount || 0);
     }));
+    dailyMes = { clave: y + '-' + m, dias };
     if (curTab === 'm') renderAll();
     else recalc();
   } catch(e) { console.error('syncDailyMonth:', e); }

@@ -168,33 +168,31 @@ body { padding-bottom: 80px; }
 .who-avatar.persona-3 { background: var(--dato-persona-3-tinte); color: var(--dato-persona-3-texto); }
 .who-avatar.persona-4 { background: var(--dato-persona-4-tinte); color: var(--dato-persona-4-texto); }
 
-/* ── RESUMEN — disponible grande ─────────────────────────────────────────────── */
-.r-disp-val { font-size:var(--texto-cifra); font-weight:500; font-family:var(--fuente-numeros); margin:0; }
-.r-disp-val.g { color:var(--color-accion); }
-.r-disp-val.r { color:var(--color-alerta-texto); }
-
 /* ── MODAL DEL ONBOARDING: debajo de los demás velos ── */
 
 #presupuestoModal { z-index: 300; }
 
-/* ── TAB CÓMO VAMOS ── */
-.r-sec-header  { text-align: center; padding: var(--esp-5) var(--esp-4) var(--esp-4); }
-#rDisp         { font-size: var(--texto-cifra); font-weight: 500; font-family: var(--fuente-numeros); margin: 0; }
-.r-disp-label  { font-size: var(--texto-chico); color: var(--color-texto-suave); margin: var(--esp-1) 0 0; }
-#rProgreso     { margin-bottom: var(--esp-3); }
-#rAhorro       { background: var(--color-marca-tinte); border: 1px solid var(--color-marca-borde); border-radius: var(--radio-tarjeta); margin-bottom: var(--esp-3); }
-#resumenCats   { display: flex; flex-direction: column; gap: var(--esp-2); margin-bottom: var(--esp-3); }
-#rTodoBien     { display: flex; }
-.todo-bien     { display: flex; align-items: center; gap: var(--esp-2); padding: var(--esp-3) var(--esp-4); border-radius: var(--radio-control); background: var(--color-superficie); border: 1px solid var(--color-borde); }
-.todo-bien-ico { font-size: var(--icono); }
-.todo-bien-txt { font-size: var(--texto-chico); color: var(--color-texto-suave); }
-
-#rMas .etiqueta-seccion { display: block; margin: var(--esp-4) 0 var(--esp-2); }
-/* Ahorro del mes, dentro de #rAhorro */
-.ahorro-cab    { display: flex; align-items: center; gap: var(--esp-1); padding: var(--esp-3); }
-.ahorro-ico    { font-size: var(--icono); }
-.ahorro-nom    { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-marca-texto); flex: 1; }
-.ahorro-cifras { text-align: right; flex-shrink: 0; }
-.ahorro-val    { font-size: var(--texto-cuerpo); font-weight: 600; color: var(--color-accion); }
-.ahorro-meta   { font-size: var(--texto-mini); color: var(--color-marca-texto); }
-#rAhorro .barra { margin: 0 var(--esp-3) var(--esp-3); }
+/* ── TAB CÓMO VAMOS: la tarjeta del reto (reto.js) ── */
+.reto { display: flex; flex-direction: column; gap: var(--esp-3); overflow: hidden; }
+.reto.justo { --reto: var(--reto-justo); --reto-tinte: var(--reto-justo-tinte); --reto-texto: var(--reto-justo-texto); }
+.reto.invisible { --reto: var(--reto-invisible); --reto-tinte: var(--reto-invisible-tinte); --reto-texto: var(--reto-invisible-texto); }
+.reto.ahorro { --reto: var(--reto-ahorro); --reto-tinte: var(--reto-ahorro-tinte); --reto-texto: var(--reto-ahorro-texto); }
+.reto.acuerdo { --reto: var(--reto-acuerdo); --reto-tinte: var(--reto-acuerdo-tinte); --reto-texto: var(--reto-acuerdo-texto); }
+.reto.sobregasto { --reto: var(--reto-sobregasto); --reto-tinte: var(--reto-sobregasto-tinte); --reto-texto: var(--reto-sobregasto-texto); }
+.reto .etiqueta-seccion { margin: calc(var(--esp-4) * -1) calc(var(--esp-4) * -1) 0; padding: var(--esp-3) var(--esp-4); background: var(--reto-tinte); color: var(--reto-texto); }
+.reto p { margin: 0; }
+.reto-meta  { font-size: var(--texto-titulo); font-weight: 600; line-height: 1.3; }
+.reto-dato  { font-size: var(--texto-cuerpo); line-height: 1.45; }
+.reto-cifra { font-family: var(--fuente-numeros); font-size: var(--texto-titulo); font-weight: 500; }
+.reto-sub, .reto-extra { font-size: var(--texto-chico); line-height: 1.45; color: var(--color-texto-suave); }
+.reto-historia { border-top: 1px solid var(--color-linea); padding-top: var(--esp-3); font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.reto-meses { display: flex; gap: var(--esp-2); align-items: flex-end; margin-top: var(--esp-2); }
+.reto-mes   { flex: 1; max-width: 64px; display: flex; flex-direction: column; align-items: center; gap: var(--esp-1); }
+.reto-mes b { font-weight: 600; color: var(--color-texto); }
+.reto-barra { width: 100%; border-radius: var(--radio-mini); background: var(--reto); }
+.reto-punto { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--color-borde); display: flex; align-items: center; justify-content: center;
+  font-size: var(--texto-mini); font-weight: 700; color: var(--color-sobre-accion); }
+.reto-punto.si { background: var(--color-accion); border-color: var(--color-accion); }
+.enlace { border: none; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--color-accion); cursor: pointer; white-space: nowrap; }
+.mes-linea { width: 100%; min-height: var(--tactil); border: none; display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3);
+  font-family: var(--fuente); font-size: var(--texto-chico); line-height: 1.45; text-align: left; color: var(--color-texto); cursor: pointer; }

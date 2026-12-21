@@ -419,14 +419,14 @@ function disponibleDelMes(cats, totales, ing, mes) {
 
 // ── LA CUENTA DEL MES — DA-43 (guía 6.7) ──────────────────────────────────────
 // ÚNICA función que la pinta: el ahorro va primero y no entra en Se van. Filas para un .cuenta.
-// c: { inc, ahorro, gastos, uno, detalle, hastaHoy }. hastaHoy: gastos reales del mes en curso. uno: hogar de una persona. detalle: filas bajo Ingresan (detalleIngresos).
+// c: { inc, ahorro, gastos, uno, detalle }. uno: hogar de una persona. detalle: filas bajo Ingresan (detalleIngresos).
 // Sin ingresos no hay cuenta que hacer (Jaime, 21 dic): quedan solo Primero ahorran y Se van.
-function filasCuenta({ inc, ahorro, gastos, uno, detalle, hastaHoy }) {
+function filasCuenta({ inc, ahorro, gastos, uno, detalle }) {
   const menos = n => n ? '−' + fmt(n) : fmt(0);
   const fila  = (k, v, cl) => `<div class="fila ${cl || ''}"><span>${k}</span><span class="num">${v}</span></div>`;
   const queda = inc - ahorro - gastos;
   const filaAhorro = fila(uno ? 'Primero ahorras' : 'Primero ahorran', inc > 0 ? menos(ahorro) : fmt(ahorro), 'resta');
-  const filaSeVan  = fila(hastaHoy ? 'Se van hasta hoy' : 'Se van', inc > 0 ? menos(gastos) : fmt(gastos), 'resta');
+  const filaSeVan  = fila('Se van', inc > 0 ? menos(gastos) : fmt(gastos), 'resta');
   if (!(inc > 0)) return filaAhorro + filaSeVan;
   return fila(uno ? 'Ingresa' : 'Ingresan', fmt(inc)) + (detalle || '')
     + filaAhorro
@@ -613,153 +613,13 @@ function renderAll() {
 }
 
 // ── RENDER RESUMEN — tab 📊 ───────────────────────────────────────────────────
-// Solo lectura. Ahorro fijo arriba. Semáforo por categoría. Quién pagó abajo.
+// Solo lectura (DA-14): la tarjeta del reto (reto.js) y una línea del mes que lleva a Semáforo, dueño del detalle.
 
 function renderResumen() {
   if (!D.income) return;
-
-  const cats = window._catsFiltradas || D.categories || [];
-
-  const ing = ingresosMesActual();
-  const { inc, ahorro, planeado, gastos, disponible } = disponibleDelMes(cats, dailyTotals, ing, curM);
-
-  // Categorías con datos — usando cats filtradas
-  const catsData = cats.map(c => {
-    const items = planItems(c);
-    const act   = items.reduce((s, r) => s + (r.value || 0), 0) + (dailyTotals[c.name] || 0);
-    const bud   = items.reduce((s, r) => s + calcPresupuestoBase(r, curM), 0);
-    return { name: c.name, act, bud, ...estadoSemaforo(act, bud) }; // pct y estado
-  }).filter(c => c.act > 0 || c.bud > 0);
-
-  // Icono de categoría
-  const icon = name => {
-    const clean = name.replace(/^\S+\s/, '');
-    return ICONS[clean] || ICONS[name] || '💸';
-  };
-
-  const displayName = name => name.replace(/^[\u{1F000}-\u{1FFFF}\u{2600}-\u{27FF}\uFE0F\u20E3\u200D🏠🍽️🚗🎬👕❤️📚🛡️🎁💰🏡💸]+\s*/u, '').trim() || name;
-
-  // ── BLOQUE AHORRO FIJO ────────────────────────────────────────────────────────
-  const ahorroData = catsData.find(c => c.name.includes('Ahorro'));
-  const ahorroEl   = document.getElementById('rAhorro');
-  if (ahorroEl) {
-    if (ahorroData && ahorroData.bud > 0) {
-      const { pct, estado } = estadoAhorro(ahorroData.act, ahorroData.bud);
-      const cumplido = estado === 'bien';
-      const pctBar   = Math.min(pct, 100);
-      const badge    = cumplido
-        ? `<span class="insignia bien sobre">✓ cumplido</span>`
-        : `<span class="insignia atencion">faltan ${fmt(ahorroData.bud - ahorroData.act)}</span>`;
-      ahorroEl.classList.remove('oculto');
-      ahorroEl.innerHTML = `
-        <div class="ahorro-cab">
-          <span class="ahorro-ico">🐷</span>
-          <span class="ahorro-nom">Ahorro del mes</span>
-          ${badge}
-          <div class="ahorro-cifras">
-            <div class="ahorro-val">${fmt(ahorroData.act)}</div>
-            <div class="ahorro-meta">de ${fmt(ahorroData.bud)}</div>
-          </div>
-        </div>
-        <div class="barra consumo sobre-bien">
-          <div class="barra-relleno" style="width:${pctBar}%"></div>
-        </div>`;
-    } else {
-      ahorroEl.classList.add('oculto');
-    }
-  }
-
-  // ── SEMÁFORO CATEGORÍAS (sin Ahorro) ─────────────────────────────────────────
-  // El color de toda la tarjeta sale de la clase del estado (componentes.css)
-  const tarjeta = (c) => {
-    const abierto = c.estado === 'alerta' || c.estado === 'atencion';
-    const badge   = c.estado === 'alerta'   ? fmt(c.act - c.bud) + ' de más'
-                  : c.estado === 'atencion' ? 'quedan ' + fmt(c.bud - c.act) : '';
-    const detalle = c.estado === 'neutro' ? `Gastado ${fmt(c.act)}`
-      : `Gastado ${fmt(c.act)} de ${fmt(c.bud)}` + (abierto ? '' : ` · quedan ${fmt(c.bud - c.act)}`);
-
-    const pctBar  = c.bud > 0 ? Math.min(c.pct, 100) : 0;
-    const barra   = extra => `
-        <div class="barra consumo${extra}">
-          <div class="barra-relleno ${c.estado}" style="width:${pctBar}%"></div>
-        </div>`;
-
-    return `
-    <div class="estado ${c.estado}" onclick="toggleResCat(this)">
-      <div class="estado-cab">
-        <div class="estado-lado">
-          <span class="estado-ico">${icon(c.name)}</span>
-          <span class="estado-nom">${displayName(c.name)}</span>
-        </div>
-        <div class="estado-lado">
-          ${badge ? `<span class="estado-val">${badge}</span>` : barra(' mini')}
-          <span class="chevron${abierto ? '' : ' cerrado'}"></span>
-        </div>
-      </div>
-      <div class="estado-det${abierto ? '' : ' plegado'}">
-        ${c.bud > 0 ? barra(abierto ? ' sobre-' + c.estado : '') : ''}
-        <p class="estado-gasto">${detalle}</p>
-      </div>
-    </div>`;
-  };
-
-  const catsNoAhorro = catsData.filter(c => !c.name.includes('Ahorro'));
-  const rojos        = catsNoAhorro.filter(c => c.estado === 'alerta');
-  const amarillos    = catsNoAhorro.filter(c => c.estado === 'atencion');
-  const conProblema  = [...rojos, ...amarillos];
-
-  const el = document.getElementById('resumenCats');
-  if (el) el.innerHTML = conProblema.map(c => tarjeta(c)).join('');
-
-  // ── BARRA DE PROGRESO ─────────────────────────────────────────────────────────
-  // Contra lo planeado sin ahorro (DA-43); sin presupuesto, contra lo que entra
-  const base   = planeado > 0 ? planeado : inc - ahorro;
-  const progEl = document.getElementById('rProgreso');
-  if (progEl && base > 0) {
-    const { pct, estado } = estadoSemaforo(gastos, base);
-    progEl.innerHTML = `
-      <div class="consumo-txt">
-        <span>Gastado ${fmt(gastos)}</span>
-        <span>de ${fmt(base)}${planeado > 0 ? ' planeado' : ''}</span>
-      </div>
-      <div class="barra consumo gruesa">
-        <div class="barra-relleno ${estado}" style="width:${Math.min(pct, 100)}%"></div>
-      </div>`;
-  } else if (progEl) {
-    progEl.innerHTML = '';
-  }
-
-  // ── TODO BIEN ─────────────────────────────────────────────────────────────────
-  const todoBienEl = document.getElementById('rTodoBien');
-  if (todoBienEl) {
-    if (conProblema.length === 0 && catsData.length > 0) {
-      todoBienEl.classList.remove('oculto');
-      todoBienEl.innerHTML = `
-        <div class="todo-bien">
-          <span class="todo-bien-ico">✅</span>
-          <span class="todo-bien-txt">El resto de categorías van bien</span>
-        </div>`;
-    } else {
-      todoBienEl.classList.add('oculto');
-    }
-  }
-
-  // ── CABECERA ──────────────────────────────────────────────────────────────────
-  const dEl = document.getElementById('rDisp');
-  if (dEl) { dEl.textContent = fmt(disponible); dEl.className = 'r-disp-val ' + (disponible >= 0 ? 'g' : 'r'); }
-
-  // ── MÁS DEL MES ───────────────────────────────────────────────────────────────
-  // El plegable vive en index.html: así no se cierra solo cada vez que se repinta
-  const uno = esHogarSolo(), hoy = new Date();
-  document.getElementById('rMas').classList.toggle('oculto', !(inc > 0));
-  document.getElementById('rCuenta').innerHTML = filasCuenta({ inc, ahorro, gastos, uno, detalle: detalleIngresos(ing, uno),
-    hastaHoy: curY === hoy.getFullYear() && curM === hoy.getMonth() });
+  const { planeado, gastos } = disponibleDelMes(window._catsFiltradas || D.categories || [], dailyTotals, ingresosMesActual(), curM);
+  document.getElementById('rMes').innerHTML = `<b>${MONTHS[curM]}:</b> gastado ${fmt(gastos)}${planeado > 0 ? ' de ' + fmt(planeado) + ' planeado' : ''}`;
+  renderReto();
 }
-
-// Toggle expand/colapsar tarjeta de categoría en Resumen
-window.toggleResCat = function(el) {
-  const cerrado = el.querySelector('.estado-det').classList.toggle('plegado');
-  el.querySelector('.chevron').classList.toggle('cerrado', cerrado);
-};
 
 // ── FIN finanzas.js ───────────────────────────────────────────────────────────

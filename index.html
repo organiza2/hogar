@@ -255,35 +255,13 @@
           <button class="mb" onclick="chM(1)">&#8594;</button>
         </div>
 
-        <!-- Cabecera — disponible -->
-        <div class="seccion r-sec-header">
-          <p id="rDisp" class="r-disp-val g"></p>
-          <p class="r-disp-label">disponible este mes</p>
-        </div>
+        <!-- La tarjeta del reto (DA-43): la pinta reto.js -->
+        <div id="rReto"></div>
 
-        <!-- Barra de progreso gastado/presupuesto -->
-        <div id="rProgreso"></div>
-
-        <!-- Ahorro fijo — siempre visible si tiene presupuesto -->
-        <div id="rAhorro" class="oculto"></div>
-
-        <!-- Categorías semáforo — solo rojos y amarillos -->
-        <div id="resumenCats"></div>
-
-        <!-- Todo bien — aparece si no hay rojos ni amarillos -->
-        <div id="rTodoBien" class="oculto"></div>
-
-        <!-- Más del mes (DA-43): bloques plegados -->
-        <div id="rMas" class="oculto">
-          <span class="etiqueta-seccion">Más del mes</span>
-          <div class="plegable">
-            <div class="plegable-cab" onclick="cfgToggle('cuenta')">
-              <span class="plegable-tit">🧮 La cuenta del mes</span>
-              <span class="chevron cerrado" id="cfg-chev-cuenta"></span>
-            </div>
-            <div class="plegable-cuerpo plegado" id="cfg-body-cuenta"><div class="cuenta" id="rCuenta"></div></div>
-          </div>
-        </div>
+        <!-- El detalle del mes vive en Semáforo -->
+        <button class="seccion mes-linea" onclick="retoAnalisis('sem', curY, curM)">
+          <span id="rMes"></span><span class="enlace">Ver Semáforo ›</span>
+        </button>
 
       </div>
     </div>
@@ -557,6 +535,7 @@
   <script src="js/revision.js"></script>
   <script src="js/daily.js"></script>
   <script src="js/analisis.js"></script>
+  <script src="js/reto.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>
 

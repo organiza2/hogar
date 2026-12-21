@@ -49,6 +49,22 @@
   --dato-fijo-texto:        #185FA5;
   --dato-extra-tinte:       #F1EFE8;
   --dato-extra-texto:       #5F5E5A;
+  /* Retos: identifican, no dicen si algo va bien o mal. Sin ámbar ni rojo (guía, 4.5) */
+  --reto-justo:             #534AB7;
+  --reto-justo-tinte:       #EEEDFB;
+  --reto-justo-texto:       #332C85;
+  --reto-invisible:         #2F7FD0;
+  --reto-invisible-tinte:   #E6F1FB;
+  --reto-invisible-texto:   #0C447C;
+  --reto-ahorro:            var(--color-marca);
+  --reto-ahorro-tinte:      var(--color-marca-tinte);
+  --reto-ahorro-texto:      var(--color-marca-texto);
+  --reto-acuerdo:           #D4537E;
+  --reto-acuerdo-tinte:     #FBEAF0;
+  --reto-acuerdo-texto:     #72243E;
+  --reto-sobregasto:        #1A8A96;
+  --reto-sobregasto-tinte:  #E0F3F5;
+  --reto-sobregasto-texto:  #0B4A52;
 
   /* Letra */
   --fuente:          'DM Sans', sans-serif;
@@ -59,7 +75,6 @@
   --texto-campo:     1rem;      /* lo que se escribe: más chico, el iPhone hace zoom al tocarlo */
   --texto-titulo:    1.15rem;
   --texto-destacado: 1.6rem;
-  --texto-cifra:     2.2rem;
   --icono:           1.125rem;
   --icono-grande:    2rem;
   /* Espacio */

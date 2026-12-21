@@ -25,6 +25,7 @@ function go(tab) {
     if (typeof subDaily       === 'function') subDaily();
   }
   if (tab === 'm') {
+    olvidarMesesReto(); // un gasto de otro mes pudo cambiar desde la última vez
     if (typeof renderResumen === 'function') renderResumen();
   }
   if (tab === 'x') {
