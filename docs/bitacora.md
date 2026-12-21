@@ -3524,3 +3524,20 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** DA-43, paso 3: la cifra grande y la barra de *Cómo vamos*, con *La cuenta del mes* plegada, y las cuatro tarjetas de Semáforo.
 
 ---
+
+## Fase 96 — Ajuste de campo de la cuenta del mes y del pie de Config (`v2-68`) (21 dic 2026)
+
+**Origen:** Jaime miró `v2-67` (`32f8a8f`). *Confirmado en campo:* el ingreso de cada persona quedaba a la izquierda, fuera de la columna de las cifras, y el pie de Config no se entendía. El pie no había pasado por mockup: es la Regla de Mockup la que lo habría detectado antes.
+
+**Decisiones (Jaime, 21 dic, sobre capturas de la app con las opciones A y B):**
+- Cada ingreso, en su propia fila bajo *Ingresan*, chica y con sangría, con la cifra a la derecha.
+- Pie de Config, opción A: *Lo que planearon para diciembre* y *Para todo 2026*, cada uno con *Ahorro* y *Gastos*. Descartada la B, la cuenta completa: repite la que tendrá *Cómo vamos*.
+- Diagnóstico del resumen cuando lo que hace pasarse es el ahorro: *Con ese ahorro no les alcanza para lo que planearon.* (Solo: *no te alcanza para lo que planeaste*). Si los gastos solos ya se pasan, sigue *Los gastos planeados superan los ingresos.* Cierra lo abierto en la Fase 95.
+
+**Evidencia (simulada, no de campo):** 371 comprobaciones sin fallas contra `v2-67`, con la app completa y los 9 hogares: las mismas cifras en otra forma, y el resto de pantallas y las escrituras, idénticos. Los dos diagnósticos, probados. Miradas a 390 y a 330 px, en Chrome.
+
+**Pendientes.**
+- **Validar en campo:** el pie de Config y el resumen de *Reconfigurar* en SNBDPA.
+- **Siguiente:** DA-43, paso 3 (`v2-69`): *Cómo vamos* y las cuatro tarjetas de Semáforo, estas con mockup antes del código.
+
+---
