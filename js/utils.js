@@ -22,6 +22,7 @@ const ICONS = {
   'Ahorro':                    '🐷',
   'Servicio Doméstico':        '🤝',
   'Mascotas':                  '🐶',
+  'Deudas':                    '💳',
   'Otros':                     '💸'
 };
 
@@ -39,7 +40,7 @@ function leerMonto(v) {
 // ── GRUPOS DE GASTO — DA-43, punto 5 ─────────────────────────────────────────
 // Según la pantalla del onboarding donde se pregunta cada categoría. Las demás son lo que se puede ajustar.
 const GRUPO_ESENCIAL = ['Vivienda', 'Alimentación'];
-const GRUPO_CADA_MES = ['Transporte', 'Servicio Doméstico', 'Educación', 'Salud y Belleza', 'Seguros e Impuestos', 'Mascotas'];
+const GRUPO_CADA_MES = ['Transporte', 'Servicio Doméstico', 'Educación', 'Salud y Belleza', 'Seguros e Impuestos', 'Mascotas', 'Deudas'];
 
 // ── CATÁLOGO DE REGISTRO DIARIO — DA-10 ──────────────────────────────────────
 // SEPARADO de defD(). Solo para el selector del tab Hoy.
@@ -86,6 +87,10 @@ const DAILY_ITEMS = {
   '🐶 Mascotas': [
     'Alimento','Veterinario','Vacunas y desparasitación',
     'Baño y peluquería','Guardería / Paseador','Arena y accesorios','Otros'
+  ],
+  // DA-44: cuotas con bancos y entidades. La hipoteca va en Vivienda y la cuota del carro en Transporte
+  '💳 Deudas': [
+    'Tarjetas de Crédito','Créditos','Libranzas','Otros'
   ]
 };
 
@@ -158,6 +163,14 @@ function estadoSemaforo(gastado, limite) {
 function estadoAhorro(ahorrado, meta) {
   if (!(meta > 0)) return { pct: -1, estado: 'neutro' };
   return { pct: Math.round((ahorrado / meta) * 100), estado: ahorrado >= meta ? 'bien' : 'atencion' };
+}
+
+// Carga de deudas (DA-44): qué parte de los ingresos fijos se va en cuotas de tarjetas y créditos. Hasta 30 % no
+// se dice nada; desde 30 % es atención y más de 40 %, alerta. Se compara sin redondear, como el semáforo.
+function cargaDeudas(cuotas, ingresosFijos) {
+  if (!(cuotas > 0) || !(ingresosFijos > 0)) return { pct: 0, estado: '' };
+  const parte = cuotas / ingresosFijos;
+  return { pct: Math.round(parte * 100), estado: parte > .4 ? 'alerta' : parte >= .3 ? 'atencion' : '' };
 }
 
 // ── ÍTEMS DE CATEGORÍA ────────────────────────────────────────────────────────
@@ -259,7 +272,7 @@ const RETOS = {
   sobregasto: { icon:'😰', label:['Gasto más de lo que gano', 'Gasto más de lo que gano'],
                 sub:'Siempre falta antes de que acabe el mes', para:'uno' },
   justo:      { icon:'😓', label:['Siempre llego muy justo', 'Siempre llegamos muy justos'],
-                sub:'Siempre falta un poco' },
+                sub:'Falta plata o las cuotas no dejan respirar' },
   ahorro:     { icon:'🏦', label:['Quiero ahorrar pero no logro', 'Queremos ahorrar pero no logramos'],
                 sub:'La plata siempre se gasta primero' }
 };
@@ -469,6 +482,10 @@ function migrateCategories(data) {
         { label:'Guardería / Paseador',      fixed:true  },
         { label:'Arena y accesorios',        fixed:false }
       ]
+    },
+    'Deudas': {
+      remove: [],
+      ensure: [{ label:'Tarjetas de Crédito', fixed:true }, { label:'Créditos', fixed:true }, { label:'Libranzas', fixed:true }]
     }
   };
 
@@ -499,6 +516,12 @@ function migrateCategories(data) {
       { label:'Baño y peluquería',         value:0, budget:0, fixed:false },
       { label:'Guardería / Paseador',      value:0, budget:0, fixed:true  },
       { label:'Arena y accesorios',        value:0, budget:0, fixed:false }
+    ]},
+    // DA-44 — igual que Mascotas: solo se ve con perfil.tieneDeudas === true
+    { name:'Deudas', items:[
+      { label:'Tarjetas de Crédito',  value:0, budget:0, fixed:true },
+      { label:'Créditos',             value:0, budget:0, fixed:true },
+      { label:'Libranzas',            value:0, budget:0, fixed:true }
     ]}
   ];
 

@@ -130,6 +130,11 @@ function defD() {
         { label:'Baño y peluquería',         value:0, budget:0, fixed:false },
         { label:'Guardería / Paseador',      value:0, budget:0, fixed:true  },
         { label:'Arena y accesorios',        value:0, budget:0, fixed:false }
+      ]},
+      { name:'Deudas', items:[
+        { label:'Tarjetas de Crédito',  value:0, budget:0, fixed:true },
+        { label:'Créditos',             value:0, budget:0, fixed:true },
+        { label:'Libranzas',            value:0, budget:0, fixed:true }
       ]}
     ]
   };
@@ -139,7 +144,7 @@ function defD() {
 // ── FLAGS DE PERFIL — DA-C3 ───────────────────────────────────────────────────
 // Lee los flags del perfil del hogar para filtrar categorías e ítems.
 // Default true para todos — hogar sin perfil completo ve todo.
-// Excepción DA-31: tieneMascotas es opt-in (=== true) — hogar sin el campo no ve Mascotas.
+// Excepción DA-31 y DA-44: tieneMascotas y tieneDeudas son opt-in (=== true) — hogar sin el campo no las ve.
 // DA-39: cinco flags más, leídos con !== false — sin el campo = visible, para que los hogares
 // existentes no pierdan categorías que usan; la categoría se oculta solo cuando alguien la apaga.
 
@@ -151,6 +156,7 @@ function getPerfilFlags() {
     tieneEducacion: p.tieneEducacion !== false,
     tieneSeguros:   p.tieneSeguros   !== false,
     tieneMascotas:  p.tieneMascotas  === true,
+    tieneDeudas:    p.tieneDeudas    === true,
     tieneTransporte:      p.tieneTransporte      !== false,
     tieneSalud:           p.tieneSalud           !== false,
     tieneEntretenimiento: p.tieneEntretenimiento !== false,
@@ -185,6 +191,7 @@ function categoriaVisible(nombre, flags) {
   if (!f.tieneEducacion && n.includes('Educación'))          return false;
   if (!f.tieneSeguros   && n.includes('Seguros'))            return false;
   if (!f.tieneMascotas  && n.includes('Mascotas'))           return false;
+  if (!f.tieneDeudas    && n.includes('Deudas'))             return false;
   // DA-39: solo un false explícito oculta — un objeto flags sin la clave (p. ej. el que arma el
   // resumen del onboarding) también deja la categoría visible. Salud oculta toda «Salud y Belleza».
   if (f.tieneTransporte      === false && n.includes('Transporte'))      return false;
@@ -452,6 +459,16 @@ function detalleIngresos(ing, uno) {
   const con = partes.filter(p => p[1] > 0);
   if (con.length < 2) return '';
   return con.map(([k, v]) => `<div class="fila parte"><span>${escHtml(k)}</span><span class="num">${fmt(v)}</span></div>`).join('');
+}
+
+// El aviso de la carga de deudas (DA-44), debajo de la cuenta del mes y en la tarjeta del reto. '' si no pasa de 30 %.
+// cats: ya filtradas por el perfil. Los adicionales no cuentan: son temporales.
+function avisoDeudas(cats, ing, mes, uno) {
+  const cuotas = cats.filter(c => c.name === 'Deudas').reduce((s, c) => s + planItems(c).reduce((t, r) => t + calcPresupuestoBase(r, mes), 0), 0);
+  const { pct, estado } = cargaDeudas(cuotas, ing.fijos.reduce((s, r) => s + r.value, 0));
+  if (!estado) return '';
+  return `<div class="aviso ${estado}"><span>💳 Las cuotas de tarjetas y créditos se llevan el <b>${pct}&nbsp;%</b> de lo que ${uno ? 'te' : 'les'} entra. ${
+    estado === 'alerta' ? 'Pasar del 40&nbsp;% deja poco margen para cualquier imprevisto.' : 'Desde el 30&nbsp;% conviene no tomar créditos nuevos.'}</span></div>`;
 }
 
 // ── SUBSCRIBE MES ─────────────────────────────────────────────────────────────

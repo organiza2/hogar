@@ -185,6 +185,11 @@ function _historiaReto(t, meses) {
   return `<div class="reto-historia"><p>${t.historia}</p><div class="reto-meses">${ms.map(col).join('')}</div></div>`;
 }
 
+// La carga de las cuotas, en los dos retos donde la plata no alcanza (DA-44)
+function _deudasReto(id, c) {
+  return c.vivo && ['justo', 'sobregasto'].includes(id) ? avisoDeudas(window._catsFiltradas || [], ingresosMesActual(), c.vivo.m, c.uno) : '';
+}
+
 // Los gastos hormiga del último mes cerrado, solo si pesan
 function _hormigaReto(id, t, c) {
   const r = c.cerrado;
@@ -214,7 +219,7 @@ async function renderReto() {
       ${t.dato ? `<p class="reto-dato">${t.dato}</p>` : ''}
       ${t.sub ? `<p class="reto-sub">${t.sub}</p>` : ''}
       ${t.boton ? `<div><button class="btn btn-primario chico" onclick="${t.boton[1]}">${t.boton[0]}</button></div>` : ''}
-      ${c ? _hormigaReto(id, t, c) + _historiaReto(t, c.meses) : ''}</div>`;
+      ${c ? _deudasReto(id, c) + _hormigaReto(id, t, c) + _historiaReto(t, c.meses) : ''}</div>`;
   };
   const enCurso = visto === ahora;
   if (enCurso && (dailyMes.clave !== y + '-' + m)) { if (!el.innerHTML) pintar({ sub: 'Cargando...' }); return; } // llega con syncDailyMonth

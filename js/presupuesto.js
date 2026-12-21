@@ -19,7 +19,7 @@ function _tx(singular, plural) {
 // ── PUNTOS DE ENTRADA ─────────────────────────────────────────────────────────
 
 // Tipo y flags del hogar para el onboarding completo. DA-39: todo lo opcional arranca apagado —
-// los diez flags se precargan con === true, así que un hogar sin el campo ve el toggle apagado.
+// los once flags se precargan con === true, así que un hogar sin el campo ve el toggle apagado.
 // Ya no hay excepción de Educación en Familia (reemplaza la de DA-37).
 function _precargaHogar() {
   const perfil = (window.HOGAR && window.HOGAR.perfil) || {};
@@ -52,7 +52,7 @@ window.cerrarOnboarding = function() {
 };
 
 // Actualizar nuestro hogar (Config, DA-39): P1 → la lista de toggles sin montos, y guarda tipo y
-// los diez flags; no toca montos ni reto. Los toggles arrancan como el hogar los ve hoy
+// los once flags; no toca montos ni reto. Los toggles arrancan como el hogar los ve hoy
 // (getPerfilFlags), como en Reconfigurar: guardar sin tocarlos no oculta nada.
 window.abrirActualizarHogar = function() {
   const flags = getPerfilFlags();
@@ -78,7 +78,7 @@ window.cambiarMeta = function() {
 // Reconfigurar presupuesto 🧹 (DA-39) — Ingresos → Ahorro → Lo esencial → ¿Qué más? → Lo que se
 // puede ajustar → Resumen. Sin reto (DA-37): se cambia solo en "Cambiar nuestro reto", y Reconfigurar
 // no escribe meta/reto. Se reconoce por _orig.
-// Los diez toggles arrancan como el hogar los ve hoy (getPerfilFlags), igual que lee _leerDActual:
+// Los once toggles arrancan como el hogar los ve hoy (getPerfilFlags), igual que lee _leerDActual:
 // antes los cinco de DA-35 se precargaban con === true y el vehículo con !== false, y en un hogar
 // sin el campo el total de transporte cambiaba de ítem sin que nadie lo tocara.
 window.cambiarTipoHogar = function() {
@@ -155,16 +155,16 @@ window.onbTipo = function(t) { _onbData.tipoHogar = t; _renderStep(); };
 // ── FLAGS DEL PERFIL EN EL ONBOARDING ─────────────────────────────────────────
 
 // DA-35: los cinco flags son opt-in — arrancan apagados y cada hogar prende lo que tiene.
-// (DA-31 hizo esto primero solo con Mascotas.)
+// (DA-31 hizo esto primero solo con Mascotas; DA-44 suma Deudas.)
 // DA-39: cinco flags más. Sin valor cuentan como prendidos, como en getPerfilFlags (finanzas.js);
 // los flujos que los preguntan los precargan siempre como true o false explícito.
 const _FLAGS_DA39 = ['tieneTransporte', 'tieneSalud', 'tieneEntretenimiento', 'tieneRegalos', 'tieneVestuario'];
-const _FLAGS_PERFIL = ['tieneVehiculo', 'tieneEmpleada', 'tieneEducacion', 'tieneSeguros', 'tieneMascotas'].concat(_FLAGS_DA39);
+const _FLAGS_PERFIL = ['tieneVehiculo', 'tieneEmpleada', 'tieneEducacion', 'tieneSeguros', 'tieneMascotas', 'tieneDeudas'].concat(_FLAGS_DA39);
 function _flagOn(key) {
   return _FLAGS_DA39.includes(key) ? _onbData[key] !== false : _onbData[key] === true;
 }
 
-// Los diez flags tal como están en _onbData, para filtrar el resumen (DA-36) y guardar.
+// Los once flags tal como están en _onbData, para filtrar el resumen (DA-36) y guardar.
 function _flagsOnb() {
   const f = {};
   _FLAGS_PERFIL.forEach(k => { f[k] = _flagOn(k); });
@@ -291,7 +291,8 @@ const _COMPROMISOS = [
   { flag:'tieneEducacion',  key:'educacion',  icon:'📚', name:'Educación',           desc:'Colegio, universidad, útiles',     campo:'Total al mes',   ayuda:'lo desglosas en Config' },
   { flag:'tieneSalud',      key:'salud',      icon:'💊', name:'Salud y belleza',     desc:'Droguería, citas, gimnasio, peluquería', campo:'Total al mes', ayuda:'lo desglosas en Config' },
   { flag:'tieneSeguros',                      icon:'🛡️', name:'Seguros e Impuestos', desc:'SOAT, predial, pólizas',           nota:true },
-  { flag:'tieneMascotas',   key:'mascota',    icon:'🐶', name:'Mascotas',            desc:'Alimento, veterinario, vacunas',   campo:'Total al mes',   ayuda:'lo desglosas en Config' }
+  { flag:'tieneMascotas',   key:'mascota',    icon:'🐶', name:'Mascotas',            desc:'Alimento, veterinario, vacunas',   campo:'Total al mes',   ayuda:'lo desglosas en Config' },
+  { flag:'tieneDeudas',     key:'deuda',      icon:'💳', name:'Deudas',              desc:'Tarjetas, créditos, libranzas',    campo:'Cuotas al mes',  ayuda:'sin la hipoteca ni el carro' }
 ];
 const _AJUSTABLES = [
   { flag:'tieneEntretenimiento', key:'entrete',   icon:'🍿', name:'Entretenimiento y salidas', desc:'Restaurantes, streaming, cine', campo:'Total al mes' },
@@ -536,7 +537,7 @@ function _totalesPresupuesto(pres, flags) {
   const ing  = ingresosDelMes(pres && pres.income, ADIC); // fijos + adicionales del mes (DA-42)
   const plan = cs => cs.reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, curM), 0), 0);
   const esAhorro = c => c.name.includes('Ahorro');
-  return { ing, inc: ing.total, ahorro: plan(cats.filter(esAhorro)), gastos: plan(cats.filter(c => !esAhorro(c))) };
+  return { cats, ing, inc: ing.total, ahorro: plan(cats.filter(esAhorro)), gastos: plan(cats.filter(c => !esAhorro(c))) };
 }
 
 function _totalesResumen() {
@@ -546,7 +547,8 @@ function _totalesResumen() {
 }
 
 function _tplResumen() {
-  const { ing, inc, ahorro, gastos } = _totalesResumen();
+  const { cats, ing, inc, ahorro, gastos } = _totalesResumen();
+  const deudas = avisoDeudas(cats, ing, curM, _tx(true, false));
   // Lo escrito en estas pantallas: si difiere del total real, una línea lo aclara.
   // DA-35 y DA-39: los montos de toggle solo cuentan si el toggle está prendido (el valor puede venir precargado).
   const si = (flag, key) => _flagOn(flag) ? (_onbData[key] || 0) : 0;
@@ -557,6 +559,7 @@ function _tplResumen() {
                  si('tieneEducacion',       'educacion') +
                  si('tieneSalud',           'salud') +
                  si('tieneMascotas',        'mascota') +
+                 si('tieneDeudas',          'deuda') +
                  si('tieneEntretenimiento', 'entrete') +
                  si('tieneRegalos',         'regalos') +
                  si('tieneVestuario',       'vestuario');
@@ -574,6 +577,7 @@ function _tplResumen() {
     if (estado === 'alerta') insight = `⚠️ ${gastos > inc ? 'Los gastos planeados superan los ingresos.' : _tx('Con ese ahorro no te alcanza para lo que planeaste.','Con ese ahorro no les alcanza para lo que planearon.')} ${_tx('Ajusta algún valor antes de guardar.','Ajusten algún valor antes de guardar.')}`;
     else if (pct > 90) insight = `📊 ${_tx('Estás muy ajustado.','Están muy ajustados.')} Cualquier gasto extra puede desequilibrar el mes.`;
     else if (window.HOGAR && window.HOGAR.meta && window.HOGAR.meta.reto === 'ahorro' && !_onbData.ahorro) insight = `💡 ${_tx('Pusiste ahorro en cero — configúralo aunque sea con poco para crear el hábito.','Pusieron ahorro en cero — configúrenlo aunque sea con poco para crear el hábito.')}`;
+    else if (deudas) insight = ''; // Buen margen al lado del aviso de las cuotas se contradice (DA-44)
     else if (libre > inc * 0.2) insight = `🎉 Buen margen disponible.${registra('Registra los gastos diarios para ver la foto completa.','Registren los gastos diarios para ver la foto completa.')}`;
     else insight = `📋 Presupuesto base listo.${registra('Registra los gastos diarios para entender en qué se va el dinero.','Registren los gastos diarios para entender en qué se va el dinero.')}`;
   }
@@ -604,6 +608,7 @@ function _tplResumen() {
     <h2 class="onb-title">Así queda el mes</h2>
     ${inc > 0 ? `
     <div class="cuenta">${filasCuenta({ inc, ahorro, gastos, uno: _tx(true, false), detalle: detalleIngresos(ing, _tx(true, false)) })}</div>
+    ${deudas}
     ${incluyeMas ? `<p class="onb-res-nota">${_tx('Incluye todo tu presupuesto, no solo lo de estas pantallas.','Incluye todo su presupuesto, no solo lo de estas pantallas.')}</p>` : ''}
     ${insight ? `<div class="aviso nota">${insight}${estado === 'alerta' && gastos <= inc ? `<div class="aviso-botones"><button class="btn btn-secundario chico" onclick="onbAjustarAhorro()">Ajustar el ahorro</button></div>` : ''}</div>` : ''}
     ` : `<p class="onb-sub">Saltaron los números — pueden configurarlos desde ⚙️ Config en cualquier momento.</p>`}
@@ -696,7 +701,7 @@ window.guardarPresupuestoBase = async function() {
     if (updates['meta/reto']) updates['meta/retoPor'] = yo;
     // Guardar flags de perfil: soloFlags o flujo completo/reconfigurar
     if (!soloMeta) {
-      // DA-35 y DA-39: se guardan los diez como true o false explícito — un toggle sin tocar queda
+      // DA-35 y DA-39: se guardan los once como true o false explícito — un toggle sin tocar queda
       // en false. Los flujos que no preguntan los cinco de DA-39 los precargan como el hogar los ve.
       flags = _flagsOnb();
       Object.keys(flags).forEach(k => { updates['perfil/' + k] = flags[k]; });
@@ -845,6 +850,7 @@ function _aplicarOnbDataAD(T) {
   total('tieneSalud',     'salud',     'Salud',     'Droguería', ['Medicina Prepagada', 'Cita Médica', 'Cita Pediátrica']);
   total('tieneRegalos',   'regalos',   'Regalos',   'Regalos',   ['Celebraciones']);
   total('tieneVestuario', 'vestuario', 'Vestuario', 'Ropa',      ['Zapatos', 'Uniformes']);
+  total('tieneDeudas',    'deuda',     'Deudas',    'Tarjetas de Crédito', ['Créditos', 'Libranzas']); // DA-44
 }
 
 // ── RECORDATORIO "AÚN NO TIENEN PRESUPUESTO" (DA-37) ──────────────────────────
@@ -889,7 +895,7 @@ function renderBannerMiembro2() {
   if (!banner) return;
   if (!_bannerM2) { banner.classList.add('oculto'); return; }
   if (!D || !D.income) return; // sin presupuesto cargado todavía: renderAll lo vuelve a llamar
-  const { ing, inc, ahorro, gastos } = _totalesPresupuesto(D);
+  const { cats, ing, inc, ahorro, gastos } = _totalesPresupuesto(D);
   const b = _bannerM2;
   const retoTxt = b.reto ? retoTexto(b.reto, b.tipoHogar) : null;
   const retoLinea = !retoTxt ? '' : b.retoYo ? `Reto que elegiste: «${retoTxt}»`
@@ -899,6 +905,7 @@ function renderBannerMiembro2() {
   <div class="aviso franja atencion">
     <div><strong>${escHtml(b.autor)}</strong> armó el presupuesto del mes.</div>
     <div class="cuenta">${filasCuenta({ inc, ahorro, gastos, uno: false, detalle: detalleIngresos(ing, false) })}</div>
+    ${avisoDeudas(cats, ing, curM, false)}
     ${retoLinea ? `<div class="m2-reto">${retoLinea}</div>` : ''}
     <div class="m2-q">¿Estás de acuerdo con estos números?</div>
     ${b.error ? avisoError('No se pudo guardar.') : ''}
@@ -1518,6 +1525,7 @@ function _leerDActual() {
     educacion:  g('Educación','Universidad') + g('Educación','Colegio') + g('Educación','Jardín') +
                 g('Educación','Actividades Extracurriculares'),
     mascota:    g('Mascotas',                'Alimento'),
+    deuda:      g('Deudas','Tarjetas de Crédito') + g('Deudas','Créditos') + g('Deudas','Libranzas'),
     // DA-39: mismos ítems que _aplicarOnbDataAD reparte
     salud:      g('Salud','Medicina Prepagada') + g('Salud','Droguería') + g('Salud','Cita Médica') +
                 g('Salud','Cita Pediátrica'),
