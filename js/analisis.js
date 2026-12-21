@@ -20,16 +20,16 @@ window.chMx = function(d) {
 
 async function renderAnalisis() {
   updateXLabel();
-  renderSemaforo();
-  await renderTendencia();
-  await renderHormiga();
-  await renderQuienPago();
+  // Las cuatro a la vez y con el mismo lector: ninguna espera a otra ni repite lecturas
+  const leer = lectorUnico();
+  renderSemaforo(leer);
+  await Promise.all([renderTendencia(leer), renderHormiga(leer), renderQuienPago(leer)]);
   if (!document.querySelector('.subpestana.on')) goAn('sem');
 }
 
 // ── SEMÁFORO ──────────────────────────────────────────────────────────────────
 
-function renderSemaforo() {
+function renderSemaforo(leer) {
   const sem = document.getElementById('an-sem');
   if (!sem) return;
 
@@ -41,14 +41,13 @@ function renderSemaforo() {
     _renderSemaforoConData(sem, D, dailyTotals, curM, ADIC);
   } else {
     const y = curYx, m = curMx; // si se cambia de mes mientras carga, esta pasada no pinta
-    const mm = String(m + 1).padStart(2, '0');
     Promise.all([
-      db.ref(dKey(y, m)).once('value'),
-      db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${y}/${mm}`).once('value'),
-      db.ref(adKey(y, m)).once('value')
+      leer(dKey(y, m)),
+      leer(diarioMesKey(y, m)),
+      leer(adKey(y, m))
     ]).then(async ([snapMes, snapDaily, snapAdic]) => {
       // Un mes sin nodo hereda ingresos y presupuesto, como en Cómo vamos (DA-24)
-      const d = snapMes.val() || await presupuestoHeredado(y, m);
+      const d = snapMes.val() || await presupuestoHeredado(y, m, leer);
       if (y !== curYx || m !== curMx) return;
       // Acumular gastos daily por categoría (sin emoji, igual que syncDailyMonth)
       const totals = {};
@@ -113,7 +112,7 @@ function _renderSemaforoConData(sem, data, totals, mes, adicionales) {
 
 // ── TENDENCIA ─────────────────────────────────────────────────────────────────
 
-async function renderTendencia() {
+async function renderTendencia(leer) {
   const el = document.getElementById('an-ten');
   if (!el) return;
 
@@ -131,11 +130,10 @@ async function renderTendencia() {
   // Cargar datos mensuales + daily para cada mes
   const datos = await Promise.all(meses.map(async ({ m, y, lbl }) => {
     try {
-      const mm = String(m + 1).padStart(2, '0');
       const [snapMes, snapDaily, snapAdic] = await Promise.all([
-        db.ref(dKey(y, m)).once('value'),
-        db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${y}/${mm}`).once('value'),
-        db.ref(adKey(y, m)).once('value')
+        leer(dKey(y, m)),
+        leer(diarioMesKey(y, m)),
+        leer(adKey(y, m))
       ]);
 
       const d = snapMes.val();
@@ -144,7 +142,7 @@ async function renderTendencia() {
             s + (c.items || []).filter(it => !it.auto).reduce((ss, r) => ss + (r.value || 0), 0), 0)
         : 0;
       // Un mes sin nodo hereda los ingresos, como en Cómo vamos (DA-24)
-      const inc = ingresosDelMes(d ? d.income : await incomeDeMes(y, m), snapAdic.val()).total; // DA-42
+      const inc = ingresosDelMes(d ? d.income : await incomeDeMes(y, m, leer), snapAdic.val()).total; // DA-42
 
       // Sumar gastos daily del mes
       let expDaily = 0;
@@ -254,13 +252,14 @@ async function renderTendencia() {
 
 const HORMIGA_UMBRAL = 20000;
 
-async function renderHormiga() {
+async function renderHormiga(leer) {
   const el = document.getElementById('an-hor');
   if (!el) return;
 
+  const y = curYx, m = curMx; // si se cambia de mes mientras carga, esta pasada no pinta
   try {
-    const mm   = String(curMx + 1).padStart(2, '0');
-    const snap = await db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${curYx}/${mm}`).once('value');
+    const snap = await leer(diarioMesKey(y, m));
+    if (y !== curYx || m !== curMx) return;
 
     // Acumuladores — solo gastos hormiga (monto < umbral)
     const catTotals  = {}; // { categoria: { total, count } }
@@ -398,7 +397,7 @@ function _uidDeQuien(who, miembros) {
   return iguales.length === 1 ? iguales[0] : miembroPorNombre(who, miembros);
 }
 
-async function renderQuienPago() {
+async function renderQuienPago(leer) {
   const el = document.getElementById('an-who');
   if (!el) return;
 
@@ -406,8 +405,7 @@ async function renderQuienPago() {
   el.innerHTML = `<div class="an-cargando">Cargando...</div>`;
 
   try {
-    const mm   = String(m + 1).padStart(2, '0');
-    const snap = await db.ref(`hogares/${window.HOGAR.codigoHogar}/daily/${y}/${mm}`).once('value');
+    const snap = await leer(diarioMesKey(y, m));
     if (y !== curYx || m !== curMx) return;
 
     const personas = window.HOGAR.miembros || {};
@@ -454,7 +452,7 @@ async function renderQuienPago() {
     // Sin los ingresos la vista sigue sirviendo: se muestra sin lo esperado
     let esperado = null;
     if (miembros.length > 1) {
-      try { esperado = parteSegunIngresos(await incomeDeMes(y, m), miembros.map(q => personas[q] ? q : null)); }
+      try { esperado = parteSegunIngresos(await incomeDeMes(y, m, leer), miembros.map(q => personas[q] ? q : null)); }
       catch(e) { console.error('incomeDeMes:', e); }
       if (y !== curYx || m !== curMx) return;
     }

@@ -1,7 +1,7 @@
 // js/firebase-paths.js
 // Responsabilidad: paths centralizados de Firebase.
 // Depende de: window.HOGAR (cargado por hogar.js antes de arrancar)
-// Expone: dKey(), dayKey(), adKey(), adAnioKey()
+// Expone: dKey(), dayKey(), adKey(), adAnioKey(), diarioMesKey(), leerRuta(), lectorUnico()
 //
 // ⚠️  Este módulo reemplaza las funciones dKey/dayKey/hKey/vKey
 //     del monolito v1 que usaban FBK='Anny1130'.
@@ -27,4 +27,24 @@ function dayKey(d) {
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
   return `hogares/${window.HOGAR.codigoHogar}/daily/${y}/${mm}/${dd}`;
+}
+
+// Los gastos diarios de un mes entero
+function diarioMesKey(y, m) {
+  return `hogares/${window.HOGAR.codigoHogar}/daily/${y}/${String(m + 1).padStart(2, '0')}`;
+}
+
+function leerRuta(ruta) {
+  return db.ref(ruta).once('value');
+}
+
+// Lector para una pantalla que mira muchos meses: no repite ninguna lectura, y pide pl y adicionales por año
+// entero, no mes por mes. Se crea uno en cada pintada, para no quedarse con datos viejos.
+function lectorUnico() {
+  const hechas = {};
+  const una = ruta => hechas[ruta] || (hechas[ruta] = leerRuta(ruta));
+  return ruta => {
+    const mes = ruta.match(/^(.*\/(?:pl|adicionales)\/\d+)\/(\d+)$/);
+    return mes ? una(mes[1]).then(snap => snap.child(mes[2])) : una(ruta);
+  };
 }

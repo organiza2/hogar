@@ -299,10 +299,10 @@ function parteSegunIngresos(income, uids) {
 }
 
 // Los ingresos guardados de cualquier mes; un mes sin nodo los hereda, como en Cómo vamos (DA-24)
-async function incomeDeMes(y, m) {
+async function incomeDeMes(y, m, leer = leerRuta) {
   if (_mesD === y + '-' + m) return D.income;
-  const mes = (await db.ref(dKey(y, m)).once('value')).val();
-  return (mes || await presupuestoHeredado(y, m)).income;
+  const mes = (await leer(dKey(y, m))).val();
+  return (mes || await presupuestoHeredado(y, m, leer)).income;
 }
 
 // Los ingresos del mes que se está viendo
@@ -498,14 +498,15 @@ function subMonth() {
 }
 
 // El presupuesto que hereda un mes sin nodo (DA-24). La usan loadFixed y la revisión de año (DA-45).
-async function presupuestoHeredado(y, m) {
+// leer: cómo se lee una ruta; Análisis pasa el suyo, que no repite lecturas
+async function presupuestoHeredado(y, m, leer = leerRuta) {
   // Buscar hacia atrás hasta 12 meses para encontrar un mes con budgets configurados
   let py = y, pm = m - 1;
   if (pm < 0) { pm = 11; py--; }
   let prev = null;
   for (let i = 0; i < 12; i++) {
     try {
-      const snap = await db.ref(dKey(py, pm)).once('value');
+      const snap = await leer(dKey(py, pm));
       const val = snap.val();
       if (val && val.categories && val.categories.some(c => (c.items || []).some(r => (r.budget || 0) > 0))) {
         prev = val;
