@@ -3567,3 +3567,30 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** DA-43, paso 4: *En qué se va*, *Lo de cada uno* y el reto que abre su bloque.
 
 ---
+
+## Fase 98 — Config: el ahorro en su propia sección y resúmenes iguales (`v2-70`) (21 dic 2026)
+
+**Origen:** Jaime, con dos capturas del iPhone en `v2-69` (`245f1cf`). *Confirmado en campo:* el resumen de Presupuesto base no tiene el estilo ni el color del de Ingresos.
+
+**Hallazgos (*confirmado en código y en la guía*):**
+- Los dos usan `.cuenta`. El verde es de la fila del total, y Presupuesto base no tenía total (DA-43, punto 7).
+- La guía no describía ese pie, ni qué hacer cuando un resumen no tiene total, y seguía describiendo la tarjeta *Presupuesto* de Semáforo, retirada en la Fase 97.
+
+**Cómo se llegó a la solución:** el asistente propuso un *Total mes* que sumaba *Ahorro* y *Gastos*. Jaime preguntó si el ahorro no iba aparte: la documentación le dio la razón (Fase 72: no se suma con los gastos). La sección propia en Config, preguntada en la Fase 69, no había quedado ni aprobada ni descartada.
+
+**Decisiones (Jaime, 21 dic, sobre capturas de la app):**
+- Config: *Ingresos* · *Ahorro* · *Presupuesto de gastos* (antes *Presupuesto base*). Descartado dejar el ahorro en la lista sin total.
+- Las tres secciones cierran con dos cuadros, el mes y el año, con su total en verde. Ingresos gana el del año.
+- La guía describe todos los resúmenes de cifras: cinco reglas y una tabla (6.7).
+
+**Cómo se calcula el año de los ingresos:** lo fijo de hoy × 12 más los adicionales, cada uno una vez. Es la regla del año del presupuesto, y así se pueden comparar. No es la suma de lo que entró cada mes.
+
+**Evidencia (simulada, no de campo):** 366 comprobaciones sin fallas contra `v2-69`, con la app completa y los 9 hogares: las cifras que ya salían, iguales; el total de gastos es la suma de la lista de categorías; la sección Ahorro no sale sin presupuesto; el resto de pantallas y las escrituras, idénticos. Editar el ahorro escribe en el mismo lugar que antes. Con dos primas inventadas, a 330 px, cabe. En Chrome.
+
+**Abierto:** una barra de % para ajustar el ahorro al editarlo, pedida por Jaime. Adelanta la meta sugerida de DA-43 (D-A6); va con mockup, en `v2-71`.
+
+**Pendientes.**
+- **Validar en campo:** las tres secciones de Config en SNBDPA.
+- **Siguiente:** la barra del ahorro; después, DA-43, paso 4: *En qué se va*, *Lo de cada uno* y el reto que abre su bloque.
+
+---

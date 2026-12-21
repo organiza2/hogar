@@ -303,10 +303,30 @@ En la revisión de año (DA-45) lleva hasta tres píldoras (*Igual · Usar $590.
 |---|---|
 | **Sección** (`.seccion`) | Superficie, `--radio-tarjeta`, relleno `--esp-4`. Encabezado opcional: etiqueta en mayúscula a la izquierda y cifra a la derecha |
 | **Sección plegable** (`.plegable`; Config y *Cómo vamos*) | Cabecera tocable con ícono, título y chevron (▾ / ▸). Abierta o cerrada; recuerda el estado mientras dure la sesión. En *Cómo vamos*, el bloque que abre el reto lleva `.destacado`: acento lateral de `--color-marca` (G2, DA-43) |
-| **La cuenta del mes** (`.cuenta`; resumen del onboarding, banner del segundo miembro, revisión de año, *Cómo vamos*, total de Config → Ingresos) | Filas etiqueta · cifra en `--fuente-numeros`, sobre `--color-fondo`. Las restas en `--color-texto-suave` con «−»; un subtotal con separador `--color-linea` (*Para gastar*); el total al final con separador `--color-borde`, en `--color-accion` o `--color-alerta-texto`. De quién es cada ingreso va en filas chicas con sangría bajo *Ingresan* (`.parte`), con la cifra en la misma columna que las demás. No achica la letra: en filas, $12.000.000 cabe a 330 px. **Reemplaza a *Tres cifras*** (G1, DA-43) |
+| **La cuenta del mes** (`.cuenta`; resumen del onboarding, banner del segundo miembro, revisión de año, *Cómo vamos*) | Filas etiqueta · cifra en `--fuente-numeros`, sobre `--color-fondo`. Las restas en `--color-texto-suave` con «−»; un subtotal con separador `--color-linea` (*Para gastar*); el total al final con separador `--color-borde`, en `--color-accion` o `--color-alerta-texto`. De quién es cada ingreso va en filas chicas con sangría bajo *Ingresan* (`.parte`), con la cifra en la misma columna que las demás. No achica la letra: en filas, $12.000.000 cabe a 330 px. **Reemplaza a *Tres cifras*** (G1, DA-43) |
+| **Cuadro resumen** (`.cfg-resumen`, con `cuadroResumen`; al final de Ingresos, Ahorro y Presupuesto de gastos, en Config) | Usa `.cuenta`. Título en etiqueta de sección, filas en `--color-texto` y su suma al final, como todo total. Con una sola parte, solo la fila del total. Siempre van dos, separados de la lista por una línea `--color-borde`: el mes que se está viendo y el año |
 | **Cifra disponible** (*Cómo vamos*) | Cifra `--texto-cifra` centrada, con *disponible este mes* debajo. Es la última línea de *La cuenta del mes* (DA-43) |
 
-Las cuatro cifras de arriba en Análisis usan la misma tarjeta, sobre `--color-superficie`. **Presupuesto va neutra**, con la etiqueta en `--color-texto-suave` y la cifra en `--color-texto`: es un dato, no un estado, y no lleva familia de color.
+**Todo resumen de cifras sigue estas reglas** (Jaime, 21 dic):
+
+1. **Las cifras, en una sola columna a la derecha,** también las de cada persona.
+2. **Un título que diga qué es y de cuándo,** si la pantalla no lo dice ya.
+3. **Cierra con su resultado:** la última fila es la suma o lo que queda, con separador `--color-borde`, en 600 y en `--color-accion`, o en `--color-alerta-texto` si es negativa. Solo esa fila lleva color. Excepción: la cuenta del mes sin ingresos, que no tiene resultado (DA-43).
+4. **Dos resúmenes de la misma pantalla tienen la misma forma:** mismos títulos, mismo orden y mismo cierre.
+5. **El ahorro nunca se suma con los gastos** (DA-43): ni en una fila ni en un total. Por eso tiene su propia sección en Config.
+
+| Resumen | Título | Filas | Cierre |
+|---|---|---|---|
+| Resumen del onboarding, banner, revisión de año | El de la pantalla | *Ingresan* (y de quién) · *Primero ahorran* · *Para gastar* · *Se van* | *Les queda* |
+| *Cómo vamos* → *Más del mes* | *La cuenta del mes* | Las mismas; en el mes en curso, *Se van hasta hoy* | *Les queda*, igual a la cifra grande |
+| Config → Ingresos, mes | *Lo que ingresa en diciembre* | *Fijos del hogar* · *Adicionales del mes* | *Total mes* |
+| Config → Ingresos, año | *Para todo 2026* | *Fijos del hogar* (× 12) · *Adicionales del año* | *Total año* |
+| Config → Ahorro, mes y año | *Lo que planearon ahorrar en diciembre* · *Para todo 2026* | — | *Total mes* · *Total año* |
+| Config → Presupuesto de gastos, mes y año | *Lo que planearon gastar en diciembre* · *Para todo 2026* | — | *Total mes*, igual a *Se van* en la cuenta planeada · *Total año* |
+
+En Solo: *Ingresa*, *Primero ahorras*, *Te queda*, *Fijos*, *Lo que planeaste*.
+
+**Las cuatro cifras de Semáforo** (`.card`) son tarjetas sobre `--color-superficie`, en rejilla de dos: *Ingresan* en `--color-accion`; *Primero ahorran* neutra, en `--color-texto`, porque es un dato y no un estado; *Gastado* en `--color-alerta-texto`; *Disponible* como la cifra disponible (§5). Las tres primeras explican la última.
 
 ### 6.8 Tarjeta de estado de *Cómo vamos* — patrón compuesto
 
@@ -385,7 +405,7 @@ Barra fija, sobre `--color-crema` con línea inferior: ícono oficial y *Organiz
 
 1. **Tú o ustedes según el tipo de hogar.** Solo habla de tú (*¿Con cuánto cuentas?*); En pareja y Familia, de ustedes (*¿Con cuánto cuentan?*). Nunca *usted*. Todo texto que cambia se escribe en las dos formas (`_tx`, `_txNuevo`).
 2. **Se nombra a las personas y al hogar.** *Reto que eligió Ana*, *Ya eres parte de «Ibarra Masso»*. Con quién se comparte el código: *tu pareja* (En pareja) o *quien organiza el hogar contigo* (Familia); en Solo, ni código ni invitación (DA-37).
-3. **Palabras de la casa, no de contador.** *Ingresan*, *Primero ahorran*, *Para gastar*, *Se van*, *Les queda*, *disponible*, *la plata del mes*; en Config, *Ingresos fijos del hogar*, *Adicionales del mes*, *Total mes*. No *egresos*, *saldo*, *rubro*, *partida*, *Otros ingresos*, *Ingreso principal* (DA-42, DA-43).
+3. **Palabras de la casa, no de contador.** *Ingresan*, *Primero ahorran*, *Para gastar*, *Se van*, *Les queda*, *disponible*, *la plata del mes*; en Config, *Ingresos fijos del hogar*, *Adicionales del mes*, *Adicionales del año*, *Total mes*, *Total año*. No *egresos*, *saldo*, *rubro*, *partida*, *Otros ingresos*, *Ingreso principal* (DA-42, DA-43).
 4. **Sin reproche y sin urgencia.** Se dice lo que hay y qué se puede hacer (*Pusieron ahorro en cero — configúrenlo aunque sea con poco para crear el hábito*). No *Error*, *Atención*, *Debe*, *Obligatorio*.
 5. **Una idea por frase.** Títulos en pregunta cuando se pide algo (*¿Qué más pagan cada mes?*); subtítulo de una línea que dice qué hacer.
 6. **Los botones dicen qué pasa** (§6.1), y **las salidas no culpan**: *Saltar por ahora*, *Lo hago después*, *Prefiero no decir*.
