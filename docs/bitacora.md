@@ -3646,3 +3646,23 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** DA-43, paso 4 (`v2-73`): *En qué se va*, *Lo de cada uno* y el reto que abre su bloque.
 
 ---
+
+## Fase 101 — El ahorro, justo después de los ingresos en el onboarding (`v2-73`) (21 dic 2026)
+
+**Origen:** Jaime: la pantalla antes del presupuesto debía ser el ahorro, y el texto dice *Primero, lo de ustedes*. Canario al arrancar: `organiza2-v2-72` en `01088c8`.
+
+**Qué decía la documentación:** DA-39 (16 dic) ponía el ahorro antes de *Lo que se puede ajustar*, no antes de todo. Desde entonces la cuenta del mes y Config pasaron a *Ingresos · Ahorro · Gastos* (DA-43): el onboarding era lo único en otro orden.
+
+**Decisión (Jaime, 21 dic, sobre capturas de la app):** Ingresos → Ahorro → el presupuesto (Lo esencial, ¿Qué más pagan?, Lo que se puede ajustar) → Resumen. También en *Reconfigurar*. Descartado dejar el orden y cambiar el título.
+
+**Qué cambió:**
+- El orden y la barra *n de 5*. Mientras no haya gastos escritos, la pantalla del ahorro no dice cuánto queda ni lo del fondo.
+- **Resumen:** si el ahorro es lo que hace pasarse, botón *Ajustar el ahorro*: vuelve a la barra, que ya conoce los gastos, y regresa al resumen. Una sugerencia que nadie tocó se recalcula a lo que alcanza; un monto escrito no cambia.
+
+**Evidencia (simulada, no de campo):** 46 comprobaciones sin fallas contra `v2-72`: con los mismos montos, el mismo resumen y las mismas escrituras en En pareja, Familia y Solo; *Reconfigurar* sin tocar nada escribe lo mismo en los 9 hogares; no alcanza, *Saltar*, sin ingresos y 330 px. En Chrome.
+
+**Pendientes.**
+- **Validar en campo:** el recorrido con un hogar nuevo, o *Reconfigurar* y *Cancelar* en SNBDPA.
+- **Siguiente:** DA-43, paso 4 (`v2-74`): *En qué se va*, *Lo de cada uno* y el reto que abre su bloque.
+
+---
