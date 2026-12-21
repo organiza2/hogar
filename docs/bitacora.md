@@ -3734,3 +3734,23 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente (`v2-77`):** la revisión de año con el ahorro en segundo lugar, las deudas y el reto del año.
 
 ---
+
+## Fase 105 — La revisión de 2027 y el reto del año (`v2-77`) (21 dic 2026)
+
+**Origen:** Jaime: para enero, hacer el presupuesto del año con su ahorro y sus deudas, y tomar un reto para cumplirlo. Pantallas aprobadas sobre capturas de la app. Canario al arrancar: `organiza2-v2-76` en `ab5c91e`.
+
+**Qué cambió:**
+- **La revisión** pasa a ingresos → ahorro → gastos → una vez al año → el reto. El ahorro usa la misma barra de Config. Los gastos cierran con *Deudas*, si no estaba en la lista, y la cuenta del mes con el aviso de las cuotas.
+- **El reto del año,** con la meta de cada uno y una sugerencia: *invisible*, si en los últimos seis meses cerrados se anotó menos del 70 % de lo que entró.
+- **Cómo vamos** muestra los 12 meses del año cuando el hogar ya hizo la revisión.
+- `_totalesPresupuesto` y la barra aceptan otro mes: la revisión mira enero, no el mes abierto. Las metas de los retos quedan en `RETOS`.
+
+**Evidencia (simulada, no de campo):**
+- 153 comprobaciones contra `v2-76`: sin tocar nada, enero se guarda idéntico en todos los hogares con invitación; el recorrido completo en SNBDPA con ahorro, cuotas y otro reto; *← Volver* conserva lo escrito y cancelar no escribe. A 330 px.
+- 45 con el reloj en enero y abril de 2027: los 12 meses en los cinco retos, un mes futuro, diciembre de 2026 y un hogar que no hizo la revisión, que sigue con seis meses.
+
+**Pendientes.**
+- **Validar en campo:** el recorrido con `?revision`, sin tocar *Empezar 2027*. Guardar, en enero y juntos; después, quitar `?revision`.
+- **Siguiente:** el Planeador, para el año escolar (`docs/propuestas/planeador.md`).
+
+---

@@ -330,7 +330,7 @@ En la revisión de año (DA-45) lleva hasta tres píldoras (*Igual · Usar $590.
 
 | Resumen | Título | Filas | Cierre |
 |---|---|---|---|
-| Resumen del onboarding, banner, revisión de año | El de la pantalla | *Ingresan* (y de quién) · *Primero ahorran* · *Para gastar* · *Se van* | *Les queda* |
+| Resumen del onboarding, banner, revisión de año (al final de los gastos) | El de la pantalla | *Ingresan* (y de quién) · *Primero ahorran* · *Para gastar* · *Se van* | *Les queda* |
 | Config → Ingresos, mes | *Lo que ingresa en diciembre* | *Fijos del hogar* · *Adicionales del mes* | *Total mes* |
 | Config → Ingresos, año | *Para todo 2026* | *Fijos del hogar* (× 12) · *Adicionales del año* | *Total año* |
 | Config → Ahorro, mes y año | *Lo que planearon ahorrar en diciembre* · *Para todo 2026* | — | *Total mes* · *Total año* |
@@ -349,7 +349,7 @@ Es la pieza central del producto. Anatomía, en orden:
 3. **El dato de hoy** (`.reto-dato`), con **una sola cifra** (`.reto-cifra`, `--fuente-numeros`), y una línea de apoyo (`.reto-sub`).
 4. **Un solo botón,** el paso de hoy. Primario y verde en todos los retos.
    Debajo del botón cabe un aviso (`.aviso`) solo si cambia la decisión: hoy, el de las cuotas (DA-44), en atención o en alerta.
-5. **La historia,** bajo una línea: un círculo por mes, con ✓ si se logró, o una barra por mes si el reto se mide con un número. Un mes no logrado queda vacío: ni rojo ni ✕.
+5. **La historia,** bajo una línea: un círculo por mes, con ✓ si se logró, o una barra por mes si el reto se mide con un número. Un mes no logrado queda vacío: ni rojo ni ✕. En el reto del año son 12 columnas con la inicial del mes, y los meses sin cerrar van punteados (`.pend`).
 
 Debajo, la **línea del mes** (`.mes-linea`): *gastado $X de $Y planeado* y *Ver Semáforo ›*. Toda la línea es el toque. **Enlace** (`.enlace`): texto en `--color-accion`, 600, terminado en ›; lleva a otra pantalla.
 
