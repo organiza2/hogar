@@ -1095,89 +1095,50 @@ window.updMes = function(ci, ri, val) {
   }
 };
 
-// ── MODAL INGRESO ADICIONAL (EXTRA) ──────────────────────────────────────────
+// ── MODALES DE INGRESOS (DA-42, D-I1 a D-I3) ────────────────────────────────
 
-let _extraReintento = false; // true si el intento anterior falló: pudo llegar tarde y no se debe duplicar
+// Opciones de ¿De quién? (D-I2, D-I3): los miembros y, mientras alguien no se una, el lugar por asignar
+function _opcionesDuenio(sel) {
+  const mbrs = (window.HOGAR && window.HOGAR.miembros) || {};
+  const ops  = Object.keys(mbrs).map(u => [u, nombreMiembro(u)]);
+  const tipo = ((window.HOGAR || {}).meta || {}).tipoHogar;
+  if (tipo !== 'soltero' && (Object.keys(mbrs).length < 2 || sel === 'pareja')) ops.push(['pareja', nombrePorAsignar()]);
+  return ops.map(([v, t]) => `<option value="${v}"${v === sel ? ' selected' : ''}>${escHtml(t)}</option>`).join('');
+}
 
-window.abrirModalIngresoExtra = function(quien) {
-  const modal = document.getElementById('cfgIngExtraModal');
-  if (!modal) return;
-  document.getElementById('cfgIngExtraQuien').value  = quien;
-  document.getElementById('cfgIngExtraLabel').value  = '';
-  document.getElementById('cfgIngExtraMonto').value  = '';
-  document.getElementById('cfgIngExtraMes').value    = String(curM);
-  ['cfgIngExtraLabel', 'cfgIngExtraMonto'].forEach(c => errorCampo(c, ''));
-  avisoVentana('cfgIngExtraModal', '');
-  _extraReintento = false;
-  document.getElementById('cfgIngExtraTitulo').textContent = `Ingreso adicional — ${quien.charAt(0).toUpperCase() + quien.slice(1).toLowerCase()}`;
-  modal.classList.remove('oculto');
-};
+const _montoDe = id => parseFloat((document.getElementById(id).value || '').replace(/[^0-9.]/g, '')) || 0;
 
-window.cerrarModalIngresoExtra = function() {
-  const modal = document.getElementById('cfgIngExtraModal');
-  if (modal) modal.classList.add('oculto');
-};
-
-window.guardarModalIngresoExtra = async function() {
-  const quien = document.getElementById('cfgIngExtraQuien').value;
-  const label = (document.getElementById('cfgIngExtraLabel').value || '').trim();
-  const val   = parseFloat((document.getElementById('cfgIngExtraMonto').value || '').replace(/[^0-9.]/g,'')) || 0;
-  const mes   = parseInt(document.getElementById('cfgIngExtraMes').value);
-
-  if (hayErrores([
-    ['cfgIngExtraLabel', !label && 'Escribe qué es este ingreso.'],
-    ['cfgIngExtraMonto', !val && 'Escribe el monto.']
-  ])) return;
-
-  // Si el mes seleccionado es el mes actual, agregar a D.income directamente
-  if (mes === curM) {
-    if (!D.income) D.income = [];
-    D.income.push({ label, value: val, extra: true, quien, fixed: false });
-    recalc(); save();
-  } else {
-    // Guardar en el nodo del mes seleccionado
-    const ruta = dKey(curY, mes), reintento = _extraReintento;
-    const ok = await guardarEnVentana('cfgIngExtraModal', document.getElementById('cfgIngExtraGuardar'), 'Guardando…', async () => {
-      const snap = await db.ref(ruta).once('value');
-      const data = snap.val() || defD();
-      if (!data.income) data.income = [];
-      const yaEsta = reintento && data.income.some(r => r.extra && r.label === label && r.value === val && r.quien === quien);
-      if (!yaEsta) data.income.push({ label, value: val, extra: true, quien, fixed: false });
-      await db.ref(ruta).set(data);
-    }, 'No se pudo guardar.');
-    if (!ok) { _extraReintento = true; return; }
-  }
-
-  toast('✓ Ingreso adicional guardado');
-  cerrarModalIngresoExtra();
-  if (typeof renderIngresosConfig === 'function') renderIngresosConfig();
-};
-
-// Borrar (DA-41, D10): desde Editar ingreso, solo los adicionales, con Deshacer. save() lo pone en la cola
-// si no hay conexión. Cambiar de mes quita el Deshacer (chM).
-window.borrarIngresoEditado = function() {
-  const i = parseInt(document.getElementById('cfgIngIndex').value);
-  if (!D.income || !D.income[i] || !D.income[i].extra) return;
-  const [ingreso] = D.income.splice(i, 1);
-  const pintar = () => { recalc(); save(); renderIngresosConfig(); };
-  pintar();
-  cerrarModalIngreso();
-  toast('✓ Ingreso borrado', () => { D.income.splice(i, 0, ingreso); pintar(); });
-};
-
-// ── MODAL EDITAR INGRESO ──────────────────────────────────────────────────────
+// ── Ingreso fijo: agregar (i = -1), editar o borrar. Vive en el mes que se está viendo, como hoy. ──
 
 window.abrirModalIngreso = function(i) {
-  if (!D || !D.income || !D.income[i]) return;
-  const inc  = D.income[i];
   const modal = document.getElementById('cfgIngModal');
-  if (!modal) return;
-  document.getElementById('cfgIngModalTitle').textContent = inc.label;
-  document.getElementById('cfgIngInput').value = inc.value || '';
+  if (!modal || !D || !D.income) return;
+  const nuevo = i < 0;
+  const f     = nuevo ? null : ingresosMesActual().fijos.find(x => x.i === i);
+  if (!nuevo && !f) return;
+  const solo  = esHogarSolo();
+  const yo    = miUid();
+  const d     = nuevo ? yo : f.duenio;
+  // ¿De quién? al agregar y cuando el ingreso no tiene dueño (D-I4: ¿De quién es?)
+  const pregunta = !solo && (nuevo || !d);
   document.getElementById('cfgIngIndex').value = i;
-  // Un adicional se puede borrar: Borrar ocupa el lugar de Cancelar, porque la ✕ cierra
-  document.getElementById('cfgIngCancelar').classList.toggle('oculto', !!inc.extra);
-  document.getElementById('cfgIngBorrar').classList.toggle('oculto', !inc.extra);
+  document.getElementById('cfgIngLabel').value = nuevo ? '' : (f.label || '');
+  document.getElementById('cfgIngInput').value = nuevo ? '' : (f.value || '');
+  document.getElementById('cfgIngQuienCampo').classList.toggle('oculto', !pregunta);
+  document.getElementById('cfgIngQuien').innerHTML = _opcionesDuenio(d || yo);
+  document.getElementById('cfgIngModalTitle').textContent =
+    nuevo ? 'Agregar ingreso fijo'
+    : solo ? 'Tu ingreso fijo'
+    : d === 'pareja' ? `Ingreso fijo de ${nombrePorAsignar(true)}`
+    : d ? `Ingreso fijo de ${nombreMiembro(d)}` : 'Ingreso fijo';
+  // Editar el de otro deja rastro y la ventana lo dice (D-I1)
+  document.getElementById('cfgIngAyuda').textContent =
+    (solo || nuevo || !d || d === yo) ? ''
+    : d === 'pareja' ? `Cuando ${nombrePorAsignar(true)} se una, lo verá como suyo.`
+    : `${nombreMiembro(d)} verá que lo cambiaste tú.`;
+  document.getElementById('cfgIngCancelar').classList.toggle('oculto', !nuevo);
+  document.getElementById('cfgIngBorrar').classList.toggle('oculto', nuevo);
+  ['cfgIngLabel', 'cfgIngInput'].forEach(c => errorCampo(c, ''));
   modal.classList.remove('oculto');
 };
 
@@ -1187,15 +1148,145 @@ window.cerrarModalIngreso = function() {
 };
 
 window.guardarModalIngreso = function() {
-  const i   = parseInt(document.getElementById('cfgIngIndex').value);
-  const val = parseFloat((document.getElementById('cfgIngInput').value || '').replace(/[^0-9.]/g,'')) || 0;
-  if (D.income && D.income[i] !== undefined) {
-    D.income[i].value = val;
-    recalc(); save();
-    toast('✓ Ingreso actualizado');
-  }
+  const i     = parseInt(document.getElementById('cfgIngIndex').value);
+  const label = (document.getElementById('cfgIngLabel').value || '').trim();
+  const val   = _montoDe('cfgIngInput');
+  if (hayErrores([['cfgIngLabel', !label && 'Escribe qué es este ingreso.']])) return;
+  if (!D.income) D.income = [];
+  const yo       = miUid();
+  const pregunta = !document.getElementById('cfgIngQuienCampo').classList.contains('oculto');
+  const nuevo    = i < 0;
+  const f        = nuevo ? null : ingresosMesActual().fijos.find(x => x.i === i);
+  if (!nuevo && !f) { cerrarModalIngreso(); return; }
+  const duenio   = pregunta ? document.getElementById('cfgIngQuien').value : (nuevo ? yo : f.duenio);
+  const fila     = nuevo ? { fixed: true } : { ...D.income[i] };
+  fila.label = label; fila.value = val;
+  if (duenio) fila.duenio = duenio; else delete fila.duenio;
+  // Rastro: quién lo escribió cuando no es el dueño (D-I1)
+  if (yo && duenio !== yo) fila.editadoPor = { uid: yo, nombre: user, en: Date.now() };
+  else delete fila.editadoPor;
+  if (nuevo) D.income.push(fila); else D.income[i] = fila;
+  recalc(); save();
+  toast(nuevo ? '✓ Ingreso agregado' : '✓ Ingreso actualizado');
   cerrarModalIngreso();
-  if (typeof renderIngresosConfig === 'function') renderIngresosConfig();
+  renderIngresosConfig();
+};
+
+// Borrar (D10): con Deshacer. save() lo pone en la cola si no hay conexión.
+window.borrarIngresoEditado = function() {
+  const i = parseInt(document.getElementById('cfgIngIndex').value);
+  if (!D.income || !D.income[i]) return;
+  const [ingreso] = D.income.splice(i, 1);
+  const pintar = () => { recalc(); save(); renderIngresosConfig(); };
+  pintar();
+  cerrarModalIngreso();
+  toast('✓ Ingreso borrado', () => { D.income.splice(Math.min(i, D.income.length), 0, ingreso); pintar(); });
+};
+
+// ── Ingreso adicional (D-I2): vive en adicionales/{año}/{mes}, aparte del presupuesto, y no crea el mes.
+// Uno que siga en pl (hogar anterior a DA-42) se pasa al nodo nuevo al editarlo o borrarlo, junto con los
+// demás de su mes, en una sola escritura. ──
+
+let _adicEditado = null; // { mes, id, i }: id si vive en el nodo nuevo, i si sigue en pl
+
+window.abrirModalIngresoExtra = function(mes, id, i) {
+  const modal = document.getElementById('cfgIngExtraModal');
+  if (!modal) return;
+  const nuevo = !id && !(i >= 0);
+  const a     = nuevo ? null : adicionalesDelAnio().find(x => x.mes === mes && (id ? x.id === id : (x.enPl && x.i === i)));
+  if (!nuevo && !a) return;
+  _adicEditado = nuevo ? null : { mes, id, i };
+  const solo = esHogarSolo();
+  document.getElementById('cfgIngExtraLabel').value = nuevo ? '' : a.label;
+  document.getElementById('cfgIngExtraMonto').value = nuevo ? '' : a.value;
+  document.getElementById('cfgIngExtraQuienCampo').classList.toggle('oculto', solo);
+  document.getElementById('cfgIngExtraQuien').innerHTML = _opcionesDuenio(nuevo ? miUid() : (a.duenio || miUid()));
+  document.getElementById('cfgIngExtraMes').innerHTML =
+    MONTHS.map((n, m) => `<option value="${m}"${m === mes ? ' selected' : ''}>${n} ${curY}</option>`).join('');
+  document.getElementById('cfgIngExtraCancelar').classList.toggle('oculto', !nuevo);
+  document.getElementById('cfgIngExtraBorrar').classList.toggle('oculto', nuevo);
+  ['cfgIngExtraLabel', 'cfgIngExtraMonto'].forEach(c => errorCampo(c, ''));
+  avisoVentana('cfgIngExtraModal', '');
+  modal.classList.remove('oculto');
+};
+
+window.cerrarModalIngresoExtra = function() {
+  const modal = document.getElementById('cfgIngExtraModal');
+  if (modal) modal.classList.add('oculto');
+};
+
+// Escrituras de un cambio a un adicional: borra el original (del nodo, o pasando su mes de pl a la forma nueva
+// sin él) y, si hay `nuevo`, lo escribe en el mes que diga. Una sola escritura sobre el hogar.
+async function _escriturasAdicional(orig, nuevo) {
+  const ups = {};
+  if (orig && orig.id) ups[`adicionales/${curY}/${orig.mes}/${orig.id}`] = null;
+  if (orig && orig.i >= 0) {
+    const income = orig.mes === curM ? D.income : (await db.ref(dKey(curY, orig.mes) + '/income').once('value')).val();
+    const forma  = formaNuevaIngresos(income, orig.i);
+    ups[`pl/${curY}/${orig.mes}/income`] = forma.income;
+    Object.keys(forma.adicionales).forEach(k => { ups[`adicionales/${curY}/${orig.mes}/${k}`] = forma.adicionales[k]; });
+  }
+  if (nuevo) {
+    const k = (orig && orig.id && orig.mes === nuevo.mes) ? orig.id : db.ref().push().key;
+    ups[`adicionales/${curY}/${nuevo.mes}/${k}`] = registroAdicional(nuevo);
+  }
+  return ups;
+}
+
+// Después de escribir: si el mes de pl que cambió es el que se está viendo, D ya no lleva esas filas
+function _despuesDeAdicional(orig, ups) {
+  if (orig && orig.i >= 0) {
+    if (orig.mes === curM) D.income = ups[`pl/${curY}/${orig.mes}/income`];
+    olvidarPlExtras(orig.mes);
+  }
+  recalc();
+  renderIngresosConfig();
+}
+
+window.guardarModalIngresoExtra = async function() {
+  const label = (document.getElementById('cfgIngExtraLabel').value || '').trim();
+  const val   = _montoDe('cfgIngExtraMonto');
+  const mes   = parseInt(document.getElementById('cfgIngExtraMes').value);
+  const solo  = esHogarSolo();
+  const quien = solo ? miUid() : document.getElementById('cfgIngExtraQuien').value;
+  if (hayErrores([
+    ['cfgIngExtraLabel', !label && 'Escribe qué es este ingreso.'],
+    ['cfgIngExtraMonto', !val && 'Escribe el monto.']
+  ])) return;
+  const orig  = _adicEditado;
+  const previo = orig ? adicionalesDelAnio().find(x => x.mes === orig.mes && (orig.id ? x.id === orig.id : (x.enPl && x.i === orig.i))) : null;
+  const nuevo = { label, value: val, mes, duenio: quien,
+                  por: (previo && previo.por) || miUid(), en: (previo && previo.en) || Date.now() };
+  let ups = null;
+  const ok = await guardarEnVentana('cfgIngExtraModal', document.getElementById('cfgIngExtraGuardar'), 'Guardando…', async () => {
+    ups = await _escriturasAdicional(orig, nuevo);
+    await db.ref(`hogares/${window.HOGAR.codigoHogar}`).update(ups);
+  }, 'No se pudo guardar.');
+  if (!ok) return;
+  _despuesDeAdicional(orig, ups);
+  toast(orig ? '✓ Ingreso actualizado' : '✓ Ingreso adicional guardado');
+  cerrarModalIngresoExtra();
+};
+
+window.borrarIngresoExtra = async function() {
+  const orig = _adicEditado;
+  if (!orig) return;
+  const a = adicionalesDelAnio().find(x => x.mes === orig.mes && (orig.id ? x.id === orig.id : (x.enPl && x.i === orig.i)));
+  if (!a) return;
+  let ups = null;
+  const ok = await guardarEnVentana('cfgIngExtraModal', document.getElementById('cfgIngExtraBorrar'), 'Borrando…', async () => {
+    ups = await _escriturasAdicional(orig, null);
+    await db.ref(`hogares/${window.HOGAR.codigoHogar}`).update(ups);
+  }, 'No se pudo borrar.');
+  if (!ok) return;
+  _despuesDeAdicional(orig, ups);
+  cerrarModalIngresoExtra();
+  // Deshacer lo devuelve al nodo nuevo, en su mes
+  const y = curY;
+  toast('✓ Ingreso borrado', () => {
+    db.ref(`${adAnioKey(y)}/${orig.mes}`).push(registroAdicional(a))
+      .catch(() => toast('No se pudo deshacer. ' + REVISA_CONEXION));
+  });
 };
 
 window.updBudget = function(ci, ri, v) {

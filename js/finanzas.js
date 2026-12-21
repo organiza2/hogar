@@ -7,7 +7,8 @@
 let curY = new Date().getFullYear();
 let curM = new Date().getMonth();
 let D    = {};
-let ADIC = {}; // adicionales/{curY}/{curM} (DA-42): { pushId: { label, value, duenio, por, en } }
+let ADIC = {};      // adicionales/{curY}/{curM} (DA-42): { pushId: { label, value, duenio, por, en } }
+let ADIC_ANIO = {}; // adicionales/{curY}: { mes: { pushId: … } } — Config muestra los del año (D-I2)
 let unsub    = null;
 let refAdic = null, unsubAdic = null;
 let _mesD    = null; // de qué mes es D: los adicionales que llegan antes que su mes no se pintan con el D anterior
@@ -281,6 +282,80 @@ function ingresosMesActual() {
   return ingresosDelMes(D.income, ADIC);
 }
 
+function miUid() {
+  const fu = firebase.auth(firebase.app('fp')).currentUser;
+  return fu ? fu.uid : null;
+}
+
+// Primer nombre de un miembro, con la primera letra en mayúscula (ANNY → Anny)
+function nombreMiembro(uid) {
+  const m = window.HOGAR && window.HOGAR.miembros && window.HOGAR.miembros[uid];
+  const n = String((m && m.nombre) || '').trim().split(/\s+/)[0];
+  return n ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : '';
+}
+
+// Un adicional como se guarda en adicionales/{año}/{mes} (regla de Firebase: label de 1 a 60, value > 0)
+function registroAdicional(a) {
+  const uid = miUid();
+  const o = {
+    label: String(a.label || '').trim().slice(0, 60) || 'Ingreso adicional',
+    value: a.value,
+    por:   a.por || uid,
+    en:    a.en  || Date.now()
+  };
+  if (a.duenio) o.duenio = a.duenio;
+  return o;
+}
+
+// La forma nueva de los ingresos de un mes (D-I4: se guarda cuando el hogar guarda ese mes): en pl solo los
+// fijos, cada uno con su dueño; las filas no fijas con valor pasan a adicionales. `quitar`: posición de una fila
+// de income que no se pasa (porque se está editando o borrando aparte).
+function formaNuevaIngresos(income, quitar) {
+  const ing   = ingresosDelMes(income, null);
+  const fijos = ing.fijos.map(({ i, ...r }) => {
+    if (r.duenio === null || r.duenio === undefined) delete r.duenio;
+    return r;
+  });
+  const adicionales = {};
+  ing.adicionales.filter(a => a.enPl && a.i !== quitar).forEach(a => {
+    adicionales[db.ref().push().key] = registroAdicional({
+      label: a.label, value: a.value, duenio: a.duenio,
+      por: (a.duenio && a.duenio !== 'pareja') ? a.duenio : null
+    });
+  });
+  return { income: fijos, adicionales };
+}
+
+// Filas que siguen en pl de los otros meses del año (hogares anteriores a DA-42), para Config (D-I2).
+// Se leen solo los income, una vez por año; olvidarPlExtras(m) las descarta cuando ese mes se guarda.
+let _plAnio = { y: null, meses: {}, listo: false };
+
+function cargarPlExtras(y) {
+  if (_plAnio.y === y) return;
+  _plAnio = { y, meses: {}, listo: false };
+  Promise.all([...Array(12).keys()].map(m =>
+    db.ref(dKey(y, m) + '/income').once('value').then(s => { _plAnio.meses[m] = s.val(); }).catch(() => {})
+  )).then(() => {
+    if (_plAnio.y !== y) return;
+    _plAnio.listo = true;
+    if (curTab === 'c' && typeof renderIngresosConfig === 'function') renderIngresosConfig();
+  });
+}
+
+function olvidarPlExtras(m) {
+  if (_plAnio.y !== null) _plAnio.meses[m] = null;
+}
+
+// Los adicionales del año que se está viendo, cada uno con su mes
+function adicionalesDelAnio() {
+  const out = [];
+  for (let m = 0; m < 12; m++) {
+    const income = m === curM ? D.income : (_plAnio.y === curY ? _plAnio.meses[m] : null);
+    ingresosDelMes(income, (ADIC_ANIO && ADIC_ANIO[m]) || {}).adicionales.forEach(a => out.push({ ...a, mes: m }));
+  }
+  return out;
+}
+
 // ── PRESUPUESTO BASE — DA-8 ───────────────────────────────────────────────────
 // ÚNICA función que calcula provisión mensual. Nunca calcular inline.
 
@@ -302,13 +377,14 @@ function calcPresupuestoBase(item, mesActual) {
 function subMonth() {
   if (unsub) { db.ref(dKey(curY, curM)).off('value', unsub); unsub = null; }
   if (refAdic) { refAdic.off('value', unsubAdic); refAdic = null; }
-  ADIC  = {};
+  ADIC = {}; ADIC_ANIO = {};
   _mesD = null;
   renderMLabel();
   const mes = curY + '-' + curM;
-  refAdic   = db.ref(adKey(curY, curM));
+  refAdic   = db.ref(adAnioKey(curY));
   unsubAdic = refAdic.on('value', snap => {
-    ADIC = snap.val() || {};
+    ADIC_ANIO = snap.val() || {};
+    ADIC = ADIC_ANIO[curM] || {};
     if (_mesD === mes) renderAll();
   });
   unsub = db.ref(dKey(curY, curM)).on('value', snap => {
@@ -359,7 +435,8 @@ async function presupuestoHeredado(y, m) {
   }
   const nd = defD();
   if (prev) {
-    if (prev.income) nd.income = prev.income.map(r => ({ ...r, value: r.fixed ? r.value : 0 }));
+    // Solo los fijos, con su dueño: los adicionales cuentan solo en su mes (DA-42)
+    if (prev.income) nd.income = prev.income.filter(r => r && r.fixed && !r.extra).map(r => ({ ...r }));
     if (prev.categories) nd.categories = prev.categories.map(c => ({
       ...c,
       items: planItems(c).map(r => {
@@ -388,14 +465,31 @@ function save() {
   setSS('wait');
   clearTimeout(wTimer);
   wTimer = setTimeout(() => {
-    const data = stripAutoItems(JSON.parse(JSON.stringify(D)));
-    if (!navigator.onLine) {
-      oqAdd({ type:'set', path:dKey(curY, curM), data });
-      updateOfflineUI(); return;
+    const y = curY, m = curM;
+    // Forma nueva de los ingresos (DA-42). Sin conexión los adicionales se quedan en pl: la cola no avisa
+    // al listener de adicionales y se dejarían de ver hasta sincronizar. La lectura los traduce igual.
+    const nueva = formaNuevaIngresos(D.income);
+    const ups   = {};
+    if (navigator.onLine) {
+      D.income = nueva.income;
+      Object.keys(nueva.adicionales).forEach(k => { ups[`adicionales/${y}/${m}/${k}`] = nueva.adicionales[k]; });
+    } else {
+      const duenioDe = {};
+      ingresosDelMes(D.income, null).fijos.forEach(f => { duenioDe[f.i] = f.duenio; });
+      D.income = (D.income || []).map((r, i) => (duenioDe[i] && r.duenio === undefined) ? { ...r, duenio: duenioDe[i] } : r);
     }
-    db.ref(dKey(curY, curM)).set(data)
+    const data = stripAutoItems(JSON.parse(JSON.stringify(D)));
+    let op = { type:'set', path:dKey(y, m), data };
+    if (Object.keys(ups).length) {
+      // Una sola escritura: el mes sin los adicionales y los adicionales en su nodo, o ninguno de los dos
+      ups[`pl/${y}/${m}`] = data;
+      op = { type:'update', path:`hogares/${window.HOGAR.codigoHogar}`, data: ups };
+      olvidarPlExtras(m);
+    }
+    if (!navigator.onLine) { oqAdd(op); updateOfflineUI(); return; }
+    db.ref(op.path)[op.type](op.data)
       .then(() => setSS('ok'))
-      .catch(() => { oqAdd({ type:'set', path:dKey(curY, curM), data }); updateOfflineUI(); });
+      .catch(() => { oqAdd(op); updateOfflineUI(); });
   }, 800);
 }
 
@@ -447,6 +541,7 @@ function renderAll() {
   if (curTab === 'd' && typeof populateCatSel === 'function') populateCatSel();
   if (curTab === 'm' && typeof renderResumen   === 'function') renderResumen();
   if (curTab === 'c' && _cfgEsperaD) renderConfigPresupuesto();
+  if (curTab === 'c' && typeof renderIngresosConfig === 'function') renderIngresosConfig();
   // Las cifras del banner del segundo miembro salen de D (DA-36, DA-37)
   if (typeof renderBannerMiembro2 === 'function') renderBannerMiembro2();
 }

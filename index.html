@@ -376,17 +376,25 @@
     </div>
   </div>
 
-  <!-- Modal editar ingreso -->
+  <!-- Modal ingreso fijo: agregar, editar, borrar (DA-42, D-I1 y D-I3) -->
   <div id="cfgIngModal" class="velo oculto">
     <div class="ventana modal">
       <div class="cfg-modal-hdr">
         <span id="cfgIngModalTitle" class="cfg-modal-title"></span>
         <button class="cfg-modal-close" aria-label="Cerrar" onclick="cerrarModalIngreso()">✕</button>
       </div>
-      <div class="cfg-modal-body">
+      <div class="cfg-modal-body campos">
         <input type="hidden" id="cfgIngIndex" />
-        <div class="cfg-modal-row">
-          <label class="cfg-modal-lbl">Monto mensual</label>
+        <div class="campo">
+          <label for="cfgIngLabel">¿Qué es?</label>
+          <input type="text" id="cfgIngLabel" class="modal-text-input" placeholder="Ej: Salario" maxlength="60" />
+        </div>
+        <div class="campo oculto" id="cfgIngQuienCampo">
+          <label for="cfgIngQuien">¿De quién?</label>
+          <select id="cfgIngQuien" class="modal-text-input"></select>
+        </div>
+        <div class="campo">
+          <label for="cfgIngInput">Cuánto al mes <span class="ayuda" id="cfgIngAyuda"></span></label>
           <div class="campo-caja"><span class="pre">$</span>
             <input type="text" inputmode="decimal" id="cfgIngInput" placeholder="0" />
           </div>
@@ -418,47 +426,36 @@
     </div>
   </div>
 
-  <!-- Modal agregar ingreso adicional -->
+  <!-- Modal ingreso adicional: agregar, editar, borrar (DA-42, D-I2) -->
   <div id="cfgIngExtraModal" class="velo oculto">
     <div class="ventana modal">
       <div class="cfg-modal-hdr">
-        <span id="cfgIngExtraTitulo" class="cfg-modal-title"></span>
+        <span class="cfg-modal-title">Ingreso adicional</span>
         <button class="cfg-modal-close" aria-label="Cerrar" onclick="cerrarModalIngresoExtra()">✕</button>
       </div>
-      <div class="cfg-modal-body">
-        <input type="hidden" id="cfgIngExtraQuien" />
-        <div class="cfg-modal-row">
-          <label class="cfg-modal-lbl">¿Qué es?</label>
-          <input type="text" id="cfgIngExtraLabel" placeholder="Ej: Bono junio, Freelance, Arriendo…"
-            class="modal-text-input" />
+      <div class="cfg-modal-body campos">
+        <div class="campo">
+          <label for="cfgIngExtraLabel">¿Qué es? <span class="ayuda">bono, prima, una venta, un arriendo…</span></label>
+          <input type="text" id="cfgIngExtraLabel" class="modal-text-input" placeholder="Ej: Prima de diciembre" maxlength="60" />
         </div>
-        <div class="cfg-modal-row cfg-modal-row-mt">
-          <label class="cfg-modal-lbl">Monto</label>
+        <div class="campo" id="cfgIngExtraQuienCampo">
+          <label for="cfgIngExtraQuien">¿De quién?</label>
+          <select id="cfgIngExtraQuien" class="modal-text-input"></select>
+        </div>
+        <div class="campo">
+          <label for="cfgIngExtraMonto">Monto</label>
           <div class="campo-caja"><span class="pre">$</span>
             <input type="text" inputmode="decimal" id="cfgIngExtraMonto" placeholder="0" />
           </div>
         </div>
-        <div class="cfg-modal-row cfg-modal-row-mt">
-          <label class="cfg-modal-lbl">¿En qué mes aplica?</label>
-          <select id="cfgIngExtraMes" class="modal-text-input">
-            <option value="0">Enero</option>
-            <option value="1">Febrero</option>
-            <option value="2">Marzo</option>
-            <option value="3">Abril</option>
-            <option value="4">Mayo</option>
-            <option value="5">Junio</option>
-            <option value="6">Julio</option>
-            <option value="7">Agosto</option>
-            <option value="8">Septiembre</option>
-            <option value="9">Octubre</option>
-            <option value="10">Noviembre</option>
-            <option value="11">Diciembre</option>
-          </select>
+        <div class="campo">
+          <label for="cfgIngExtraMes">¿En qué mes llega? <span class="ayuda">Solo suma a ese mes.</span></label>
+          <select id="cfgIngExtraMes" class="modal-text-input"></select>
         </div>
-        <p class="modal-hint">💡 Solo aparece en el mes que selecciones</p>
       </div>
       <div class="pie modal">
-        <button class="btn btn-texto" onclick="cerrarModalIngresoExtra()">Cancelar</button>
+        <button class="btn btn-texto" id="cfgIngExtraCancelar" onclick="cerrarModalIngresoExtra()">Cancelar</button>
+        <button class="btn btn-texto peligro oculto" id="cfgIngExtraBorrar" onclick="borrarIngresoExtra()">Borrar ingreso</button>
         <button class="btn btn-primario" id="cfgIngExtraGuardar" onclick="guardarModalIngresoExtra()">Guardar</button>
       </div>
     </div>

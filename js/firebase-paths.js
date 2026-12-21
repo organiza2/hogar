@@ -1,7 +1,7 @@
 // js/firebase-paths.js
 // Responsabilidad: paths centralizados de Firebase.
 // Depende de: window.HOGAR (cargado por hogar.js antes de arrancar)
-// Expone: dKey(), dayKey(), adKey()
+// Expone: dKey(), dayKey(), adKey(), adAnioKey()
 //
 // ⚠️  Este módulo reemplaza las funciones dKey/dayKey/hKey/vKey
 //     del monolito v1 que usaban FBK='Anny1130'.
@@ -16,6 +16,10 @@ function dKey(y, m) {
 // Ingresos adicionales de un mes (DA-42): viven aparte del presupuesto, mes 0–11 como pl (DA-4).
 function adKey(y, m) {
   return `hogares/${window.HOGAR.codigoHogar}/adicionales/${y}/${m}`;
+}
+
+function adAnioKey(y) {
+  return `hogares/${window.HOGAR.codigoHogar}/adicionales/${y}`;
 }
 
 function dayKey(d) {

@@ -158,7 +158,14 @@
 .cfg-member-lbl { font-size: var(--texto-mini); font-weight: 600; color: var(--color-texto-suave); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 var(--esp-2); }
 .cfg-member-divider { border: none; border-top: 1px solid var(--color-borde); margin: var(--esp-3) 0; }
 
-.cfg-income-extra { color: var(--color-texto-suave); font-style: italic; }
+/* DA-42: la fila lleva una segunda línea (quién lo escribió, de quién es) y, en los adicionales, su mes */
+.cfg-income-info { display: flex; align-items: center; gap: var(--esp-2); min-width: 0; padding: var(--esp-1) 0; }
+.cfg-income-info > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.cfg-income-sub { font-size: var(--texto-mini); color: var(--color-texto-suave); }
+.cfg-income-info .insignia { flex-shrink: 0; width: 3.75em; justify-content: center; text-align: center; } /* Mar y Dic del mismo ancho: los nombres quedan alineados */
+.cfg-cab-nota { text-transform: none; }
+.cfg-cab-sep { margin-top: var(--esp-4); }
+.cfg-income-cuenta { margin-top: var(--esp-3); }
 .cfg-agregar-btn {
   display: flex; align-items: center; gap: var(--esp-2);
   margin: var(--esp-1) 0 0;

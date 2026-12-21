@@ -295,88 +295,82 @@ window.guardarModalNombre = async function() {
   window.cerrarModalNombre();
 };
 
+// Config → Ingresos (DA-42, D-I1 y D-I2): los fijos por persona, con el nombre de miembros y no del texto;
+// los adicionales del año con su mes; Total mes = fijos + adicionales del mes que se está viendo.
+function esHogarSolo() {
+  return ((window.HOGAR && window.HOGAR.meta) || {}).tipoHogar === 'soltero';
+}
+
+// Quien todavía no se une, según el tipo de hogar (D-I3)
+function nombrePorAsignar(minuscula) {
+  const t = esHogarSolo() ? '' : (((window.HOGAR || {}).meta || {}).tipoHogar === 'familia' ? 'Quien organiza contigo' : 'Tu pareja');
+  return minuscula ? t.toLowerCase() : t;
+}
+
+function fechaCorta(ms) {
+  const d = new Date(ms);
+  return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3).toLowerCase()}`;
+}
+
 function renderIngresosConfig() {
   const el = document.getElementById('ingresosConfig');
   if (!el) return;
-  if (!D || !D.income || !D.income.length) {
-    el.innerHTML = `<p class="cfg-empty">Sin ingresos configurados.</p>`;
-    return;
-  }
+  if (!D || !D.income) { el.innerHTML = ''; return; }
+  cargarPlExtras(curY);
 
-  // Separar ingresos fijos (buildIncomeFromPerfil) de adicionales (extra:true)
-  const fijos    = D.income.filter(r => !r.extra);
-  const extras   = D.income.filter(r => r.extra);
-
-  // Obtener nombres de miembros del perfil
-  const perfil   = (window.HOGAR && window.HOGAR.perfil) || {};
-  // Intentar desde perfil.miembros, con fallback a HOGAR.miembros
-  const perfilMbrs = Object.values(perfil.miembros || {}).filter(m => m.nombre);
-  const hogarMbrs  = Object.values((window.HOGAR && window.HOGAR.miembros) || {}).filter(m => m.nombre);
-  const miembros   = perfilMbrs.length ? perfilMbrs : hogarMbrs;
-
-  let html = '';
-
-  // Agrupar fijos por miembro
-  miembros.forEach((mbr, mi) => {
-    const primerNombre = mbr.nombre.split(' ')[0].toLowerCase();
-    const fijosMbr  = fijos.filter(r => r.label && r.label.toLowerCase().includes(primerNombre));
-    const extrasMbr = extras.filter(r => r.quien && r.quien.toLowerCase().includes(primerNombre));
-
-    const nombreDisplay = mbr.nombre.charAt(0).toUpperCase() + mbr.nombre.slice(1).toLowerCase();
-    if (mi > 0) html += `<div class="cfg-member-divider"></div>`;
-    html += `<div class="cfg-member-section"><p class="cfg-member-lbl">${nombreDisplay}</p>`;
-
-    // Ingresos fijos del miembro
-    fijosMbr.forEach(r => {
-      const i = D.income.indexOf(r);
-      html += `
+  const solo     = esHogarSolo();
+  const miembros = (window.HOGAR && window.HOGAR.miembros) || {};
+  const ing      = ingresosMesActual();
+  const fila = (t, sub, v, accion, insignia) => `
       <div class="cfg-income-row">
-        <span class="cfg-income-lbl">${r.label}</span>
+        <span class="cfg-income-info">${insignia || ''}<span><span class="cfg-income-lbl">${t}</span>${sub ? `<span class="cfg-income-sub">${sub}</span>` : ''}</span></span>
         <span class="cfg-income-right">
-          <span class="insignia fijo">fijo</span>
-          <span class="cfg-income-val">${fmt(r.value || 0)}</span>
-          <button class="cfg-edit-btn" onclick="abrirModalIngreso(${i})">✏️</button>
+          <span class="cfg-income-val">${fmt(v || 0)}</span>
+          <button class="cfg-edit-btn" aria-label="Editar" onclick="${accion}">✏️</button>
         </span>
       </div>`;
-    });
 
-    // Ingresos adicionales del miembro
-    extrasMbr.forEach(r => {
-      const i = D.income.indexOf(r);
-      html += `
-      <div class="cfg-income-row">
-        <span class="cfg-income-lbl cfg-income-extra">${r.label}</span>
-        <span class="cfg-income-right">
-          <span class="insignia extra">extra</span>
-          <span class="cfg-income-val">${fmt(r.value || 0)}</span>
-          <button class="cfg-edit-btn" onclick="abrirModalIngreso(${i})">✏️</button>
-        </span>
-      </div>`;
-    });
+  let html = `<div class="seccion-cab"><span class="etiqueta-seccion">${solo ? 'Tus ingresos fijos' : 'Ingresos fijos del hogar'}</span><span class="etiqueta-seccion cfg-cab-nota">cada mes</span></div>`;
 
-    html += `<button class="cfg-agregar-btn" onclick="abrirModalIngresoExtra('${mbr.nombre}')">＋ Agregar ingreso adicional</button>`;
-    html += `</div>`;
+  // Fijos por persona: primero quien creó el hogar, luego los demás; después el por asignar y los sin dueño
+  const orden = Object.keys(miembros).sort((a, b) => (miembros[b].rol === 'propietario') - (miembros[a].rol === 'propietario'));
+  const grupos = orden.concat(['pareja', null]).map(d => [d, ing.fijos.filter(f => (f.duenio === undefined ? null : f.duenio) === d || (d === null && f.duenio && f.duenio !== 'pareja' && !miembros[f.duenio]))]);
+  grupos.forEach(([d, fijos]) => {
+    if (!fijos.length) return;
+    if (!solo) {
+      const titulo = d === 'pareja' ? nombrePorAsignar() : d === null ? 'Sin asignar' : nombreMiembro(d);
+      html += `<p class="cfg-member-lbl">${escHtml(titulo)}</p>`;
+    }
+    fijos.forEach(f => {
+      const e = f.editadoPor;
+      const escribio = (e && e.uid && e.uid !== f.duenio) ? `Lo escribió ${escHtml(nombreMiembro(e.uid) || e.nombre || '')}` : '';
+      let sub = '';
+      if (d === 'pareja')    sub = `<span class="insignia">aún no se une</span>${escribio ? ' ' + escribio : ''}`;
+      else if (d === null && !solo) sub = '¿De quién es?';
+      else if (escribio)     sub = `${escribio} · ${fechaCorta(e.en)}`;
+      html += fila(escHtml(f.label || 'Ingreso fijo'), sub, f.value, `abrirModalIngreso(${f.i})`);
+    });
   });
+  html += `<button class="cfg-agregar-btn" onclick="abrirModalIngreso(-1)">＋ Agregar ingreso fijo</button>`;
 
-  // Ingresos sin miembro asignado (Otros ingresos u otros de v1)
-  const sinMbr = fijos.filter(r => !miembros.some(m => r.label && r.label.toLowerCase().includes(m.nombre.split(' ')[0].toLowerCase())));
-  if (sinMbr.length) {
-    html += `<div class="cfg-member-divider"></div>`;
-    sinMbr.forEach(r => {
-      const i = D.income.indexOf(r);
-      html += `
-      <div class="cfg-income-row">
-        <span class="cfg-income-lbl">${r.label}</span>
-        <span class="cfg-income-right">
-          <span class="cfg-income-val">${fmt(r.value || 0)}</span>
-          <button class="cfg-edit-btn" onclick="abrirModalIngreso(${i})">✏️</button>
-        </span>
-      </div>`;
-    });
-  }
+  // Adicionales del año, cada uno con su mes (como DA-18)
+  html += `<div class="seccion-cab cfg-cab-sep"><span class="etiqueta-seccion">Adicionales</span><span class="etiqueta-seccion cfg-cab-nota">solo cuentan en su mes</span></div>`;
+  adicionalesDelAnio().forEach(a => {
+    const quien = (!solo && a.duenio && a.duenio !== 'pareja') ? escHtml(nombreMiembro(a.duenio)) : '';
+    const ref   = a.id ? `'${a.id}'` : `null`;
+    html += fila(escHtml(a.label), quien, a.value, `abrirModalIngresoExtra(${a.mes}, ${ref}, ${a.enPl ? a.i : -1})`,
+      `<span class="insignia fijo">${MONTHS[a.mes].slice(0, 3)}</span>`);
+  });
+  html += `<button class="cfg-agregar-btn" onclick="abrirModalIngresoExtra(curM, null, -1)">＋ Agregar adicional</button>`;
 
-  const total = ingresosMesActual().total; // fijos + adicionales del mes (DA-42)
-  html += `<div class="cfg-income-total"><span>Total</span><span class="cfg-mono">${fmt(total)}</span></div>`;
+  const fijosMes = ing.fijos.reduce((s, f) => s + f.value, 0);
+  const adicMes  = ing.adicionales.reduce((s, a) => s + a.value, 0);
+  const cfila = (k, v, cl) => `<div class="fila ${cl || ''}"><span>${k}</span><span class="num">${fmt(v)}</span></div>`;
+  html += `<div class="cuenta cfg-income-cuenta">`
+    + cfila(solo ? 'Fijos' : 'Fijos del hogar', fijosMes)
+    + cfila('Adicionales del mes', adicMes)
+    + cfila('Total mes', fijosMes + adicMes, 'total')
+    + `</div>`;
   el.innerHTML = html;
 }
 
