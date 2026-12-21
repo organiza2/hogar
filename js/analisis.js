@@ -68,30 +68,28 @@ function renderSemaforo() {
 
 function _renderSemaforoConData(sem, data, totals, mes, adicionales) {
   if (!data.categories) { sem.innerHTML = '<div class="sem-vacio">Sin datos este mes</div>'; return; }
-  const tInc = ingresosDelMes(data.income, adicionales).total; // fijos + adicionales del mes (DA-42)
+  const ing = ingresosDelMes(data.income, adicionales); // fijos + adicionales del mes (DA-42)
   // A3: aplicar filtro de perfil — mismo comportamiento que renderResumen
   const _catsF = filtrarCategoriasPorPerfil(data.categories);
-  const tExp = _catsF.reduce((s, c) =>
-    s + planItems(c).reduce((ss, r) => ss + (r.value || 0), 0) + (totals[c.name] || 0), 0);
-  const tBud = _catsF.reduce((s, c) =>
-    s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, mes != null ? mes : curM), 0), 0);
-  const avail = (tBud > 0 ? tBud : tInc) - tExp;
+  // La misma cifra de Cómo vamos (DA-43)
+  const { inc, ahorro, planeado, gastos, disponible } = disponibleDelMes(_catsF, totals, ing, mes);
 
   const cats = _catsF.map(c => {
     const act = planItems(c).reduce((s, r) => s + (r.value || 0), 0) + (totals[c.name] || 0);
-    const bud = planItems(c).reduce((s, r) => s + calcPresupuestoBase(r, mes != null ? mes : curM), 0);
+    const bud = planItems(c).reduce((s, r) => s + calcPresupuestoBase(r, mes), 0);
     return { name: c.name, act, bud };
   }).filter(c => c.act > 0 || c.bud > 0);
 
+  const uno = esHogarSolo();
   sem.innerHTML = `
     <div class="cards">
-      <div class="card"><div class="cl">Ingresos</div><div class="cv g">${fmt(tInc)}</div></div>
-      <div class="card"><div class="cl">Gasto real</div><div class="cv r">${fmt(tExp)}</div></div>
-      <div class="card"><div class="cl">Presupuesto</div><div class="cv">${tBud > 0 ? fmt(tBud) : 'Sin definir'}</div></div>
-      <div class="card"><div class="cl">Disponible</div><div class="cv ${avail >= 0 ? 'g' : 'r'}">${fmt(avail)}</div></div>
+      <div class="card"><div class="cl">${uno ? 'Ingresa' : 'Ingresan'}</div><div class="cv g">${fmt(inc)}</div></div>
+      <div class="card"><div class="cl">${uno ? 'Primero ahorras' : 'Primero ahorran'}</div><div class="cv">${fmt(ahorro)}</div></div>
+      <div class="card"><div class="cl">Gastado</div><div class="cv r">${fmt(gastos)}</div></div>
+      <div class="card"><div class="cl">Disponible</div><div class="cv ${disponible >= 0 ? 'g' : 'r'}">${fmt(disponible)}</div></div>
     </div>
     <div class="seccion">
-      <div class="seccion-cab"><span class="etiqueta-seccion">Por categoría</span></div>
+      <div class="seccion-cab"><span class="etiqueta-seccion">Por categoría</span><span class="consumo-txt sem-plan">${planeado > 0 ? 'Gastos planeados ' + fmt(planeado) : 'Sin presupuesto'}</span></div>
       ${cats.map(c => {
         const esAhorro = c.name.includes('Ahorro');
         const { pct, estado } = esAhorro ? estadoAhorro(c.act, c.bud) : estadoSemaforo(c.act, c.bud);

@@ -273,6 +273,18 @@
         <!-- Todo bien — aparece si no hay rojos ni amarillos -->
         <div id="rTodoBien" class="oculto"></div>
 
+        <!-- Más del mes (DA-43): bloques plegados -->
+        <div id="rMas" class="oculto">
+          <span class="etiqueta-seccion">Más del mes</span>
+          <div class="plegable">
+            <div class="plegable-cab" onclick="cfgToggle('cuenta')">
+              <span class="plegable-tit">🧮 La cuenta del mes</span>
+              <span class="chevron cerrado" id="cfg-chev-cuenta"></span>
+            </div>
+            <div class="plegable-cuerpo plegado" id="cfg-body-cuenta"><div class="cuenta" id="rCuenta"></div></div>
+          </div>
+        </div>
+
       </div>
     </div>
 

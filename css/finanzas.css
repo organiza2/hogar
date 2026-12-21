@@ -69,6 +69,7 @@ body { padding-bottom: 80px; }
 /* Semáforo */
 .sem-row { display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-2) 0;
   border-bottom: 1px solid var(--color-linea); }
+.sem-plan { margin: 0; }
 .sem-row:last-child { border-bottom: none; }
 .sem-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .sem-dot.bien     { background: var(--color-marca); }
@@ -188,6 +189,7 @@ body { padding-bottom: 80px; }
 .todo-bien-ico { font-size: var(--icono); }
 .todo-bien-txt { font-size: var(--texto-chico); color: var(--color-texto-suave); }
 
+#rMas .etiqueta-seccion { display: block; margin: var(--esp-4) 0 var(--esp-2); }
 /* Ahorro del mes, dentro de #rAhorro */
 .ahorro-cab    { display: flex; align-items: center; gap: var(--esp-1); padding: var(--esp-3); }
 .ahorro-ico    { font-size: var(--icono); }

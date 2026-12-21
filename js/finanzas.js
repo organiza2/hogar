@@ -400,16 +400,33 @@ function calcPresupuestoBase(item, mesActual) {
   return Math.round(b / (divisores[frec] || 1));
 }
 
+// ── LO DISPONIBLE DEL MES — DA-43 (D-A3) ──────────────────────────────────────
+// ÚNICA función de la cifra grande de Cómo vamos y del Disponible de Semáforo:
+//   lo que entra − el ahorro planeado − lo gastado, sin la categoría Ahorro.
+// Sin ingresos, lo planeado sin ahorro − lo gastado (Jaime, 21 dic).
+// cats: ya filtradas por el perfil. totales: los gastos diarios por categoría. ing: ingresosDelMes.
+function disponibleDelMes(cats, totales, ing, mes) {
+  const suma     = (cs, f) => cs.reduce((s, c) => s + f(c), 0);
+  const plan     = c => planItems(c).reduce((s, r) => s + calcPresupuestoBase(r, mes), 0);
+  const gastado  = c => planItems(c).reduce((s, r) => s + (r.value || 0), 0) + (totales[c.name] || 0);
+  const esAhorro = c => c.name.includes('Ahorro');
+  const deGasto  = cats.filter(c => !esAhorro(c));
+  const ahorro   = suma(cats.filter(esAhorro), plan);
+  const planeado = suma(deGasto, plan);
+  const gastos   = suma(deGasto, gastado);
+  return { inc: ing.total, ahorro, planeado, gastos, disponible: (ing.total > 0 ? ing.total - ahorro : planeado) - gastos };
+}
+
 // ── LA CUENTA DEL MES — DA-43 (guía 6.7) ──────────────────────────────────────
 // ÚNICA función que la pinta: el ahorro va primero y no entra en Se van. Filas para un .cuenta.
-// c: { inc, ahorro, gastos, uno, detalle }. uno: hogar de una persona. detalle: filas bajo Ingresan (detalleIngresos).
+// c: { inc, ahorro, gastos, uno, detalle, hastaHoy }. hastaHoy: gastos reales del mes en curso. uno: hogar de una persona. detalle: filas bajo Ingresan (detalleIngresos).
 // Sin ingresos no hay cuenta que hacer (Jaime, 21 dic): quedan solo Primero ahorran y Se van.
-function filasCuenta({ inc, ahorro, gastos, uno, detalle }) {
+function filasCuenta({ inc, ahorro, gastos, uno, detalle, hastaHoy }) {
   const menos = n => n ? '−' + fmt(n) : fmt(0);
   const fila  = (k, v, cl) => `<div class="fila ${cl || ''}"><span>${k}</span><span class="num">${v}</span></div>`;
   const queda = inc - ahorro - gastos;
   const filaAhorro = fila(uno ? 'Primero ahorras' : 'Primero ahorran', inc > 0 ? menos(ahorro) : fmt(ahorro), 'resta');
-  const filaSeVan  = fila('Se van', inc > 0 ? menos(gastos) : fmt(gastos), 'resta');
+  const filaSeVan  = fila(hastaHoy ? 'Se van hasta hoy' : 'Se van', inc > 0 ? menos(gastos) : fmt(gastos), 'resta');
   if (!(inc > 0)) return filaAhorro + filaSeVan;
   return fila(uno ? 'Ingresa' : 'Ingresan', fmt(inc)) + (detalle || '')
     + filaAhorro
@@ -573,23 +590,6 @@ window.chM = function(d) {
 
 function recalc() {
   if (!D.income) return;
-  const tInc = ingresosMesActual().total;
-  const tExp = D.categories.reduce((s, c) => {
-    return s + planItems(c).reduce((ss, r) => ss + (r.value || 0), 0) + (dailyTotals[c.name] || 0);
-  }, 0);
-  const tBud = D.categories.reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, curM), 0), 0);
-  const tFix = D.categories.reduce((s, c) => s + planItems(c).filter(r => r.fixed).reduce((ss, r) => ss + (r.value || 0), 0), 0);
-  const base  = tBud > 0 ? tBud : tInc;
-  const avail = base - tExp;
-  const pct   = base > 0 ? Math.round((tExp / base) * 100) : 0;
-
-  // Actualizar cards del tab Resumen
-  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-  const cls = (id, c)   => { const el = document.getElementById(id); if (el) el.className = c; };
-
-  set('rDisp',  fmt(avail));
-  cls('rDisp',  'r-disp-val ' + (avail >= 0 ? 'g' : 'r'));
-
   if (curTab === 'm') renderResumen();
 }
 
@@ -619,13 +619,8 @@ function renderResumen() {
 
   const cats = window._catsFiltradas || D.categories || [];
 
-  const tInc = ingresosMesActual().total;
-  const tExp = cats.reduce((s, c) => {
-    return s + planItems(c).reduce((ss, r) => ss + (r.value || 0), 0) + (dailyTotals[c.name] || 0);
-  }, 0);
-  const tBud = cats.reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, curM), 0), 0);
-  const base  = tBud > 0 ? tBud : tInc;
-  const avail = base - tExp;
+  const ing = ingresosMesActual();
+  const { inc, ahorro, planeado, gastos, disponible } = disponibleDelMes(cats, dailyTotals, ing, curM);
 
   // Categorías con datos — usando cats filtradas
   const catsData = cats.map(c => {
@@ -716,13 +711,15 @@ function renderResumen() {
   if (el) el.innerHTML = conProblema.map(c => tarjeta(c)).join('');
 
   // ── BARRA DE PROGRESO ─────────────────────────────────────────────────────────
+  // Contra lo planeado sin ahorro (DA-43); sin presupuesto, contra lo que entra
+  const base   = planeado > 0 ? planeado : inc - ahorro;
   const progEl = document.getElementById('rProgreso');
   if (progEl && base > 0) {
-    const { pct, estado } = estadoSemaforo(tExp, base);
+    const { pct, estado } = estadoSemaforo(gastos, base);
     progEl.innerHTML = `
       <div class="consumo-txt">
-        <span>Gastado ${fmt(tExp)}</span>
-        <span>de ${fmt(base)}</span>
+        <span>Gastado ${fmt(gastos)}</span>
+        <span>de ${fmt(base)}${planeado > 0 ? ' planeado' : ''}</span>
       </div>
       <div class="barra consumo gruesa">
         <div class="barra-relleno ${estado}" style="width:${Math.min(pct, 100)}%"></div>
@@ -748,7 +745,14 @@ function renderResumen() {
 
   // ── CABECERA ──────────────────────────────────────────────────────────────────
   const dEl = document.getElementById('rDisp');
-  if (dEl) { dEl.textContent = fmt(avail); dEl.className = 'r-disp-val ' + (avail >= 0 ? 'g' : 'r'); }
+  if (dEl) { dEl.textContent = fmt(disponible); dEl.className = 'r-disp-val ' + (disponible >= 0 ? 'g' : 'r'); }
+
+  // ── MÁS DEL MES ───────────────────────────────────────────────────────────────
+  // El plegable vive en index.html: así no se cierra solo cada vez que se repinta
+  const uno = esHogarSolo(), hoy = new Date();
+  document.getElementById('rMas').classList.toggle('oculto', !(inc > 0));
+  document.getElementById('rCuenta').innerHTML = filasCuenta({ inc, ahorro, gastos, uno, detalle: detalleIngresos(ing, uno),
+    hastaHoy: curY === hoy.getFullYear() && curM === hoy.getMonth() });
 }
 
 // Toggle expand/colapsar tarjeta de categoría en Resumen
