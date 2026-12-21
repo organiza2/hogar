@@ -189,6 +189,23 @@
 .barra-relleno.alerta   { background: var(--color-alerta); }
 .consumo-txt { display: flex; justify-content: space-between; font-size: var(--texto-chico); color: var(--color-texto-suave); margin-bottom: var(--esp-1); }
 
+/* De porcentaje: se arrastra (guía, 6.6). --pct lo escribe el JavaScript: es un dato */
+.barra-pct { display: flex; flex-direction: column; }
+.barra-pct-cab { display: flex; justify-content: space-between; align-items: baseline; gap: var(--esp-2); font-size: var(--texto-cuerpo); }
+.barra-pct-cab b { font-family: var(--fuente-numeros); font-size: var(--texto-titulo); font-weight: 500; color: var(--color-accion); }
+.barra-pct input { -webkit-appearance: none; appearance: none; width: 100%; height: var(--tactil); margin: 0; padding: 0; border: none; background: none; cursor: pointer; touch-action: pan-y; }
+.barra-pct input:focus-visible { box-shadow: none; }
+.barra-pct input:focus-visible::-webkit-slider-thumb { box-shadow: var(--foco); }
+.barra-pct input::-webkit-slider-runnable-track { height: 7px; border-radius: var(--radio-pildora); background: linear-gradient(to right, var(--color-marca) var(--pct), var(--color-borde) var(--pct)); }
+.barra-pct input::-moz-range-track { height: 7px; border-radius: var(--radio-pildora); background: linear-gradient(to right, var(--color-marca) var(--pct), var(--color-borde) var(--pct)); }
+.barra-pct input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10.5px; border-radius: 50%; border: 2px solid var(--color-marca); background: var(--color-superficie); }
+.barra-pct input::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--color-marca); background: var(--color-superficie); }
+.barra-pct-marcas { position: relative; height: 34px; margin: 0 14px; font-size: var(--texto-mini); line-height: 1.35; color: var(--color-texto-suave); text-align: center; }
+.barra-pct-marcas span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.barra-pct-txt { display: flex; flex-direction: column; gap: var(--esp-2); margin-top: var(--esp-1); }
+.barra-pct-txt p { margin: 0; font-size: var(--texto-chico); line-height: 1.45; color: var(--color-texto-suave); }
+.barra-pct-txt p.falta { color: var(--color-atencion-texto); }
+
 /* ── TARJETAS ── */
 .seccion { background: var(--color-superficie); border-radius: var(--radio-tarjeta); padding: var(--esp-4); margin-bottom: var(--esp-3); }
 .seccion-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--esp-3); }

@@ -106,7 +106,7 @@ function _renderStep() {
     case 3:  inner.innerHTML = _tpl3(); break;
     case 41: inner.innerHTML = _tplEsencial(); break; // DA-39
     case 42: inner.innerHTML = _tplMas(); break;
-    case 43: inner.innerHTML = _tplAhorro(); break;
+    case 43: inner.innerHTML = _tplAhorro(); _abrirBarraOnb(); break;
     case 44: inner.innerHTML = _tplAjustar(); break;
     case 45: inner.innerHTML = _tplCategorias(); break; // Actualizar nuestro hogar
     default: inner.innerHTML = _tplResumen(); break;
@@ -377,6 +377,98 @@ function _tplMas() {
 }
 
 // El ahorro en pantalla propia, antes de lo que se recorta: págate primero (DA-19).
+// ── BARRA DEL AHORRO — DA-43, punto 4 ────────────────────────────────────────
+// Un solo componente (guía 6.6) para la pantalla del ahorro del onboarding y para Editar ahorro en Config.
+// Porcentajes de referencia general, no asesoría financiera: 10 para empezar; 20, la regla 50/30/20.
+const AHORRO_META = 10, AHORRO_REFERENCIA = 20, AHORRO_TOPE = 30;
+// Montos redondos: de a $10.000, o de a $1.000 si entra menos de un millón
+const _redondo = (n, fijos) => { const u = fijos < 1000000 ? 1000 : 10000; return Math.round(n / u) * u; };
+
+// { leer(): presupuesto a mirar y flags, poner(monto al mes), input, uno, propuesto }. propuesto: el 10 %
+// que Config muestra y todavía no se ha guardado; null en cuanto alguien toca algo.
+let _barraA = null;
+
+function _datosAhorro() {
+  const { pres, flags } = _barraA.leer();
+  const t    = _totalesPresupuesto(pres, flags);
+  const cats = filtrarCategoriasPorPerfil((pres && pres.categories) || [], flags);
+  const plan = nombres => cats.filter(c => nombres.includes(c.name))
+    .reduce((s, c) => s + planItems(c).reduce((ss, r) => ss + calcPresupuestoBase(r, curM), 0), 0);
+  // El % es sobre los fijos: una prima no es de todos los meses (DA-42)
+  const fijos    = t.ing.fijos.reduce((s, f) => s + f.value, 0);
+  const esencial = plan(GRUPO_ESENCIAL);
+  // Sin pasar de la mitad de lo que queda después de lo esencial y lo de cada mes (D-A6)
+  const meta = _redondo(Math.max(0, Math.min(fijos * AHORRO_META / 100, (fijos - esencial - plan(GRUPO_CADA_MES)) / 2)), fijos);
+  return { ...t, fijos, esencial, meta, ahorro: t.ahorro + (_barraA.propuesto || 0) };
+}
+
+function _pintarBarraAhorro() {
+  const el = document.getElementById(_barraA.id);
+  if (!el) return;
+  const { fijos, inc, ahorro, gastos, esencial, meta } = _datosAhorro();
+  if (!(fijos > 0)) { el.innerHTML = ''; return; } // sin ingresos no hay de qué sacar el porcentaje
+  const tx  = (uno, varios) => _barraA.uno ? uno : varios;
+  const pct = Math.round(ahorro / fijos * 100);
+  if (!el.firstElementChild) {
+    const marca = (n, txt) => `<span style="left:${n / AHORRO_TOPE * 100}%">${n} %${txt ? `<br>${txt}` : ''}</span>`;
+    el.innerHTML = `<div class="barra-pct">
+      <div class="barra-pct-cab"><label for="${_barraA.id}R">De lo que ${tx('te entra', 'les entra')}</label><b></b></div>
+      <input type="range" id="${_barraA.id}R" min="0" max="${AHORRO_TOPE}" step="1">
+      <div class="barra-pct-marcas" aria-hidden="true">${marca(0)}${marca(AHORRO_META, 'para empezar')}${marca(AHORRO_REFERENCIA, 'referencia')}${marca(AHORRO_TOPE)}</div>
+      <div class="barra-pct-txt"></div>
+    </div>`;
+    el.querySelector('input').addEventListener('input', e => _moverAhorro(fijosDe => fijosDe * e.target.value / 100));
+  }
+  el.querySelector('b').textContent = pct + ' %';
+  const r = el.querySelector('input');
+  if (document.activeElement !== r || +r.value !== Math.min(pct, AHORRO_TOPE)) r.value = Math.min(pct, AHORRO_TOPE);
+  r.style.setProperty('--pct', Math.min(pct, AHORRO_TOPE) / AHORRO_TOPE * 100 + '%');
+  r.setAttribute('aria-valuetext', `${pct} %, ${fmt(ahorro)}`);
+
+  const queda = inc - ahorro - gastos;
+  const meses = ahorro > 0 && esencial > 0 ? Math.ceil(esencial / ahorro) : 0;
+  el.querySelector('.barra-pct-txt').innerHTML = (ahorro < meta ? `
+    <div class="aviso bien"><span>Una meta para empezar: <b>${fmt(meta)}</b>, el ${Math.round(meta / fijos * 100)}&nbsp;% de lo que ${tx('te entra', 'les entra')}.</span>
+      <div class="aviso-botones"><button class="btn btn-secundario chico" onclick="usarMetaAhorro()">Usar ${fmt(meta)}</button></div></div>` : '')
+    + `<p${queda < 0 ? ' class="falta"' : ''}>Con ese ahorro ${queda < 0
+        ? `${tx('te', 'les')} faltan ${fmt(-queda)} para lo que ${tx('planeaste', 'planearon')} gastar.`
+        : `${tx('te', 'les')} quedan ${fmt(queda)} después de lo que ${tx('planeaste', 'planearon')} gastar.`}</p>`
+    + (meses ? `<p>Fondo para imprevistos: con ${fmt(ahorro)} al mes ${tx('completas', 'completan')} un mes de lo esencial en ${meses > 24 ? 'más de 2 años' : meses === 1 ? '1 mes' : meses + ' meses'}.</p>` : '');
+}
+
+// total(fijos): cuánto se quiere ahorrar al mes, contando lo que ya va al fondo; el resto es Ahorro Programado
+function _moverAhorro(total) {
+  const { fijos, ahorro } = _datosAhorro();
+  const otros = ahorro - (_barraA.propuesto || _barraA.actual());
+  _barraA.propuesto = null;
+  _barraA.poner(Math.max(0, _redondo(total(fijos), fijos) - otros));
+  _pintarBarraAhorro();
+}
+window.usarMetaAhorro = function() { const { meta } = _datosAhorro(); _moverAhorro(() => meta); };
+
+// Onboarding: sin ahorro todavía, la pantalla abre con la meta puesta. En Reconfigurar no: guardar sin
+// tocar nada no cambia nada. Quien la borra no la vuelve a ver.
+function _abrirBarraOnb() {
+  _barraA = {
+    id: 'barraAhorro', uno: _tx(true, false), propuesto: null,
+    leer: () => {
+      const copia = JSON.parse(JSON.stringify((D && D.categories) ? D : defD()));
+      _aplicarOnbDataAD(copia);
+      return { pres: copia, flags: _flagsOnb() };
+    },
+    actual: () => _onbData.ahorro || 0,
+    poner: v => { _onbData.ahorro = v; document.getElementById('oAho').value = v || ''; }
+  };
+  const sinTocar = _onbData._metaAhorro === undefined || _onbData.ahorro === _onbData._metaAhorro;
+  if (!_onbData._orig && sinTocar && (_onbData._metaAhorro !== undefined || !_onbData.ahorro)) {
+    _barraA.poner(0);
+    _onbData._metaAhorro = _datosAhorro().meta;
+    _barraA.poner(_onbData._metaAhorro);
+  }
+  document.getElementById('oAho').addEventListener('input', _pintarBarraAhorro);
+  _pintarBarraAhorro();
+}
+
 function _tplAhorro() {
   return `
 <div class="ventana-pagina">
@@ -390,6 +482,7 @@ function _tplAhorro() {
         ${_campo('oAho', 'ahorro', '🐷 Ahorro del mes')}
         <p>El ahorro no es lo que sobra: ${_tx('sepáralo','sepárenlo')} primero, aunque sea poco.</p>
       </div>
+      <div id="barraAhorro"></div>
     </div>
   </div>${_pie()}
 </div>`;
@@ -548,6 +641,8 @@ window.onbNext = function() {
 };
 
 window.onbSkip = function() {
+  // Saltar el ahorro no acepta la meta que la pantalla traía puesta
+  if (_onbStep === 43 && _onbData.ahorro === _onbData._metaAhorro) _onbData.ahorro = 0;
   _onbStep = _siguiente();
   _renderStep();
 };
@@ -901,9 +996,15 @@ async function renderConfigPresupuesto() {
     return;
   }
 
-  const getBudget = (catName, itemLabel, fallback) => {
-    const key = `${catName}|${itemLabel}`;
-    return budgetAnual[key] || fallback || 0;
+  // El valor de un ítem es el del mes abierto, que es el que se edita. El máximo del año (DA-18) solo para
+  // un ítem de fecha fija sin valor en este mes, o si el mes no tiene presupuesto. Antes mandaba siempre el
+  // máximo: bajar un monto no se veía (Fase 99)
+  const mesConPlan = D.categories.some(c => (c.items || []).some(i => i.budget > 0));
+  const getBudget = (catName, itemLabel, delMes) => {
+    const cat  = D.categories.find(c => c.name === catName);
+    const item = cat && (cat.items || []).find(i => i.label === itemLabel);
+    const fijo = item && item.months && item.months.length;
+    return delMes || (mesConPlan && !fijo ? 0 : budgetAnual[`${catName}|${itemLabel}`]) || 0;
   };
 
   // A3: Config solo muestra las categorías que aplican al perfil del hogar
@@ -994,6 +1095,33 @@ window.cfgCatToggle = function(ci) {
 
 // ── MODAL EDITAR CATEGORÍA ────────────────────────────────────────────────────
 
+// Editar ahorro: la barra va bajo Ahorro Programado. Sin ahorro, abre en la meta y se guarda con Listo.
+function _abrirBarraCfg(ci, cuerpo) {
+  const LBL   = 'Ahorro Programado';
+  const item  = () => D.categories[ci].items.find(r => r.label === LBL) || {};
+  const fila  = [...cuerpo.querySelectorAll('.cfg-modal-row')].find(f => f.querySelector('.cfg-modal-lbl').textContent.trim() === LBL);
+  if (!fila) return;
+  const input = fila.querySelector('input');
+  // Con otra frecuencia, la caja lleva el valor completo: $300.000 al mes son $900.000 cada trimestre
+  const veces = () => 1200000 / (calcPresupuestoBase({ ...item(), budget: 1200000 }, curM) || 1200000);
+  fila.insertAdjacentHTML('afterend', '<div id="barraAhorroCfg"></div>');
+  _barraA = {
+    id: 'barraAhorroCfg', uno: esHogarSolo(), propuesto: null,
+    leer:   () => ({ pres: D }),
+    actual: () => calcPresupuestoBase(item(), curM),
+    poner:  v => { input.value = v * veces() || ''; updBudgetModal(ci, LBL, String(v * veces())); }
+  };
+  const { ahorro, meta } = _datosAhorro();
+  if (!ahorro && meta) { _barraA.propuesto = meta; input.value = meta; }
+  cuerpo.oninput = cuerpo.onchange = e => {
+    if (!_barraA || e.target.type === 'range') return;
+    // Tocar otra caja no descarta la meta; tocar la del ahorro, sí
+    if (fila.contains(e.target)) _barraA.propuesto = null;
+    _pintarBarraAhorro();
+  };
+  _pintarBarraAhorro();
+}
+
 window.abrirModalCategoria = function(ci) {
   const cat = D && D.categories && D.categories[ci];
   if (!cat) return;
@@ -1044,7 +1172,10 @@ window.abrirModalCategoria = function(ci) {
   const modal = document.getElementById('cfgCatModal');
   if (!modal) return;
   document.getElementById('cfgCatModalTitle').textContent = cat.name;
-  document.getElementById('cfgCatModalBody').innerHTML = rows;
+  const cuerpo = document.getElementById('cfgCatModalBody');
+  cuerpo.innerHTML = rows;
+  _barraA = null;
+  if (cat.name.includes('Ahorro')) _abrirBarraCfg(ci, cuerpo);
   modal.classList.remove('oculto');
 };
 
@@ -1084,7 +1215,10 @@ window.updMesModal = function(ci, label, val) {
   recalc(); save();
 };
 
-window.cerrarModalCategoria = function() {
+// guardar: con Listo se guarda la meta de ahorro propuesta; con ✕, no
+window.cerrarModalCategoria = function(guardar) {
+  if (guardar && _barraA && _barraA.propuesto) _barraA.poner(_barraA.propuesto);
+  _barraA = null;
   const modal = document.getElementById('cfgCatModal');
   if (modal) modal.classList.add('oculto');
   renderConfigPresupuesto();

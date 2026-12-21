@@ -25,6 +25,11 @@ const ICONS = {
   'Otros':                     '💸'
 };
 
+// ── GRUPOS DE GASTO — DA-43, punto 5 ─────────────────────────────────────────
+// Según la pantalla del onboarding donde se pregunta cada categoría. Las demás son lo que se puede ajustar.
+const GRUPO_ESENCIAL = ['Vivienda', 'Alimentación'];
+const GRUPO_CADA_MES = ['Transporte', 'Servicio Doméstico', 'Educación', 'Salud y Belleza', 'Seguros e Impuestos', 'Mascotas'];
+
 // ── CATÁLOGO DE REGISTRO DIARIO — DA-10 ──────────────────────────────────────
 // SEPARADO de defD(). Solo para el selector del tab Hoy.
 // Regla: cuando el usuario elige "Otros", la nota es OBLIGATORIA.
