@@ -3666,3 +3666,22 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** DA-43, paso 4 (`v2-74`): *En qué se va*, *Lo de cada uno* y el reto que abre su bloque.
 
 ---
+
+## Fase 102 — Arreglo: Tendencia, Hormiga y ¿Quién pagó? no cargaban (`v2-74`) (21 dic 2026)
+
+**Origen:** Jaime, *confirmado en campo* en el iPhone con cuatro capturas: Semáforo se ve bien; Tendencia sale en cero, y Hormiga y ¿Quién pagó? dicen *Sin datos disponibles*. Canario al arrancar: `organiza2-v2-73` en `cf4ecf4`.
+
+**Causa, confirmada en código:** la Fase 100 hizo que las cuatro vistas de Análisis recibieran un lector compartido. `renderAnalisis` se lo pasa, pero `goAn` (`ui.js`), que corre al tocar una pestaña, las llama sin él. La vista fallaba y borraba lo que ya había cargado bien. Semáforo solo se salva en el mes abierto, que no lee nada; en otro mes también fallaba. Era solo lectura: no se perdió ni cambió ningún dato.
+
+**Por qué no se vio antes:** las pruebas de la Fase 100 comparaban lo que carga al entrar a Análisis, sin tocar las pestañas. La frase *las cuatro pestañas idénticas* de esa fase solo vale para esa carga.
+
+**Qué cambió:** cada vista crea su lector si no recibe uno. Una línea por vista en `js/analisis.js`.
+
+**Evidencia (simulada, no de campo):** 144 comprobaciones tocando cada pestaña, en los 9 hogares, con el mes abierto y tres anteriores: idénticas a `7b23e53`, el último commit con las pestañas buenas. Con `v2-73` el error se reproduce. En Chrome.
+
+**Pendientes.**
+- **Validar en campo:** tocar las cuatro pestañas en el iPhone, en diciembre y en un mes anterior.
+- **Regla para las pruebas:** recorrer las pantallas tocándolas, no llamando a la función que las pinta.
+- **Siguiente:** la tarjeta del reto en *Cómo vamos* (DA-43, paso 4) pasa a `v2-75`; en diseño.
+
+---
