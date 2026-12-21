@@ -3685,3 +3685,31 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** la tarjeta del reto en *Cómo vamos* (DA-43, paso 4) pasa a `v2-75`; en diseño.
 
 ---
+
+## Fase 103 — DA-46: el reto es la pantalla *Cómo vamos* (`v2-75`) (21 dic 2026)
+
+**Origen:** Jaime, al ver el mockup de los bloques de DA-43: el reto debe ir primero, hay métricas repetidas, lo demás ya está en Semáforo y, sobre todo, si lo que se muestra ayuda de verdad a superar cada reto. Canario al arrancar: `organiza2-v2-74` en `6ac7aa2`.
+
+**Validación en campo (Jaime, 21 dic):** probó cada versión en su iPhone al subirla y todo funciona y se ve bien. Con eso quedan **confirmadas en campo** las pendientes de `v2-58` a `v2-73`, y las pestañas de Análisis de `v2-74`. Siguen pendientes las que dependen de una fecha o de otra persona: guardar la revisión en enero, Config en un mes con SOAT o predial, y el recorrido de quien se une (*Unirse · 2 de 2* y el código malo).
+
+**Decisión:** DA-46, con su razonamiento, y el color, variante C. Se descartaron los bloques *En qué se va*, *Lo de cada uno* y *Cierre del mes*, que se construyeron como borrador y nunca se subieron.
+
+**Lo que mostraron los datos de SNBDPA (export del 20 dic):**
+- Mercado y salidas alcanzó en 1 de los últimos 6 meses. Alimentación va 6 seguidos por encima: apunta a un presupuesto corto, no a un mal mes.
+- En noviembre quedó anotado el 18 % de lo que entró, y cuatro categorías con presupuesto no tienen ningún gasto. *Hipótesis:* se pagaron y no se anotaron.
+- Los gastos hormiga son cerca del 2 % de lo anotado.
+
+**Qué cambió:** `js/reto.js`, nuevo; `renderResumen` queda en la línea del mes y la tarjeta. `totalesDiarios` y `categoriasDelMes` salen de Semáforo para compartirlas. Se retiraron `toggleResCat`, `--texto-cifra` y los estilos de la pantalla anterior.
+
+**Evidencia (simulada, no de campo):**
+- 667 comprobaciones de la tarjeta: los 9 hogares con cada reto y sin reto, en meses cerrados, el actual y uno futuro, a 330 px, y los botones tocándolos. 12 marcaban una escritura al abrir un mes viejo en dos hogares: es la migración de datos que ya existía, y `v2-74` escribe lo mismo.
+- 108 comparaciones contra `v2-74` en los 9 hogares, tocando las pestañas: Análisis, Config y Hoy idénticos, y las mismas escrituras.
+- *Límites:* Chrome, no Safari. La lectura en Firebase real de `meta/retoHablado` solo se confirma en campo.
+
+**Notificaciones y Planeador (búsqueda del 21 dic, *hipótesis* hasta probarlo en el iPhone):** desde iOS 16.4 una app web en la pantalla de inicio recibe avisos sin cuenta de Apple Developer. Hace falta un servidor que los envíe. Si se confirma, hay que ajustar DA-30.
+
+**Pendientes.**
+- **Validar en campo:** la tarjeta con *Siempre llegamos muy justos*, que el monto de la semana baje al anotar un gasto, y *Ver Semáforo*. Con otro reto, *Ya lo separamos* y *Ya lo hablamos*.
+- **Siguiente, para enero:** las deudas (DA-44); luego la revisión de año con ahorro, deudas y el reto del año.
+
+---

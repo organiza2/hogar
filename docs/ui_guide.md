@@ -46,7 +46,7 @@ Después viene la Regla de Mockup (`REGLAS_IA.md`): mockup → iterar → aproba
 
 Todos salen de la pregunta rectora: **la carga mental se mide en lo que el hogar tiene que entender y recordar, no en lo que la app puede mostrar.**
 
-1. **Lo que va bien se calla.** La pantalla muestra lo que pide atención y resume el resto en una línea tranquila. *Cómo vamos* enseña solo las categorías en ámbar y en rojo, y debajo *El resto de categorías van bien*.
+1. **Lo que va bien se calla.** La pantalla muestra lo que pide atención y resume el resto en una línea tranquila. *Cómo vamos* enseña el reto y su paso de hoy; el detalle por categoría se abre en Semáforo (DA-46).
 2. **Color antes que cifra, y nunca color solo.** *Una mamá mira colores, no números* (`contexto_maestro.md`). El color responde *¿cómo vamos?* de un vistazo, y siempre va con una palabra que dice lo mismo (*de más*, *quedan*, *✓ cumplido*). Ningún estado depende solo del color.
 3. **Una pregunta y una acción principal por pantalla.** Es el invariante de `REGLAS_IA.md` llevado a la interfaz: a la vista hay un solo botón primario. Si aparecen dos, falta jerarquía.
 4. **El botón principal siempre se ve.** En una ventana, el pie queda fijo y lo que hace scroll es el cuerpo (DA-40). Nada obliga a buscar cómo seguir.
@@ -117,7 +117,7 @@ Las escalas se sacaron de lo que la app ya usa, agrupando por frecuencia; no se 
 | Token | Rol | Uso |
 |---|---|---|
 | `--color-marca` | El verde de Organiza2 | Barras, semáforo en verde, interruptor prendido, borde de lo seleccionado, pestaña actual, foco. **Nunca para texto ni para el fondo de un botón con texto:** con blanco no llega al contraste mínimo (D8) |
-| `--color-accion` | Verde oscuro de acción | Fondo del botón primario; todo texto verde (la cifra disponible positiva, *Les queda*, el código del hogar) |
+| `--color-accion` | Verde oscuro de acción | Fondo del botón primario; todo texto verde (la cifra disponible positiva, *Les queda*, los enlaces, el código del hogar) y los meses logrados del reto |
 | `--color-accion-presionado` | Primario presionado | Solo el estado presionado del botón primario |
 | `--color-sobre-accion` | Texto sobre la acción | Texto e íconos sobre `--color-accion` y sobre el toast |
 | `--color-marca-tinte` | Fondo verde claro | Ahorro, el aviso de presupuesto pendiente, las notas de Análisis |
@@ -164,6 +164,20 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 | `--dato-persona-1` … `--dato-persona-4` (cada uno con `-tinte` y `-texto`) | ¿Quién pagó?: un color por persona, en el orden de Config (primero quien creó el hogar), para que cada una conserve el suyo de un mes a otro. Las personas 3 y 4 reusan los colores de bien y atención; eso está aceptado porque en esa vista no significan estado |
 | `--dato-fijo`, `--dato-extra` (con `-tinte` y `-texto`) | Insignias de ingreso fijo o extra en Config |
 
+### 4.5 Color — retos
+
+Solo en la tarjeta del reto (6.8). Identifican el reto; no dicen si algo va bien o mal. **Sin ámbar ni rojo,** que son del semáforo: un reto en rojo parecería un reproche (principio 8).
+
+| Token | Reto |
+|---|---|
+| `--reto-justo` | Llegamos justos: morado |
+| `--reto-invisible` | No sé en qué se va: azul |
+| `--reto-ahorro` | Queremos ahorrar: la familia de marca |
+| `--reto-acuerdo` | No nos ponemos de acuerdo: rosa |
+| `--reto-sobregasto` | Gasto más de lo que gano: turquesa |
+
+Cada uno con `-tinte` (la franja del título) y `-texto` (el título). La base pinta las barras. El botón y los meses logrados van siempre en `--color-accion`.
+
 **Excepciones declaradas, solo dos:** los cuatro colores del logo de Google en *Entrar con Google*, que son de la marca de Google y se quedan literales dentro de su SVG; y el `theme-color` de `index.html`, porque un `<meta>` no lee variables. Este último repite el valor de `--color-marca`: si cambia uno, se cambia el otro.
 
 ### 4.5 Tipografía
@@ -181,7 +195,6 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 | `--texto-campo` | Lo que se escribe en un campo y el botón primario. No baja de este tamaño: en el iPhone, un campo más chico hace zoom al tocarlo (con este tamaño no lo hace, confirmado en campo, Fase 83) |
 | `--texto-titulo` | Título de pantalla o de ventana |
 | `--texto-destacado` | *¡Tu hogar está listo!*, el código del hogar y el monto al registrar un gasto en Hoy |
-| `--texto-cifra` | La cifra disponible de *Cómo vamos*. Una sola por pantalla |
 
 **Pesos:** 400 texto, 500 cifras, 600 botones, etiquetas y nombres, 700 títulos.
 
@@ -221,17 +234,16 @@ Solo en Análisis, para distinguir series y personas, nunca para estados.
 
 **El semáforo es el lenguaje de estado de todo Organiza2.** No se diseña un segundo sistema para el mismo ciclo.
 
-| Estado | Familia | Qué dice el texto | Comportamiento en *Cómo vamos* |
-|---|---|---|---|
-| Va bien | bien | *quedan $X* (en el detalle) | La categoría no se muestra. Si no hay ninguna en problema: *El resto de categorías van bien* |
-| Cerca del límite | atención | *quedan $X* | Tarjeta abierta, con tinte, barra y *Gastado $X de $Y* |
-| Se pasó | alerta | *$X de más* | Tarjeta abierta, primero que las ámbar |
-| Sin presupuesto | neutro | *Gastado $X* | Sin barra |
+| Estado | Familia | En Semáforo |
+|---|---|---|
+| Va bien | bien | *$X disponible* y el porcentaje |
+| Cerca del límite | atención | *$X disponible* y el porcentaje |
+| Se pasó | alerta | El porcentaje, por encima de 100 |
+| Sin presupuesto | neutro | *Sin presupuesto*, sin porcentaje |
 
 - **Los umbrales viven en el código**, no aquí: en una sola función, `estadoSemaforo` (`utils.js`), que devuelve el estado. Ese estado es la clase CSS (`.bien`, `.atencion`, `.alerta`, `.neutro`) que da el color. La guía fija el significado; el código, los números.
 - **La cifra disponible** va en `--color-accion` si es positiva y en `--color-alerta-texto` si es negativa.
-- **El ahorro va primero y aparte** (DA-19), con su propia tarjeta en el tinte verde: *✓ cumplido* en bien y *faltan $X* en **atención**, no en alerta. Que falte ahorrar no es pasarse; un rojo ahí sería un reproche (principio 8). Vale también en Análisis: ahorrar lo planeado, o más, va en bien. Lo decide `estadoAhorro` (`utils.js`), que usan las dos pantallas; en Análisis el detalle dice lo mismo: *✓ cumplido* o *faltan $X*.
-- **La barra global** de *Cómo vamos* sigue las mismas tres familias que las categorías, rojo incluido. El ancho se recorta en 100 %; el color, no (D11).
+- **El ahorro va aparte** (DA-19): *✓ cumplido* en bien y *faltan $X* en **atención**, no en alerta. Que falte ahorrar no es pasarse; un rojo ahí sería un reproche (principio 8). Ahorrar lo planeado, o más, va en bien. Lo decide `estadoAhorro` (`utils.js`).
 
 ---
 
@@ -304,10 +316,9 @@ En la revisión de año (DA-45) lleva hasta tres píldoras (*Igual · Usar $590.
 | Tarjeta | Anatomía |
 |---|---|
 | **Sección** (`.seccion`) | Superficie, `--radio-tarjeta`, relleno `--esp-4`. Encabezado opcional: etiqueta en mayúscula a la izquierda y cifra a la derecha |
-| **Sección plegable** (`.plegable`; Config y *Cómo vamos*) | Cabecera tocable con ícono, título y chevron (▾ / ▸). Abierta o cerrada; recuerda el estado mientras dure la sesión. En *Cómo vamos*, el bloque que abre el reto lleva `.destacado`: acento lateral de `--color-marca` (G2, DA-43) |
-| **La cuenta del mes** (`.cuenta`; resumen del onboarding, banner del segundo miembro, revisión de año, *Cómo vamos*) | Filas etiqueta · cifra en `--fuente-numeros`, sobre `--color-fondo`. Las restas en `--color-texto-suave` con «−»; un subtotal con separador `--color-linea` (*Para gastar*); el total al final con separador `--color-borde`, en `--color-accion` o `--color-alerta-texto`. De quién es cada ingreso va en filas chicas con sangría bajo *Ingresan* (`.parte`), con la cifra en la misma columna que las demás. No achica la letra: en filas, $12.000.000 cabe a 330 px. **Reemplaza a *Tres cifras*** (G1, DA-43) |
+| **Sección plegable** (`.plegable`; Config) | Cabecera tocable con ícono, título y chevron (▾ / ▸). Abierta o cerrada; recuerda el estado mientras dure la sesión. |
+| **La cuenta del mes** (`.cuenta`; resumen del onboarding, banner del segundo miembro, revisión de año) | Filas etiqueta · cifra en `--fuente-numeros`, sobre `--color-fondo`. Las restas en `--color-texto-suave` con «−»; un subtotal con separador `--color-linea` (*Para gastar*); el total al final con separador `--color-borde`, en `--color-accion` o `--color-alerta-texto`. De quién es cada ingreso va en filas chicas con sangría bajo *Ingresan* (`.parte`), con la cifra en la misma columna que las demás. No achica la letra: en filas, $12.000.000 cabe a 330 px. **Reemplaza a *Tres cifras*** (G1, DA-43) |
 | **Cuadro resumen** (`.cfg-resumen`, con `cuadroResumen`; al final de Ingresos, Ahorro y Presupuesto de gastos, en Config) | Usa `.cuenta`. Título en etiqueta de sección, filas en `--color-texto` y su suma al final, como todo total. Con una sola parte, solo la fila del total. Siempre van dos, separados de la lista por una línea `--color-borde`: el mes que se está viendo y el año |
-| **Cifra disponible** (*Cómo vamos*) | Cifra `--texto-cifra` centrada, con *disponible este mes* debajo. Es la última línea de *La cuenta del mes* (DA-43) |
 
 **Todo resumen de cifras sigue estas reglas** (Jaime, 21 dic):
 
@@ -320,7 +331,6 @@ En la revisión de año (DA-45) lleva hasta tres píldoras (*Igual · Usar $590.
 | Resumen | Título | Filas | Cierre |
 |---|---|---|---|
 | Resumen del onboarding, banner, revisión de año | El de la pantalla | *Ingresan* (y de quién) · *Primero ahorran* · *Para gastar* · *Se van* | *Les queda* |
-| *Cómo vamos* → *Más del mes* | *La cuenta del mes* | Las mismas; en el mes en curso, *Se van hasta hoy* | *Les queda*, igual a la cifra grande |
 | Config → Ingresos, mes | *Lo que ingresa en diciembre* | *Fijos del hogar* · *Adicionales del mes* | *Total mes* |
 | Config → Ingresos, año | *Para todo 2026* | *Fijos del hogar* (× 12) · *Adicionales del año* | *Total año* |
 | Config → Ahorro, mes y año | *Lo que planearon ahorrar en diciembre* · *Para todo 2026* | — | *Total mes* · *Total año* |
@@ -330,17 +340,17 @@ En Solo: *Ingresa*, *Primero ahorras*, *Te queda*, *Fijos*, *Lo que planeaste*.
 
 **Las cuatro cifras de Semáforo** (`.card`) son tarjetas sobre `--color-superficie`, en rejilla de dos: *Ingresan* en `--color-accion`; *Primero ahorran* neutra, en `--color-texto`, porque es un dato y no un estado; *Gastado* en `--color-alerta-texto`; *Disponible* como la cifra disponible (§5). Las tres primeras explican la última.
 
-### 6.8 Tarjeta de estado de *Cómo vamos* — patrón compuesto
+### 6.8 Tarjeta del reto — `.reto` (*Cómo vamos*, DA-46)
 
-Es la pieza central del producto. Anatomía, en orden de peso:
+Es la pieza central del producto. Anatomía, en orden:
 
-1. **Ícono y nombre** de la categoría (600), en el texto de su familia.
-2. **Valor protagonista** a la derecha, del mismo color: *$80.000 de más* o *quedan $45.000*. Uno solo por tarjeta.
-3. **Fondo** en el tinte de la familia. Sin degradados.
-4. **Detalle** al abrir: barra de consumo y *Gastado $X de $Y*.
-5. **Abierta o cerrada:** abierta en ámbar y rojo, cerrada en verde (con una mini barra en lugar del valor). Tocar alterna.
+1. **Franja del título:** ícono y *Su reto: …* sobre el tinte del reto (4.5). Va en la etiqueta de sección.
+2. **La meta** (`.reto-meta`, `--texto-titulo`, 600): qué quieren lograr, en una frase.
+3. **El dato de hoy** (`.reto-dato`), con **una sola cifra** (`.reto-cifra`, `--fuente-numeros`), y una línea de apoyo (`.reto-sub`).
+4. **Un solo botón,** el paso de hoy. Primario y verde en todos los retos.
+5. **La historia,** bajo una línea: un círculo por mes, con ✓ si se logró, o una barra por mes si el reto se mide con un número. Un mes no logrado queda vacío: ni rojo ni ✕.
 
-El ahorro (§5) es la misma tarjeta con tinte verde y su insignia.
+Debajo, la **línea del mes** (`.mes-linea`): *gastado $X de $Y planeado* y *Ver Semáforo ›*. Toda la línea es el toque. **Enlace** (`.enlace`): texto en `--color-accion`, 600, terminado en ›; lleva a otra pantalla.
 
 ### 6.9 Avisos — `.aviso`
 
