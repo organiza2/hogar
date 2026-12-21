@@ -3474,3 +3474,30 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente (`producto.md` §10):** DA-43 (cuenta del mes, Asesoría por reto y pie de Config) → DA-44 → retiro del código heredado → íconos y logo → transiciones de DA-41.
 
 ---
+
+## Fase 94 — DA-43, paso 1: Semáforo y Tendencia heredan (`v2-66`) (21 dic 2026)
+
+**Origen:** primer punto del orden pendiente (`producto.md` §10) y el hallazgo que la Fase 93 dejó sin tocar. Canario al arrancar: `organiza2-v2-65` en la copia local y en `6b5c8dd`.
+
+**Hallazgos:**
+- *Confirmado en código:* en un mes sin nodo, Semáforo tomaba del mes abierto en *Cómo vamos* los ingresos y también el presupuesto. Heredar solo los ingresos habría mezclado dos meses.
+- *Confirmado en datos (export del 20 dic):* el reto de SNBDPA es *justo*, y su bloque, *Cierre del mes*, es el único cuya regla está por definir.
+- *Confirmado en simulación:* con la fórmula de D-A3, la cifra grande de SNBDPA sube en todos los meses con presupuesto y la barra casi no cambia. Lo que no se anota se ve como disponible: es el riesgo aceptado en DA-43.
+- *Confirmado en código, sin tocar:* `recalc` y `renderResumen` calculan la cifra grande por separado, y `recalc` sin el filtro del perfil. Se unifican en el paso de *Cómo vamos*.
+
+**Decisiones de Jaime (A en todo, 21 dic):** los cuatro puntos y los siete pasos están en DA-43, *Construcción*.
+
+**Qué cambió (`analisis.js`):** Semáforo usa `presupuestoHeredado` y Tendencia `incomeDeMes` en los meses sin nodo. Si se cambia de mes mientras carga, la lectura vieja ya no pinta encima.
+
+**A la vista en SNBDPA:** Tendencia muestra la barra de ingresos también de julio a noviembre. Semáforo solo cambia de mayo hacia atrás, antes del primer presupuesto: ingresos en $0 y *Sin definir*, como *Cómo vamos*.
+
+**Evidencia (simulada, no de campo):** 900 comprobaciones sin fallas: los 9 hogares, de abril de 2026 a enero de 2027, con *Cómo vamos* abierto en junio y en diciembre. Hormiga y *¿Quién pagó?* idénticos a `v2-65`; Semáforo igual en los meses con nodo, y en todos da lo mismo que con ese mes abierto en *Cómo vamos*. Ninguna escritura. Cambio rápido de mes, sin mezcla.
+- *Límites:* se corrieron las funciones reales sin la app completa; Tendencia mirada en Chrome, no en Safari; Firebase simulado sobre el export.
+
+**Límite conocido:** más lecturas en los meses sin nodo (hasta 13 por mes en Tendencia). Si Análisis se siente lento en campo, se lee el año una sola vez.
+
+**Pendientes.**
+- **Validar en campo:** Análisis → Tendencia y Semáforo en SNBDPA, y cuánto tarda en cargar.
+- **Siguiente:** DA-43, paso 2: la cuenta del mes en el resumen y el banner, y el pie de Config.
+
+---
