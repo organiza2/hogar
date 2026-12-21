@@ -75,7 +75,7 @@ window.cambiarMeta = function() {
   document.getElementById('presupuestoModal').classList.remove('oculto');
 };
 
-// Reconfigurar presupuesto 🧹 (DA-39) — Ingresos → Lo esencial → ¿Qué más? → Ahorro → Lo que se
+// Reconfigurar presupuesto 🧹 (DA-39) — Ingresos → Ahorro → Lo esencial → ¿Qué más? → Lo que se
 // puede ajustar → Resumen. Sin reto (DA-37): se cambia solo en "Cambiar nuestro reto", y Reconfigurar
 // no escribe meta/reto. Se reconoce por _orig.
 // Los diez toggles arrancan como el hogar los ve hoy (getPerfilFlags), igual que lee _leerDActual:
@@ -280,9 +280,10 @@ function _campo(id, key, label, ayuda) {
 }
 
 // ── DA-39 — ONBOARDING DIRECTO A LOS MONTOS ───────────────────────────────────
-// Cuatro grupos por qué tan fijo es el gasto. Mockup aprobado: docs/mockups/onboarding-montos.html.
+// Ingresos, ahorro y tres grupos de gasto por qué tan fijos son (orden de la Fase 101).
+// Mockup de los grupos: docs/mockups/onboarding-montos.html, con el ahorro en su lugar de antes.
 
-// Pantalla 4: lo que unos hogares pagan y otros no. Pantalla 6: lo que se recorta si un mes aprieta.
+// ¿Qué más pagan?: lo que unos hogares pagan y otros no. Lo que se puede ajustar: lo que se recorta si un mes aprieta.
 // Cada toggle, al prenderse, abre su monto ahí mismo. Seguros no lleva monto (DA-23).
 const _COMPROMISOS = [
   { flag:'tieneTransporte', key:'transporte', icon:'🚌', name:'Transporte',          desc:'Pasajes, gasolina, apps',          campo:'Total al mes',   ayuda:'todo junto — lo desglosas en Config', vehiculo:true },
@@ -349,7 +350,7 @@ function _pie(pri) {
 function _tplEsencial() {
   return `
 <div class="ventana-pagina">
-  ${_prog(3)}
+  ${_prog(4)}
   <div class="ventana-cuerpo">
     <div class="onb-emoji">📌</div>
     <h2 class="onb-title">Lo esencial</h2>
@@ -366,7 +367,7 @@ function _tplEsencial() {
 function _tplMas() {
   return `
 <div class="ventana-pagina">
-  ${_prog(4)}
+  ${_prog(5)}
   <div class="ventana-cuerpo">
     <div class="onb-emoji">🧩</div>
     <h2 class="onb-title">${_tx('¿Qué más pagas cada mes?','¿Qué más pagan cada mes?')}</h2>
@@ -376,7 +377,7 @@ function _tplMas() {
 </div>`;
 }
 
-// El ahorro en pantalla propia, antes de lo que se recorta: págate primero (DA-19).
+// El ahorro en pantalla propia, justo después de los ingresos: págate primero (DA-19 y DA-43).
 // ── BARRA DEL AHORRO — DA-43, punto 4 ────────────────────────────────────────
 // Un solo componente (guía 6.6) para la pantalla del ahorro del onboarding y para Editar ahorro en Config.
 // Porcentajes de referencia general, no asesoría financiera: 10 para empezar; 20, la regla 50/30/20.
@@ -430,9 +431,9 @@ function _pintarBarraAhorro() {
   el.querySelector('.barra-pct-txt').innerHTML = (ahorro < meta ? `
     <div class="aviso bien"><span>Una meta para empezar: <b>${fmt(meta)}</b>, el ${Math.round(meta / fijos * 100)}&nbsp;% de lo que ${tx('te entra', 'les entra')}.</span>
       <div class="aviso-botones"><button class="btn btn-secundario chico" onclick="usarMetaAhorro()">Usar ${fmt(meta)}</button></div></div>` : '')
-    + `<p${queda < 0 ? ' class="falta"' : ''}>Con ese ahorro ${queda < 0
+    + (!(gastos > 0) ? '' : `<p${queda < 0 ? ' class="falta"' : ''}>Con ese ahorro ${queda < 0
         ? `${tx('te', 'les')} faltan ${fmt(-queda)} para lo que ${tx('planeaste', 'planearon')} gastar.`
-        : `${tx('te', 'les')} quedan ${fmt(queda)} después de lo que ${tx('planeaste', 'planearon')} gastar.`}</p>`
+        : `${tx('te', 'les')} quedan ${fmt(queda)} después de lo que ${tx('planeaste', 'planearon')} gastar.`}</p>`)
     + (meses ? `<p>Fondo para imprevistos: con ${fmt(ahorro)} al mes ${tx('completas', 'completan')} un mes de lo esencial en ${meses > 24 ? 'más de 2 años' : meses === 1 ? '1 mes' : meses + ' meses'}.</p>` : '');
 }
 
@@ -472,7 +473,7 @@ function _abrirBarraOnb() {
 function _tplAhorro() {
   return `
 <div class="ventana-pagina">
-  ${_prog(5)}
+  ${_prog(3)}
   <div class="ventana-cuerpo">
     <div class="onb-emoji">🐷</div>
     <h2 class="onb-title">${_tx('Primero, lo tuyo','Primero, lo de ustedes')}</h2>
@@ -604,7 +605,7 @@ function _tplResumen() {
     ${inc > 0 ? `
     <div class="cuenta">${filasCuenta({ inc, ahorro, gastos, uno: _tx(true, false), detalle: detalleIngresos(ing, _tx(true, false)) })}</div>
     ${incluyeMas ? `<p class="onb-res-nota">${_tx('Incluye todo tu presupuesto, no solo lo de estas pantallas.','Incluye todo su presupuesto, no solo lo de estas pantallas.')}</p>` : ''}
-    ${insight ? `<p class="aviso nota">${insight}</p>` : ''}
+    ${insight ? `<div class="aviso nota">${insight}${estado === 'alerta' && gastos <= inc ? `<div class="aviso-botones"><button class="btn btn-secundario chico" onclick="onbAjustarAhorro()">Ajustar el ahorro</button></div>` : ''}</div>` : ''}
     ` : `<p class="onb-sub">Saltaron los números — pueden configurarlos desde ⚙️ Config en cualquier momento.</p>`}
     ${valorHtml}
     ${invHtml}
@@ -626,10 +627,17 @@ window.mostrarCodigoInv = function() {
 // Siguiente pantalla después de la actual (Siguiente y Saltar avanzan igual).
 // DA-39 y DA-40: P3 → 41 → 42 → 43 → 44 → resumen; el onboarding completo y Reconfigurar entran en P3.
 function _siguiente() {
-  if (_onbStep === 3)  return 41;
-  if (_onbStep === 44) return 99;
-  return _onbStep + 1;
+  // El ahorro va primero, justo después de los ingresos: el orden de la cuenta del mes (DA-43)
+  if (_onbStep === 43 && _onbData._desdeResumen) { _onbData._desdeResumen = false; return 99; }
+  return { 3: 43, 43: 41, 41: 42, 42: 44, 44: 99 }[_onbStep] || _onbStep + 1;
 }
+
+// Desde el resumen, cuando el ahorro es lo que hace pasarse: vuelve a la barra, que ya conoce los gastos
+window.onbAjustarAhorro = function() {
+  _onbData._desdeResumen = true;
+  _onbStep = 43;
+  _renderStep();
+};
 
 window.onbNext = function() {
   _leerCampos(_onbStep);
