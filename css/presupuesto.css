@@ -164,6 +164,9 @@
 .cfg-income-sub { font-size: var(--texto-mini); color: var(--color-texto-suave); }
 .cfg-income-info .insignia { flex-shrink: 0; width: 3.75em; justify-content: center; text-align: center; } /* Mar y Dic del mismo ancho: los nombres quedan alineados */
 .cfg-cab-nota { text-transform: none; }
+/* Fila marcada (G3, D-I5): al llegar con Tengo un ajuste, la propia; el fondo llega al borde de la sección */
+.cfg-income-row.marcada { background: var(--color-marca-suave); box-shadow: inset 3px 0 0 var(--color-marca);
+  margin: 0 calc(-1 * var(--esp-4)); padding: 0 var(--esp-4); }
 .cfg-cab-sep { margin-top: var(--esp-4); }
 .cfg-income-cuenta { margin-top: var(--esp-3); }
 .cfg-agregar-btn {

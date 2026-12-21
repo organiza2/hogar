@@ -837,11 +837,18 @@ window.bannerAcuerdo = async function(boton) {
   toast('✓ Quedaron de acuerdo con el presupuesto.');
 };
 
+// D-I5: Config con Ingresos y Presupuesto base abiertos, lo demás plegado, y la fila propia marcada (G3).
+// Sin toast (D12): la fila marcada dice dónde mirar.
 window.bannerAjuste = function() {
   _bannerM2 = null;
   document.getElementById('bannerMiembro2').classList.add('oculto');
+  marcarMisIngresos = true;
   go('c');
+  ['hogar', 'acc'].forEach(cfgPlegar);
+  cfgAbrir('ing');
   cfgAbrir('bud');
+  const fila = document.querySelector('#ingresosConfig .cfg-income-row.marcada');
+  if (fila) fila.scrollIntoView({ block: 'center' });
 };
 
 // ── CONFIG — SECCIÓN PRESUPUESTO BASE ─────────────────────────────────────────

@@ -7,6 +7,7 @@ let curTab = 'd';
 // ── NAVEGACIÓN TABS ───────────────────────────────────────────────────────────
 
 function go(tab) {
+  if (tab !== 'c') marcarMisIngresos = false;
   const cur = document.getElementById('p' + curTab);
   if (cur) cur.classList.remove('on');
   const curBtn = document.getElementById('tab-' + curTab);
@@ -208,6 +209,14 @@ function cfgAbrir(id) {
   if (document.getElementById('cfg-body-' + id).classList.contains('plegado')) cfgToggle(id);
 }
 
+function cfgPlegar(id) {
+  const body = document.getElementById('cfg-body-' + id);
+  if (body && !body.classList.contains('plegado')) cfgToggle(id);
+}
+
+// Tengo un ajuste (D-I5): la fila propia de Ingresos va marcada hasta que se sale de Config
+let marcarMisIngresos = false;
+
 function renderConfigHogar() {
   const el = document.getElementById('hogarInfo');
   if (!el || !window.HOGAR) return;
@@ -321,8 +330,9 @@ function renderIngresosConfig() {
   const solo     = esHogarSolo();
   const miembros = (window.HOGAR && window.HOGAR.miembros) || {};
   const ing      = ingresosMesActual();
-  const fila = (t, sub, v, accion, insignia) => `
-      <div class="cfg-income-row">
+  const yo   = miUid();
+  const fila = (t, sub, v, accion, insignia, mio) => `
+      <div class="cfg-income-row${mio && marcarMisIngresos ? ' marcada' : ''}">
         <span class="cfg-income-info">${insignia || ''}<span><span class="cfg-income-lbl">${t}</span>${sub ? `<span class="cfg-income-sub">${sub}</span>` : ''}</span></span>
         <span class="cfg-income-right">
           <span class="cfg-income-val">${fmt(v || 0)}</span>
@@ -351,7 +361,7 @@ function renderIngresosConfig() {
       else if (d === 'pareja') sub = '¿De quién es?';
       else if (d === null && !solo) sub = '¿De quién es?';
       else if (escribio)     sub = `${escribio} · ${fechaCorta(e.en)}`;
-      html += fila(escHtml(f.label || 'Ingreso fijo'), sub, f.value, `abrirModalIngreso(${f.i})`);
+      html += fila(escHtml(f.label || 'Ingreso fijo'), sub, f.value, `abrirModalIngreso(${f.i})`, '', f.duenio === yo);
     });
   });
   html += `<button class="cfg-agregar-btn" onclick="abrirModalIngreso(-1)">＋ Agregar ingreso fijo</button>`;
