@@ -303,7 +303,7 @@ En la revisión de año (DA-45) lleva hasta tres píldoras (*Igual · Usar $590.
 |---|---|
 | **Sección** (`.seccion`) | Superficie, `--radio-tarjeta`, relleno `--esp-4`. Encabezado opcional: etiqueta en mayúscula a la izquierda y cifra a la derecha |
 | **Sección plegable** (`.plegable`; Config y *Cómo vamos*) | Cabecera tocable con ícono, título y chevron (▾ / ▸). Abierta o cerrada; recuerda el estado mientras dure la sesión. En *Cómo vamos*, el bloque que abre el reto lleva `.destacado`: acento lateral de `--color-marca` (G2, DA-43) |
-| **La cuenta del mes** (`.cuenta`; resumen del onboarding, banner del segundo miembro, *Cómo vamos*, total de Config → Ingresos) | Filas etiqueta · cifra en `--fuente-numeros`, sobre `--color-fondo`. Las restas en `--color-texto-suave` con «−»; un subtotal con separador `--color-linea` (*Para gastar*); el total al final con separador `--color-borde`, en `--color-accion` o `--color-alerta-texto`. La etiqueta puede llevar una línea chica debajo (de quién es cada ingreso). No achica la letra: en filas, $12.000.000 cabe a 330 px. **Reemplaza a *Tres cifras*** (G1, DA-43) |
+| **La cuenta del mes** (`.cuenta`; resumen del onboarding, banner del segundo miembro, revisión de año, *Cómo vamos* cuando se construya, total de Config → Ingresos) | Filas etiqueta · cifra en `--fuente-numeros`, sobre `--color-fondo`. Las restas en `--color-texto-suave` con «−»; un subtotal con separador `--color-linea` (*Para gastar*); el total al final con separador `--color-borde`, en `--color-accion` o `--color-alerta-texto`. La etiqueta puede llevar una línea chica debajo (de quién es cada ingreso). No achica la letra: en filas, $12.000.000 cabe a 330 px. **Reemplaza a *Tres cifras*** (G1, DA-43) |
 | **Cifra disponible** (*Cómo vamos*) | Cifra `--texto-cifra` centrada, con *disponible este mes* debajo |
 
 Las cuatro cifras de arriba en Análisis usan la misma tarjeta, sobre `--color-superficie`. **Presupuesto va neutra**, con la etiqueta en `--color-texto-suave` y la cifra en `--color-texto`: es un dato, no un estado, y no lleva familia de color.
@@ -324,7 +324,7 @@ El ahorro (§5) es la misma tarjeta con tinte verde y su insignia.
 
 Una sola clase, con su familia (`.bien`, `.atencion`, `.alerta`) o su tipo (`.nota`, `.valor`, `.invitacion`). `.franja` la lleva de lado a lado y `.fila` pone el botón a la derecha.
 
-Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su contenido se limita a `--pagina-ancho`, centrado, como el cuerpo de la página. Sin ese límite, en una pantalla ancha las tres cifras del banner del segundo miembro se estiran a tarjetas de 600 px (confirmado en campo, 17 dic).
+Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su contenido se limita a `--pagina-ancho`, centrado, como el cuerpo de la página. Sin ese límite, en una pantalla ancha las cifras del banner del segundo miembro se estiraban de lado a lado (confirmado en campo, 17 dic).
 
 | Aviso | Familia | Dónde | Anatomía |
 |---|---|---|---|
@@ -390,7 +390,7 @@ Barra fija, sobre `--color-crema` con línea inferior: ícono oficial y *Organiz
 5. **Una idea por frase.** Títulos en pregunta cuando se pide algo (*¿Qué más pagan cada mes?*); subtítulo de una línea que dice qué hacer.
 6. **Los botones dicen qué pasa** (§6.1), y **las salidas no culpan**: *Saltar por ahora*, *Lo hago después*, *Prefiero no decir*.
 7. **Errores:** qué pasó y qué hacer, sin códigos técnicos (*No se pudo guardar. Revisa tu conexión e intenta de nuevo.*).
-8. **Montos** con `$` y punto de miles (`fmt`). Los porcentajes, solo donde ayudan (*82 % comprometido*).
+8. **Montos** con `$` y punto de miles (`fmt`). Los porcentajes, solo donde ayudan (*Ana anotó el 80%*).
 9. **Los textos aprobados se anotan en la bitácora en el momento** (lección de `REGLAS_IA.md`).
 
 ---

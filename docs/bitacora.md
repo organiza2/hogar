@@ -3501,3 +3501,26 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** DA-43, paso 2: la cuenta del mes en el resumen y el banner, y el pie de Config.
 
 ---
+
+## Fase 95 — DA-43, paso 2: la cuenta del mes y el pie de Config (`v2-67`) (21 dic 2026)
+
+**Origen:** segundo paso de DA-43. Canario al arrancar: `organiza2-v2-66` en `06e4ed8`.
+
+**Hallazgo (*confirmado en código*):** la revisión de año ya pintaba la misma cuenta con su propia función. Queda una sola, `filasCuenta`.
+
+**Qué cambió:**
+- **Resumen del onboarding y banner del segundo miembro:** *Ingresan · Primero ahorran · Para gastar · Se van · Les queda*, en lugar de las tres cifras y de la barra de % comprometido. *Se van* ya no incluye el ahorro; *Les queda* da lo mismo que antes. Bajo *Ingresan*, de quién es cada ingreso, si hay más de uno.
+- **Config → Presupuesto base:** *Ahorro* es la primera categoría, y el pie separa *Primero ahorran* y *Gastos*, con columnas del mes y del año. *Gastos* da lo mismo que *Se van*.
+- **Presupuesto sin ingresos:** el banner muestra solo *Primero ahorran* y *Se van*, sin restas ni total (DA-43, *Construcción*, ii). El resumen sigue diciendo que se saltaron los números.
+- Salen las clases `.onb-res-row`, `.onb-res-card`, `.onb-rl`, `.onb-rv`, `.onb-bar-*`, `.onb-comprometido`, `.m2-row`, `.m2-card`, `.m2-k`, `.m2-v` y `.cfg-bud-footer-row`.
+
+**Evidencia (simulada, no de campo):** 371 comprobaciones sin fallas, con la app completa: los 9 hogares con sus 12 miembros, en junio, noviembre y diciembre, contra `v2-66`. Ahorro + gastos dan el *Se van* y los totales de antes; *Cómo vamos*, Análisis, Config → Ingresos, las cifras de cada categoría y las escrituras, idénticos; la cuenta de la revisión de año, igual. Casos inventados: adicional del mes, sin ingresos, un solo ingreso con total negativo, Solo e ingreso por asignar. Pantallas miradas a 390 × 780 y 330 × 600.
+- *Límites:* Chrome, no Safari; Service Worker apagado; Firebase simulado sobre el export.
+
+**Abierto:** el diagnóstico *Los gastos planeados superan los ingresos* también sale cuando lo que hace pasarse es el ahorro, y ahora la cuenta los muestra aparte. Texto por decidir.
+
+**Pendientes.**
+- **Validar en campo:** Config → Presupuesto base y el resumen de *Reconfigurar* en SNBDPA. El banner no sale ahí: Anny ya aceptó.
+- **Siguiente:** DA-43, paso 3: la cifra grande y la barra de *Cómo vamos*, con *La cuenta del mes* plegada, y las cuatro tarjetas de Semáforo.
+
+---
