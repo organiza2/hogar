@@ -142,9 +142,11 @@
           <p id="unido-sub" class="paso-conf-sub"></p>
         </div>
         <div class="pie pregunta">
-          <button class="btn btn-primario ancho" onclick="onbEntrarUnido()">Entrar →</button>
+          <button class="btn btn-primario ancho" id="btn-unido-entrar" onclick="onbEntrarUnido()">Entrar →</button>
         </div>
       </div>
+      <!-- DA-42, D-I8: Unirse · 2 de 2, si hay un ingreso por asignar. Lo llena _renderUnidoIngreso -->
+      <div id="paso-unido-ingreso" class="ventana-pagina oculto"></div>
       <div id="paso-listo" class="ventana-pagina oculto">
         <div class="ventana-cuerpo centrado paso-listo">
           <div class="paso-conf-emoji">🎉</div>

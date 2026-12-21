@@ -97,7 +97,7 @@ function ocultarOnboarding() {
 }
 
 function mostrarPaso(id) {
-  ['paso-decision', 'paso-crear', 'paso-crear-nombre', 'paso-crear-reto', 'paso-unirse', 'paso-unido', 'paso-listo', 'paso-confirmacion'].forEach(p => {
+  ['paso-decision', 'paso-crear', 'paso-crear-nombre', 'paso-crear-reto', 'paso-unirse', 'paso-unido', 'paso-unido-ingreso', 'paso-listo', 'paso-confirmacion'].forEach(p => {
     const el = document.getElementById(p);
     if (el) el.classList.toggle('oculto', p !== id);
   });
@@ -219,6 +219,10 @@ window.onbSubmitUnirse = async function() {
     document.getElementById('unido-nombre').textContent = meta.nombre || codigo;
     document.getElementById('unido-sub').textContent =
       `${creador ? `Lo creó ${creador}. ` : ''}Desde ahora ven los mismos gastos y el mismo presupuesto.`;
+    // D-I8: si hay un ingreso por asignar, Ya eres parte sigue a Unirse · 2 de 2
+    _porAsignar = await conLimite(_buscarPorAsignar).catch(() => null);
+    _esMio = null;
+    document.getElementById('btn-unido-entrar').textContent = _porAsignar ? 'Continuar →' : 'Entrar →';
     mostrarPaso('paso-unido');
   } catch(e) {
     if (e.delCodigo) errorCampo('ob-codigo', e.message);
@@ -231,8 +235,130 @@ window.onbSubmitUnirse = async function() {
 
 // "Entrar →" después de unirse: el hogar ya quedó cargado en onbSubmitUnirse
 window.onbEntrarUnido = function() {
+  if (_porAsignar) { _renderUnidoIngreso(); mostrarPaso('paso-unido-ingreso'); return; }
+  _entrarUnido();
+};
+
+function _entrarUnido() {
   ocultarOnboarding();
   if (typeof onHogarReady === 'function') onHogarReady();
+}
+
+// ── UNIRSE · 2 DE 2 (DA-42, D-I8) ─────────────────────────────────────────────
+// Quien crea el hogar escribe el ingreso de la otra persona y queda por asignar (duenio "pareja").
+// En pareja ya es de quien se une: confirma o corrige. En Familia se pregunta, porque puede unirse
+// otro adulto (y un hijo mayor no debe quedar con el sueldo de su mamá).
+
+let _porAsignar = null; // { y, m, k, value, escribio }: la fila por asignar del mes más reciente con ingresos
+let _esMio      = null; // Familia: null sin contestar, true o false
+
+async function _buscarPorAsignar() {
+  const meta = window.HOGAR.meta || {};
+  if (meta.tipoHogar === 'soltero') return null;
+  if (meta.pareja && window.HOGAR.miembros[meta.pareja.uid]) return null;
+  const hoy = new Date();
+  let y = hoy.getFullYear(), m = hoy.getMonth();
+  for (let n = 0; n < 12; n++) {
+    const inc = (await db.ref(dKey(y, m) + '/income').once('value')).val();
+    if (inc) {
+      const k = Object.keys(inc).find(c => inc[c] && inc[c].fixed && inc[c].duenio === 'pareja');
+      if (k !== undefined) {
+        const r = inc[k], e = r.editadoPor;
+        const escribio = (e && (nombreMiembro(e.uid) || e.nombre)) || (meta.configuradoPor && meta.configuradoPor.nombre) || meta.nombreCreador || '';
+        return { y, m, k, value: r.value || 0, escribio };
+      }
+      if (Object.values(inc).some(r => r && r.fixed)) return null; // el mes más reciente no tiene nada por asignar
+    }
+    m--; if (m < 0) { m = 11; y--; }
+  }
+  return null;
+}
+
+function _renderUnidoIngreso() {
+  const el = document.getElementById('paso-unido-ingreso');
+  const p  = _porAsignar;
+  const familia = (window.HOGAR.meta || {}).tipoHogar === 'familia';
+  const quien   = escHtml(p.escribio);
+  const campo = (ayuda) => `
+      <div class="campo">
+        <label for="unidoInc">Tu ingreso fijo</label>
+        <div class="campo-caja"><span class="pre">$</span>
+          <input type="text" inputmode="decimal" id="unidoInc" value="${p.value || ''}" placeholder="0"/>
+        </div>
+        ${ayuda ? `<span class="ayuda">${ayuda}</span>` : ''}
+      </div>`;
+  let cuerpo, pie;
+  if (familia) {
+    const op = (v, ico, tit, des) => `
+        <button class="opcion${_esMio === v ? ' sel' : ''}" onclick="onbEsMio(${v})">
+          <span class="ico">${ico}</span><span class="txt"><span class="tit">${tit}</span>${des ? `<span class="des">${des}</span>` : ''}</span>
+        </button>`;
+    cuerpo = `
+      <h2 class="onb-title">¿Este ingreso es tuyo?</h2>
+      <p class="onb-sub">${quien ? quien + ' escribió' : 'Quedó escrito'} <span class="cfg-mono">${fmt(p.value)}</span> como el ingreso fijo de quien organiza el hogar.</p>
+      <div class="opciones">
+        ${op(true, '🙋', 'Sí, es mío', '')}
+        ${op(false, '👤', 'No, es de otra persona', 'Tu ingreso lo agregas en Config')}
+      </div>
+      ${_esMio === true ? campo('Si no es así, cámbialo.') : ''}`;
+    pie = `<button class="btn btn-primario ancho" id="btn-unido-ing" onclick="onbUnidoIngreso()"${_esMio === null ? ' disabled' : ''}>Entrar →</button>`;
+  } else {
+    cuerpo = `
+      <h2 class="onb-title">¿Cuánto te entra cada mes?</h2>
+      <p class="onb-sub">${quien ? quien + ' escribió este valor' : 'Este valor quedó escrito'} como tu ingreso fijo. Si no es así, cámbialo.</p>
+      ${campo('')}
+      <p class="aviso nota">Bonos y primas los agregas en Config, en el mes que lleguen.</p>`;
+    pie = `<button class="btn btn-primario ancho" id="btn-unido-ing" onclick="onbUnidoIngreso()">Así está, entrar →</button>`;
+  }
+  el.innerHTML = `
+    <div class="ventana-cuerpo campos">
+      <p class="etiqueta-seccion">Unirse · 2 de 2</p>
+      <div class="onb-emoji">💵</div>
+      ${cuerpo}
+    </div>
+    <div class="pie pregunta">
+      ${pie}
+      <button class="btn btn-texto" onclick="onbUnidoDespues()">Lo hago después</button>
+    </div>`;
+}
+
+window.onbEsMio = function(v) { _esMio = v; _renderUnidoIngreso(); };
+
+// Reclama el ingreso: meta/pareja (sin reescribir los meses) y, si cambió el valor, la fila con su dueño
+async function _reclamarIngreso(valor) {
+  const uid    = window.UID;
+  const nombre = (window.HOGAR.miembros[uid] && window.HOGAR.miembros[uid].nombre) || (window.CURRENT_USER && window.CURRENT_USER.nombre) || '';
+  const p      = _porAsignar;
+  const ups    = { 'meta/pareja': { uid, nombre } };
+  if (valor !== null && valor !== p.value) {
+    const ruta = `pl/${p.y}/${p.m}/income/${p.k}`;
+    const fila = (await db.ref(`hogares/${window.HOGAR.codigoHogar}/${ruta}`).once('value')).val() || {};
+    delete fila.editadoPor; // ahora lo escribió su dueño
+    ups[ruta] = { ...fila, value: valor, duenio: uid };
+  }
+  await db.ref(`hogares/${window.HOGAR.codigoHogar}`).update(ups);
+  window.HOGAR.meta.pareja = { uid, nombre };
+}
+
+window.onbUnidoIngreso = async function() {
+  const familia = (window.HOGAR.meta || {}).tipoHogar === 'familia';
+  if (familia && _esMio === false) { _porAsignar = null; _entrarUnido(); return; }
+  const inp   = document.getElementById('unidoInc');
+  const valor = inp ? (parseFloat(inp.value.replace(/[^0-9.]/g, '')) || 0) : null;
+  const ok = await guardarEnVentana('paso-unido-ingreso', document.getElementById('btn-unido-ing'), 'Guardando…',
+    () => _reclamarIngreso(valor), 'No se pudo guardar.');
+  if (!ok) return;
+  _porAsignar = null;
+  _entrarUnido();
+};
+
+// En pareja ya es suyo (criterio 2): Lo hago después también lo deja como suyo. En Familia queda por asignar.
+window.onbUnidoDespues = async function() {
+  if ((window.HOGAR.meta || {}).tipoHogar !== 'familia') {
+    try { await conLimite(() => _reclamarIngreso(null)); } catch(e) { console.error('onbUnidoDespues:', e); }
+  }
+  _porAsignar = null;
+  _entrarUnido();
 };
 
 // Carga el hogar recién creado y entra a la app. true si quedó listo.
