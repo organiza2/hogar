@@ -3971,3 +3971,27 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente (`v2-82`):** Metas, cuando Pendientes funcione unos días en los dos celulares.
 
 ---
+
+## Fase 116 — Ajustes de campo de Pendientes (`v2-82`) (22 dic 2026)
+
+**Origen:** Jaime probó la `v2-81` en su iPhone y pensó que no se podía cambiar ni borrar un pendiente. Sí se puede, tocando la fila, pero nada lo dice. En los gastos pasa lo mismo.
+
+**Decisión (Jaime, 22 dic):** sin señal, en Pendientes y en Gastos: se toca la fila. Se probó un ✏️ en las dos listas, en una muestra; se descartó porque compite en espacio con *Me encargo*.
+
+**Qué cambió:**
+- La fila de Pendientes ya no lleva ›, que solo salía en algunas.
+- Sin nada pendiente, la lista se ve como la de Gastos: título, 0 y *Nada para hoy ni para mañana 🎉* centrado (idea de Jaime).
+- En Gastos, un día distinto a hoy decía *Sin gastos registrados hoy*. Ahora dice *este día*.
+
+**Descartado, por ahora:** las flechas ← Hoy → en Pendientes. Muestran un día a la vez y esconden lo atrasado y lo de mañana; lo que sigue ya sale en *Más adelante*.
+
+**Confirmado en campo** (iPhone de Jaime, `v2-81`): crear, *Otro día* con el selector del iPhone, *Me encargo*, marcar como hecho y *Deshacer* a la vista. Las reglas quedaron publicadas.
+
+**Evidencia (simulada, no de campo):** las 81 comprobaciones de la Fase 115, sin fallas. *Límites:* Chrome, no Safari.
+
+**Pendientes.**
+- **Prueba con Anny:** mirar si encuentra sola cómo cambiar o borrar un pendiente. Si no, la señal se vuelve a decidir.
+- **Validar en campo:** la ventana de edición en el iPhone, la hora, anotar en modo avión y ver en un celular lo que se anota en el otro.
+- **Siguiente (`v2-83`):** Metas, cuando Pendientes funcione unos días en los dos celulares.
+
+---
