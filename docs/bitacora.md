@@ -3898,3 +3898,41 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Antes de construir Metas:** las tres preguntas abiertas de `propuestas/planeador.md`.
 
 ---
+
+## Fase 113 — Orden de las pruebas y reglas de Pendientes (21 dic 2026)
+
+**Origen:** Jaime revisó la hoja de ruta. Sin código: la app sigue en `organiza2-v2-80`.
+
+**Decisión (Jaime, 21 dic):** Finanzas, Pendientes y Metas se prueban primero entre él y Anny, y solo después con otras familias (`producto.md` §9).
+
+**Reglas de Firebase de `pendientes`:** ajustadas con `encargos` por fecha y `hora`. Están en `propuestas/planeador.md`. **Sin publicar:** `docs/firebase-rules.json` y la consola siguen como estaban.
+
+**La hora (Jaime, 21 dic):** los pendientes solo tenían fecha; entra, opcional. Preguntó si se puede sacar de lo que se escribe. Se puede, y lo aprobó: la app la reconoce y la muestra antes de guardar. Mockup: `docs/mockups/pendientes-con-hora.html`, con 32 frases de prueba bien leídas; en Chrome, a 390 y 330 px.
+
+**Evidencia (simulada, no de campo):** 68 comprobaciones sin fallas en targaryen: lo que hacen los dos miembros, incluido deshacer el borrado de algo que tenía encargos y hechos; y lo que no debe pasar, como que alguien de otro hogar lea, escriba o quede encargado. Las demás reglas no cambian.
+
+**Pendientes.**
+- **Prueba con Anny** (Fase 111), con el mockup de la hora y una tarea más: anotar una reunión de padres a las 7 de la mañana. Si cambia el modelo, las reglas se vuelven a probar.
+- **Validar en campo** la `v2-80` (Fase 110).
+- **Siguiente (`v2-81`):** publicar las reglas en la consola → módulos en Hoy y Pendientes.
+
+---
+
+## Fase 114 — Pendientes y Metas, seguidas pero en dos versiones (21 dic 2026)
+
+**Origen:** Jaime propuso construir Pendientes y Metas al tiempo. Sin código: la app sigue en `organiza2-v2-80`.
+
+**Decisión (Jaime, 21 dic):** van seguidas, en dos versiones: Pendientes en `v2-81` y Metas en `v2-82`, sin esperar al 18 de enero. No en una sola porque, si algo falla, no se sabría cuál fue; y Metas escribe en el ahorro de Finanzas, que ya está en uso.
+
+**Lo que faltaba de Metas, decidido (DA-49, puntos 6 y 7):** la meta para imprevistos guarda en *Fondo Emergencia* y su barra baja al usarla, porque se vuelve a llenar; las cumplidas pasan a una lista plegada. Mockup: `docs/mockups/metas-para-construir.html`.
+
+**Evidencia (simulada, no de campo):**
+- Reglas de `metas`: 54 comprobaciones sin fallas en targaryen. En `docs/propuestas/reglas-metas.json`, sin publicar.
+- Mockup, en Chrome y no en Safari, a 390 y 330 px: usar y volver a llenar el colchón, cumplir sola y a mano, deshacer. Sin errores ni desbordes.
+
+**Pendientes.**
+- **Prueba con Anny** (Fase 113). Es lo único que frena la `v2-81`.
+- **Validar en campo** la `v2-80` (Fase 110).
+- **Siguiente (`v2-81`):** publicar las reglas de `pendientes` → módulos en Hoy y Pendientes. Luego, `v2-82`: publicar las de `metas` → Metas.
+
+---

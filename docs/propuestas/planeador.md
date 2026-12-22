@@ -25,12 +25,16 @@
 | Prueba con Anny | 🟡 Le gustó la idea, pero pide que sea más sencillo y rápido de usar. Falta que pruebe el mockup nuevo |
 | Fecha en que empieza el colegio | ✅ Lunes 18 de enero de 2027 |
 
-**Cambios del 21 dic, después de oír a Anny. Mandan sobre lo que sigue en esta sección.** Mockup: `docs/mockups/hoy-con-me-encargo.html` (reemplaza a `planeador-pendientes.html`, `planeador-sencillo.html` y, en Pendientes, a `hoy-con-modulos.html`).
+**Cambios del 21 dic, después de oír a Anny. Mandan sobre lo que sigue en esta sección.** Mockup: `docs/mockups/pendientes-con-hora.html` (reemplaza a `hoy-con-me-encargo.html`, `planeador-pendientes.html`, `planeador-sencillo.html` y, en Pendientes, a `hoy-con-modulos.html`).
 
 - **Crear sin ventana (ratificado por Jaime, opción A):** el campo siempre a la vista; tocar *Hoy* o *Mañana* ya guarda. *Otro día* pide la fecha.
 - ***Me encargo* entra en la primera versión** (Jaime, 21 dic, al verlo en el mockup; ese mismo día se había decidido que no). Un toque en la lista. En lo semanal vale **solo para esa fecha**, con lo que queda resuelta la pregunta abierta 1. Se suelta con *Deshacer* o, al abrir el pendiente, con *Ya no me encargo*. No aparece en un hogar de una persona.
-- **Modelo:** `encargado: uid` pasa a `encargos/{AAAA-MM-DD}: uid`, por fecha, como `hechos`. **Las reglas de abajo todavía tienen `encargado`:** hay que ajustarlas y volver a probarlas antes de publicarlas.
+- **Modelo:** `encargado: uid` pasa a `encargos/{AAAA-MM-DD}: uid`, por fecha, como `hechos`. El modelo y las reglas de abajo ya lo tienen.
 - **Por confirmar con el mockup:** *Semanal* a la vista, como cuarto botón, y los módulos dentro de Hoy, con el número de pendientes: *Pendientes · 3*.
+- **La hora entra** (Jaime, 21 dic): se había dejado por fuera, escrita en el título. Es opcional, vale también para lo semanal y sirve para ordenar el día y, después, para los avisos. Se guarda como `hora: "HH:MM"`, de 24 horas. **Se reconoce al escribir** (ratificado por Jaime): *reunión de padres 7 am* muestra *7:00 a. m.* debajo del campo, con ✕ para quitarla, y sale del título al guardar. También se pone o se cambia al editar. **Nunca se guarda una hora que la persona no haya visto.** Reglas:
+  - Cuenta con *am* o *pm*, con dos puntos, con *de la mañana, tarde o noche*, *al mediodía*, o con *a las 3* si ahí termina la idea. *Recoger a las 2 niñas* y *3 cuadernos* no son horas.
+  - Sin *am* ni *pm*, de 7 a 11 es de la mañana y de 12 a 6, de la tarde (*hipótesis*); al lado sale *Es a. m.* o *Es p. m.* para corregir con un toque.
+  - En la lista, lo que tiene hora va primero y en orden.
 - **Metas:** diseñada y ratificada (DA-49). Se construye después de Pendientes. Ver *Metas: diseño vigente*.
 
 **Dónde va.** Pestaña propia, después de Hoy. Config pasa a la barra superior como ⚙️, a la derecha del nombre. Hoy gana una línea, *3 pendientes para hoy · Ver ›*. *Cómo vamos* no se toca (DA-46).
@@ -57,17 +61,18 @@ hogares/{codigoHogar}/pendientes/{id}/
   titulo                      hasta 80 letras
   fecha: "2027-01-12"         una de las dos, nunca ambas
   dias:  "ma,ju"              se repite cada semana
+  hora: "19:30"               opcional
   por: uid, en: ms            quién lo anotó y cuándo
-  encargado: uid              opcional
+  encargos/{AAAA-MM-DD}: uid  opcional, quién se encarga ese día
   hechos/{AAAA-MM-DD}/ { por: uid, en: ms }
 ```
 
 - Las fechas son texto del calendario del teléfono, no un instante: `toISOString` salta de día a las 7 p. m. en Colombia.
 - `pendientes/` y no `items/`: *ítem* ya es del presupuesto. Al diseñar Metas, revisar también `metas/`, a una letra de `meta/`.
-- **Por fuera de esta versión:** gasto asociado, hora (va en el título) y pendientes sin fecha.
+- **Por fuera de esta versión:** gasto asociado y pendientes sin fecha.
 - **Al construir:** los avisos de `offline.js` solo hablan de *gastos*.
 
-**Reglas de Firebase propuestas.** Van dentro de `$codigoHogar`, como nodo `pendientes`. 29 comprobaciones sin fallas en un simulador (targaryen), no en Firebase real. Se publican en la consola **antes** que el código: con las de hoy, crear un pendiente falla. `docs/firebase-rules.json` se actualiza ese día.
+**Reglas de Firebase propuestas.** Van dentro de `$codigoHogar`, como nodo `pendientes`. Con `encargos` por fecha y `hora`, 68 comprobaciones sin fallas en un simulador (targaryen), no en Firebase real (Fase 113). Se publican en la consola **antes** que el código: con las de hoy, crear un pendiente falla. `docs/firebase-rules.json` se actualiza ese día.
 
 ```json
 "pendientes": {
@@ -77,9 +82,14 @@ hogares/{codigoHogar}/pendientes/{id}/
     "titulo": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
     "fecha": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)" },
     "dias": { ".validate": "newData.isString() && newData.val().matches(/^(lu|ma|mi|ju|vi|sa|do)(,(lu|ma|mi|ju|vi|sa|do))*$/)" },
+    "hora": { ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)" },
     "por": { ".validate": "newData.isString() && root.child('hogares').child($codigoHogar).child('miembros').child(newData.val()).exists()" },
     "en": { ".validate": "newData.isNumber()" },
-    "encargado": { ".validate": "newData.isString() && root.child('hogares').child($codigoHogar).child('miembros').child(newData.val()).exists() && newData.parent().child('titulo').exists()" },
+    "encargos": {
+      "$fecha": {
+        ".validate": "$fecha.matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/) && newData.isString() && root.child('hogares').child($codigoHogar).child('miembros').child(newData.val()).exists() && newData.parent().parent().child('titulo').exists()"
+      }
+    },
     "hechos": {
       "$fecha": {
         ".validate": "$fecha.matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/) && newData.hasChildren(['por','en']) && root.child('hogares').child($codigoHogar).child('miembros').child(newData.child('por').val()).exists() && newData.child('en').isNumber() && newData.parent().parent().child('titulo').exists()"
@@ -100,7 +110,7 @@ hogares/{codigoHogar}/pendientes/{id}/
 
 ## Metas: diseño vigente (21 dic 2026)
 
-**Manda sobre lo que las secciones 1 a 6 digan de Metas.** Decisión y razones: DA-49. Mockup: `docs/mockups/metas.html`.
+**Manda sobre lo que las secciones 1 a 6 digan de Metas.** Decisión y razones: DA-49. Mockup: `docs/mockups/metas-para-construir.html` (reemplaza a `metas.html`).
 
 **Modelo de datos propuesto, por confirmar al construir**
 
@@ -109,6 +119,8 @@ hogares/{codigoHogar}/metas/{id}/
   nombre                      hasta 40 letras
   monto, ya                   lo que necesitan y lo que ya tenían
   para: "2027-06"             mes y año
+  imprevistos: true           solo si es el colchón
+  cumplida: ms                solo si la pasaron a mano
   por: uid, en: ms
   aportes/{idGasto}/ { monto, fecha, por }
   usos/{id}/         { monto, que, fecha, por, en }
@@ -122,9 +134,11 @@ hogares/{codigoHogar}/metas/{id}/
 
 **Abierto**
 
-1. Si una meta es el colchón para imprevistos, ¿el ahorro va a *Fondo Emergencia* en vez de *Ahorro Programado*? (DA-43)
-2. Qué pasa con una meta cumplida: si se guarda aparte o se borra.
-3. Las reglas de Firebase de `metas/`.
+1. Una meta para imprevistos en un hogar que ya tenía plata en *Fondo Emergencia*: hoy la persona la escribe en *¿Ya tienen algo guardado?*. Ver si basta.
+
+**Resuelto el 21 dic:** el colchón y las metas cumplidas (DA-49, puntos 6 y 7).
+
+**Reglas de Firebase propuestas:** `docs/propuestas/reglas-metas.json`. El nodo `metas` va dentro de `$codigoHogar`. 54 comprobaciones sin fallas en targaryen, no en Firebase real, incluido guardar plata en los dos lados a la vez: si la meta ya no existe, tampoco queda el gasto. **Sin publicar.**
 
 ---
 
