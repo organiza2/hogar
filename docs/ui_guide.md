@@ -316,7 +316,7 @@ En la revisión de año (DA-45) lleva hasta tres píldoras (*Igual · Usar $590.
 | Tarjeta | Anatomía |
 |---|---|
 | **Sección** (`.seccion`) | Superficie, `--radio-tarjeta`, relleno `--esp-4`. Encabezado opcional: etiqueta en mayúscula a la izquierda y cifra a la derecha |
-| **Sección plegable** (`.plegable`; Config) | Cabecera tocable con ícono, título y chevron (▾ / ▸). Abierta o cerrada; recuerda el estado mientras dure la sesión. |
+| **Sección plegable** (`.plegable`; Config) | Cabecera tocable con ícono, título y chevron (▾ / ▸). Abierta o cerrada; recuerda el estado mientras dure la sesión. Si se llega desde un botón, la cabecera queda a la vista, debajo de las pestañas (`scroll-margin-top`, Fase 109). |
 | **La cuenta del mes** (`.cuenta`; resumen del onboarding, banner del segundo miembro, revisión de año) | Filas etiqueta · cifra en `--fuente-numeros`, sobre `--color-fondo`. Las restas en `--color-texto-suave` con «−»; un subtotal con separador `--color-linea` (*Para gastar*); el total al final con separador `--color-borde`, en `--color-accion` o `--color-alerta-texto`. De quién es cada ingreso va en filas chicas con sangría bajo *Ingresan* (`.parte`), con la cifra en la misma columna que las demás. No achica la letra: en filas, $12.000.000 cabe a 330 px. **Reemplaza a *Tres cifras*** (G1, DA-43) |
 | **Cuadro resumen** (`.cfg-resumen`, con `cuadroResumen`; al final de Ingresos, Ahorro y Presupuesto de gastos, en Config) | Usa `.cuenta`. Título en etiqueta de sección, filas en `--color-texto` y su suma al final, como todo total. Con una sola parte, solo la fila del total. Siempre van dos, separados de la lista por una línea `--color-borde`: el mes que se está viendo y el año |
 

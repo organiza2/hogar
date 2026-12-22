@@ -3819,3 +3819,23 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** lo que falta de la Fase 107 (la prueba con Anny, textos, modelo) → reglas de Firebase → Pendientes.
 
 ---
+
+## Fase 109 — Los botones del reto llegan a su sección de Config (`v2-79`) (21 dic 2026)
+
+**Origen:** hallazgo de la Fase 108; Jaime pidió corregirlo. Canario al arrancar: `organiza2-v2-78` en `66cf4cf`.
+
+**Decisión (Jaime, 21 dic):** los textos de la app dicen *⚙️ Configuración*. Queda confirmado lo que la Fase 108 dejó pendiente.
+
+**Causa, confirmada en código. Eran dos, no una:**
+- La sección subía hasta el borde de la pantalla, y la barra y las pestañas, que van fijas, le tapaban la cabecera.
+- La app iba a la sección antes de que Config terminara de pintarse. La primera vez que se abría, *Ahorro* seguía oculta: *Poner un monto* dejaba a la persona arriba, lejos de la sección. La Fase 108 no lo vio porque llamó a la función con Config ya pintada, en vez de tocar el botón (la regla de la Fase 102).
+
+**Qué cambió:** `scroll-margin-top` en `.plegable`; `retoConfig` va a la sección y repite cuando Config termina de pintar (`cfgPintada`, en `ui.js`).
+
+**Evidencia (simulada, no de campo):** los tres destinos (Ingresos, Ahorro y Presupuesto de gastos), tocando el botón de la tarjeta, a 330 × 600 y 390 × 780, con 300 ms por lectura: la cabecera queda a la vista en los seis casos; en `v2-78` fallaban Ingresos y Ahorro. Las 201 comprobaciones de la Fase 108, repetidas contra `v2-78`, sin fallas. *Límites:* Chrome, no Safari.
+
+**Pendientes.**
+- **Validar en campo:** el ⚙️ (Fase 108) y, con un reto que lo muestre, un botón que lleve a Config.
+- **Siguiente:** lo que falta de la Fase 107 (la prueba con Anny, textos, modelo) → reglas de Firebase → Pendientes.
+
+---
