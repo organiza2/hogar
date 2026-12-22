@@ -236,7 +236,8 @@ function renderDailyList(items) {
   const list = document.getElementById('dList');
   if (!list) return;
   if (!items.length) {
-    list.innerHTML = '<div class="dia-vacio">Sin gastos registrados hoy 🎉</div>';
+    const esHoy = dailyDate.toDateString() === new Date().toDateString();
+    list.innerHTML = `<div class="dia-vacio">Sin gastos registrados ${esHoy ? 'hoy' : 'este día'} 🎉</div>`;
     return;
   }
   list.innerHTML = items.map(item => {
