@@ -215,8 +215,8 @@
   margin-bottom: var(--esp-2);
   background: var(--color-superficie);
 }
-/* Al llegar desde un botón (retoConfig), la cabecera queda debajo de la barra (52px) y las pestañas, que van fijas */
-.plegable { scroll-margin-top: calc(52px + var(--tactil) + var(--esp-3)); }
+/* Al llegar desde un botón (retoConfig), que la cabecera no quede pegada al borde */
+.plegable { scroll-margin-top: var(--esp-3); }
 .plegable-cab {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 var(--esp-4); cursor: pointer;
@@ -373,7 +373,21 @@
 /* Config: el dibujo es chico, el área que se toca mide --tactil */
 .barra-cfg { flex-shrink: 0; width: var(--tactil); height: var(--tactil); margin: 0 -10px 0 calc(-1 * var(--esp-1));
   background: none; font-size: var(--icono); border-radius: var(--radio-control); }
-.barra-cfg.on { background: var(--color-marca-tinte); }
+/* Panel: pantalla completa que entra desde la derecha y se va por donde vino. La ✕ queda donde estaba el ⚙️.
+   Por encima de la barra y por debajo de la entrada al hogar, los modales y el toast */
+.panel { position: fixed; inset: 0; z-index: 150; background: var(--color-crema); display: flex; flex-direction: column;
+  transform: translateX(100%); visibility: hidden; transition: transform .28s ease, visibility 0s .28s; }
+.panel.on { transform: none; visibility: visible; transition: transform .28s ease; }
+.panel:focus { outline: none; }
+.panel-cab { flex-shrink: 0; height: 52px; display: flex; align-items: center; justify-content: space-between; touch-action: none;
+  padding: 0 calc(var(--esp-4) - 10px) 0 var(--esp-4); border-bottom: 1px solid var(--color-borde); }
+.panel-cab h2 { font-size: var(--texto-titulo); font-weight: 700; }
+.panel-cab button { width: var(--tactil); height: var(--tactil); background: none; font-size: var(--texto-titulo);
+  color: var(--color-texto); border-radius: var(--radio-control); }
+.panel-cuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.barra-cfg, .panel-cab button { -webkit-tap-highlight-color: transparent; }
+.barra-cfg:active, .panel-cab button:active { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .panel, .panel.on { transition: none; } }
 .pestanas { background: var(--color-crema); border-bottom: 1px solid var(--color-borde);
   display: flex; max-width: var(--pagina-ancho); margin: 0 auto;
   overflow-x: auto; -webkit-overflow-scrolling: touch; position: sticky; top: 52px; z-index: 90; }

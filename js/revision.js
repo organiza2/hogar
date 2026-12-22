@@ -29,7 +29,7 @@ async function verificarRevisionAnio() {
   if (!trae) return;
   _revAnio = anio;
   renderFranjaRevision();
-  if (curTab === 'c') renderConfigHogarAcciones();
+  if (cfgAbierta) renderConfigHogarAcciones();
 }
 
 function renderFranjaRevision() {
@@ -371,7 +371,7 @@ window.guardarRevisionAnio = async function() {
   renderFranjaRevision();
   toast(`✓ Presupuesto y reto de ${_revAnio} guardados`);
   renderAll();
-  if (curTab === 'c') go('c');
+  if (cfgAbierta) pintarConfig();
 };
 
 // Se vuelve a leer enero y encima se escribe solo lo que cambió: si el otro miembro editó algo

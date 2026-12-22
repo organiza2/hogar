@@ -189,8 +189,7 @@
         <span class="punto" id="sdot"></span>
         <span class="solo-lector" id="slbl">Conectando...</span>
         <span id="uChip" class="chip oculto"></span>
-        <!-- Config (DA-48). id tab-c: go() le pone y le quita .on, como a una pestaña -->
-        <button class="barra-cfg" id="tab-c" aria-label="Configuración" onclick="go('c'); window.scrollTo(0, 0)">⚙️</button>
+        <button class="barra-cfg" id="btnConfig" aria-label="Configuración" onclick="abrirConfig()">⚙️</button>
       </div>
     </div>
 
@@ -288,10 +287,13 @@
       </div>
     </div>
 
-    <!-- ═══ CONFIGURACIÓN — se abre con el ⚙️ de la barra superior (DA-48) ═══ -->
-    <div id="pc" class="pg">
-      <div class="pg-inner">
-        <h2 class="cfg-titulo">Configuración</h2>
+    <!-- ═══ CONFIGURACIÓN — ventana que entra desde la derecha con el ⚙️ (DA-48, Fase 110) ═══ -->
+    <div id="pc" class="panel" role="dialog" aria-labelledby="pcTit" tabindex="-1">
+      <div class="panel-cab">
+        <h2 id="pcTit">Configuración</h2>
+        <button aria-label="Cerrar" onclick="cerrarConfig(event.detail === 0)">✕</button>
+      </div>
+      <div class="panel-cuerpo"><div class="pg-inner">
 
         <!-- Versión nueva: el mismo aviso del login, para quien ya tiene la sesión abierta (Fase 73) -->
         <div id="updConfig" class="aviso atencion fila oculto">
@@ -362,7 +364,7 @@
         <!-- Versión: la escribe _pintarVersion, igual que la del login -->
         <div id="cfgVersion" class="cfg-version">v2.3</div>
 
-      </div>
+      </div></div>
     </div>
 
   </div><!-- /appShell -->

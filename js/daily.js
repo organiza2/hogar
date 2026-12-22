@@ -428,7 +428,7 @@ async function syncDailyMonth() {
       dia[catKey] = (dia[catKey] || 0) + (v.amount || 0);
     }));
     dailyMes = { clave: y + '-' + m, dias };
-    if (curTab === 'm') renderAll();
+    if (vista() === 'm') renderAll();
     else recalc();
   } catch(e) { console.error('syncDailyMonth:', e); }
 }

@@ -940,7 +940,7 @@ window.bannerAjuste = function() {
   _bannerM2 = null;
   document.getElementById('bannerMiembro2').classList.add('oculto');
   marcarMisIngresos = true;
-  go('c');
+  abrirConfig();
   ['hogar', 'acc'].forEach(cfgPlegar);
   ['ing', 'aho', 'bud'].forEach(cfgAbrir);
   const fila = document.querySelector('#ingresosConfig .cfg-income-row.marcada');

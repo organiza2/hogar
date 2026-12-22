@@ -111,7 +111,6 @@
 
 /* Aviso de versión nueva, arriba, y versión, al final (Fase 73) */
 #updConfig { margin-bottom: var(--esp-3); }
-.cfg-titulo { font-size: var(--texto-titulo); font-weight: 700; margin-bottom: var(--esp-4); }
 .cfg-version {
   font-family: var(--fuente-numeros); font-size: var(--texto-mini); letter-spacing: .02em;
   color: var(--color-texto-suave); text-align: center; margin-top: var(--esp-4);

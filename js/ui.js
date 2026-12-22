@@ -3,12 +3,13 @@
 // Depende de: utils.js (MONTHS), offline.js (oqSize, updateOfflineUI)
 
 let curTab = 'd';
+let cfgAbierta = false; // Config va encima de la pestaña, no en su lugar: curTab no cambia
 let cfgPintada = null; // promesa: Config terminó de pintar ahorro y presupuesto (la espera retoConfig)
 
 // ── NAVEGACIÓN TABS ───────────────────────────────────────────────────────────
 
 function go(tab) {
-  if (tab !== 'c') marcarMisIngresos = false;
+  if (cfgAbierta) _ocultarConfig();
   const cur = document.getElementById('p' + curTab);
   if (cur) cur.classList.remove('on');
   const curBtn = document.getElementById('tab-' + curTab);
@@ -33,12 +34,54 @@ function go(tab) {
     if (typeof curYx !== 'undefined') { curYx = curY; curMx = curM; }
     if (typeof renderAnalisis === 'function') renderAnalisis();
   }
-  if (tab === 'c') {
-    renderConfigHogar();
-    if (typeof renderIngresosConfig      === 'function') renderIngresosConfig();
-    if (typeof renderConfigPresupuesto   === 'function') cfgPintada = renderConfigPresupuesto();
-    renderConfigHogarAcciones();
+}
+
+// ── CONFIG, ENCIMA DE LA PESTAÑA (DA-48, Fase 110) ────────────────────────────
+
+// Lo que se está viendo: 'c' con Config abierta; si no, la pestaña
+function vista() { return cfgAbierta ? 'c' : curTab; }
+
+function pintarConfig() {
+  renderConfigHogar();
+  renderIngresosConfig();
+  cfgPintada = renderConfigPresupuesto();
+  renderConfigHogarAcciones();
+}
+
+// Lo que cambia las pantallas de abajo. Si al cerrar es igual, no se repintan y quedan como estaban
+let _cfgHuella = '';
+function _huellaHogar() {
+  return JSON.stringify([D, ADIC_ANIO, dailyTotals, window.HOGAR && [window.HOGAR.meta, window.HOGAR.perfil]]);
+}
+
+function abrirConfig() {
+  if (!cfgAbierta) _cfgHuella = _huellaHogar();
+  cfgAbierta = true;
+  const panel = document.getElementById('pc');
+  panel.querySelector('.panel-cuerpo').scrollTop = 0;
+  panel.classList.add('on');
+  panel.focus({ preventScroll: true });
+  pintarConfig();
+}
+
+function _ocultarConfig() {
+  cfgAbierta = false;
+  marcarMisIngresos = false;
+  document.getElementById('pc').classList.remove('on');
+}
+
+// conTeclado: devuelve el foco al ⚙️. Con el dedo no, porque el iPhone podría dejarle el anillo verde
+function cerrarConfig(conTeclado) {
+  _ocultarConfig();
+  if (conTeclado) document.getElementById('btnConfig').focus({ preventScroll: true });
+  if (_huellaHogar() === _cfgHuella) return;
+  if (curTab === 'd') {
+    const item = document.getElementById('dItem'), antes = item.value;
+    populateCatSel();
+    if ([...item.options].some(o => o.value === antes)) { item.value = antes; onDailyItemChange(); }
   }
+  if (curTab === 'm') { olvidarMesesReto(); renderResumen(); }
+  if (curTab === 'x') renderAnalisis();
 }
 
 function goAn(sub) {

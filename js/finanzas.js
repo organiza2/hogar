@@ -373,7 +373,7 @@ function cargarPlExtras(y) {
   )).then(() => {
     if (_plAnio.y !== y) return;
     _plAnio.listo = true;
-    if (curTab === 'c' && typeof renderIngresosConfig === 'function') renderIngresosConfig();
+    if (vista() === 'c' && typeof renderIngresosConfig === 'function') renderIngresosConfig();
   });
 }
 
@@ -509,7 +509,7 @@ function subMonth() {
     }
     renderAll();
     if (typeof syncDailyMonth === 'function') syncDailyMonth();
-    if (curTab === 'x' && typeof renderAnalisis === 'function') renderAnalisis();
+    if (vista() === 'x' && typeof renderAnalisis === 'function') renderAnalisis();
     setSS('ok');
   });
 }
@@ -608,7 +608,7 @@ window.chM = function(d) {
 
 function recalc() {
   if (!D.income) return;
-  if (curTab === 'm') renderResumen();
+  if (vista() === 'm') renderResumen();
 }
 
 // ── RENDER ALL ────────────────────────────────────────────────────────────────
@@ -621,10 +621,10 @@ function renderAll() {
   window._catsFiltradas = filtrarCategoriasPorPerfil(D.categories || []);
   renderMLabel();
   recalc();
-  if (curTab === 'd' && typeof populateCatSel === 'function') populateCatSel();
-  if (curTab === 'm' && typeof renderResumen   === 'function') renderResumen();
-  if (curTab === 'c' && _cfgEsperaD) renderConfigPresupuesto();
-  if (curTab === 'c' && typeof renderIngresosConfig === 'function') renderIngresosConfig();
+  if (vista() === 'd' && typeof populateCatSel === 'function') populateCatSel();
+  if (vista() === 'm' && typeof renderResumen   === 'function') renderResumen();
+  if (vista() === 'c' && _cfgEsperaD) renderConfigPresupuesto();
+  if (vista() === 'c' && typeof renderIngresosConfig === 'function') renderIngresosConfig();
   // Las cifras del banner del segundo miembro salen de D (DA-36, DA-37)
   if (typeof renderBannerMiembro2 === 'function') renderBannerMiembro2();
 }
