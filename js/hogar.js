@@ -298,7 +298,7 @@ function _renderUnidoIngreso() {
       <p class="onb-sub">${quien ? quien + ' escribió' : 'Quedó escrito'} <span class="cfg-mono">${fmt(p.value)}</span> como el ingreso fijo de quien organiza el hogar.</p>
       <div class="opciones">
         ${op(true, '🙋', 'Sí, es mío', '')}
-        ${op(false, '👤', 'No, es de otra persona', 'Tu ingreso lo agregas en Config')}
+        ${op(false, '👤', 'No, es de otra persona', 'Tu ingreso lo agregas en ⚙️&nbsp;Configuración')}
       </div>
       ${_esMio === true ? campo('Si no es así, cámbialo.') : ''}`;
     pie = `<button class="btn btn-primario ancho" id="btn-unido-ing" onclick="onbUnidoIngreso()"${_esMio === null ? ' disabled' : ''}>Entrar →</button>`;
@@ -307,7 +307,7 @@ function _renderUnidoIngreso() {
       <h2 class="onb-title">¿Cuánto te entra cada mes?</h2>
       <p class="onb-sub">${quien ? quien + ' escribió este valor' : 'Este valor quedó escrito'} como tu ingreso fijo. Si no es así, cámbialo.</p>
       ${campo('')}
-      <p class="aviso nota">Bonos y primas los agregas en Config, en el mes que lleguen.</p>`;
+      <p class="aviso nota">Bonos y primas los agregas en ⚙️&nbsp;Configuración, en el mes que lleguen.</p>`;
     pie = `<button class="btn btn-primario ancho" id="btn-unido-ing" onclick="onbUnidoIngreso()">Así está, entrar →</button>`;
   }
   el.innerHTML = `

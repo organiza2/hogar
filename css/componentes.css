@@ -368,6 +368,10 @@
 .punto.offline { background: var(--color-alerta); }
 .punto.pending { background: var(--color-atencion); }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+/* Config: el dibujo es chico, el área que se toca mide --tactil */
+.barra-cfg { flex-shrink: 0; width: var(--tactil); height: var(--tactil); margin: 0 -10px 0 calc(-1 * var(--esp-1));
+  background: none; font-size: var(--icono); border-radius: var(--radio-control); }
+.barra-cfg.on { background: var(--color-marca-tinte); }
 .pestanas { background: var(--color-crema); border-bottom: 1px solid var(--color-borde);
   display: flex; max-width: var(--pagina-ancho); margin: 0 auto;
   overflow-x: auto; -webkit-overflow-scrolling: touch; position: sticky; top: 52px; z-index: 90; }

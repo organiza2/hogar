@@ -161,7 +161,7 @@
           <div id="conf-compartir">
             <p id="conf-compartir-txt" class="paso-conf-sub"></p>
             <div id="conf-codigo" onclick="onbCopiarCodigo()" class="conf-codigo-box"></div>
-            <p class="paso-conf-hint">Tócalo para copiarlo. También queda en ⚙️ Config.</p>
+            <p class="paso-conf-hint">Tócalo para copiarlo. También queda en ⚙️&nbsp;Configuración.</p>
             <p id="conf-codigo-error" class="campo-error oculto" role="alert"></p>
             <div class="hogar-sep"></div>
           </div>
@@ -189,6 +189,8 @@
         <span class="punto" id="sdot"></span>
         <span class="solo-lector" id="slbl">Conectando...</span>
         <span id="uChip" class="chip oculto"></span>
+        <!-- Config (DA-48). id tab-c: go() le pone y le quita .on, como a una pestaña -->
+        <button class="barra-cfg" id="tab-c" aria-label="Configuración" onclick="go('c'); window.scrollTo(0, 0)">⚙️</button>
       </div>
     </div>
 
@@ -208,7 +210,6 @@
       <button class="pestana on"  id="tab-d" onclick="go('d')">✏️ Hoy</button>
       <button class="pestana"     id="tab-m" onclick="go('m')">📊 Cómo vamos</button>
       <button class="pestana"     id="tab-x" onclick="go('x')">📈 Análisis</button>
-      <button class="pestana"     id="tab-c" onclick="go('c')">⚙️ Config</button>
     </div>
 
     <!-- ═══ TAB HOY ═══ -->
@@ -287,9 +288,10 @@
       </div>
     </div>
 
-    <!-- ═══ TAB CONFIGURACIÓN ═══ -->
+    <!-- ═══ CONFIGURACIÓN — se abre con el ⚙️ de la barra superior (DA-48) ═══ -->
     <div id="pc" class="pg">
       <div class="pg-inner">
+        <h2 class="cfg-titulo">Configuración</h2>
 
         <!-- Versión nueva: el mismo aviso del login, para quien ya tiene la sesión abierta (Fase 73) -->
         <div id="updConfig" class="aviso atencion fila oculto">

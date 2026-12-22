@@ -231,7 +231,7 @@ function _campoIngreso(id, key, label, ayuda, varios) {
             value="${_onbData[key] || ''}" placeholder="0"
             oninput="_onbData.${key}=leerMonto(this.value)"/>
         </div>
-        ${varios ? '<span class="ayuda">Son varios ingresos: se cambian en Config.</span>' : ayuda ? `<span class="ayuda">${ayuda}</span>` : ''}
+        ${varios ? '<span class="ayuda">Son varios ingresos: se cambian en ⚙️&nbsp;Configuración.</span>' : ayuda ? `<span class="ayuda">${ayuda}</span>` : ''}
       </div>`;
 }
 
@@ -286,12 +286,12 @@ function _campo(id, key, label, ayuda) {
 // ¿Qué más pagan?: lo que unos hogares pagan y otros no. Lo que se puede ajustar: lo que se recorta si un mes aprieta.
 // Cada toggle, al prenderse, abre su monto ahí mismo. Seguros no lleva monto (DA-23).
 const _COMPROMISOS = [
-  { flag:'tieneTransporte', key:'transporte', icon:'🚌', name:'Transporte',          desc:'Pasajes, gasolina, apps',          campo:'Total al mes',   ayuda:'todo junto — lo desglosas en Config', vehiculo:true },
-  { flag:'tieneEmpleada',   key:'empleada',   icon:'🤝', name:'Servicio Doméstico',  desc:'Empleada, niñera',                 campo:'Salario al mes', ayuda:'primas y cesantías en Config' },
-  { flag:'tieneEducacion',  key:'educacion',  icon:'📚', name:'Educación',           desc:'Colegio, universidad, útiles',     campo:'Total al mes',   ayuda:'lo desglosas en Config' },
-  { flag:'tieneSalud',      key:'salud',      icon:'💊', name:'Salud y belleza',     desc:'Droguería, citas, gimnasio, peluquería', campo:'Total al mes', ayuda:'lo desglosas en Config' },
+  { flag:'tieneTransporte', key:'transporte', icon:'🚌', name:'Transporte',          desc:'Pasajes, gasolina, apps',          campo:'Total al mes',   ayuda:'todo junto — lo desglosas en ⚙️&nbsp;Configuración', vehiculo:true },
+  { flag:'tieneEmpleada',   key:'empleada',   icon:'🤝', name:'Servicio Doméstico',  desc:'Empleada, niñera',                 campo:'Salario al mes', ayuda:'primas y cesantías en ⚙️&nbsp;Configuración' },
+  { flag:'tieneEducacion',  key:'educacion',  icon:'📚', name:'Educación',           desc:'Colegio, universidad, útiles',     campo:'Total al mes',   ayuda:'lo desglosas en ⚙️&nbsp;Configuración' },
+  { flag:'tieneSalud',      key:'salud',      icon:'💊', name:'Salud y belleza',     desc:'Droguería, citas, gimnasio, peluquería', campo:'Total al mes', ayuda:'lo desglosas en ⚙️&nbsp;Configuración' },
   { flag:'tieneSeguros',                      icon:'🛡️', name:'Seguros e Impuestos', desc:'SOAT, predial, pólizas',           nota:true },
-  { flag:'tieneMascotas',   key:'mascota',    icon:'🐶', name:'Mascotas',            desc:'Alimento, veterinario, vacunas',   campo:'Total al mes',   ayuda:'lo desglosas en Config' },
+  { flag:'tieneMascotas',   key:'mascota',    icon:'🐶', name:'Mascotas',            desc:'Alimento, veterinario, vacunas',   campo:'Total al mes',   ayuda:'lo desglosas en ⚙️&nbsp;Configuración' },
   { flag:'tieneDeudas',     key:'deuda',      icon:'💳', name:'Deudas',              desc:'Tarjetas, créditos, libranzas',    campo:'Cuotas al mes',  ayuda:'sin la hipoteca ni el carro' }
 ];
 const _AJUSTABLES = [
@@ -307,7 +307,7 @@ function _filaToggle(o, sinMonto) {
   if (sinMonto) {
     // nada: sin monto ni nota
   } else if (on && o.nota) {
-    cuerpo = `<div class="nota">🛡️ Casi todos se pagan una vez al año. ${_tx('Los configuras','Los configuran')} en Config, cada uno en su mes.</div>`;
+    cuerpo = `<div class="nota">🛡️ Casi todos se pagan una vez al año. ${_tx('Los configuras','Los configuran')} en ⚙️&nbsp;Configuración, cada uno en su mes.</div>`;
   } else if (on) {
     cuerpo = `<div class="int-monto">${_campo('o_' + o.key, o.key, o.campo, o.ayuda)}</div>`;
   }
@@ -513,7 +513,7 @@ function _tplCategorias() {
   <div class="ventana-cuerpo">
     <div class="onb-emoji">🏡</div>
     <h2 class="onb-title">${_tx('¿Qué más pagas cada mes?','¿Qué más pagan cada mes?')}</h2>
-    <p class="onb-sub">${_tx('Lo que apagues no aparece en la app. Los montos los cambias en Config.','Lo que apaguen no aparece en la app. Los montos los cambian en Config.')}</p>
+    <p class="onb-sub">${_tx('Lo que apagues no aparece en la app. Los montos los cambias en ⚙️&nbsp;Configuración.','Lo que apaguen no aparece en la app. Los montos los cambian en ⚙️&nbsp;Configuración.')}</p>
     <div class="interruptores">${_COMPROMISOS.map(fila).join('')}</div>
     <div class="onb-sep">Lo que se puede ajustar</div>
     <div class="interruptores">${_AJUSTABLES.map(fila).join('')}</div>
@@ -611,7 +611,7 @@ function _tplResumen() {
     ${deudas}
     ${incluyeMas ? `<p class="onb-res-nota">${_tx('Incluye todo tu presupuesto, no solo lo de estas pantallas.','Incluye todo su presupuesto, no solo lo de estas pantallas.')}</p>` : ''}
     ${insight ? `<div class="aviso nota">${insight}${estado === 'alerta' && gastos <= inc ? `<div class="aviso-botones"><button class="btn btn-secundario chico" onclick="onbAjustarAhorro()">Ajustar el ahorro</button></div>` : ''}</div>` : ''}
-    ` : `<p class="onb-sub">Saltaron los números — pueden configurarlos desde ⚙️ Config en cualquier momento.</p>`}
+    ` : `<p class="onb-sub">Saltaron los números — pueden configurarlos desde ⚙️&nbsp;Configuración en cualquier momento.</p>`}
     ${valorHtml}
     ${invHtml}
   </div>
