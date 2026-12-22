@@ -20,8 +20,8 @@
 
 | Parte | Estado |
 |---|---|
-| Dónde va (DA-48) | ✅ Ratificado por Jaime. Config ya está en la barra superior (Fase 110, `v2-80`). **En revisión:** módulos dentro de Hoy en vez de pestaña propia |
-| Textos, modelo de datos y reglas | Propuestos; se confirman antes de construir |
+| Dónde va (DA-48) | ✅ Ratificado por Jaime. Config ya está en la barra superior (Fase 110, `v2-80`). Pendientes va como módulo dentro de Hoy (Fase 115) |
+| Textos, modelo de datos y reglas | ✅ Construidos (Fase 115, `v2-81`), por validar en campo |
 | Prueba con Anny | 🟡 Le gustó la idea, pero pide que sea más sencillo y rápido de usar. Falta que pruebe el mockup nuevo |
 | Fecha en que empieza el colegio | ✅ Lunes 18 de enero de 2027 |
 

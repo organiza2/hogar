@@ -3936,3 +3936,38 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente (`v2-81`):** publicar las reglas de `pendientes` → módulos en Hoy y Pendientes. Luego, `v2-82`: publicar las de `metas` → Metas.
 
 ---
+
+## Fase 115 — Pendientes, en código (`v2-81`) (22 dic 2026)
+
+**Origen:** Jaime pidió construir la `v2-81`. Mockup: `docs/mockups/pendientes-con-hora.html`. Canario al arrancar: `organiza2-v2-80`, igual en el repo y en la copia de trabajo.
+
+**Para saber:** se construyó sin un resultado anotado de la prueba con Anny, que la Fase 114 daba como lo único que faltaba. Con el pedido se tomó por aprobado el mockup: módulos dentro de Hoy y *Semanal* a la vista.
+
+**Qué cambió:**
+- **Hoy** tiene dos módulos, *Gastos* y *Pendientes*, con el número de lo de hoy y lo atrasado. La app sigue abriendo en Gastos, y los botones del reto llevan ahí.
+- **Pendientes:** `js/pendientes.js` y `css/pendientes.css`, nuevos.
+- **Sin conexión** (`offline.js`): la franja ya no habla solo de gastos, y dice *por subir* en vez de *pendientes*, que ahora es el módulo. Lo que Firebase no acepta de un pendiente sale de la cola con un aviso; antes se habría quedado reintentando para siempre. La cola de gastos no cambió.
+- **El toast con Deshacer** pone el botón al lado del texto cuando este ocupa dos líneas.
+- **Reglas:** `docs/firebase-rules.json` lleva el nodo `pendientes`; lo demás, idéntico.
+
+**Decidido al construir, por confirmar (Jaime):**
+1. *Ya está* muestra lo hecho en los últimos 30 días. El mockup lo mostraba todo, y con lo semanal crecería sin fin. No se borra nada.
+2. Si un pendiente cambia de día, quien se encargaba sigue encargado. En el mockup se perdía.
+3. Con más de dos personas en el hogar, el texto vacío dice *lo ven todos*, no *los dos*.
+4. *Me encargo* tampoco aparece mientras la otra persona no se haya unido.
+5. Sin conexión no se borra un pendiente, igual que un gasto.
+
+**Evidencia (simulada, no de campo):** la app con el SDK de Firebase contra un servidor de prueba que aplica las reglas con targaryen, con dos teléfonos a la vez, a 330 y 390 px.
+- 81 comprobaciones sin fallas: crear, tomar, marcar, editar, borrar y deshacer; editar mientras la otra persona marca; que un cambio ajeno no corte lo que se escribe; sin conexión, cerrar la app y reabrir; con las reglas viejas, avisa y devuelve lo escrito; el cambio de día con la app abierta; botones de 44 px y sin desbordes.
+- 32 frases con hora, leídas igual que en el mockup.
+- Gastos, *Cómo vamos*, Análisis y Config: mismas pantallas y mismas escrituras que `v2-80`.
+- *Límites:* Chrome, no Safari, y no el Firebase real. El selector de fecha y el de hora del iPhone no se probaron.
+
+**Pendientes.**
+- **Publicar las reglas en la consola antes del push** (`arquitectura.md` §8): sin ellas, crear un pendiente falla.
+- **Validar en campo,** en los dos iPhone: anotar en uno y verlo en el otro; *Otro día* y la hora con los selectores del iPhone; anotar en modo avión.
+- **Prueba con Anny,** ahora sobre la app: la lonchera para mañana, que se repita los martes, encargarse de algo y la reunión de padres a las 7.
+- **Validar en campo** la `v2-80` (Fase 110).
+- **Siguiente (`v2-82`):** Metas, cuando Pendientes funcione unos días en los dos celulares.
+
+---

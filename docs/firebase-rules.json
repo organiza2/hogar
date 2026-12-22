@@ -49,6 +49,29 @@
               }
             }
           }
+        },
+
+        "pendientes": {
+          "$id": {
+            ".write": "auth != null && root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['titulo','por','en']) && ((newData.hasChild('fecha') && !newData.hasChild('dias')) || (!newData.hasChild('fecha') && newData.hasChild('dias')))",
+            "titulo": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+            "fecha": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)" },
+            "dias": { ".validate": "newData.isString() && newData.val().matches(/^(lu|ma|mi|ju|vi|sa|do)(,(lu|ma|mi|ju|vi|sa|do))*$/)" },
+            "hora": { ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)" },
+            "por": { ".validate": "newData.isString() && root.child('hogares').child($codigoHogar).child('miembros').child(newData.val()).exists()" },
+            "en": { ".validate": "newData.isNumber()" },
+            "encargos": {
+              "$fecha": {
+                ".validate": "$fecha.matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/) && newData.isString() && root.child('hogares').child($codigoHogar).child('miembros').child(newData.val()).exists() && newData.parent().parent().child('titulo').exists()"
+              }
+            },
+            "hechos": {
+              "$fecha": {
+                ".validate": "$fecha.matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/) && newData.hasChildren(['por','en']) && root.child('hogares').child($codigoHogar).child('miembros').child(newData.child('por').val()).exists() && newData.child('en').isNumber() && newData.parent().parent().child('titulo').exists()"
+              }
+            }
+          }
         }
 
       }

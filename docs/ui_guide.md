@@ -98,6 +98,7 @@ Un pie cabe en una sola línea a 330 px, sin partir el texto de un botón. Por e
 
 - **Pestañas de la app:** tres (Hoy, Cómo vamos, Análisis), fijas bajo la barra superior, con ícono y palabra. Son para lo de todos los días: Config no es una pestaña, se abre desde la barra superior (§6.13, DA-48). La actual lleva el texto en `--color-accion` y la raya inferior en `--color-marca`. Son navegación; no esconden algo a medio escribir.
 - **Sub-pestañas de Análisis:** botones de igual ancho, con el ícono en su propia línea; *¿Quién pagó?* va siempre en dos líneas. La elegida se rellena con `--color-accion`. Se usan solo para vistas hermanas de la misma pregunta.
+- **Módulos de Hoy** (DA-48): las mismas sub-pestañas, para *Gastos* y *Pendientes*. *Pendientes · 3* lleva el número de lo de hoy y lo atrasado; sin nada, solo la palabra. La app abre en Gastos.
 
 ### 3.5 Capas
 
@@ -369,7 +370,7 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 | **Año nuevo** | bien | Franja, solo en enero (*Empieza 2027*, DA-45) | Igual al recordatorio. *Después* la guarda una semana en ese teléfono; al guardar la revisión se quita para todo el hogar |
 | **Segundo miembro** | atención | Franja (DA-37) | Tinte ámbar, raya inferior, texto, la cuenta del mes (G1), pregunta y botones |
 | **Versión nueva** | atención | Login (Fase 48) y arriba de Config (Fase 73) | Tinte ámbar, texto y un botón. La versión (`v2.3 · build 41`) va al final de Config, en `--color-texto-suave` |
-| **Sin conexión** | alerta | Franja | Tinte de alerta, texto centrado y cuántos gastos quedan pendientes |
+| **Sin conexión** | alerta | Franja | Tinte de alerta, texto centrado (*lo que anoten se guarda en este teléfono*) y cuántos cambios quedan *por subir*. No se dice *pendientes*: es el nombre del módulo |
 | **Invitación** | neutro | Resumen del onboarding | Borde punteado, pregunta, *Compartir código* y *Lo hago después* |
 | **Error del sistema** | alerta | Dentro de la pantalla o la ventana, encima del pie o en la sección que falló | Tinte de alerta, qué pasó y qué hacer, y **Reintentar** cuando reintentar es la salida. Reemplaza al toast de error y al `alert()` (D7) |
 | **Error al abrir el hogar** | alerta | En la tarjeta del login | *No pudimos abrir tu hogar. Revisa tu conexión.* y **Reintentar**. Reemplaza los dos `alert()` de arranque (D12) |
@@ -392,6 +393,7 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 
 - **Fila de dato** (gasto del día, ítem de Config): ícono · texto con ellipsis · cifra en `--fuente-numeros` a la derecha. Separador `--color-linea`; la última fila sin separador. Puede llevar una segunda línea en `--texto-chico`, suave (de quién es, *Lo escribió Jaime · 16 dic*). Estado **marcada**: fondo `--color-marca-suave` y acento lateral de marca, cuando se llega a la fila desde una acción (*Tengo un ajuste*), en lugar de un toast (G3, DA-42).
 - **Fila de acción** (Config → *Configuración del hogar*): texto y › a la derecha; toda la fila es el toque. Las que reinician algo van en peligro.
+- **Fila de pendiente** (`.pend-fila`, Fase 115): círculo para marcar (el dibujo mide 24 px y el área, `--tactil`) · título y segunda línea, que abren la edición · *Me encargo*, como botón de texto en `--color-accion`, o › si ya hay quién. Lo atrasado lleva su título de grupo en `--color-atencion-texto`, no en rojo: todavía se puede hacer.
 - **Borrar no está en la fila** (D10). Se borra desde la ventana de edición del registro (*Borrar gasto*, *Borrar ingreso*), con un botón de texto en peligro a la izquierda del pie, y se puede deshacer desde el toast. Sin ventana de confirmación: deshacer cuesta un toque solo cuando hubo error; confirmar cuesta un paso siempre.
 
 ### 6.13 Barra superior y estado de conexión
