@@ -8,7 +8,7 @@
 >
 > - **La Regla de Validación ya no lo frena** (`producto.md` §9): construir y validar son decisiones distintas. La sección 0 queda como histórico.
 > - **Va en la app web, sin cuenta de Apple** (DA-47). Los avisos sí entran, como último paso, si la prueba en el iPhone funciona: reemplaza la fila *¿Notificaciones push?* de la sección 3.
-> - ***Cómo vamos* ya no es la pantalla de agosto** (DA-46): es la tarjeta del reto. El mockup le agrega *Pendientes* y *Metas*; Pendientes ya está decidido (DA-48); falta decidir Metas.
+> - ***Cómo vamos* ya no es la pantalla de agosto** (DA-46): es la tarjeta del reto. El mockup le agrega *Pendientes* y *Metas*; Pendientes ya está decidido (DA-48) y Metas también (DA-49).
 > - **El diseño visual del mockup es anterior a la guía** (`docs/ui_guide.md`, DA-41): al construir mandan los componentes de la guía.
 > - **Las metas de ahorro y el colchón para imprevistos** (DA-43) hablan de la misma plata. Decidirlos sin que la app muestre dos cuentas distintas del ahorro.
 
@@ -16,7 +16,7 @@
 
 ## Pendientes: diseño vigente (21 dic 2026)
 
-**Manda sobre todo lo que las secciones 1 a 6 digan de Recordatorio, Compromiso y `items/`.** De ahí solo sigue vigente lo de Metas. Mockup: `docs/mockups/planeador-pendientes.html`, hecho con el CSS de `v2-77`.
+**Manda sobre todo lo que las secciones 1 a 6 digan de Recordatorio, Compromiso y `items/`.** Lo de Metas lo reemplaza *Metas: diseño vigente*. Mockup: `docs/mockups/planeador-pendientes.html`, hecho con el CSS de `v2-77`.
 
 | Parte | Estado |
 |---|---|
@@ -31,7 +31,7 @@
 - ***Me encargo* entra en la primera versión** (Jaime, 21 dic, al verlo en el mockup; ese mismo día se había decidido que no). Un toque en la lista. En lo semanal vale **solo para esa fecha**, con lo que queda resuelta la pregunta abierta 1. Se suelta con *Deshacer* o, al abrir el pendiente, con *Ya no me encargo*. No aparece en un hogar de una persona.
 - **Modelo:** `encargado: uid` pasa a `encargos/{AAAA-MM-DD}: uid`, por fecha, como `hechos`. **Las reglas de abajo todavía tienen `encargado`:** hay que ajustarlas y volver a probarlas antes de publicarlas.
 - **Por confirmar con el mockup:** *Semanal* a la vista, como cuarto botón, y los módulos dentro de Hoy, con el número de pendientes: *Pendientes · 3*.
-- **Metas,** después del 18 de enero. En el mockup de agosto la barra decía *ahorrado* al marcar un paso pagado, que es plata gastada: hay que resolverlo antes.
+- **Metas:** diseñada y ratificada (DA-49). Se construye después de Pendientes. Ver *Metas: diseño vigente*.
 
 **Dónde va.** Pestaña propia, después de Hoy. Config pasa a la barra superior como ⚙️, a la derecha del nombre. Hoy gana una línea, *3 pendientes para hoy · Ver ›*. *Cómo vamos* no se toca (DA-46).
 
@@ -95,6 +95,36 @@ hogares/{codigoHogar}/pendientes/{id}/
 2. **Prueba con Anny:** el mockup nuevo con `#anny` al final de la dirección. Se le pide, sin explicar nada: *«anota que mañana hay que llevar la lonchera»*. Mirar dónde se detiene, si encuentra la pestaña desde Hoy y si encuentra lo que guardó. Reemplaza a `planeador-anny.html`, que todavía pide elegir tipo.
 
 **Orden de construcción:** ~~Config a la barra superior, en una versión propia~~ (Fase 108) → reglas de Firebase → Pendientes.
+
+---
+
+## Metas: diseño vigente (21 dic 2026)
+
+**Manda sobre lo que las secciones 1 a 6 digan de Metas.** Decisión y razones: DA-49. Mockup: `docs/mockups/metas.html`.
+
+**Modelo de datos propuesto, por confirmar al construir**
+
+```
+hogares/{codigoHogar}/metas/{id}/
+  nombre                      hasta 40 letras
+  monto, ya                   lo que necesitan y lo que ya tenían
+  para: "2027-06"             mes y año
+  por: uid, en: ms
+  aportes/{idGasto}/ { monto, fecha, por }
+  usos/{id}/         { monto, que, fecha, por, en }
+  pasos/{id}/        { titulo, hecho }
+```
+
+- *Guardar plata* escribe en una sola operación el gasto de Ahorro en `daily`, con `meta: id`, y su copia en `aportes`, con el mismo id. La copia evita leer todos los gastos de todos los años para sumar una meta.
+- **Riesgo de esa copia:** editar o borrar ese ahorro desde Hoy tiene que cambiar los dos lados a la vez. Es lo primero que se prueba.
+- Borrar una meta no borra lo guardado: sigue siendo ahorro de esos meses.
+- `metas/` queda a una letra de `meta/`. Cuidado al escribir rutas y reglas.
+
+**Abierto**
+
+1. Si una meta es el colchón para imprevistos, ¿el ahorro va a *Fondo Emergencia* en vez de *Ahorro Programado*? (DA-43)
+2. Qué pasa con una meta cumplida: si se guarda aparte o se borra.
+3. Las reglas de Firebase de `metas/`.
 
 ---
 

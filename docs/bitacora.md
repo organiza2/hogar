@@ -3878,3 +3878,23 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente (`v2-81`):** ajustar y probar las reglas con `encargos` → publicarlas → módulos en Hoy y Pendientes.
 
 ---
+
+## Fase 112 — Diseño de Metas (21 dic 2026)
+
+**Origen:** Jaime pidió diseñar Metas de una vez, junto con Pendientes. Sin código: la app sigue en `organiza2-v2-80`.
+
+**Decisión (DA-49):** Metas es el tercer módulo de Hoy, y guardar plata en una meta es el mismo registro de ahorro de Finanzas. Mockup: `docs/mockups/metas.html`.
+
+**Lo que cambió al conversarlo:** la recomendación era no anotar lo que se paga con la meta. Jaime preguntó por qué, y al explicarlo se vio el problema: se perdía en qué se fue la plata y había que recordar una excepción. De ahí salió *Usar plata*, dentro de la meta.
+
+**Evidencia (simulada, no de campo):** el mockup, en Chrome y no en Safari, a 390 y 330 px: crear, editar, borrar y deshacer; guardar plata y verla en Gastos; usarla y que no aparezca en Gastos; no poder usar más de lo que queda. Sin errores ni desbordes.
+
+**Orden:** Pendientes antes del 18 de enero; Metas después.
+
+**Pendientes.**
+- **Prueba con Anny,** primero la de Pendientes (Fase 111). Metas, otro día, para que no se mezclen.
+- **Validar en campo** la `v2-80` (Fase 110).
+- **Siguiente (`v2-81`):** ajustar y probar las reglas de `pendientes` con `encargos` → publicarlas → módulos en Hoy y Pendientes.
+- **Antes de construir Metas:** las tres preguntas abiertas de `propuestas/planeador.md`.
+
+---
