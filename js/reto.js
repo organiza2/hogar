@@ -276,6 +276,7 @@ async function renderReto() {
 window.retoAnotar = function(y, m, cat, monto) {
   dailyDate = y == null ? new Date() : new Date(y, m + 1, 0);
   go('d');
+  irHoy('g');
   const sel = document.getElementById('dCat');
   const op  = cat && [...sel.options].find(o => o.value.replace(/^\S+\s/, '') === cat);
   if (op) { sel.value = op.value; onDailyCatChange(); }

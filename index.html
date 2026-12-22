@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/login.css">
   <link rel="stylesheet" href="css/finanzas.css">
   <link rel="stylesheet" href="css/presupuesto.css">
+  <link rel="stylesheet" href="css/pendientes.css">
 </head>
 <body>
 
@@ -214,6 +215,12 @@
     <!-- ═══ TAB HOY ═══ -->
     <div id="pd" class="pg on">
       <div class="pg-inner">
+        <!-- Los módulos de Hoy (DA-48) -->
+        <div class="subpestanas">
+          <button class="subpestana on" id="hoyt-g" onclick="irHoy('g')"><span class="subpestana-ico">💸</span>Gastos</button>
+          <button class="subpestana"    id="hoyt-p" onclick="irHoy('p')"><span class="subpestana-ico">📋</span><span id="hoyt-n">Pendientes</span></button>
+        </div>
+        <div id="hoy-g">
         <div class="day-nav">
           <button class="mb" onclick="chDay(-1)">&#8592;</button>
           <span class="day-lbl" id="dayLbl"></span>
@@ -240,6 +247,26 @@
             <span class="seccion-cifra" id="dDayTotal">$0</span>
           </div>
           <div id="dList"></div>
+        </div>
+        </div>
+
+        <!-- Pendientes: el formulario no se repinta, para no cortar lo que se escribe; la lista sí (pendientes.js) -->
+        <div id="hoy-p" class="oculto">
+          <div class="seccion pend-crear" id="pnForm">
+            <label for="pnTit">¿Qué hay que hacer?</label>
+            <input id="pnTit" type="text" class="modal-text-input" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Ej: llevar la lonchera"
+              oninput="pintarHoraPend()" onkeydown="if(event.key==='Enter') this.blur()"/>
+            <div id="pnHora" aria-live="polite"></div>
+            <div class="pend-ya" role="group" aria-label="¿Para cuándo?">
+              <button class="btn btn-secundario" onclick="crearPend(0)">Hoy</button>
+              <button class="btn btn-secundario" onclick="crearPend(1)">Mañana</button>
+              <button class="btn btn-secundario" id="pnOtro" onclick="masPend('dia')">Otro día</button>
+              <button class="btn btn-secundario" id="pnSemanal" onclick="masPend('sem')">Semanal</button>
+            </div>
+            <div id="pnExtra"></div>
+            <p id="pnAyuda" class="ayuda" aria-live="polite"></p>
+          </div>
+          <div class="seccion" id="pnLista"></div>
         </div>
       </div>
     </div>
@@ -503,6 +530,41 @@
     </div>
   </div>
 
+  <!-- ── MODAL EDITAR PENDIENTE ── -->
+  <div id="pendModal" class="velo oculto">
+    <div class="ventana modal" role="dialog" aria-labelledby="pendModalTit">
+      <div class="cfg-modal-hdr">
+        <span class="cfg-modal-title" id="pendModalTit">Editar pendiente</span>
+        <button class="cfg-modal-close" aria-label="Cerrar" onclick="cerrarPend()">✕</button>
+      </div>
+      <div class="cfg-modal-body campos">
+        <div class="campo">
+          <label for="peTit">¿Qué hay que hacer?</label>
+          <input type="text" id="peTit" class="modal-text-input" maxlength="80" autocomplete="off" />
+        </div>
+        <div class="campo">
+          <label id="peCuandoLbl">¿Para cuándo?</label>
+          <div id="peCuando" class="segmento pend-cuando" role="group" aria-labelledby="peCuandoLbl" tabindex="-1"></div>
+          <div id="peExtra"></div>
+          <p id="peQueda" class="ayuda" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <label for="peHora">¿A qué hora? (opcional)</label>
+          <div class="pend-hh">
+            <input type="time" id="peHora" class="modal-text-input" />
+            <button type="button" class="btn btn-texto" onclick="document.getElementById('peHora').value=''">Quitar</button>
+          </div>
+        </div>
+        <p id="peAnoto" class="ayuda"></p>
+        <button type="button" class="btn btn-secundario" id="peSoltar" onclick="soltarPend()">Ya no me encargo</button>
+      </div>
+      <div class="pie modal">
+        <button class="btn btn-texto peligro" id="peBorrar" onclick="borrarPend()">Borrar pendiente</button>
+        <button class="btn btn-primario" onclick="guardarPend()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" role="status"></div>
 
@@ -538,6 +600,7 @@
   <script src="js/presupuesto.js"></script>
   <script src="js/revision.js"></script>
   <script src="js/daily.js"></script>
+  <script src="js/pendientes.js"></script>
   <script src="js/analisis.js"></script>
   <script src="js/reto.js"></script>
   <script src="js/ui.js"></script>

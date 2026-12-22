@@ -1,0 +1,60 @@
+/* css/pendientes.css
+   Responsabilidad: lo propio de Pendientes, el segundo módulo de Hoy (DA-48).
+   Depende de: css/base.css (variables) y css/componentes.css */
+
+/* ── CREAR: el campo siempre a la vista; Hoy y Mañana guardan de una vez ── */
+.pend-crear { display: flex; flex-direction: column; gap: var(--esp-2); }
+.pend-crear label { font-size: var(--texto-cuerpo); font-weight: 600; }
+#pnExtra { display: flex; flex-direction: column; gap: var(--esp-2); }
+#pnHora:empty, #pnExtra:empty { display: none; }
+.pend-ya { display: flex; gap: var(--esp-2); }
+.pend-ya .btn { flex: 1 1 auto; min-width: var(--tactil); padding: 0 2px; font-size: var(--texto-cuerpo); white-space: nowrap; }
+.pend-ya .btn.sel { border-color: var(--color-marca); background: var(--color-marca-suave); }
+.pend-otra { display: flex; flex-wrap: wrap; gap: var(--esp-2); align-items: center; }
+.pend-otra .modal-text-input { flex: 1; min-width: 0; }
+.pend-otra .btn { flex-shrink: 0; }
+.pend-otra .campo-error { order: 1; width: 100%; } /* debajo de los dos, no en medio */
+
+/* La hora que la app leyó, antes de guardar */
+.pend-hora { display: flex; align-items: center; gap: var(--esp-1); min-height: var(--tactil); padding-left: var(--esp-3);
+  background: var(--color-marca-suave); border-radius: var(--radio-control); font-size: var(--texto-cuerpo); }
+.pend-hora b { margin-right: auto; font-weight: 600; color: var(--color-marca-texto); white-space: nowrap; }
+.pend-hora .btn { color: var(--color-accion); font-weight: 600; white-space: nowrap; }
+.pend-hora .quita { flex-shrink: 0; width: var(--tactil); height: var(--tactil); background: none; font-size: var(--texto-campo); color: var(--color-texto-suave); }
+
+/* Los siete días, en dos renglones */
+.pend-dias { flex-wrap: wrap; }
+.pend-dias button { flex: 0 0 calc((100% - 4 * var(--esp-1)) / 5); min-width: var(--tactil); padding: 0 var(--esp-1); }
+
+/* ── LISTA ── */
+.pend-dia { margin: var(--esp-3) 0 0; }
+.pend-dia:first-child { margin-top: 0; }
+.pend-dia.antes { color: var(--color-atencion-texto); }
+/* scroll-margin: que lo recién guardado no quede debajo de la barra ni del toast */
+.pend-fila { display: flex; align-items: center; gap: var(--esp-1); min-height: 52px; border-bottom: 1px solid var(--color-linea);
+  scroll-margin: calc(3 * var(--tactil)) 0 calc(2 * var(--tactil)); }
+.pend-fila.ultima { border-bottom: none; }
+.pend-fila.marcada { background: var(--color-marca-suave); }
+.pend-check { flex-shrink: 0; width: var(--tactil); height: var(--tactil); margin-left: -10px; background: none;
+  display: flex; align-items: center; justify-content: center; border-radius: var(--radio-control); }
+.pend-check span { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--color-apagado);
+  display: flex; align-items: center; justify-content: center; font-size: var(--texto-chico); font-weight: 700; color: var(--color-sobre-accion); }
+.pend-check.on span { background: var(--color-accion); border-color: var(--color-accion); }
+.pend-info { flex: 1; min-width: 0; min-height: var(--tactil); padding: var(--esp-2) 0; background: none; text-align: left; color: var(--color-texto);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); }
+.pend-info > span:first-child { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.pend-tit { font-size: var(--texto-cuerpo); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.pend-sub { font-size: var(--texto-chico); line-height: 1.35; color: var(--color-texto-suave); }
+.pend-fila.hecho .pend-tit { color: var(--color-texto-suave); text-decoration: line-through; }
+.pend-fila .btn-texto { flex-shrink: 0; margin-right: calc(-1 * var(--esp-2)); color: var(--color-accion); font-weight: 600; }
+.pend-nada { padding: var(--esp-1) 0 var(--esp-3); font-size: var(--texto-cuerpo); color: var(--color-texto-suave); }
+.pend-mas { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--tactil);
+  margin: var(--esp-2) 0 calc(-1 * var(--esp-2)); background: none; font-size: var(--texto-cuerpo); color: var(--color-texto-suave); }
+#pnLista > .aviso + * { margin-top: var(--esp-3); }
+
+/* ── EDITAR ── */
+.pend-cuando { flex-wrap: wrap; gap: var(--esp-2); }
+#peExtra:not(:empty) { margin-top: var(--esp-2); }
+#peQueda { min-height: 1.4em; color: var(--color-accion); font-weight: 500; }
+.pend-hh { display: flex; gap: var(--esp-2); align-items: center; }
+.pend-hh input { flex: 1; min-width: 0; }

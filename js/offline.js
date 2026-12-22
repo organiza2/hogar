@@ -22,6 +22,20 @@ function oqAdd(item) {
   updateOfflineUI();
 }
 
+// Lo que ya se guardó por otro lado sale de la cola (pendientes.js)
+function oqQuitar(id) {
+  const q = oqLoad(), queda = q.filter(x => x.id !== id);
+  if (queda.length === q.length) return;
+  oqSave(queda);
+  updateOfflineUI();
+}
+
+// «2 gastos», o «2 cambios» si hay algo más que gastos
+function oqQueSube(q) {
+  const que = q.every(x => x.path.includes('/daily/')) ? 'gasto' : 'cambio';
+  return `${q.length} ${que}${q.length > 1 ? 's' : ''}`;
+}
+
 function oqSize() {
   return oqLoad().length;
 }
@@ -38,11 +52,11 @@ function updateOfflineUI() {
   if (banner) {
     if (!online) {
       banner.classList.remove('oculto');
-      banner.innerHTML = '📵 Sin conexión — los gastos se guardan localmente' +
-        (pending > 0 ? ` <span class="insignia alerta sobre">${pending} pendiente${pending > 1 ? 's' : ''}</span>` : '');
+      banner.innerHTML = `📵 Sin conexión — lo que ${esHogarSolo() ? 'anotes' : 'anoten'} se guarda en este teléfono` +
+        (pending > 0 ? ` <span class="insignia alerta sobre">${pending} por subir</span>` : '');
     } else if (pending > 0) {
       banner.classList.remove('oculto');
-      banner.innerHTML = `☁️ Sincronizando ${pending} gasto${pending > 1 ? 's' : ''}...`;
+      banner.innerHTML = `☁️ Sincronizando ${oqQueSube(oqLoad())}...`;
     } else {
       banner.classList.add('oculto');
     }
@@ -50,7 +64,7 @@ function updateOfflineUI() {
 
   if (d && l) {
     if (!online)       { d.className = 'punto offline'; l.textContent = 'Sin conexión'; }
-    else if (pending > 0) { d.className = 'punto pending'; l.textContent = 'Pendientes: ' + pending; }
+    else if (pending > 0) { d.className = 'punto pending'; l.textContent = 'Por subir: ' + pending; }
   }
 }
 
@@ -63,6 +77,7 @@ async function syncOfflineQueue() {
   updateOfflineUI();
 
   const failed = [];
+  let negados = 0;
   for (const item of q) {
     try {
       if      (item.type === 'push')   await db.ref(item.path).push(item.data);
@@ -70,7 +85,9 @@ async function syncOfflineQueue() {
       else if (item.type === 'update') await db.ref(item.path).update(item.data);
     } catch(e) {
       console.error('syncOfflineQueue item failed:', e);
-      failed.push(item);
+      // Un pendiente que Firebase no acepta (la otra persona lo borró) no se arregla reintentando
+      if (e.code === 'PERMISSION_DENIED' && item.path.endsWith('/pendientes')) { negados++; pendNegado(); }
+      else failed.push(item);
     }
   }
 
@@ -78,7 +95,7 @@ async function syncOfflineQueue() {
   updateOfflineUI();
 
   if (failed.length === 0 && q.length > 0) {
-    toast(`✓ ${q.length} gasto${q.length > 1 ? 's' : ''} sincronizado${q.length > 1 ? 's' : ''}`);
+    if (!negados) toast(`✓ ${oqQueSube(q)} sincronizado${q.length > 1 ? 's' : ''}`);
     setSS('ok');
     if (typeof refreshDaily  === 'function') refreshDaily();
     if (typeof syncDailyMonth === 'function') syncDailyMonth();

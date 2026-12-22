@@ -75,6 +75,7 @@ async function onHogarReady() {
 function appLista() {
   updateOfflineUI();
   if (navigator.onLine) { setSS('ok'); syncOfflineQueue(); }
+  subPendientes();
   go('d');
 }
 

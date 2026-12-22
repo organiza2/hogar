@@ -25,6 +25,8 @@ function go(tab) {
     updateDayLabel();
     if (typeof populateCatSel === 'function') populateCatSel();
     if (typeof subDaily       === 'function') subDaily();
+    pendNuevo = null;
+    pintarPendientes();
   }
   if (tab === 'm') {
     olvidarMesesReto(); // un gasto de otro mes pudo cambiar desde la última vez
@@ -34,6 +36,16 @@ function go(tab) {
     if (typeof curYx !== 'undefined') { curYx = curY; curMx = curM; }
     if (typeof renderAnalisis === 'function') renderAnalisis();
   }
+}
+
+// Los módulos de Hoy (DA-48): 'g' Gastos, 'p' Pendientes. Al salir de Hoy y volver, queda el que estaba
+function irHoy(sub) {
+  ['g', 'p'].forEach(s => {
+    document.getElementById('hoy-' + s).classList.toggle('oculto', s !== sub);
+    document.getElementById('hoyt-' + s).classList.toggle('on', s === sub);
+  });
+  pendNuevo = null;
+  pintarPendientes();
 }
 
 // ── CONFIG, ENCIMA DE LA PESTAÑA (DA-48, Fase 110) ────────────────────────────
@@ -79,6 +91,7 @@ function cerrarConfig(conTeclado) {
     const item = document.getElementById('dItem'), antes = item.value;
     populateCatSel();
     if ([...item.options].some(o => o.value === antes)) { item.value = antes; onDailyItemChange(); }
+    pintarPendientes(); // tú o ustedes, según el tipo de hogar
   }
   if (curTab === 'm') { olvidarMesesReto(); renderResumen(); }
   if (curTab === 'x') renderAnalisis();
@@ -113,7 +126,7 @@ function setSS(s) {
   if (!d || !l) return;
   const pending = oqSize();
   if (pending > 0 && s === 'ok') {
-    d.className = 'punto pending'; l.textContent = 'Pendientes: ' + pending; return;
+    d.className = 'punto pending'; l.textContent = 'Por subir: ' + pending; return;
   }
   d.className = 'punto' + (s === 'ok' ? ' ok' : s === 'wait' ? ' wait' : '');
   l.textContent = s === 'ok' ? 'Sincronizado' : s === 'wait' ? 'Guardando...' : 'Sin conexión';

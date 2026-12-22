@@ -270,7 +270,7 @@
   transition: opacity .25s; z-index: 999; }
 #toast.on { opacity: 1; }
 /* Con Deshacer: el botón da el alto, para que se toque completo */
-#toast.con-boton { pointer-events: auto; padding-top: 0; padding-bottom: 0; padding-right: var(--esp-2); }
+#toast.con-boton { display: flex; align-items: center; pointer-events: auto; padding-top: 0; padding-bottom: 0; padding-right: var(--esp-2); }
 .toast-deshacer { min-height: var(--tactil); margin-left: var(--esp-1); padding: 0 var(--esp-3); background: none; color: var(--color-marca-borde); font-size: var(--texto-chico); font-weight: 700; }
 
 /* ── INSIGNIAS Y CHIP ── */
@@ -396,7 +396,7 @@
   border-bottom: 2px solid transparent; white-space: nowrap; font-family: var(--fuente); min-height: var(--tactil); }
 .pestana:focus-visible { box-shadow: none; outline: 2px solid var(--color-marca); outline-offset: -2px; }
 .pestana.on { color: var(--color-accion); border-bottom-color: var(--color-marca); font-weight: 600; }
-/* Sub-pestañas de Análisis: del mismo ancho, con el ícono en su propia línea */
+/* Sub-pestañas de Análisis y módulos de Hoy: del mismo ancho, con el ícono en su propia línea */
 .subpestanas { display: flex; gap: var(--esp-2); margin-bottom: var(--esp-4); }
 .subpestana { flex: 1 1 0; min-width: 0; padding: var(--esp-2) 0; font-size: var(--texto-chico); font-weight: 500;
   border: 1.5px solid var(--color-borde); border-radius: var(--radio-control);
