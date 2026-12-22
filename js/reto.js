@@ -285,10 +285,14 @@ window.retoAnotar = function(y, m, cat, monto) {
 };
 
 // id: la sección de Config, 'ing', 'aho' o 'bud'
-window.retoConfig = function(id) {
+// Se repite al terminar de pintar: antes, Ahorro sigue oculta y a la página le falta alto para llegar (Fase 109)
+window.retoConfig = async function(id) {
   go('c');
   cfgAbrir(id);
-  document.getElementById('cfg-body-' + id).parentElement.scrollIntoView({ block: 'start' });
+  const ir = () => document.getElementById('cfg-sec-' + id).scrollIntoView({ block: 'start' });
+  ir();
+  await cfgPintada;
+  if (curTab === 'c') ir();
 };
 
 window.retoAnalisis = function(sub, y, m) {

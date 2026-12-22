@@ -215,6 +215,8 @@
   margin-bottom: var(--esp-2);
   background: var(--color-superficie);
 }
+/* Al llegar desde un botón (retoConfig), la cabecera queda debajo de la barra (52px) y las pestañas, que van fijas */
+.plegable { scroll-margin-top: calc(52px + var(--tactil) + var(--esp-3)); }
 .plegable-cab {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 var(--esp-4); cursor: pointer;

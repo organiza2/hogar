@@ -3,6 +3,7 @@
 // Depende de: utils.js (MONTHS), offline.js (oqSize, updateOfflineUI)
 
 let curTab = 'd';
+let cfgPintada = null; // promesa: Config terminó de pintar ahorro y presupuesto (la espera retoConfig)
 
 // ── NAVEGACIÓN TABS ───────────────────────────────────────────────────────────
 
@@ -35,7 +36,7 @@ function go(tab) {
   if (tab === 'c') {
     renderConfigHogar();
     if (typeof renderIngresosConfig      === 'function') renderIngresosConfig();
-    if (typeof renderConfigPresupuesto   === 'function') renderConfigPresupuesto();
+    if (typeof renderConfigPresupuesto   === 'function') cfgPintada = renderConfigPresupuesto();
     renderConfigHogarAcciones();
   }
 }
