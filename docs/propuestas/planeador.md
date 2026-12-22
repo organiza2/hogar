@@ -8,19 +8,87 @@
 >
 > - **La Regla de Validación ya no lo frena** (`producto.md` §9): construir y validar son decisiones distintas. La sección 0 queda como histórico.
 > - **Va en la app web, sin cuenta de Apple** (DA-47). Los avisos sí entran, como último paso, si la prueba en el iPhone funciona: reemplaza la fila *¿Notificaciones push?* de la sección 3.
-> - ***Cómo vamos* ya no es la pantalla de agosto** (DA-46): es la tarjeta del reto. El mockup le agrega *Pendientes* y *Metas*; hay que volver a decidir dónde van (5.4).
+> - ***Cómo vamos* ya no es la pantalla de agosto** (DA-46): es la tarjeta del reto. El mockup le agrega *Pendientes* y *Metas*; Pendientes ya está decidido (DA-48); falta decidir Metas.
 > - **El diseño visual del mockup es anterior a la guía** (`docs/ui_guide.md`, DA-41): al construir mandan los componentes de la guía.
 > - **Las metas de ahorro y el colchón para imprevistos** (DA-43) hablan de la misma plata. Decidirlos sin que la app muestre dos cuentas distintas del ahorro.
 
-> **Revisión del mockup, recomendaciones acogidas por Jaime (21 dic 2026). Son el punto de partida de la próxima sesión; lo que diga Anny pesa más:**
->
-> 1. **Primero lo de hoy, después crear.** El mockup abre con el formulario y deja los vencidos abajo. Va al revés: qué hay para hoy arriba, y crear en un solo botón.
-> 2. **Recordatorio o Compromiso: quizá sobra la pregunta.** No se distinguen a primera vista. Si Anny duda, buscar una forma de crear sin elegir tipo. Cambia el modelo de la sección 1.
-> 3. **Sin duplicar en *Cómo vamos*.** Sus dos pantallas repiten las de Hoy (5.4).
-> 4. **Lo que se repite cada semana** (*lonchera los martes*) no existe en este diseño y puede ser lo más útil para el colegio. Falta en el modelo de la sección 1.
-> 5. **El estilo se rehace con la guía** (`docs/ui_guide.md`).
->
-> **Prueba con Anny:** `docs/mockups/planeador-anny.html`, igual al mockup pero sin textos técnicos, con el campo vacío y *Guardar* funcionando. Se le pide una sola cosa, sin explicar nada: *«anota que mañana hay que llevar la lonchera»*. Mirar dónde se detiene, si duda entre Recordatorio y Compromiso y si encuentra lo que guardó.
+---
+
+## Pendientes: diseño vigente (21 dic 2026)
+
+**Manda sobre todo lo que las secciones 1 a 6 digan de Recordatorio, Compromiso y `items/`.** De ahí solo sigue vigente lo de Metas. Mockup: `docs/mockups/planeador-pendientes.html`, hecho con el CSS de `v2-77`.
+
+| Parte | Estado |
+|---|---|
+| Dónde va (DA-48) | ✅ Ratificado por Jaime |
+| Textos, modelo de datos y reglas | Propuestos; se confirman antes de construir |
+| Prueba con Anny | 🔲 Sin resultado. Lo que diga pesa más que este documento |
+| Fecha en que empieza el colegio | 🔲 Sin dato |
+
+**Dónde va.** Pestaña propia, después de Hoy. Config pasa a la barra superior como ⚙️, a la derecha del nombre. Hoy gana una línea, *3 pendientes para hoy · Ver ›*. *Cómo vamos* no se toca (DA-46).
+
+**Sin tipos.** No se elige entre Recordatorio y Compromiso: se escribe qué hay que hacer y para cuándo. Lo que tiene fecha queda hasta marcarlo. Lo semanal no se acumula: si pasó el martes, vuelve el martes siguiente.
+
+**Textos propuestos**
+
+| Lugar | Recomendado | Alternativa |
+|---|---|---|
+| Nombre | Pendientes | Por hacer |
+| Crear | ＋ Agregar pendiente | ＋ Anotar algo |
+| Preguntas | ¿Qué hay que hacer? · ¿Para cuándo? | ¿Qué no se les puede olvidar? |
+| Cuándo | Hoy · Mañana · Otro día · Cada semana | — |
+| Atrasado | Les quedó pendiente (Solo: Te quedó pendiente) | Sin hacer |
+| Tomarlo | Me encargo → *Se encarga Anny* | Yo lo hago |
+| Hecho | Ya está | Hecho |
+| Lista vacía | Lo que anoten aquí lo ven los dos, y nadie tiene que acordarse solo. (Solo: Lo que anotes aquí deja de estar solo en tu cabeza.) | Nada pendiente |
+
+**Modelo de datos propuesto**
+
+```
+hogares/{codigoHogar}/pendientes/{id}/
+  titulo                      hasta 80 letras
+  fecha: "2027-01-12"         una de las dos, nunca ambas
+  dias:  "ma,ju"              se repite cada semana
+  por: uid, en: ms            quién lo anotó y cuándo
+  encargado: uid              opcional
+  hechos/{AAAA-MM-DD}/ { por: uid, en: ms }
+```
+
+- Las fechas son texto del calendario del teléfono, no un instante: `toISOString` salta de día a las 7 p. m. en Colombia.
+- `pendientes/` y no `items/`: *ítem* ya es del presupuesto. Al diseñar Metas, revisar también `metas/`, a una letra de `meta/`.
+- **Por fuera de esta versión:** gasto asociado, hora (va en el título) y pendientes sin fecha.
+- **Al construir:** los avisos de `offline.js` solo hablan de *gastos*.
+
+**Reglas de Firebase propuestas.** Van dentro de `$codigoHogar`, como nodo `pendientes`. 29 comprobaciones sin fallas en un simulador (targaryen), no en Firebase real. Se publican en la consola **antes** que el código: con las de hoy, crear un pendiente falla. `docs/firebase-rules.json` se actualiza ese día.
+
+```json
+"pendientes": {
+  "$id": {
+    ".write": "auth != null && root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists()",
+    ".validate": "newData.hasChildren(['titulo','por','en']) && ((newData.hasChild('fecha') && !newData.hasChild('dias')) || (!newData.hasChild('fecha') && newData.hasChild('dias')))",
+    "titulo": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+    "fecha": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)" },
+    "dias": { ".validate": "newData.isString() && newData.val().matches(/^(lu|ma|mi|ju|vi|sa|do)(,(lu|ma|mi|ju|vi|sa|do))*$/)" },
+    "por": { ".validate": "newData.isString() && root.child('hogares').child($codigoHogar).child('miembros').child(newData.val()).exists()" },
+    "en": { ".validate": "newData.isNumber()" },
+    "encargado": { ".validate": "newData.isString() && root.child('hogares').child($codigoHogar).child('miembros').child(newData.val()).exists() && newData.parent().child('titulo').exists()" },
+    "hechos": {
+      "$fecha": {
+        ".validate": "$fecha.matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/) && newData.hasChildren(['por','en']) && root.child('hogares').child($codigoHogar).child('miembros').child(newData.child('por').val()).exists() && newData.child('en').isNumber() && newData.parent().parent().child('titulo').exists()"
+      }
+    }
+  }
+}
+```
+
+**Preguntas abiertas**
+
+1. *Me encargo* en algo semanal: el mockup lo aplica a todas las semanas. Si los dos se turnan, hay que guardarlo por fecha.
+2. **Prueba con Anny:** el mockup nuevo con `#anny` al final de la dirección. Se le pide, sin explicar nada: *«anota que mañana hay que llevar la lonchera»*. Mirar dónde se detiene, si encuentra la pestaña desde Hoy y si encuentra lo que guardó. Reemplaza a `planeador-anny.html`, que todavía pide elegir tipo.
+
+**Orden de construcción:** Config a la barra superior, en una versión propia → reglas de Firebase → Pendientes.
+
+---
 
 **Compañero de este documento:** el mockup interactivo `docs/mockups/planeador.html` construido en la misma sesión. Este documento explica el razonamiento y la lógica; el mockup es la referencia visual y de comportamiento real — ninguno de los dos reemplaza al otro.
 
@@ -37,6 +105,8 @@ La decisión de avanzar de todos modos es legítima y quedó tomada. El riesgo s
 ---
 
 ## 1. Modelo de datos completo
+
+> **Histórico en lo de `items/`:** lo reemplaza *Pendientes: diseño vigente*. Sigue vigente lo de `metas/`.
 
 ```
 hogares/{codigoHogar}/
@@ -125,6 +195,8 @@ function proyeccionMeta(meta, aporteMensual) {
 
 ## 4. Flujo de interfaz validado en mockup interactivo
 
+> **Histórico en lo de Pendientes:** lo reemplaza *Pendientes: diseño vigente*. Dónde va Metas se decide de nuevo.
+
 - **Principio transversal: Hoy actúa, Cómo vamos observa** — extiende DA-14 (hoy limitada a Finanzas) a Pendientes y Metas por igual.
 - **Hoy → Pendientes:** formulario de creación (Recordatorio / Compromiso — Meta ya no es una opción aquí) con el test de decisión visible en cada botón ("Se cumple, y ya" / "Queda ahí hasta que lo cierren"), más la lista accionable de Vencidos/Próximos con "Me hago cargo" / "Ya está hecho" / "deshacer".
 - **Hoy → Metas:** botón "+ Nueva meta" — colapsado si ya hay metas creadas, mostrado directo como formulario si el hogar no tiene ninguna todavía (estado vacío). Cards con sub-pasos, "+ Agregar paso", ciclo completo de resolución con recálculo de progreso y "faltan $X" en vivo.
@@ -134,6 +206,8 @@ function proyeccionMeta(meta, aporteMensual) {
 ---
 
 ## 5. Huecos reales que este documento NO resuelve — nombrados a propósito
+
+> **21 dic 2026:** para Pendientes, 5.1 y 5.2 tienen propuesta y 5.4 está decidido (DA-48). Los tres siguen abiertos para Metas.
 
 Estos tres puntos no están completos. Etiquetarlos aquí es mejor que descubrirlos a mitad de una sesión de código:
 
@@ -148,6 +222,8 @@ Estos tres puntos no están completos. Etiquetarlos aquí es mejor que descubrir
 ---
 
 ## 6. Antes de escribir código de producción
+
+> Para Pendientes manda la tabla de estado de *Pendientes: diseño vigente*. Esta lista queda para Metas.
 
 0. **Preguntar a Jaime qué día empieza el colegio:** con esa fecha se cuadra el orden de las entregas.
 1. Mostrar el mockup a Anny sin el contexto acumulado de la sesión — su reacción cruda pesa más que seguir puliendo entre Jaime y Claude.

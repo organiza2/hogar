@@ -3777,3 +3777,24 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Jaime:** revisar los cinco gastos del 14 de mayo que quedaron por menos de 1.000 pesos (Fase 100).
 
 ---
+
+## Fase 107 — Diseño de Pendientes (21 dic 2026)
+
+**Origen:** sesión de diseño del Planeador, desde las cinco recomendaciones acogidas en la Fase 106. Sin código: la app sigue en `organiza2-v2-77`.
+
+**Decisión (DA-48):** Pendientes con pestaña propia, una línea en Hoy y Config como ⚙️ en la barra superior. Lo de Config fue idea de Jaime y evitó rediseñar la barra: con cinco pestañas sobraban 78 px a 330.
+
+**Lo que cambió al medir:** la recomendación iba a ser la lista arriba en Hoy. En el mockup dejaba *+ Registrar* a 954 px en un día normal; con pestaña propia queda a 571.
+
+**Propuesto, por confirmar:** crear sin elegir tipo, lo que se repite cada semana, textos, modelo de datos y reglas de Firebase (`propuestas/planeador.md`, *Pendientes: diseño vigente*).
+
+**Evidencia (simulada, no de campo):**
+- Reglas: 29 comprobaciones sin fallas. La primera versión impedía deshacer el borrado de algo que hizo la otra persona; corregida.
+- Mockup, en Chrome y no en Safari, a 390 y 330 px: sin desbordes, sin errores y con botones de 44 px o más.
+
+**Pendientes.**
+- **Jaime:** qué pasó en la prueba con Anny, qué día empieza el colegio y si *Me encargo* vale para todas las semanas.
+- **Validar en campo:** `v2-76` (deudas) y `v2-77` (`?revision`), sin resultado todavía.
+- **Siguiente (`v2-78`):** Config a la barra superior. Luego, reglas de Firebase y Pendientes.
+
+---
