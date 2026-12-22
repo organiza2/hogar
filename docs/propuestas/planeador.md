@@ -20,10 +20,17 @@
 
 | Parte | Estado |
 |---|---|
-| Dónde va (DA-48) | ✅ Ratificado por Jaime. Config ya está en la barra superior (Fase 108, `v2-78`) |
+| Dónde va (DA-48) | ✅ Ratificado por Jaime. Config ya está en la barra superior (Fase 110, `v2-80`). **En revisión:** módulos dentro de Hoy en vez de pestaña propia |
 | Textos, modelo de datos y reglas | Propuestos; se confirman antes de construir |
-| Prueba con Anny | 🔲 Sin resultado. Lo que diga pesa más que este documento |
-| Fecha en que empieza el colegio | 🔲 Sin dato |
+| Prueba con Anny | 🟡 Le gustó la idea, pero pide que sea más sencillo y rápido de usar. Falta que pruebe el mockup nuevo |
+| Fecha en que empieza el colegio | ✅ Lunes 18 de enero de 2027 |
+
+**Cambios del 21 dic, después de oír a Anny. Mandan sobre lo que sigue en esta sección.** Mockup: `docs/mockups/hoy-con-modulos.html` (reemplaza a `planeador-pendientes.html` y a `planeador-sencillo.html`).
+
+- **Crear sin ventana (ratificado por Jaime, opción A):** el campo siempre a la vista; tocar *Hoy* o *Mañana* ya guarda. *Otro día* pide la fecha.
+- ***Me encargo* no entra** en la primera versión (ratificado). Sale también `encargado` del modelo y de las reglas. Queda sin efecto la pregunta abierta 1.
+- **Por confirmar con el mockup:** *Semanal* a la vista, como cuarto botón, y los módulos dentro de Hoy, con el número de pendientes: *Pendientes · 3*.
+- **Metas,** después del 18 de enero. En el mockup de agosto la barra decía *ahorrado* al marcar un paso pagado, que es plata gastada: hay que resolverlo antes.
 
 **Dónde va.** Pestaña propia, después de Hoy. Config pasa a la barra superior como ⚙️, a la derecha del nombre. Hoy gana una línea, *3 pendientes para hoy · Ver ›*. *Cómo vamos* no se toca (DA-46).
 

@@ -989,7 +989,7 @@ body { padding-bottom: 80px; }
 .panel { position: absolute; inset: 0; z-index: 200; background: var(--color-crema); display: flex; flex-direction: column;
   transform: translateX(100%); visibility: hidden; transition: transform .28s ease, visibility 0s .28s; }
 .panel.on { transform: none; visibility: visible; transition: transform .28s ease; }
-.panel-cab { flex-shrink: 0; height: 52px; display: flex; align-items: center; gap: var(--esp-1); padding: 0 var(--esp-4) 0 var(--esp-1); border-bottom: 1px solid var(--color-borde); }
+.panel-cab { flex-shrink: 0; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--esp-4) - 10px) 0 var(--esp-4); border-bottom: 1px solid var(--color-borde); }
 .panel-cab button { width: var(--tactil); height: var(--tactil); background: none; font-size: var(--texto-titulo); color: var(--color-texto); }
 .panel-cab h2 { font-size: var(--texto-titulo); font-weight: 700; }
 .panel-cuerpo { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
@@ -1022,7 +1022,7 @@ body.anny { background: var(--color-crema); }
 <div class="mk" id="mk">
   <div class="mk-in">
     <h1>Hoy con módulos y Config deslizante</h1>
-    <p>En <b>Hoy</b> cambia entre Gastos y Pendientes. Toca el <b>⚙️</b> para abrir Configuración y la <b>←</b> para volver a donde estabas. Los datos son de ejemplo.</p>
+    <p>En <b>Hoy</b> cambia entre Gastos y Pendientes. Toca el <b>⚙️</b> para abrir Configuración y la <b>✕</b>, en el mismo lugar, para cerrarla. Los datos son de ejemplo.</p>
     <div class="mk-s">
       <label>Situación
         <select id="mkEst" onchange="ponEstado(this.value)">
@@ -1051,7 +1051,7 @@ body.anny { background: var(--color-crema); }
   </div>
 
   <div id="cfg" class="panel" role="dialog" aria-label="Configuración">
-    <div class="panel-cab"><button aria-label="Volver" onclick="config(false)">←</button><h2>Configuración</h2></div>
+    <div class="panel-cab"><h2>Configuración</h2><button aria-label="Cerrar" onclick="config(false)">✕</button></div>
     <div class="panel-cuerpo"><div class="pg-inner">
         
 

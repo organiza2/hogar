@@ -60,11 +60,12 @@ Todos salen de la pregunta rectora: **la carga mental se mide en lo que el hogar
 
 ## 3. Estructura de pantalla
 
-### 3.1 Dos marcos, y solo dos
+### 3.1 Tres marcos, y solo tres
 
 | Marco | Cuándo | Anatomía |
 |---|---|---|
-| **Página de la app** | Las tres pestañas (Hoy, Cómo vamos, Análisis) y Configuración | Barra superior fija → avisos de franja (recordatorio, segundo miembro, sin conexión) → pestañas fijas → cuerpo de una sola columna con ancho máximo `--pagina-ancho`, que hace scroll con la página |
+| **Página de la app** | Las tres pestañas (Hoy, Cómo vamos, Análisis) | Barra superior fija → avisos de franja (recordatorio, segundo miembro, sin conexión) → pestañas fijas → cuerpo de una sola columna con ancho máximo `--pagina-ancho`, que hace scroll con la página |
+| **Panel** (`.panel`) | Configuración | Pantalla completa, encima de la pestaña: cabecera fija con el título y la ✕ → cuerpo de una columna con su propio scroll. Entra desde la derecha y se va hacia la derecha (§6.13) |
 | **Ventana** | Entrada al hogar, onboarding, Reconfigurar, Actualizar, Cambiar el reto y los modales de Config | Velo sobre la app → ventana centrada de `--ventana-ancho` → **cabecera fija · cuerpo con scroll · pie fijo** (DA-40) |
 
 El **login** es la única excepción: es página completa con una tarjeta (logo arriba, sobre `--color-crema`; beneficios; *Entrar con Google*), no una ventana sobre la app (DA-40, punto 5).
@@ -100,7 +101,7 @@ Un pie cabe en una sola línea a 330 px, sin partir el texto de un botón. Por e
 
 ### 3.5 Capas
 
-Cada capa es un token `--capa-*`, nunca un número suelto. De abajo hacia arriba: pestañas · barra superior · entrada al hogar · onboarding · modales de Config · toast. El toast queda siempre encima de todo.
+Cada capa es un token `--capa-*`, nunca un número suelto. De abajo hacia arriba: pestañas · barra superior · panel de Configuración · entrada al hogar · onboarding · modales de Config · toast. El toast queda siempre encima de todo.
 
 ---
 
@@ -222,7 +223,7 @@ Cada uno con `-tinte` (la franja del título) y `-texto` (el título). La base p
 | `--tactil` | Alto mínimo de todo lo que se toca (§10) |
 | `--opacidad-inactivo` | Botón deshabilitado o trabajando |
 | `--foco` | Anillo de foco de botones, campos, opciones e interruptores |
-| `--pagina-ancho`, `--ventana-ancho`, `--ventana-alto` | Los dos marcos de §3 |
+| `--pagina-ancho`, `--ventana-ancho`, `--ventana-alto` | Las medidas de la página y de la ventana (§3) |
 
 **Ninguna línea baja de 1 px.** Safari pierde las de .5 px según dónde caigan en la pantalla (Fase 81).
 
@@ -316,7 +317,7 @@ En la revisión de año (DA-45) lleva hasta tres píldoras (*Igual · Usar $590.
 | Tarjeta | Anatomía |
 |---|---|
 | **Sección** (`.seccion`) | Superficie, `--radio-tarjeta`, relleno `--esp-4`. Encabezado opcional: etiqueta en mayúscula a la izquierda y cifra a la derecha |
-| **Sección plegable** (`.plegable`; Config) | Cabecera tocable con ícono, título y chevron (▾ / ▸). Abierta o cerrada; recuerda el estado mientras dure la sesión. Si se llega desde un botón, la cabecera queda a la vista, debajo de las pestañas (`scroll-margin-top`, Fase 109). |
+| **Sección plegable** (`.plegable`; Config) | Cabecera tocable con ícono, título y chevron (▾ / ▸). Abierta o cerrada; recuerda el estado mientras dure la sesión. Si se llega desde un botón, la cabecera queda a la vista, sin pegarse al borde (`scroll-margin-top`). |
 | **La cuenta del mes** (`.cuenta`; resumen del onboarding, banner del segundo miembro, revisión de año) | Filas etiqueta · cifra en `--fuente-numeros`, sobre `--color-fondo`. Las restas en `--color-texto-suave` con «−»; un subtotal con separador `--color-linea` (*Para gastar*); el total al final con separador `--color-borde`, en `--color-accion` o `--color-alerta-texto`. De quién es cada ingreso va en filas chicas con sangría bajo *Ingresan* (`.parte`), con la cifra en la misma columna que las demás. No achica la letra: en filas, $12.000.000 cabe a 330 px. **Reemplaza a *Tres cifras*** (G1, DA-43) |
 | **Cuadro resumen** (`.cfg-resumen`, con `cuadroResumen`; al final de Ingresos, Ahorro y Presupuesto de gastos, en Config) | Usa `.cuenta`. Título en etiqueta de sección, filas en `--color-texto` y su suma al final, como todo total. Con una sola parte, solo la fila del total. Siempre van dos, separados de la lista por una línea `--color-borde`: el mes que se está viendo y el año |
 
@@ -397,7 +398,7 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 
 Barra fija, sobre `--color-crema` con línea inferior: ícono oficial y *Organiza2* a la izquierda, en una sola línea; a la derecha, el punto de conexión y el chip con el nombre, que se corta con puntos suspensivos si no cabe, y el ⚙️ de Config. *Cerrar sesión* vive solo al final de Config.
 
-**El ⚙️** (`.barra-cfg`, DA-48) abre Config desde el principio de la página. El dibujo es de `--icono` y el área que se toca mide `--tactil`. Con Config abierta lleva fondo `--color-marca-tinte`, ninguna pestaña queda marcada y la pantalla empieza con el título *Configuración* (`.cfg-titulo`): así el estado no depende solo del color. Se sale tocando cualquier pestaña.
+**El ⚙️** (`.barra-cfg`, DA-48) abre Config en un panel (`.panel`, Fase 110). El dibujo es de `--icono` y el área que se toca mide `--tactil`. No cambia de color: solo se atenúa mientras se toca. **Se cierra con la ✕, que queda en el mismo punto del ⚙️**; no con una flecha, porque ← contradice el movimiento y → se lee como *siguiente*. Al cerrar, la persona queda donde estaba, con el mismo scroll. Con *reducir movimiento* activado en el teléfono, aparece sin deslizarse.
 
 **En los textos de la app se escribe *⚙️ Configuración*,** nunca *Config*: esa palabra ya no aparece en ninguna pantalla. El ícono y la palabra van unidos con `&nbsp;` para que no se partan en dos líneas. En estos documentos, *Config* sigue siendo el nombre corto.
 

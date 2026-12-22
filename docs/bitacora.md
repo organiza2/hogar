@@ -3839,3 +3839,27 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente:** lo que falta de la Fase 107 (la prueba con Anny, textos, modelo) → reglas de Firebase → Pendientes.
 
 ---
+
+## Fase 110 — Config como panel que se desliza (`v2-80`) (21 dic 2026)
+
+**Origen:** Jaime, con una captura del iPhone: el fondo verde del ⚙️ parecía un error. No lo era, marcaba que Config estaba abierta, pero si parece un error no sirve. Propuso que Config entrara deslizándose desde la derecha. Mockup aprobado: `docs/mockups/hoy-con-modulos.html`. Canario al arrancar: `organiza2-v2-79` en `8c81962`.
+
+**Decisión (Jaime, 21 dic):** se cierra con ✕, en el mismo punto del ⚙️. La primera versión llevaba ←; Jaime notó que apuntaba al revés del movimiento.
+
+**Qué cambió:**
+- Config es un panel encima de la pestaña y ya no pasa por `go()`: `abrirConfig` y `cerrarConfig`, en `ui.js`. `curTab` conserva la pestaña de abajo, y `vista()` dice qué se está viendo.
+- Al cerrar, la pestaña de abajo se repinta solo si algo cambió (`_huellaHogar`). Si no, queda igual: el scroll, el mes de Análisis y un gasto a medio llenar.
+- Se retiraron el fondo verde y `.cfg-titulo`.
+
+**Evidencia (simulada, no de campo):** 274 comprobaciones sin fallas contra `v2-79`, tocando la app, con hogares inventados, a 330 y 390 px: Config idéntica y las mismas escrituras; abrir y cerrar desde las tres pestañas; editar en Config y ver el cambio en *Cómo vamos* y Análisis; las ventanas y el aviso de guardado, encima del panel; los tres botones del reto, con red lenta; teclado. *Límites:* Chrome, no Safari. No se recorrió guardar la revisión de año con Config abierta.
+
+**Para saber:** el panel tapa la franja de *Sin conexión*. Antes también se perdía de vista al bajar en Config.
+
+**Planeador:** Anny pide que Pendientes sea más sencillo y rápido, y el colegio empieza el lunes 18 de enero. Los cambios quedaron en `propuestas/planeador.md`.
+
+**Pendientes.**
+- **Validar en campo:** que el panel se deslice fluido en el iPhone, que la ✕ se entienda y que al cerrar se quede donde se estaba. También un botón del reto que lleve a Config (Fase 109).
+- **Prueba con Anny** del mockup, con `#anny`: anotar la lonchera para mañana y hacer que se repita todos los martes.
+- **Siguiente (`v2-81`):** con esa respuesta, reglas de Firebase → módulos en Hoy y Pendientes.
+
+---
