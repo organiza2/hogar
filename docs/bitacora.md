@@ -3863,3 +3863,18 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente (`v2-81`):** con esa respuesta, reglas de Firebase → módulos en Hoy y Pendientes.
 
 ---
+
+## Fase 111 — *Me encargo* entra en Pendientes (21 dic 2026)
+
+**Origen:** Jaime pidió ver Pendientes con *Me encargo*, que en la Fase 110 había quedado por fuera. Sin código: la app sigue en `organiza2-v2-80` (`67b9bd7`).
+
+**Decisión (Jaime, 21 dic):** entra en la primera versión. Mockup: `docs/mockups/hoy-con-me-encargo.html`. En lo semanal vale solo para esa fecha. El detalle y el cambio de modelo, en `propuestas/planeador.md`.
+
+**Lo que se pesó:** evita el *yo pensé que lo hacías tú*, y crear sigue igual de rápido. A cambio, la lista se ve más llena y a 330 px los títulos largos se parten en dos líneas. La recomendación era empezar sin él, porque Anny pidió más sencillo.
+
+**Pendientes.**
+- **Prueba con Anny,** con este mockup y `#anny`: anotar la lonchera para mañana, hacer que se repita los martes y decir que de eso se encarga ella.
+- **Validar en campo** la `v2-80` (Fase 110).
+- **Siguiente (`v2-81`):** ajustar y probar las reglas con `encargos` → publicarlas → módulos en Hoy y Pendientes.
+
+---

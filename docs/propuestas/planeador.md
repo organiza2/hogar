@@ -25,10 +25,11 @@
 | Prueba con Anny | 🟡 Le gustó la idea, pero pide que sea más sencillo y rápido de usar. Falta que pruebe el mockup nuevo |
 | Fecha en que empieza el colegio | ✅ Lunes 18 de enero de 2027 |
 
-**Cambios del 21 dic, después de oír a Anny. Mandan sobre lo que sigue en esta sección.** Mockup: `docs/mockups/hoy-con-modulos.html` (reemplaza a `planeador-pendientes.html` y a `planeador-sencillo.html`).
+**Cambios del 21 dic, después de oír a Anny. Mandan sobre lo que sigue en esta sección.** Mockup: `docs/mockups/hoy-con-me-encargo.html` (reemplaza a `planeador-pendientes.html`, `planeador-sencillo.html` y, en Pendientes, a `hoy-con-modulos.html`).
 
 - **Crear sin ventana (ratificado por Jaime, opción A):** el campo siempre a la vista; tocar *Hoy* o *Mañana* ya guarda. *Otro día* pide la fecha.
-- ***Me encargo* no entra** en la primera versión (ratificado). Sale también `encargado` del modelo y de las reglas. Queda sin efecto la pregunta abierta 1.
+- ***Me encargo* entra en la primera versión** (Jaime, 21 dic, al verlo en el mockup; ese mismo día se había decidido que no). Un toque en la lista. En lo semanal vale **solo para esa fecha**, con lo que queda resuelta la pregunta abierta 1. Se suelta con *Deshacer* o, al abrir el pendiente, con *Ya no me encargo*. No aparece en un hogar de una persona.
+- **Modelo:** `encargado: uid` pasa a `encargos/{AAAA-MM-DD}: uid`, por fecha, como `hechos`. **Las reglas de abajo todavía tienen `encargado`:** hay que ajustarlas y volver a probarlas antes de publicarlas.
 - **Por confirmar con el mockup:** *Semanal* a la vista, como cuarto botón, y los módulos dentro de Hoy, con el número de pendientes: *Pendientes · 3*.
 - **Metas,** después del 18 de enero. En el mockup de agosto la barra decía *ahorrado* al marcar un paso pagado, que es plata gastada: hay que resolverlo antes.
 
