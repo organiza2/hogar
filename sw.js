@@ -2,7 +2,7 @@
 // Estrategia: cache-first para el shell local, network-only para Firebase
 // Fase 39 — Junio 2026
 
-const CACHE_NAME = 'organiza2-v2-80';
+const CACHE_NAME = 'organiza2-v2-81';
 
 const SHELL = [
   './',
@@ -14,6 +14,7 @@ const SHELL = [
   './css/login.css',
   './css/finanzas.css',
   './css/presupuesto.css',
+  './css/pendientes.css',
   './js/config.js',
   './js/utils.js',
   './js/offline.js',
@@ -25,6 +26,7 @@ const SHELL = [
   './js/presupuesto.js',
   './js/revision.js',
   './js/daily.js',
+  './js/pendientes.js',
   './js/analisis.js',
   './js/reto.js',
   './js/ui.js',
