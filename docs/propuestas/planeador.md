@@ -20,7 +20,7 @@
 
 | Parte | Estado |
 |---|---|
-| Dónde va (DA-48) | ✅ Ratificado por Jaime |
+| Dónde va (DA-48) | ✅ Ratificado por Jaime. Config ya está en la barra superior (Fase 108, `v2-78`) |
 | Textos, modelo de datos y reglas | Propuestos; se confirman antes de construir |
 | Prueba con Anny | 🔲 Sin resultado. Lo que diga pesa más que este documento |
 | Fecha en que empieza el colegio | 🔲 Sin dato |
@@ -86,7 +86,7 @@ hogares/{codigoHogar}/pendientes/{id}/
 1. *Me encargo* en algo semanal: el mockup lo aplica a todas las semanas. Si los dos se turnan, hay que guardarlo por fecha.
 2. **Prueba con Anny:** el mockup nuevo con `#anny` al final de la dirección. Se le pide, sin explicar nada: *«anota que mañana hay que llevar la lonchera»*. Mirar dónde se detiene, si encuentra la pestaña desde Hoy y si encuentra lo que guardó. Reemplaza a `planeador-anny.html`, que todavía pide elegir tipo.
 
-**Orden de construcción:** Config a la barra superior, en una versión propia → reglas de Firebase → Pendientes.
+**Orden de construcción:** ~~Config a la barra superior, en una versión propia~~ (Fase 108) → reglas de Firebase → Pendientes.
 
 ---
 

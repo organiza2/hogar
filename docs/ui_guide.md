@@ -64,7 +64,7 @@ Todos salen de la pregunta rectora: **la carga mental se mide en lo que el hogar
 
 | Marco | Cuándo | Anatomía |
 |---|---|---|
-| **Página de la app** | Las cuatro pestañas (Hoy, Cómo vamos, Análisis, Config) | Barra superior fija → avisos de franja (recordatorio, segundo miembro, sin conexión) → pestañas fijas → cuerpo de una sola columna con ancho máximo `--pagina-ancho`, que hace scroll con la página |
+| **Página de la app** | Las tres pestañas (Hoy, Cómo vamos, Análisis) y Configuración | Barra superior fija → avisos de franja (recordatorio, segundo miembro, sin conexión) → pestañas fijas → cuerpo de una sola columna con ancho máximo `--pagina-ancho`, que hace scroll con la página |
 | **Ventana** | Entrada al hogar, onboarding, Reconfigurar, Actualizar, Cambiar el reto y los modales de Config | Velo sobre la app → ventana centrada de `--ventana-ancho` → **cabecera fija · cuerpo con scroll · pie fijo** (DA-40) |
 
 El **login** es la única excepción: es página completa con una tarjeta (logo arriba, sobre `--color-crema`; beneficios; *Entrar con Google*), no una ventana sobre la app (DA-40, punto 5).
@@ -95,7 +95,7 @@ Un pie cabe en una sola línea a 330 px, sin partir el texto de un botón. Por e
 
 ### 3.4 Pestañas
 
-- **Pestañas de la app:** cuatro, fijas bajo la barra superior, con ícono y palabra. La actual lleva el texto en `--color-accion` y la raya inferior en `--color-marca`. Son navegación; no esconden algo a medio escribir.
+- **Pestañas de la app:** tres (Hoy, Cómo vamos, Análisis), fijas bajo la barra superior, con ícono y palabra. Son para lo de todos los días: Config no es una pestaña, se abre desde la barra superior (§6.13, DA-48). La actual lleva el texto en `--color-accion` y la raya inferior en `--color-marca`. Son navegación; no esconden algo a medio escribir.
 - **Sub-pestañas de Análisis:** botones de igual ancho, con el ícono en su propia línea; *¿Quién pagó?* va siempre en dos líneas. La elegida se rellena con `--color-accion`. Se usan solo para vistas hermanas de la misma pregunta.
 
 ### 3.5 Capas
@@ -395,7 +395,11 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 
 ### 6.13 Barra superior y estado de conexión
 
-Barra fija, sobre `--color-crema` con línea inferior: ícono oficial y *Organiza2* a la izquierda, en una sola línea; a la derecha, el punto de conexión y el chip con el nombre, que se corta con puntos suspensivos si no cabe. *Cerrar sesión* vive solo al final de Config.
+Barra fija, sobre `--color-crema` con línea inferior: ícono oficial y *Organiza2* a la izquierda, en una sola línea; a la derecha, el punto de conexión y el chip con el nombre, que se corta con puntos suspensivos si no cabe, y el ⚙️ de Config. *Cerrar sesión* vive solo al final de Config.
+
+**El ⚙️** (`.barra-cfg`, DA-48) abre Config desde el principio de la página. El dibujo es de `--icono` y el área que se toca mide `--tactil`. Con Config abierta lleva fondo `--color-marca-tinte`, ninguna pestaña queda marcada y la pantalla empieza con el título *Configuración* (`.cfg-titulo`): así el estado no depende solo del color. Se sale tocando cualquier pestaña.
+
+**En los textos de la app se escribe *⚙️ Configuración*,** nunca *Config*: esa palabra ya no aparece en ninguna pantalla. El ícono y la palabra van unidos con `&nbsp;` para que no se partan en dos líneas. En estos documentos, *Config* sigue siendo el nombre corto.
 
 **El punto va sin palabra** (Fase 80). Es la excepción declarada a *nunca color solo* (§2): gris conectando, verde al día, ámbar con pulso guardando, ámbar quieto con pendientes, rojo sin conexión. Los dos estados que importan, pendientes y sin conexión, los dice con palabras la franja (§6.9), y el lector de pantalla lee el estado en todos.
 

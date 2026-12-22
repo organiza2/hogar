@@ -3798,3 +3798,24 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente (`v2-78`):** Config a la barra superior. Luego, reglas de Firebase y Pendientes.
 
 ---
+
+## Fase 108 — Config a la barra superior (`v2-78`) (21 dic 2026)
+
+**Origen:** DA-48, primer paso de su construcción. Mockup aprobado: `docs/mockups/planeador-pendientes.html`, opción C. Canario al arrancar: `organiza2-v2-77` en `0b1bfe8`.
+
+**Qué cambió:**
+- **El ⚙️** queda a la derecha del nombre y las pestañas pasan a tres: Hoy, Cómo vamos y Análisis. Conserva el id `tab-c`, así que `go()` no cambió: lo marca y lo desmarca como a una pestaña.
+- **La pantalla** empieza con el título *Configuración*, y el ⚙️ la abre desde arriba.
+- **Los textos** que mandaban a *Config* dicen *⚙️ Configuración*: 12, en el código del hogar, *Unirse · 2 de 2*, el onboarding y *Actualizar nuestro hogar*. La DA pedía cambiarlos sin fijar la palabra; se eligió la que se ve en la pantalla. **Por confirmar (Jaime).**
+- La pestaña Pendientes y su línea en Hoy no entran en esta versión.
+
+**Evidencia (simulada, no de campo):** 201 comprobaciones sin fallas contra `v2-77`, tocando la app, con hogares inventados: En pareja, Solo, Familia como segundo miembro y sin presupuesto, a 330 y 390 px. Hoy, Cómo vamos, Análisis y las secciones de Config, idénticas; las mismas escrituras; botones del reto y *Tengo un ajuste*; teclado; sin desbordes, tampoco con un nombre muy largo. *Límites:* Chrome, no Safari. *Unirse · 2 de 2* no se recorrió.
+
+**Hallazgo, confirmado en simulación, no corregido:** los botones del reto que llevan a una sección de Config (*Poner un monto*, *Revisar el presupuesto*, *Anotar los ingresos*) dejan la cabecera de esa sección tapada por la barra y las pestañas. Ya pasaba en `v2-77`.
+
+**Pendientes.**
+- **Validar en campo:** el ⚙️ en el iPhone de Jaime: que se encuentre, que abra desde arriba y que se salga tocando una pestaña.
+- **Decidir (Jaime):** si se corrige el hallazgo, en su propia versión.
+- **Siguiente:** lo que falta de la Fase 107 (la prueba con Anny, textos, modelo) → reglas de Firebase → Pendientes.
+
+---
