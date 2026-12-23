@@ -203,3 +203,4 @@
 .rev-mas small { font-size: var(--texto-chico); font-weight: 400; color: var(--color-texto-suave); }
 .rev-cuenta { display: flex; flex-direction: column; gap: var(--esp-3); }
 .rev-nota { padding-bottom: var(--esp-2); }
+.rev-cierre .aviso { text-align: left; } /* lo demás va centrado */

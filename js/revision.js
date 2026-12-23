@@ -1,8 +1,9 @@
 // js/revision.js
 // Responsabilidad: revisión del presupuesto al empezar el año (DA-45): la franja de enero, las
-// pantallas (ingresos, ahorro, gastos con las deudas, una vez al año y el reto del año) y el guardado.
+// pantallas (ingresos, ahorro, gastos con las deudas, una vez al año y el reto del año), el guardado y el cierre, que invita a crear la meta del año.
 // Depende de: utils.js, firebase-paths.js, finanzas.js (presupuestoHeredado, calcPresupuestoBase,
-// filtrarCategoriasPorPerfil, avisoDeudas), presupuesto.js (la barra del ahorro), reto.js (_mesReto), ui.js (toast, renderConfigHogarAcciones).
+// filtrarCategoriasPorPerfil, avisoDeudas), presupuesto.js (la barra del ahorro), reto.js (_mesReto),
+// metas.js (metas, editarMeta, verMetas y sus cuentas, para el cierre), ui.js (renderConfigHogarAcciones).
 // No usa D ni curM: siempre trabaja sobre enero, aunque la persona esté mirando otro mes.
 
 let _rev = null;        // la revisión abierta
@@ -367,11 +368,46 @@ window.guardarRevisionAnio = async function() {
     _revPinta();
     return;
   }
-  cerrarRevisionAnio();
+  _revCerrarConMeta();
   renderFranjaRevision();
-  toast(`✓ Presupuesto y reto de ${_revAnio} guardados`);
   renderAll();
   if (cfgAbierta) pintarConfig();
+};
+
+// ── EL CIERRE: LA META DEL AÑO ────────────────────────────────────────────────
+// Ya quedó guardado: están juntos y acaban de decidir cuánto ahorrar. Es el momento de decir para qué
+
+function _revCerrarConMeta() {
+  const vivas = Object.values(metas).filter(m => m.nombre && m.para && m.en && !_mCumplida(m)), ahorro = vivas.filter(m => !_mEsDeuda(m));
+  const cuotas = _revPresupuesto().categories.filter(c => c.name === 'Deudas').reduce((s, c) => s + c.items[0].budget, 0);
+  const uno = _revTx(true, false), nombres = ahorro.map(m => `<b>${escHtml(m.nombre)}</b>`);
+  const ya = !nombres.length ? '' : `<p class="onb-sub">Ya ${_revTx('tienes', 'tienen')} ${nombres.length > 2 ? `${nombres.length} metas en marcha` : nombres.join(' y ')}.</p>`;
+  document.getElementById('revInner').innerHTML = `
+  <div class="ventana-pagina">
+    <div class="ventana-cuerpo centrado rev-cierre">
+      ${_revCab('🎉', `Listo, ya ${_revTx('tienes', 'tienen')} presupuesto para ${_revAnio}`, `¿Y qué ${_revTx('quieres', 'quieren')} lograr este año? Un paseo, un arreglo de la casa, un colchón para imprevistos o salir de una deuda.`)}
+      ${ya}${_revCierreDeudas(vivas.filter(_mEsDeuda), cuotas, uno)}
+    </div>
+    <div class="pie pregunta">
+      <button class="btn btn-primario ancho" onclick="revCrearMeta()">${ahorro.length ? 'Crear otra meta' : 'Crear una meta'}</button>
+      <button class="btn btn-texto" onclick="cerrarRevisionAnio()">Ahora no</button>
+    </div>
+  </div>`;
+}
+
+// Lo que piden al mes las deudas, frente a las cuotas que se acaban de poner
+function _revCierreDeudas(deudas, cuotas, uno) {
+  const pide = deudas.filter(m => _mFalta(m) && _mPara(m) > _mHoy()).reduce((s, m) => s + _mAlMes(_mFalta(m), _mPara(m)), 0);
+  if (!pide) return '';
+  const cuales = deudas.length > 1 ? (uno ? 'tus deudas' : 'sus deudas') : 'la deuda';
+  if (cuotas >= pide) return `<div class="aviso bien"><span>💳 Las cuotas que ${uno ? 'pusiste' : 'pusieron'}, ${_mCifra(cuotas)} al mes, alcanzan para salir de ${cuales} a tiempo, sin contar intereses.</span></div>`;
+  return `<div class="aviso atencion"><span>💳 Para salir de ${cuales} a tiempo hacen falta ${_mCifra(pide)} al mes, y ${cuotas ? `${uno ? 'pusiste' : 'pusieron'} ${_mCifra(cuotas)}` : `no ${uno ? 'pusiste' : 'pusieron'} cuotas`}. ${uno ? 'Puedes' : 'Pueden'} mover la fecha en Metas o cambiar las cuotas en ⚙️&nbsp;Configuración.</span></div>`;
+}
+
+window.revCrearMeta = function() {
+  cerrarRevisionAnio();
+  verMetas();
+  editarMeta('', '', { para: _revAnio + '-12' }); // la meta del año: hasta diciembre
 };
 
 // Se vuelve a leer enero y encima se escribe solo lo que cambió: si el otro miembro editó algo
