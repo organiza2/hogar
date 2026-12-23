@@ -3,7 +3,7 @@
 // Depende de: config.js (db), utils.js (DAILY_ITEMS, ICONS, fmt),
 //             offline.js, firebase-paths.js,
 //             finanzas.js (D, curY, curM, user, dailyTotals),
-//             metas.js (gastoYAporte, escribirMetas): un ahorro con `meta` cambia también en su meta (DA-49)
+//             metas.js (metas, gastoYAporte, escribirMetas, anotarPago): un gasto con `meta` cambia también en su meta (DA-49, DA-50)
 // v2.0 — selector usa DAILY_ITEMS (categoría + ítem detallado)
 //        nota obligatoria cuando ítem = "Otros"
 
@@ -117,11 +117,41 @@ function populateItemSel() {
 
   itemSel.innerHTML = items.map(it => `<option value="${it}">${it}</option>`).join('');
   updateNoteRequired();
+  pintarDeudaGasto();
 }
 
 window.onDailyCatChange = function() {
   populateItemSel();
   updateNoteRequired();
+};
+
+// Al elegir Deudas (DA-50): ¿de cuál? La deuda ya dice el ítem y el nombre, así que esos dos campos sobran.
+// Con una sola va elegida. deNuevo: se acaba de anotar un pago, se vuelve a preguntar.
+// Se repinta cuando cambian las metas: si la deuda elegida ya no está, se pregunta otra vez y no se elige otra sola.
+function pintarDeudaGasto(deNuevo) {
+  const caja = document.getElementById('dDeudaCaja'), sel = document.getElementById('dDeuda');
+  const vivas = !document.getElementById('dCat').value.includes('Deudas') ? []
+    : Object.entries(metas).filter(([, m]) => _mEsDeuda(m) && m.nombre && m.en && !_mCumplida(m));
+  if (!vivas.length && caja.classList.contains('oculto')) return;
+  const antes = deNuevo || !sel.options.length ? null : sel.value;
+  const sigue = antes === 'otra' || vivas.some(([id]) => id === antes);
+  caja.classList.toggle('oculto', !vivas.length);
+  sel.innerHTML = !vivas.length ? '' : (vivas.length > 1 || (antes !== null && !sigue) ? '<option value="">¿De cuál deuda?</option>' : '')
+    + vivas.map(([id, m]) => `<option value="${id}">${escHtml(m.nombre)}</option>`).join('') + '<option value="otra">Otra deuda</option>';
+  if (sigue) sel.value = antes;
+  onDailyDeudaChange();
+}
+
+const _pagaDeuda = () => !document.getElementById('dDeudaCaja').classList.contains('oculto') && document.getElementById('dDeuda').value !== 'otra';
+
+window.onDailyDeudaChange = function() {
+  const m = metas[document.getElementById('dDeuda').value], usa = _pagaDeuda();
+  document.getElementById('dItem').classList.toggle('oculto', usa);
+  document.getElementById('dNote').classList.toggle('oculto', usa);
+  updateNoteRequired();
+  errorCampo('dDeuda', '');
+  document.getElementById('dDeudaAy').textContent = !usa || !m ? '' : _pClave(dailyDate) < _mBanco(m).fecha
+    ? `Es de antes del último dato del banco (${_mFecha(_mBanco(m).fecha)}): queda en Gastos y la deuda no cambia.` : _mAyudaPago(m);
 };
 
 window.onDailyItemChange = function() {
@@ -135,7 +165,7 @@ function updateNoteRequired() {
   const hintEl   = document.getElementById('dNoteHint');
   if (!itemSel || !noteEl) return;
   errorCampo('dNote', '');
-  const isOtros = itemSel.value === 'Otros';
+  const isOtros = itemSel.value === 'Otros' && !_pagaDeuda();
   noteEl.placeholder = isOtros ? '¿Qué fue? (obligatorio)' : 'Nota (opcional)';
   if (hintEl) {
     hintEl.classList.toggle('oculto', !isOtros);
@@ -156,6 +186,16 @@ window.submitDaily = async function() {
 
   const cat      = catSel.value;
   const itemName = itemSel ? itemSel.value : cat;
+
+  if (_pagaDeuda()) {
+    const deuda = document.getElementById('dDeuda').value;
+    if (hayErrores([['dAmt', !amt && 'Escribe cuánto fue el pago.'], ['dDeuda', !deuda && 'Elige de cuál deuda es.']])) return;
+    document.getElementById('dAmt').value = '';
+    noteEl.value = ''; // está oculta: lo que tuviera no puede salir en el próximo gasto
+    anotarPago(deuda, metas[deuda], amt, _pClave(dailyDate));
+    pintarDeudaGasto(true);
+    return;
+  }
 
   if (hayErrores([
     ['dAmt',  !amt && 'Escribe cuánto fue el gasto.'],
@@ -260,7 +300,7 @@ function renderDailyList(items) {
   }).join('');
 }
 
-// Lo guardado en una meta (DA-49): se lee para qué es
+// Lo guardado en una meta o el pago de una deuda (DA-49, DA-50): se lee de cuál es
 function _filaDeMeta(item, icon, time) {
   const donde = item.item === 'Ahorro Programado' ? '' : ' · ' + escHtml(item.item);
   return `<div class="ditem" onclick="editDaily('${item.id}')">
@@ -295,11 +335,14 @@ window.editDaily = function(id) {
   document.getElementById('dailyEditModal').classList.remove('oculto');
 };
 
-// De qué meta es el ahorro que se edita, y qué pasa si deja de ser ahorro
+// De qué meta es el gasto que se edita, y qué pasa si deja de ser ahorro o pago de deudas
 function _pintarDeMeta(item) {
   const m = item && item.meta && metas[item.meta], el = document.getElementById('deMeta');
-  const sale = m && !document.getElementById('deCat').value.includes('Ahorro');
-  el.textContent = !m ? '' : sale ? `Al guardar, sale de la meta «${m.nombre}», porque ya no es ahorro.` : `Es de la meta «${m.nombre}». Lo que cambies aquí cambia también allá.`;
+  const deuda = m && _mEsDeuda(m), sale = m && !document.getElementById('deCat').value.includes(_mCat(m));
+  el.textContent = !m ? ''
+    : deuda && sale ? `Al guardar, deja de contar como pago de «${m.nombre}».`
+    : sale  ? `Al guardar, sale de la meta «${m.nombre}», porque ya no es ahorro.`
+    : `Es ${deuda ? 'un pago de' : 'de la meta'} «${m.nombre}». Lo que cambies aquí cambia también allá.`;
   el.className = !m ? 'oculto' : sale ? 'aviso atencion' : 'ayuda';
 }
 
@@ -386,7 +429,7 @@ window.guardarModalEditDaily = async function() {
 
   if (gasto && gasto.meta) { // los dos lados en una sola escritura, con o sin conexión
     const { id, ...datos } = gasto;
-    const { cambios, respaldo } = gastoYAporte(id, _pClave(dailyDate), { ...datos, ...updates }, gasto.meta);
+    const { cambios, respaldo } = gastoYAporte(id, _pClave(dailyDate), { ...datos, ...updates }, gasto.meta, gasto.category);
     toast(navigator.onLine ? '✓ Gasto actualizado' : GUARDADO_SIN_CONEXION);
     escribirMetas(cambios, { respaldo });
     return;

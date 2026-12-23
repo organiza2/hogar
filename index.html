@@ -233,6 +233,8 @@
           <div class="daily-form">
             <input id="dAmt" type="text" inputmode="decimal" placeholder="$0" class="inp inp-amount"/>
             <select id="dCat" class="inp inp-select" onchange="onDailyCatChange()"></select>
+            <!-- ¿De cuál deuda? (DA-50): solo con la categoría Deudas y deudas por pagar. La llena pintarDeudaGasto -->
+            <div id="dDeudaCaja" class="oculto"><select id="dDeuda" class="inp inp-select" aria-label="¿De cuál deuda?" onchange="onDailyDeudaChange()"></select><p id="dDeudaAy" class="ayuda" aria-live="polite"></p></div>
             <select id="dItem" class="inp inp-select" onchange="onDailyItemChange()"></select>
             <input id="dNote" type="text" placeholder="Nota (opcional)" class="inp inp-note"/>
             <div id="dNoteHint" class="ayuda pista-nota oculto">Agrega una nota para poder analizarlo después</div>

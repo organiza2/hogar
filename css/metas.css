@@ -35,3 +35,10 @@ button.meta-mov { align-items: center; width: 100%; min-height: var(--tactil); b
 .meta-imp b { display: block; font-size: var(--texto-cuerpo); font-weight: 600; }
 .meta-imp .segmento { flex-shrink: 0; }
 #meRitmo { min-height: 1.4em; color: var(--color-accion); font-weight: 500; }
+
+/* ── DEUDAS (DA-50) ── */
+.meta-tipo { flex-wrap: wrap; }
+.meta-tipo button { flex: 1 1 auto; }
+.meta-banco { font-size: var(--texto-chico); color: var(--color-texto-suave); line-height: 1.4; }
+.meta-det > .btn-secundario:first-child { margin-bottom: var(--esp-3); }
+#dDeudaCaja .ayuda { margin-top: var(--esp-1); }
