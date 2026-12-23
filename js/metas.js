@@ -1,5 +1,5 @@
 // js/metas.js
-// Responsabilidad: Metas, el tercer módulo de Hoy (DA-49): crear, guardar plata, usarla, pasos, cumplir, editar y borrar.
+// Responsabilidad: Metas, el tercer módulo de Hoy (DA-49): crear, guardar plata, usarla, pasos, cumplir, corregir, editar y borrar.
 // Depende de: config.js (db), utils.js (MONTHS, fmt, leerMonto, escHtml, conLimite), offline.js (cola),
 //             firebase-paths.js (hogarKey, metasKey, dayKey), finanzas.js (D, disponibleDelMes, miUid, user),
 //             daily.js (syncDailyMonth, GUARDADO_SIN_CONEXION), pendientes.js (_pK, _pFecha, _pVarios, _pQuien),
@@ -195,18 +195,20 @@ function _mTarjeta([id, m]) {
 function _mDetalle(id, m) {
   const falta = _mFalta(m), quedan = _mQuedan(m), fin = _mCumplida(m);
   const reciente = (a, b) => b[1].fecha.localeCompare(a[1].fecha) || (b[0] > a[0] ? 1 : -1);
-  const mov = (txt, monto) => `<div class="meta-mov"><span>${txt}</span>${_mCifra(monto)}</div>`;
-  const usos = Object.entries(m.usos || {}).sort(reciente), aportes = Object.entries(m.aportes || {}).sort(reciente);
+  const mov = (txt, monto, toca) => toca ? `<button class="meta-mov" onclick="${toca}"><span>${txt}</span>${_mCifra(monto)}</button>` : `<div class="meta-mov"><span>${txt}</span>${_mCifra(monto)}</div>`;
+  // Con fecha: uno que la otra persona borró mientras aquí se editaba sin conexión llega por un momento a medias
+  const lista = xs => Object.entries(xs || {}).filter(([, x]) => x.fecha).sort(reciente);
+  const usos = lista(m.usos), aportes = lista(m.aportes);
   return `<div class="meta-det"><span class="etiqueta-seccion">Qué falta por hacer</span>
     ${Object.entries(m.pasos || {}).map(([pid, p]) => { const t = escHtml(p.titulo); return `<div class="pend-fila${p.hecho ? ' hecho' : ''}">
       <button class="pend-check${p.hecho ? ' on' : ''}" aria-label="${p.hecho ? 'Volver a dejar pendiente' : 'Marcar como hecho'}: ${t}" onclick="marcarPaso('${id}','${pid}')"><span>${p.hecho ? '✓' : ''}</span></button>
-      <span class="pend-tit">${t}</span></div>`; }).join('')}
+      <button class="pend-info" onclick="editarPaso('${id}','${pid}')"><span><span class="pend-tit">${t}</span></span></button></div>`; }).join('')}
     <div class="meta-paso"><input id="mtPaso" type="text" class="modal-text-input" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Ej: cotizar el hotel" aria-label="Algo por hacer"
       value="${escHtml(_mPaso)}" oninput="escribirPaso(this.value)" onblur="soltarPaso()" onkeydown="if(event.key==='Enter') agregarPaso('${id}')"/>
       <button class="btn btn-secundario" onclick="agregarPaso('${id}')">Agregar</button></div>
-    ${usos.length ? `<span class="etiqueta-seccion">En qué la ${_mTx('has', 'han')} usado</span>` + usos.map(([, u]) => mov(`<b>${escHtml(u.que)}</b> · ${_mFecha(u.fecha)}${_mPor(u.por)}`, u.monto)).join('') : ''}
+    ${usos.length ? `<span class="etiqueta-seccion">En qué la ${_mTx('has', 'han')} usado</span>` + usos.map(([uid, u]) => mov(`<b>${escHtml(u.que)}</b> · ${_mFecha(u.fecha)}${_mPor(u.por)}`, u.monto, `editarUso('${id}','${uid}')`)).join('') : ''}
     ${aportes.length || m.ya ? `<span class="etiqueta-seccion">Lo que ${_mTx('has', 'han')} guardado</span>` : ''}
-    ${aportes.map(([, a]) => mov(_mFecha(a.fecha) + _mPor(a.por), a.monto)).join('')}${m.ya ? mov(`Ya ${_mTx('lo tenías', 'lo tenían')} al empezar`, m.ya) : ''}
+    ${aportes.map(([gid, a]) => mov(_mFecha(a.fecha) + _mPor(a.por), a.monto, `editarAporte('${id}','${gid}')`)).join('')}${m.ya ? mov(`Ya ${_mTx('lo tenías', 'lo tenían')} al empezar`, m.ya) : ''}
     ${falta && quedan && !fin ? `<button class="btn btn-secundario ancho" onclick="usarPlata('${id}')">Usar plata</button>` : ''}
     ${m.cumplida && !m.imprevistos ? `<button class="btn btn-texto" onclick="cumplirMeta('${id}', false)">Volver a abrirla</button>`
       : !falta && !m.imprevistos && quedan ? `<button class="btn btn-texto" onclick="cumplirMeta('${id}', true)">Pasar a Cumplidas</button>` : ''}
@@ -261,7 +263,8 @@ window.cumplirMeta = function(id, si) {
 
 let _mGuardar = null, _mBorrar = null;
 
-function _mAbrir(titulo, cuerpo, guardar, borrar) {
+function _mAbrir(titulo, cuerpo, guardar, borrar, txtBorrar = 'Borrar meta') {
+  document.getElementById('meBorrar').textContent = txtBorrar;
   _mGuardar = guardar; _mBorrar = borrar || null;
   document.getElementById('metaModalTit').textContent = titulo;
   document.getElementById('meCuerpo').innerHTML = cuerpo;
@@ -341,6 +344,73 @@ window.usarPlata = function(id) {
     escribirMetas({ [ruta]: { monto, que, fecha: _pK(0), por: miUid(), en: Date.now() } });
   });
   document.getElementById('meQue').focus();
+};
+
+// ── CORREGIR UN USO, UN PASO O LO GUARDADO ────────────────────────────────────
+// Se toca la fila. Borrar: sin confirmar, con Deshacer; sin conexión no se borra
+
+// escribir: la escritura que borra. deshacer: la que lo devuelve
+async function _mBorrarDe(escribir, listo, deshacer) {
+  const abierta = _mBorrar;
+  if (!await guardarEnVentana('metaModal', document.getElementById('meBorrar'), 'Borrando…', escribir, 'No se pudo borrar.')) return;
+  if (_mBorrar === abierta) cerrarMeta();
+  toast(listo, deshacer);
+}
+const _mAnoto = x => `<p class="ayuda">${_pVarios() ? (x.por === miUid() ? 'Lo anotaste tú' : 'Lo anotó ' + escHtml(_pQuien(x.por))) + ' el ' : 'Del '}${_mFecha(x.fecha)}.</p>`;
+
+window.editarUso = function(id, uso) {
+  const m = metas[id], u = ((m || {}).usos || {})[uso], ruta = `metas/${id}/usos/${uso}`;
+  if (!u) return;
+  _mAbrir('Editar plata usada', `<div class="campo"><label for="meQue">${_mTx('¿En qué la usaste?', '¿En qué la usaron?')}</label>
+      <input type="text" id="meQue" class="modal-text-input" maxlength="60" autocomplete="off" value="${escHtml(u.que)}"/></div>`
+    + _mCampoMonto('meUso', '¿Cuánto fue?', u.monto) + _mAnoto(u), () => {
+    const que = document.getElementById('meQue').value.trim(), monto = _mMonto('meUso');
+    const hay = Math.max(0, _mTotal(metas[id] || m) - _mUsado(metas[id] || m) + u.monto); // sin contar este uso
+    if (hayErrores([
+      ['meQue', !que && 'Escribe en qué fue.'],
+      ['meUso', !monto ? 'Escribe cuánto fue.' : monto > hay && `Solo hay ${fmt(hay)}. Lo que pase de ahí va en Gastos.`]
+    ])) return;
+    cerrarMeta();
+    toast(navigator.onLine ? `✓ ${que}: ${fmt(monto)}` : GUARDADO_SIN_CONEXION);
+    escribirMetas({ [ruta + '/que']: que, [ruta + '/monto']: monto });
+  }, () => _mBorrarDe(() => db.ref(hogarKey() + '/' + ruta).remove(), '✓ Uso borrado', () => escribirMetas({ [ruta]: u })), 'Borrar uso');
+};
+
+window.editarPaso = function(id, paso) {
+  const p = ((metas[id] || {}).pasos || {})[paso], ruta = `metas/${id}/pasos/${paso}`;
+  if (!p) return;
+  _mAbrir('Editar paso', `<div class="campo"><label for="mePaso">¿Qué hay que hacer?</label>
+      <input type="text" id="mePaso" class="modal-text-input" maxlength="80" autocomplete="off" value="${escHtml(p.titulo)}"/></div>`, () => {
+    const titulo = document.getElementById('mePaso').value.trim();
+    if (hayErrores([['mePaso', !titulo && 'Escribe qué hay que hacer.']])) return;
+    cerrarMeta();
+    toast(navigator.onLine ? '✓ Paso guardado' : GUARDADO_SIN_CONEXION);
+    escribirMetas({ [ruta + '/titulo']: titulo });
+  }, () => _mBorrarDe(() => db.ref(hogarKey() + '/' + ruta).remove(), '✓ Paso borrado', () => escribirMetas({ [ruta]: p })), 'Borrar paso');
+};
+
+// Lo guardado es un gasto de Ahorro: cambia en los dos lados, igual que desde Gastos
+window.editarAporte = function(id, gid) {
+  const a = ((metas[id] || {}).aportes || {})[gid];
+  if (!a) return;
+  const enDaily = `${_mDia(a.fecha)}/${gid}`;
+  let gasto = null; // para Deshacer: se lee al borrar
+  _mAbrir('Editar plata guardada', _mCampoMonto('mePlata', _mTx('¿Cuánto guardaste?', '¿Cuánto guardaron?'), a.monto,
+      `También cambia en el ahorro de ${MONTHS[_pFecha(a.fecha).getMonth()].toLowerCase()}.`) + _mAnoto(a), () => {
+    const monto = _mMonto('mePlata');
+    if (hayErrores([['mePlata', !monto && 'Escribe cuánto fue.']])) return;
+    cerrarMeta();
+    toast(navigator.onLine ? `✓ Guardado: ${fmt(monto)}` : GUARDADO_SIN_CONEXION);
+    // Solo el monto y sin respaldo: si la otra persona ya lo borró, Firebase no acepta ninguno de los dos y no revive a medias
+    escribirMetas({ [enDaily + '/amount']: monto, [`metas/${id}/aportes/${gid}/monto`]: monto });
+  }, () => _mBorrarDe(async () => {
+    gasto = (await leerRuta(hogarKey() + '/' + enDaily)).val();
+    await db.ref(hogarKey()).update(gastoYAporte(gid, a.fecha, null, id).cambios);
+  }, '✓ Ahorro borrado', () => {
+    if (!gasto) return;
+    const { cambios, respaldo } = gastoYAporte(gid, a.fecha, gasto, id);
+    escribirMetas(cambios, { respaldo });
+  }), 'Borrar ahorro');
 };
 
 // ── CREAR, EDITAR Y BORRAR ────────────────────────────────────────────────────

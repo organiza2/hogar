@@ -289,13 +289,19 @@ window.editDaily = function(id) {
   document.getElementById('deNote').value = item.note || '';
   ['deAmt', 'deNote'].forEach(c => errorCampo(c, ''));
   avisoVentana('dailyEditModal', '');
-  const deMeta = item.meta && metas[item.meta];
-  document.getElementById('deMeta').textContent = deMeta ? `Es de la meta «${deMeta.nombre}». Lo que cambies aquí cambia también allá.` : '';
-  document.getElementById('deMeta').classList.toggle('oculto', !deMeta);
+  _pintarDeMeta(item);
   if (item.meta) ocultarToast(); // el Deshacer de Guardar plata tapaba Guardar, y desharía lo que se está editando
 
   document.getElementById('dailyEditModal').classList.remove('oculto');
 };
+
+// De qué meta es el ahorro que se edita, y qué pasa si deja de ser ahorro
+function _pintarDeMeta(item) {
+  const m = item && item.meta && metas[item.meta], el = document.getElementById('deMeta');
+  const sale = m && !document.getElementById('deCat').value.includes('Ahorro');
+  el.textContent = !m ? '' : sale ? `Al guardar, sale de la meta «${m.nombre}», porque ya no es ahorro.` : `Es de la meta «${m.nombre}». Lo que cambies aquí cambia también allá.`;
+  el.className = !m ? 'oculto' : sale ? 'aviso atencion' : 'ayuda';
+}
 
 function populateEditCatSel(selectedCat) {
   const catSel = document.getElementById('deCat');
@@ -334,6 +340,7 @@ function populateEditItemSel(cat, selectedItem) {
 window.onEditCatChange = function() {
   const cat = document.getElementById('deCat').value;
   populateEditItemSel(cat, null);
+  _pintarDeMeta(dailyItemsCache.find(i => i.id === editingDailyId));
 };
 
 window.onEditItemChange = function() {
