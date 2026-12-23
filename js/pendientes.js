@@ -323,12 +323,9 @@ function pintarPendientes() {
   if (pendEstado === 'cargando') { el.innerHTML = aviso + '<p class="pend-nada">Cargando...</p>'; return; }
 
   const cerca = _pBloque(solo ? 'Te quedó pendiente' : 'Les quedó pendiente', g.antes, 'antes') + _pBloque('Hoy', g.hoy) + _pBloque('Mañana', g.man);
-  const nada  = Object.keys(pend).length ? 'Nada para hoy ni para mañana 🎉'
-    : solo ? 'Lo que anotes aquí deja de estar solo en tu cabeza.'
-    : `Lo que anoten aquí lo ven ${_pSomos() > 2 ? 'todos' : 'los dos'}, y nadie tiene que acordarse solo.`;
   const porDia = [...new Set(g.luego.map(x => x.f))].map(f => _pBloque(_pLargo(f), g.luego.filter(x => x.f === f))).join('');
   const plegado = (cual, tit, xs, abierto, cuerpo) => xs.length ? `<button class="pend-mas" aria-expanded="${abierto}" onclick="alternarPend('${cual}')"><span>${tit} · ${xs.length}</span><span class="chevron${abierto ? '' : ' cerrado'}"></span></button>${abierto ? cuerpo : ''}` : '';
-  el.innerHTML = aviso + (cerca || `<div class="seccion-cab"><span class="etiqueta-seccion">Pendientes</span><span class="seccion-cifra">0</span></div><div class="dia-vacio">${nada}</div>`)
+  el.innerHTML = aviso + (cerca || `<div class="seccion-cab"><span class="etiqueta-seccion">Pendientes</span><span class="seccion-cifra">0</span></div><div class="dia-vacio">Sin pendientes para hoy ni mañana 🎉</div>`)
     + plegado('luego', 'Más adelante', g.luego, pendLuego, porDia)
     + plegado('listo', 'Ya está', g.hechos, pendListo, _pFilas(g.hechos));
 }
