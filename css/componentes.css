@@ -273,6 +273,16 @@
 #toast.con-boton { display: flex; align-items: center; pointer-events: auto; padding-top: 0; padding-bottom: 0; padding-right: var(--esp-2); }
 .toast-deshacer { min-height: var(--tactil); margin-left: var(--esp-1); padding: 0 var(--esp-3); background: none; color: var(--color-marca-borde); font-size: var(--texto-chico); font-weight: 700; }
 
+/* ── GLOBO: la ayuda de la primera vez (DA-53). Flota: no mueve la pantalla. --flecha la escribe ayudas.js ── */
+.globo { position: relative; height: 0; z-index: 20; }
+.globo-caja { position: absolute; top: -2px; left: 0; right: 0; display: flex; flex-direction: column; padding: var(--esp-3) var(--esp-4) 0;
+  border-radius: var(--radio-tarjeta); background: var(--color-texto); color: var(--color-sobre-accion); box-shadow: var(--sombra-ventana);
+  font-size: var(--texto-cuerpo); line-height: 1.45; }
+.globo-caja::before { content: ''; position: absolute; top: -7px; left: var(--flecha); border: 8px solid transparent; border-top: 0; border-bottom-color: var(--color-texto); transform: translateX(-50%); }
+.globo-tit { display: block; margin-bottom: var(--esp-1); font-size: var(--texto-campo); line-height: 1.3; }
+.globo-caja .btn { align-self: flex-end; margin-right: calc(-1 * var(--esp-2)); color: var(--color-marca-borde); font-weight: 600; }
+.globo-caja .btn:hover:not(:disabled) { color: var(--color-sobre-accion); } /* el de .btn-texto no se vería sobre lo oscuro */
+
 /* ── INSIGNIAS Y CHIP ── */
 .chip {
   display: inline-flex;

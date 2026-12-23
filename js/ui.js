@@ -37,6 +37,7 @@ function go(tab) {
     if (typeof curYx !== 'undefined') { curYx = curY; curMx = curM; }
     if (typeof renderAnalisis === 'function') renderAnalisis();
   }
+  pintarAyuda();
 }
 
 // Los módulos de Hoy (DA-48): 'g' Gastos, 'p' Pendientes, 't' Metas (DA-49). Al salir de Hoy y volver, queda el que estaba
@@ -48,6 +49,7 @@ function irHoy(sub) {
   pendNuevo = null;
   pintarPendientes();
   pintarMetas();
+  pintarAyuda();
 }
 
 // ── CONFIG, ENCIMA DE LA PESTAÑA (DA-48, Fase 110) ────────────────────────────
@@ -76,12 +78,14 @@ function abrirConfig() {
   panel.classList.add('on');
   panel.focus({ preventScroll: true });
   pintarConfig();
+  pintarAyuda();
 }
 
 function _ocultarConfig() {
   cfgAbierta = false;
   marcarMisIngresos = false;
   document.getElementById('pc').classList.remove('on');
+  pintarAyuda();
 }
 
 // conTeclado: devuelve el foco al ⚙️. Con el dedo no, porque el iPhone podría dejarle el anillo verde
@@ -111,6 +115,7 @@ function goAn(sub) {
   if (sub === 'ten' && typeof renderTendencia   === 'function') renderTendencia();
   if (sub === 'hor' && typeof renderHormiga     === 'function') renderHormiga();
   if (sub === 'who' && typeof renderQuienPago   === 'function') renderQuienPago();
+  pintarAyuda();
 }
 
 // ── LABEL DEL MES ─────────────────────────────────────────────────────────────
@@ -475,6 +480,10 @@ function renderConfigHogarAcciones() {
     </div>
     <div class="fila-accion" onclick="cambiarMeta()">
       <span class="fila-accion-txt">${uno ? 'Cambiar mi reto' : 'Cambiar nuestro reto'}</span>
+      <span class="flecha">›</span>
+    </div>
+    <div class="fila-accion" onclick="verAyudas()">
+      <span class="fila-accion-txt">Ver las ayudas otra vez</span>
       <span class="flecha">›</span>
     </div>
     <div class="fila-accion peligro" onclick="cambiarTipoHogar()">
