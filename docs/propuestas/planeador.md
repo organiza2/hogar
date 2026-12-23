@@ -35,7 +35,7 @@
   - Cuenta con *am* o *pm*, con dos puntos, con *de la mañana, tarde o noche*, *al mediodía*, o con *a las 3* si ahí termina la idea. *Recoger a las 2 niñas* y *3 cuadernos* no son horas.
   - Sin *am* ni *pm*, de 7 a 11 es de la mañana y de 12 a 6, de la tarde (*hipótesis*); al lado sale *Es a. m.* o *Es p. m.* para corregir con un toque.
   - En la lista, lo que tiene hora va primero y en orden.
-- **Metas:** en la app (DA-49, Fase 119, `v2-84`). Ver *Metas: diseño vigente*.
+- **Metas:** en la app (DA-49, Fases 119 y 120, `v2-85`). Ver *Metas: diseño vigente*.
 
 **Dónde va.** Pestaña propia, después de Hoy. Config pasa a la barra superior como ⚙️, a la derecha del nombre. Hoy gana una línea, *3 pendientes para hoy · Ver ›*. *Cómo vamos* no se toca (DA-46).
 

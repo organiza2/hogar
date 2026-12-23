@@ -4092,4 +4092,14 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **En enero:** guardar la revisión de 2027 y crear la meta del año, en la misma sentada.
 - Siguen los de la Fase 118.
 
+**Cierre de la sesión (23 dic):** la `v2-85` está en el repo y las reglas de `metas`, publicadas. Con esto, Pendientes y Metas están construidos; del Planeador faltan los avisos al otro celular (DA-47).
+
+**Para arrancar la próxima sesión:**
+1. Canario: `organiza2-v2-85`.
+2. Lo primero es lo que salga de la prueba en los dos iPhone. Los hallazgos se corrigen antes de abrir algo nuevo.
+3. Si no hay hallazgos, sigue la prueba de avisos por la web en el iPhone de Jaime (DA-47, punto 2). Es *hipótesis* hasta probarla, y necesita activar el plan Blaze.
+4. Con fecha: guardar la revisión de 2027 en enero, y el colegio, que empieza el lunes 18. Después de guardar la revisión se quita `?revision` del código.
+
+**Por decidir (Jaime):** si el servidor de prueba entra al repo. En las Fases 115 y 119 se armó de cero. Cubre el protocolo de Firebase, las reglas y dos teléfonos a la vez.
+
 ---
