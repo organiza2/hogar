@@ -88,6 +88,7 @@
             "cumplida": { ".validate": "newData.isNumber()" },
             "tipo": { ".validate": "newData.val() === 'deuda'" },
             "clase": { ".validate": "newData.isString() && newData.val().matches(/^(tarjeta|credito|libranza)$/) && newData.parent().child('tipo').exists()" },
+            "duenio": { ".validate": "newData.isString() && newData.parent().child('tipo').exists() && root.child('hogares').child($codigoHogar).child('miembros').child(newData.val()).exists()" },
             "saldos": {
               "$saldo": {
                 ".validate": "newData.hasChildren(['debe','fecha','por']) && newData.parent().parent().child('nombre').exists() && newData.parent().parent().child('tipo').exists()",

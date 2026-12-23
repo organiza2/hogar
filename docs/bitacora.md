@@ -4194,3 +4194,24 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 **Para arrancar la próxima sesión:** canario `organiza2-v2-86`; primero, lo que salga de los iPhone; después, los avisos por la web (DA-47) y, en enero, la revisión de 2027.
 
 ---
+
+## Fase 123 — Deudas personales (`v2-87`) (23 dic 2026)
+
+**Origen:** con la `v2-86` publicada (reglas y commits hechos por Jaime), preguntó cómo manejar las deudas en común y las personales. Cada uno paga las suyas con su sueldo. Canario al arrancar: `organiza2-v2-86`, igual en el repo.
+
+**Decisión (DA-51):** la opción B, *¿De quién es?*, con sus pagos aparte en *¿Quién pagó?*. Mockup aprobado: `docs/mockups/deudas-personales.html`. Si se borra una deuda personal, sus pagos siguen siendo personales (A). También quedó aprobada la línea de metas en *Cómo vamos*, que va en su propia versión (Fase 124).
+
+**Confirmado por Jaime,** de la Fase 122: si la otra persona borra la deuda mientras se anota un pago, el gasto queda.
+
+**Se eligió no hacer todavía:** una quinta pestaña en Análisis para las deudas. Ver cómo baja la deuda mes a mes necesita tres o cuatro meses de datos; se revisa en marzo o abril.
+
+**Qué cambió:** `metas.js`, la pregunta, el dueño en cada pago y al borrar; `analisis.js`, el aparte; y en las reglas, `duenio`, que solo puede ir en una deuda y ser un miembro del hogar. Las deudas ya creadas quedan como *De los dos* y se cambian en *Editar deuda*.
+
+**Evidencia (simulada, no de campo):** 35 comprobaciones nuevas (`pruebas/deudas-personales.js`): dos teléfonos; cambiar el dueño en los dos sentidos; borrar y deshacer; pagar sin conexión mientras la otra persona borra; hogares de una y de tres personas; y las reglas. Las 215 de Deudas y Metas, sin cambiarlas, y las 72 de hogares sin deudas contra `v2-86`. Sin fallas. *Límites:* Chrome, no Safari, y no el Firebase real.
+
+**Pendientes.**
+- **Publicar las reglas antes del push.** Con las de la `v2-86`, el dueño se guarda sin validar.
+- **Los dos iPhone en `v2-87`:** uno en `v2-86` mezcla los pagos personales en *¿Quién pagó?* y, si borra una deuda, no deja el dueño en los pagos anteriores.
+- **Validar en campo:** ponerle dueño a cada tarjeta y mirar *¿Quién pagó?* en los dos celulares.
+
+---
