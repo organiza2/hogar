@@ -8,6 +8,7 @@ Un Firebase de mentira para probar la app con las reglas de `docs/firebase-rules
 | `telefono.js` | Abre la app en un teléfono simulado, con datos de ejemplo |
 | `metas.js` · `metas-corregir.js` | Comprobaciones de Metas |
 | `deudas.js` | *Salir de una deuda*, con tres tarjetas: dos teléfonos, reglas y revisión de año |
+| `deudas-personales.js` | *¿De quién es?* y su aparte en *¿Quién pagó?* |
 | `regresion.js` | Compara con una versión anterior: mismas pantallas y mismas escrituras |
 
 ## Cómo se corre
@@ -29,6 +30,7 @@ $env:NODE_PATH = "$PWD/../pruebas-librerias/node_modules"
 node pruebas/metas.js
 node pruebas/metas-corregir.js
 node pruebas/deudas.js
+node pruebas/deudas-personales.js
 node pruebas/regresion.js <carpeta con la version anterior>
 ```
 
