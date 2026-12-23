@@ -9,6 +9,7 @@ Un Firebase de mentira para probar la app con las reglas de `docs/firebase-rules
 | `metas.js` · `metas-corregir.js` | Comprobaciones de Metas |
 | `deudas.js` | *Salir de una deuda*, con tres tarjetas: dos teléfonos, reglas y revisión de año |
 | `deudas-personales.js` | *¿De quién es?* y su aparte en *¿Quién pagó?* |
+| `linea-metas.js` | La línea de metas y deudas en *Cómo vamos* |
 | `regresion.js` | Compara con una versión anterior: mismas pantallas y mismas escrituras |
 
 ## Cómo se corre
@@ -31,6 +32,7 @@ node pruebas/metas.js
 node pruebas/metas-corregir.js
 node pruebas/deudas.js
 node pruebas/deudas-personales.js
+node pruebas/linea-metas.js
 node pruebas/regresion.js <carpeta con la version anterior>
 ```
 
