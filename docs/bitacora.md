@@ -3995,3 +3995,15 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Siguiente (`v2-83`):** Metas, cuando Pendientes funcione unos días en los dos celulares.
 
 ---
+
+## Fase 117 — Un solo mensaje vacío en Pendientes (`v2-83`) (22 dic 2026)
+
+**Origen:** Jaime vio en su iPhone, con la `v2-82`, que el mensaje de Pendientes no era como el de Gastos. Salía el texto de la primera vez, porque el hogar no tenía ningún pendiente guardado.
+
+**Qué cambió:** sin nada para hoy ni mañana sale siempre *Sin pendientes para hoy ni mañana 🎉*. Se retiró el texto de la primera vez (*Lo que anoten aquí lo ven los dos, y nadie tiene que acordarse solo* y su versión para una persona).
+
+**Evidencia (simulada, no de campo):** las mismas comprobaciones de la Fase 115, con el texto nuevo, sin fallas.
+
+**Pendientes.** Los de la Fase 116. Metas pasa a la `v2-84`.
+
+---
