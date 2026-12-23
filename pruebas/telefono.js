@@ -1,6 +1,7 @@
 // pruebas/telefono.js
 // Responsabilidad: abrir la app en un teléfono simulado (Chrome), con el SDK real y conectada a servidor.js.
 // datos(): hogar de ejemplo · srv(): servidor con las reglas del repo · tel(): un teléfono de 'ja' (Jaime) o 'an' (Anny)
+// Las ayudas de la primera vez salen solo con { ayudas: true }: taparían lo que tocan las demás pruebas
 // p.red(false) corta la conexión de ese teléfono; p.red(true) la devuelve.
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');const {S,get}=require('./servidor');
 const SDK=path.dirname(require.resolve('firebase/package.json'));
@@ -15,8 +16,8 @@ exports.datos=(tipo='familia',dos=true)=>{const C=(name,l)=>({name,items:l.map((
 exports.srv=(data,root,p0)=>{const s=new S(JSON.parse(fs.readFileSync(root+'/docs/firebase-rules.json')),data);s.web=(q,r,port)=>{let f=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.statusCode=404;return r.end()}
  let body=fs.readFileSync(f);if(f.endsWith('js/config.js'))body=body.toString().replace(/databaseURL: "[^"]*"/,`databaseURL: "http://localhost:${port}?ns=demo"`)+"\ndb.INTERNAL.forceWebSockets();";r.setHeader('content-type',T[path.extname(f)]||'text/plain');r.end(body)};s.abre(p0,'ja');s.abre(p0+1,'an');s.p0=p0;return s};
 exports.browser=()=>chromium.launch();
-exports.tel=async(b,s,uid,root,{w=390,h=844,init}={})=>{const c=await b.newContext({viewport:{width:w,height:h},serviceWorkers:'block',timezoneId:'America/Bogota',locale:'es-CO',hasTouch:true});
- const port=s.p0+(uid==='an'?1:0),nm=uid==='an'?'Anny':'Jaime';if(init)await c.addInitScript(init);
+exports.tel=async(b,s,uid,root,{w=390,h=844,init,ayudas}={})=>{const c=await b.newContext({viewport:{width:w,height:h},serviceWorkers:'block',timezoneId:'America/Bogota',locale:'es-CO',hasTouch:true});
+ const port=s.p0+(uid==='an'?1:0),nm=uid==='an'?'Anny':'Jaime';if(!ayudas)await c.addInitScript(u=>{try{localStorage.setItem('ayudas_AAAAAA_'+u,JSON.stringify(Object.fromEntries(['g','p','t','m','sem','ten','hor','who','c'].map(k=>[k,1]))))}catch(e){}},uid);if(init)await c.addInitScript(init);
  await c.route('https://www.gstatic.com/**',r=>{const n=path.basename(r.request().url());
   if(n.includes('auth'))return r.fulfill({contentType:'text/javascript',body:`(()=>{const u={uid:'${uid}',displayName:'${nm}',email:'x@x'};const a={currentUser:u,onAuthStateChanged:f=>{setTimeout(()=>f(u),0);return()=>{}},signOut:async()=>{},setPersistence:async()=>{},getRedirectResult:async()=>({})};firebase.auth=()=>a;firebase.auth.GoogleAuthProvider=function(){};firebase.auth.Auth={Persistence:{LOCAL:1}}})()`});
   r.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(SDK,n))})});

@@ -1,9 +1,10 @@
 // pruebas/regresion.js
 // Seis hogares sin deudas, uno con metas: mismas pantallas y mismas escrituras que la versión anterior.
-// Solo se descuentan, y solo si están vacías y ocultas, la caja «¿De cuál deuda?» (DA-50) y la línea de metas (DA-52).
+// Solo se descuentan, y solo si están vacías y ocultas, la caja «¿De cuál deuda?» (DA-50) y la línea de metas (DA-52);
+// y la fila «Ver las ayudas otra vez» de Configuración (DA-53).
 // En el hogar con metas la línea sí sale: se compara aparte, y se quita de la pantalla en las versiones que la traen.
 const L=require('./telefono');const A=process.argv[2],N=require('path').join(__dirname,'..');if(!A){console.log('Falta la carpeta de la versión anterior: node pruebas/regresion.js <carpeta>');process.exit(1)};let ok=0,mal=0;const C=(n,v,x)=>{if(v)ok++;else{mal++;console.log('✗',n,x===undefined?'':JSON.stringify(x).slice(0,600))}};const W=ms=>new Promise(r=>setTimeout(r,ms));let P=9200;
-const lim=h=>h.replace(/<!-- Cómo van las metas[^>]*-->\s*<button class="seccion mes-linea oculto" id="rMetas"[^>]*>\s*<span id="rMetasTxt"><\/span><span class="enlace">[^<]*<\/span>\s*<\/button>\s*/,'').replace(/<!-- ¿De cuál deuda\?[^>]*-->\s*<div id="dDeudaCaja" class="oculto"><select[^>]*><\/select><p[^>]*><\/p><\/div>\s*/,'').replace(/-[A-Za-z0-9_-]{19}/g,'ID').replace(/\d\d:\d\d\s[ap]\.\sm\./g,'HH').replace(/"ts":"[^"]*"/g,'TS').replace(/"en":\d+/g,'EN').replace(/v2-\d+/g,'V').replace(/build \d+/g,'B');
+const lim=h=>h.replace(/<div class="fila-accion" onclick="verAyudas\(\)">[\s\S]*?<\/div>\s*/,'').replace(/<!-- Cómo van las metas[^>]*-->\s*<button class="seccion mes-linea oculto" id="rMetas"[^>]*>\s*<span id="rMetasTxt"><\/span><span class="enlace">[^<]*<\/span>\s*<\/button>\s*/,'').replace(/<!-- ¿De cuál deuda\?[^>]*-->\s*<div id="dDeudaCaja" class="oculto"><select[^>]*><\/select><p[^>]*><\/p><\/div>\s*/,'').replace(/-[A-Za-z0-9_-]{19}/g,'ID').replace(/\d\d:\d\d\s[ap]\.\sm\./g,'HH').replace(/"ts":"[^"]*"/g,'TS').replace(/"en":\d+/g,'EN').replace(/v2-\d+/g,'V').replace(/build \d+/g,'B');
 // El orden de los campos en una escritura no cambia nada
 const ordena=x=>x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,ordena(x[k])])):x;
 const hogares={familia:()=>L.datos(),pareja:()=>L.datos('pareja'),solo:()=>L.datos('soltero',false),sinplan:()=>{const d=L.datos();delete d.hogares.AAAAAA.pl;return d},
