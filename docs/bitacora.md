@@ -4260,3 +4260,35 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 **Para arrancar la próxima sesión:** canario `organiza2-v2-89`; primero, lo que salga de los iPhone; después, los avisos por la web (DA-47).
 
 ---
+
+## Fase 126 — La guía de uso, en globos (`v2-90`) (23 dic 2026)
+
+**Origen (Jaime):** *hace falta la guía de uso de Organiza2, no tenemos eso en ningún lado para explicar a quien ingrese nuevo*. *Confirmado en código:* el onboarding arma el presupuesto y ahí termina. Canario al arrancar: `organiza2-v2-89`, igual en el repo.
+
+**Decisión (DA-53):** la guía va dentro de la app, como globos. Pidió globos y no tarjetas, reescribir los títulos para que expliquen, y sumar Tendencia, Hormiga, *¿Quién pagó?* y Configuración. Mockup aprobado: `docs/mockups/ayudas.html`.
+
+**Textos aprobados** (en Solo, de tú y sin la otra persona):
+- **Gastos · Anota aquí cada gasto:** Escribe cuánto fue, elige la categoría y toca *Registrar*. Anny también lo verá en su celular.
+- **Pendientes · Apunta lo que hay que hacer:** Escribe qué es y toca para cuándo. Si tiene hora, ponla también: *cita médica 3 pm*. Quien lo vaya a hacer toca *Me encargo*.
+- **Metas · Ahorrar para algo o salir de una deuda:** Toca *Nueva meta* y escribe cuánto y para cuándo. La app les dice cuánto poner cada mes.
+- **Cómo vamos · Cómo va su reto:** Arriba dice qué hacer ahora para cumplirlo. Con mirarlo una vez por semana basta. (No sale si no han elegido reto.)
+- **Semáforo · En qué se va la plata:** Compara lo que gastaron con lo que planearon en cada categoría. En rojo está lo que ya se pasó.
+- **Tendencia · ¿Gastan más o menos que antes?:** Muestra cuánto gastaron en cada uno de los últimos seis meses. En rojo están los meses en que salió más de lo que entró.
+- **Hormiga · Los gastos pequeños, sumados:** Junta los de menos de $20.000, como el café o el parqueadero. Uno solo no se nota; todos juntos, sí.
+- **¿Quién pagó? · Qué parte pagó cada uno:** Sale de lo que cada uno anota en Hoy. No es para cobrarse: es para ver si van parejos con lo que le entra a cada uno.
+- **Configuración · El presupuesto y los datos del hogar:** Aquí se cambia lo que entra, el ahorro y cuánto planean gastar. Lo que cambies lo ven los dos. (Si falta la otra persona: *Con el código de Mi hogar se une la otra persona.*)
+
+**Agregado al construir:** si el formulario marca un error, el globo se queda. Con tres personas dice *Los demás también lo verán* y *lo ven todos*.
+
+**Qué cambió:** `js/ayudas.js`, nuevo; cinco llamadas y una fila en `ui.js`; `.globo` en `componentes.css`. No se guarda nada en el hogar ni cambian las reglas.
+
+**Evidencia (simulada, no de campo):** 63 comprobaciones nuevas (`pruebas/ayudas.js`), a 330 y 390 px: las nueve, que quepan, una sola vez, por persona, con error, al reabrir, hogares de una y tres personas, y un teléfono que no deja guardar. Las demás de `pruebas/` y la comparación con `v2-89`, sin fallas. *Límites:* Chrome, no Safari. Con la franja *Aún no tienen presupuesto*, el globo de Gastos queda al borde de abajo y hay que bajar para leerlo.
+
+**Pendientes.**
+- **Validar con alguien nuevo:** que Anny entre sin explicación y diga qué haría primero. Es *hipótesis* que los títulos basten.
+- A los hogares que ya usan la app también les salen, una vez.
+- Siguen los de la Fase 125.
+
+**Para arrancar la próxima sesión:** canario `organiza2-v2-90`; primero, lo que salga de los iPhone; después, los avisos por la web (DA-47).
+
+---

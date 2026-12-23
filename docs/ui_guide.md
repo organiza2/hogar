@@ -384,6 +384,8 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 - **Texto:** ✓ y qué se guardó, sin otros emojis delante.
 - Los textos aprobados están en la bitácora (sesión "Sistema de diseño" y Fase 89).
 
+**Globo de ayuda** (`.globo`, DA-53): la única caja oscura además del toast. Sale una vez por pantalla, debajo de lo que explica, con la flecha hacia su botón; flota y no mueve nada. Título en `--texto-campo` que dice **para qué sirve** la pantalla, texto que dice **qué tocar**, con el nombre del botón en negrita, y *Entendido*. Lo que hace la persona va de tú (*escribe*, *toca*) y lo del hogar, de ustedes (*gastaron*); en Solo, todo de tú. No se usa para avisar errores ni novedades: para eso están los avisos (§6.9). Textos aprobados: bitácora, Fase 126.
+
 ### 6.11 Insignias y chips
 
 - **Insignia** (`.insignia`): `--texto-mini`, `--radio-pildora`, tinte y texto de su familia (*opcional*, *Jun*, *fijo*, *extra*, el porcentaje en Análisis). Sin familia es neutra, sobre `--color-superficie-suave`. Encima de un fondo de su mismo tinte lleva `.sobre`: en bien, el fondo es el `-borde` de la familia (*✓ cumplido* en el ahorro); en alerta, blanco (*2 pendientes*), porque sobre el `-borde` el texto no llega al contraste mínimo. Nunca sustituye a una frase: si hace falta explicar, es ayuda (§6.2), `.ayuda`.
