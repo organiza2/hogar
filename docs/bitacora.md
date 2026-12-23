@@ -4214,6 +4214,8 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Los dos iPhone en `v2-87`:** uno en `v2-86` mezcla los pagos personales en *¿Quién pagó?* y, si borra una deuda, no deja el dueño en los pagos anteriores.
 - **Validar en campo:** ponerle dueño a cada tarjeta y mirar *¿Quién pagó?* en los dos celulares.
 
+**En campo (Jaime, 23 dic):** publicó las reglas y la `v2-87`, la probó y todo se ve y funciona bien. No detalló qué casos, ni si fue en los dos iPhone; el modo avión sigue por confirmar.
+
 ---
 
 ## Fase 124 — Metas y deudas en *Cómo vamos* (`v2-88`) (23 dic 2026)
@@ -4225,7 +4227,7 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 **Evidencia (simulada, no de campo):** 14 comprobaciones nuevas (`pruebas/linea-metas.js`): una y varias metas y deudas, lo cumplido, otro mes, un pago del otro celular sin salir de la pantalla, hogar de una persona y 330 px. Contra `v2-87`, 73: sin metas, *Cómo vamos* no cambia; con metas, solo suma la línea. Las 250 de Deudas y Metas, sin fallas. *Límites:* Chrome, no Safari, y no el Firebase real.
 
 **Pendientes.**
-- **Validar en campo,** en los dos iPhone: la línea, y lo de las Fases 122 y 123. Sigue sin respuesta la prueba de la `v2-85`.
+- **Validar en campo,** en los dos iPhone: la línea, y pagar una deuda en modo avión.
 - **Poner las cuotas en ⚙️ Configuración.**
 - **En enero:** guardar la revisión de 2027 y crear la meta del año.
 
