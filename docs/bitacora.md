@@ -4234,3 +4234,29 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 **Para arrancar la próxima sesión:** canario `organiza2-v2-88`; primero, lo que salga de los iPhone; después, los avisos por la web (DA-47).
 
 ---
+
+## Fase 125 — La meta del año, al cerrar la revisión (`v2-89`) (23 dic 2026)
+
+**Origen (Jaime):** preguntó si la revisión de enero y el onboarding incluyen retos, metas y deudas. *Confirmado en código:* llevan el reto, el ahorro y la cuota total de las deudas; no las metas ni cada tarjeta. Canario al arrancar: `organiza2-v2-88`, igual en el repo.
+
+**Decisión (Jaime):** la opción B, un cierre que invita a crear la meta del año, solo en la revisión. Mockup aprobado: `docs/mockups/meta-del-anio.html`. Queda en DA-45.
+
+**Aclarado:** la invitación sale sola del 1 al 31 de enero; `?revision` es solo para verla antes. Comprobado adelantando el reloj: 31 de diciembre, no sale; 1 y 20 de enero, sí; ya hecha o en febrero, no.
+
+**Qué cambió:** `revision.js` y una regla en `presupuesto.css`. El mensaje *✓ Presupuesto y reto guardados* se retira: lo dice la pantalla. No hay datos nuevos ni cambian las reglas.
+
+**Textos aprobados** (en Solo, de tú):
+- *Listo, ya tienen presupuesto para 2027* · *¿Y qué quieren lograr este año? Un paseo, un arreglo de la casa, un colchón para imprevistos o salir de una deuda.*
+- *Crear una meta* · *Crear otra meta* · *Ahora no* · *Ya tienen Paseo.*
+- *Para salir de sus deudas a tiempo hacen falta $X al mes, y pusieron $Y. Pueden mover la fecha en Metas o cambiar las cuotas en ⚙️ Configuración.*
+- *Las cuotas que pusieron, $X al mes, alcanzan para salir de sus deudas a tiempo, sin contar intereses.*
+
+**Evidencia (simulada, no de campo):** 16 comprobaciones nuevas (`pruebas/revision-cierre.js`), con el reloj en enero: guardar antes de invitar, crear la meta, *Ahora no*, tres tarjetas con cuotas que alcanzan y que no, una persona, sin conexión y desde Configuración, también a 330 px. Las demás de `pruebas/` y la comparación con `v2-88`, sin fallas; a `regresion.js` se le corrigió que no sabía comparar contra una versión que ya trae la línea de metas. *Límites:* Chrome, no Safari, y no el Firebase real.
+
+**Pendientes.**
+- **En campo, solo se puede ver al guardar la revisión,** en enero. No conviene probarla antes en SNBDPA: *Empezar 2027* escribe enero de verdad.
+- Siguen los de la Fase 124: la línea en *Cómo vamos*, pagar en modo avión y la prueba con Anny.
+
+**Para arrancar la próxima sesión:** canario `organiza2-v2-89`; primero, lo que salga de los iPhone; después, los avisos por la web (DA-47).
+
+---
