@@ -4153,3 +4153,44 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 4. Siguen los pendientes de la Fase 120: los avisos por la web (DA-47) y, en enero, la revisión de 2027.
 
 ---
+
+## Fase 122 — *Salir de una deuda*, en código (`v2-86`) (23 dic 2026)
+
+**Origen:** Jaime pidió construir DA-50, urgente, para arrancar 2027 con las deudas en orden. Mockup: `docs/mockups/salir-de-una-deuda.html`. Canario al arrancar: `organiza2-v2-85`, igual en el repo y en la copia de trabajo.
+
+**Su caso (Jaime):** varias deudas; las más graves son tarjetas de crédito, y las pagan cada mes. Se probó con tres tarjetas a la vez.
+
+**Sin respuesta todavía:** cómo salió la `v2-85` en los iPhone. El espacio para contarlo llegó sin llenar, así que no se corrigió nada de ella.
+
+**Los cuatro puntos de la Fase 121:**
+1. **`gastoYAporte`** reconoce Ahorro y Deudas, según el tipo de la meta. Si la meta ya no existe, según la categoría que tenía el gasto.
+2. **El otro celular:** *confirmado en código*, el perfil se lee una sola vez, en `loadHogar`, al abrir. Ahora, si llega una deuda y Deudas está apagada en ese teléfono, relee solo ese dato y la prende, sin recargar y sin borrar lo que se esté escribiendo. Si la apagaron a propósito en Configuración, sigue apagada.
+3. **Reglas:** `tipo`, `clase` y `saldos`, validados. Una deuda necesita las dos primeras, y solo una deuda puede tener `saldos`. Lo demás no cambia.
+4. **Guía 6.12:** tarjeta de deuda.
+
+**Corregido del código del mockup, sin cambiar el diseño:**
+- **Un pago cuya deuda ya no existe se perdía entero,** también el gasto. Ahora el gasto queda en Gastos.
+- **Si la otra persona borraba la deuda elegida** en *¿De cuál deuda?*, la app elegía sola la única que quedaba y el pago iba a la que no era. Ahora vuelve a preguntar.
+- **Un gasto de una deuda borrada** perdía la referencia al corregirlo: si se deshacía el borrado, quedaba suelto.
+- **Corregir un dato del banco** que la otra persona ya borró lo revivía. Ahora no se guarda y Metas avisa.
+- **Una nota escrita antes de elegir la deuda** quedaba escondida y salía en el gasto siguiente.
+- **Una deuda a medias** (editada sin conexión mientras la otra persona la borra) podía dejar Metas sin pintar.
+- **Cambiar de día en Gastos** borraba la deuda elegida.
+- **Los pagos no contaban** en la telemetría como gasto registrado; *Guardar plata* sí.
+
+**Por confirmar (Jaime):** que el gasto quede si la deuda se borra mientras tanto. En *Guardar plata* pasa lo contrario (DA-49). La razón: la plata de un pago ya salió, y *Cómo vamos* tiene que contarla.
+
+**Revisión de 2027 (DA-45):** las cuotas de Deudas salen, entran en la cuenta del mes y se guardan en enero, con cuota planeada, sin cuota y con pagos, y sin ninguno de los dos. **Límite** (*confirmado en código*): lo gastado es un promedio entre todos los meses con registros del año. Si los pagos solo se anotaron en diciembre, sale muy por debajo de la cuota real, y *Usar $X* también. Hay que escribir la cuota en *Otro*. Es así para todas las categorías; no se cambió.
+
+**Evidencia (simulada, no de campo),** con `pruebas/`: 130 comprobaciones nuevas (`deudas.js`), sin fallas: dos teléfonos, con y sin conexión, a 330 y 390 px; pagar desde los dos lados; corregir, borrar y deshacer; cerrar sin conexión y reabrir; la otra persona borrando la deuda en cinco momentos distintos; llegar a cero; reglas; y la revisión de año. Las 21 y 64 de Metas, sin fallas y sin cambiarlas. Contra `v2-85`, 72: seis hogares sin deudas, uno con metas, con las mismas pantallas y las mismas escrituras. Lo único distinto es lo aprobado: la pregunta en *Nueva meta* y el texto de Metas vacía. *Límites:* Chrome, no Safari; ni el Firebase real, ni sus reglas publicadas.
+
+**Pendientes.**
+- **Publicar las reglas en la consola antes del push.**
+- **Actualizar los dos iPhone a `v2-86` antes de crear la primera deuda:** uno en `v2-85` la mostraría como meta de ahorro, y *Guardar plata* la anotaría en Ahorro.
+- **Validar en campo:** lista en el cierre de la sesión: crear una tarjeta y verla en el otro iPhone; pagar desde los dos lados; modo avión; actualizar con el banco.
+- **Poner las cuotas en ⚙️ Configuración,** para que el aviso compare con algo.
+- Siguen los de la Fase 120, con la prueba de la `v2-85`.
+
+**Para arrancar la próxima sesión:** canario `organiza2-v2-86`; primero, lo que salga de los iPhone; después, los avisos por la web (DA-47) y, en enero, la revisión de 2027.
+
+---

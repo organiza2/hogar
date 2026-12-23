@@ -77,7 +77,7 @@
         "metas": {
           "$id": {
             ".write": "auth != null && root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists()",
-            ".validate": "newData.hasChildren(['nombre','monto','para','por','en'])",
+            ".validate": "newData.hasChildren(['nombre','monto','para','por','en']) && ((newData.hasChild('tipo') && newData.hasChild('clase')) || (!newData.hasChild('tipo') && !newData.hasChild('clase') && !newData.hasChild('saldos')))",
             "nombre": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
             "monto": { ".validate": "newData.isNumber() && newData.val() > 0" },
             "ya": { ".validate": "newData.isNumber() && newData.val() >= 0" },
@@ -86,6 +86,16 @@
             "en": { ".validate": "newData.isNumber()" },
             "imprevistos": { ".validate": "newData.val() === true" },
             "cumplida": { ".validate": "newData.isNumber()" },
+            "tipo": { ".validate": "newData.val() === 'deuda'" },
+            "clase": { ".validate": "newData.isString() && newData.val().matches(/^(tarjeta|credito|libranza)$/) && newData.parent().child('tipo').exists()" },
+            "saldos": {
+              "$saldo": {
+                ".validate": "newData.hasChildren(['debe','fecha','por']) && newData.parent().parent().child('nombre').exists() && newData.parent().parent().child('tipo').exists()",
+                "debe": { ".validate": "newData.isNumber() && newData.val() > 0" },
+                "fecha": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)" },
+                "por": { ".validate": "newData.isString() && root.child('hogares').child($codigoHogar).child('miembros').child(newData.val()).exists()" }
+              }
+            },
             "aportes": {
               "$gasto": {
                 ".validate": "newData.hasChildren(['monto','fecha','por']) && newData.parent().parent().child('nombre').exists()",
