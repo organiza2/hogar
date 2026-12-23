@@ -638,6 +638,7 @@ function renderResumen() {
   const { planeado, gastos } = disponibleDelMes(window._catsFiltradas || D.categories || [], dailyTotals, ingresosMesActual(), curM);
   document.getElementById('rMes').innerHTML = `<b>${MONTHS[curM]}:</b> gastado ${fmt(gastos)}${planeado > 0 ? ' de ' + fmt(planeado) + ' planeado' : ''}`;
   renderReto();
+  pintarLineaMetas();
 }
 
 // ── FIN finanzas.js ───────────────────────────────────────────────────────────

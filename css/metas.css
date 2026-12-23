@@ -36,6 +36,9 @@ button.meta-mov { align-items: center; width: 100%; min-height: var(--tactil); b
 .meta-imp .segmento { flex-shrink: 0; }
 #meRitmo { min-height: 1.4em; color: var(--color-accion); font-weight: 500; }
 
+/* ── LA LÍNEA EN CÓMO VAMOS (DA-52): usa .mes-linea, de finanzas.css ── */
+.meta-parte { display: block; overflow-wrap: anywhere; }
+
 /* ── DEUDAS (DA-50) ── */
 .meta-tipo { flex-wrap: wrap; }
 .meta-tipo button { flex: 1 1 auto; }

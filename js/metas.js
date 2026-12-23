@@ -54,6 +54,7 @@ window.conectarMetas = function() {
     const campo = document.activeElement;
     if (campo && campo.id === 'mtPaso' && campo.value) { _mEspera = true; return; }
     pintarMetas();
+    if (vista() === 'm') pintarLineaMetas();
   }, falla);
   conLimite(() => ref.once('value')).catch(falla); // on() espera para siempre sin avisar
 };
@@ -702,3 +703,17 @@ async function _mBorrarMeta() {
   if (_mEdit === id) cerrarMeta();
   toast(_mEsDeuda(datos) ? '✓ Deuda borrada' : '✓ Meta borrada', () => escribirMetas({ ['metas/' + id]: datos }));
 }
+
+// ── LA LÍNEA EN CÓMO VAMOS (DA-52) ────────────────────────────────────────────────────
+// Solo en el mes en curso: las metas dicen cómo van hoy, no cómo iban
+function pintarLineaMetas() {
+  const el = document.getElementById('rMetas'), vivas = Object.values(metas).filter(m => m.nombre && m.para && m.en && !_mCumplida(m));
+  const ahorro = vivas.filter(m => !_mEsDeuda(m)), deudas = vivas.filter(_mEsDeuda), suma = (xs, g) => xs.reduce((s, m) => s + g(m), 0);
+  const ver = vivas.length && curY * 12 + curM === _mHoy(), partes = [];
+  if (ahorro.length === 1) partes.push(`<b>${escHtml(ahorro[0].nombre)}:</b> ${_mTx('llevas', 'llevan')} ${Math.min(100, Math.floor(_mLleva(ahorro[0]) / ahorro[0].monto * 100))}&nbsp;%`);
+  if (ahorro.length > 1) partes.push(`<b>${ahorro.length} metas:</b> ${_mTx('llevas', 'llevan')} ${fmt(suma(ahorro, m => Math.min(m.monto, _mLleva(m))))} de ${fmt(suma(ahorro, m => m.monto))}`);
+  if (deudas.length) partes.push(`<b>${deudas.length > 1 ? 'Deudas' : escHtml(deudas[0].nombre)}:</b> ${_mTx('debes', 'deben')} ${fmt(suma(deudas, _mDebe))}`);
+  el.classList.toggle('oculto', !ver);
+  document.getElementById('rMetasTxt').innerHTML = partes.map(p => `<span class="meta-parte">${p}</span>`).join('');
+}
+window.verMetas = function() { go('d'); irHoy('t'); };
