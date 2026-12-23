@@ -4035,3 +4035,39 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - Siguen abiertos de antes: las deudas en campo (`v2-76`), unirse a un hogar con otra persona y los cinco gastos del 14 de mayo por menos de 1.000 pesos (Fase 100).
 
 ---
+
+## Fase 119 — Metas, en código (`v2-84`) (23 dic 2026)
+
+**Origen:** Jaime pidió construir la `v2-84`, solo Metas. Diseño: DA-49 y `docs/mockups/metas-para-construir.html`. Canario al arrancar: `organiza2-v2-83`, igual en el repo y en la copia de trabajo.
+
+**Qué cambió:**
+- **Hoy** tiene un tercer módulo, *Metas*: `js/metas.js` y `css/metas.css`, nuevos.
+- **Los dos lados de un ahorro:** una sola función, `gastoYAporte`, arma el gasto y su aporte, y van en una sola escritura. La usan *Guardar plata* y, desde Gastos, editar, borrar y deshacer.
+- **En Gastos,** lo guardado en una meta se lee con el nombre de la meta. Al abrirlo dice: *Es de la meta «Paseo». Lo que cambies aquí cambia también allá.*
+- **Cola sin conexión** (`offline.js`): si Firebase no acepta un cambio porque la otra persona borró la meta, lo que cambió del gasto se guarda igual. Un *Guardar plata* no: ni gasto ni aporte, y Metas avisa.
+- **Reglas:** `docs/firebase-rules.json` lleva el nodo `metas`, idéntico al probado en la Fase 114; lo demás no cambia. `propuestas/reglas-metas.json` queda sin uso.
+
+**Decidido al construir, por confirmar (Jaime):**
+1. Si un ahorro de una meta se cambia a otra categoría desde Gastos, sale de la meta.
+2. Al marcar *Es para imprevistos*, la ventana agrega: *Si ya tienen plata en el Fondo Emergencia, escríbanla aquí.* Es la respuesta a la pregunta abierta; no se suma sola.
+3. Sin ahorro planeado, el aviso dice: *Todavía no tienen un ahorro planeado: se pone en ⚙️ Configuración.*
+4. Una meta para este mes dice *Faltan $X para llegar este mes*. En el mockup decía *La fecha era…* desde el día 1.
+5. Al llegar, el toast dice *✓ ¡Llegaron a la meta!*, sin 🎉, por la guía (6.10).
+6. *Guardar plata* cuenta en la telemetría como un gasto registrado, porque lo es.
+7. Sin conexión no se borra una meta ni un ahorro de una meta, igual que un gasto.
+
+**Abierto, como en el mockup:** un uso o un paso solo se corrige con *Deshacer*, durante seis segundos. Después no hay cómo cambiarlo ni borrarlo.
+
+**Evidencia (simulada, no de campo):** la app con el SDK de Firebase contra un servidor de prueba que aplica las reglas con targaryen, con dos teléfonos a la vez, a 330 y 390 px. El servidor no está en el repo.
+- 64 comprobaciones sin fallas: guardar, editar, borrar y deshacer en los dos lados, con y sin conexión; cerrar la app sin conexión y reabrir; que la otra persona borre la meta mientras tanto; el colchón, usar plata, cumplidas y pasos; que un cambio ajeno no corte lo que se escribe; los tres módulos a 330 px, con *Pendientes · 12*; botones de 44 px y sin desbordes.
+- 57 más. Cinco hogares sin metas contra `v2-83`: Gastos, *Cómo vamos*, Análisis, Config y Pendientes, con las mismas pantallas y las mismas escrituras. Además, textos de Solo, hogar sin presupuesto y, con las reglas viejas, avisa y no deja nada a medias.
+- *Límites:* Chrome, no Safari, y no el Firebase real.
+
+**Pendientes.**
+- **Publicar las reglas en la consola antes del push** (`arquitectura.md` §8): sin ellas, crear una meta falla.
+- **Validar en campo,** en los dos iPhone: crear una meta, guardar plata y verla en Gastos y en el otro celular; editar ese ahorro desde Gastos; lo mismo en modo avión.
+- **Confirmar o cambiar** lo decidido al construir, y decidir cómo se corrige un uso.
+- **En enero:** guardar la revisión de 2027 y crear la meta del año, en la misma sentada.
+- Siguen los de la Fase 118.
+
+---

@@ -4,7 +4,7 @@
 
 **Este documento es autónomo.** No requiere pegarse dentro de otro archivo ni fragmentarse — se agrega tal cual al repo.
 
-> **Estado al 23 dic 2026: en construcción.** Pendientes ya está en la app (`v2-83`) y sigue Metas (`v2-84`). Jaime lo quiere listo para el año escolar. Lo que cambió desde agosto, y manda sobre el texto de abajo:
+> **Estado al 23 dic 2026: en construcción.** Pendientes (`v2-83`) y Metas (`v2-84`) ya están en la app. Jaime lo quiere listo para el año escolar. Lo que cambió desde agosto, y manda sobre el texto de abajo:
 >
 > - **La Regla de Validación ya no lo frena** (`producto.md` §9): construir y validar son decisiones distintas. La sección 0 queda como histórico.
 > - **Va en la app web, sin cuenta de Apple** (DA-47). Los avisos sí entran, como último paso, si la prueba en el iPhone funciona: reemplaza la fila *¿Notificaciones push?* de la sección 3.
@@ -35,7 +35,7 @@
   - Cuenta con *am* o *pm*, con dos puntos, con *de la mañana, tarde o noche*, *al mediodía*, o con *a las 3* si ahí termina la idea. *Recoger a las 2 niñas* y *3 cuadernos* no son horas.
   - Sin *am* ni *pm*, de 7 a 11 es de la mañana y de 12 a 6, de la tarde (*hipótesis*); al lado sale *Es a. m.* o *Es p. m.* para corregir con un toque.
   - En la lista, lo que tiene hora va primero y en orden.
-- **Metas:** diseñada y ratificada (DA-49). Se construye ahora, en `v2-84`. Ver *Metas: diseño vigente*.
+- **Metas:** en la app (DA-49, Fase 119, `v2-84`). Ver *Metas: diseño vigente*.
 
 **Dónde va.** Pestaña propia, después de Hoy. Config pasa a la barra superior como ⚙️, a la derecha del nombre. Hoy gana una línea, *3 pendientes para hoy · Ver ›*. *Cómo vamos* no se toca (DA-46).
 
@@ -112,9 +112,9 @@ hogares/{codigoHogar}/pendientes/{id}/
 
 **Manda sobre lo que las secciones 1 a 6 digan de Metas.** Decisión y razones: DA-49. Mockup: `docs/mockups/metas-para-construir.html` (reemplaza a `metas.html`).
 
-**Se construye ahora, en `v2-84`** (Fase 118): lista antes de guardar la revisión de 2027, para crear la meta del año en la misma sentada. Cómo arrancar: bitácora, Fase 118.
+**Construida en `v2-84`** (bitácora, Fase 119), por validar en campo.
 
-**Modelo de datos propuesto, por confirmar al construir**
+**Modelo de datos** (confirmado al construir)
 
 ```
 hogares/{codigoHogar}/metas/{id}/
@@ -130,17 +130,17 @@ hogares/{codigoHogar}/metas/{id}/
 ```
 
 - *Guardar plata* escribe en una sola operación el gasto de Ahorro en `daily`, con `meta: id`, y su copia en `aportes`, con el mismo id. La copia evita leer todos los gastos de todos los años para sumar una meta.
-- **Riesgo de esa copia:** editar o borrar ese ahorro desde Hoy tiene que cambiar los dos lados a la vez. Es lo primero que se prueba.
+- **Riesgo de esa copia:** editar o borrar ese ahorro desde Hoy tiene que cambiar los dos lados a la vez. Lo resuelve `gastoYAporte` (Fase 119).
 - Borrar una meta no borra lo guardado: sigue siendo ahorro de esos meses.
 - `metas/` queda a una letra de `meta/`. Cuidado al escribir rutas y reglas.
 
 **Abierto**
 
-1. Una meta para imprevistos en un hogar que ya tenía plata en *Fondo Emergencia*: hoy la persona la escribe en *¿Ya tienen algo guardado?*. Ver si basta.
+1. Una meta para imprevistos en un hogar que ya tenía plata en *Fondo Emergencia*: la persona la escribe en *¿Ya tienen algo guardado?*, y desde la Fase 119 la ventana lo dice al marcar *Es para imprevistos*. Ver en campo si basta.
 
 **Resuelto el 21 dic:** el colchón y las metas cumplidas (DA-49, puntos 6 y 7).
 
-**Reglas de Firebase propuestas:** `docs/propuestas/reglas-metas.json`. El nodo `metas` va dentro de `$codigoHogar`. 54 comprobaciones sin fallas en targaryen, no en Firebase real, incluido guardar plata en los dos lados a la vez: si la meta ya no existe, tampoco queda el gasto. **Sin publicar.**
+**Reglas de Firebase:** en `docs/firebase-rules.json`, nodo `metas`. 54 comprobaciones sin fallas en targaryen, no en Firebase real, incluido guardar plata en los dos lados a la vez: si la meta ya no existe, tampoco queda el gasto.
 
 ---
 

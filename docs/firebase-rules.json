@@ -72,6 +72,46 @@
               }
             }
           }
+        },
+
+        "metas": {
+          "$id": {
+            ".write": "auth != null && root.child('hogares').child($codigoHogar).child('miembros').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['nombre','monto','para','por','en'])",
+            "nombre": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+            "monto": { ".validate": "newData.isNumber() && newData.val() > 0" },
+            "ya": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "para": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])$/)" },
+            "por": { ".validate": "newData.isString() && root.child('hogares').child($codigoHogar).child('miembros').child(newData.val()).exists()" },
+            "en": { ".validate": "newData.isNumber()" },
+            "imprevistos": { ".validate": "newData.val() === true" },
+            "cumplida": { ".validate": "newData.isNumber()" },
+            "aportes": {
+              "$gasto": {
+                ".validate": "newData.hasChildren(['monto','fecha','por']) && newData.parent().parent().child('nombre').exists()",
+                "monto": { ".validate": "newData.isNumber() && newData.val() > 0" },
+                "fecha": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)" },
+                "por": { ".validate": "newData.isString() && root.child('hogares').child($codigoHogar).child('miembros').child(newData.val()).exists()" }
+              }
+            },
+            "usos": {
+              "$uso": {
+                ".validate": "newData.hasChildren(['monto','que','fecha','por','en']) && newData.parent().parent().child('nombre').exists()",
+                "monto": { ".validate": "newData.isNumber() && newData.val() > 0" },
+                "que": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+                "fecha": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)" },
+                "por": { ".validate": "newData.isString() && root.child('hogares').child($codigoHogar).child('miembros').child(newData.val()).exists()" },
+                "en": { ".validate": "newData.isNumber()" }
+              }
+            },
+            "pasos": {
+              "$paso": {
+                ".validate": "newData.hasChildren(['titulo']) && newData.parent().parent().child('nombre').exists()",
+                "titulo": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+                "hecho": { ".validate": "newData.isBoolean()" }
+              }
+            }
+          }
         }
 
       }
