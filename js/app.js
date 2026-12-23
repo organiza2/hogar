@@ -76,6 +76,7 @@ function appLista() {
   updateOfflineUI();
   if (navigator.onLine) { setSS('ok'); syncOfflineQueue(); }
   subPendientes();
+  subMetas();
   go('d');
 }
 

@@ -1,7 +1,7 @@
 // js/firebase-paths.js
 // Responsabilidad: paths centralizados de Firebase.
 // Depende de: window.HOGAR (cargado por hogar.js antes de arrancar)
-// Expone: dKey(), dayKey(), adKey(), adAnioKey(), diarioMesKey(), pendKey(), leerRuta(), lectorUnico()
+// Expone: dKey(), dayKey(), adKey(), adAnioKey(), diarioMesKey(), pendKey(), hogarKey(), metasKey(), leerRuta(), lectorUnico()
 //
 // ⚠️  Este módulo reemplaza las funciones dKey/dayKey/hKey/vKey
 //     del monolito v1 que usaban FBK='Anny1130'.
@@ -37,6 +37,16 @@ function diarioMesKey(y, m) {
 // Pendientes del hogar (DA-48): un solo nodo, sin partir por mes
 function pendKey() {
   return `hogares/${window.HOGAR.codigoHogar}/pendientes`;
+}
+
+// La raíz del hogar: para escribir en dos nodos a la vez (metas.js)
+function hogarKey() {
+  return `hogares/${window.HOGAR.codigoHogar}`;
+}
+
+// Metas de ahorro (DA-49). Ojo: meta, sin s, es la ficha del hogar
+function metasKey() {
+  return hogarKey() + '/metas';
 }
 
 function leerRuta(ruta) {

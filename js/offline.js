@@ -22,7 +22,7 @@ function oqAdd(item) {
   updateOfflineUI();
 }
 
-// Lo que ya se guardó por otro lado sale de la cola (pendientes.js)
+// Lo que ya se guardó por otro lado sale de la cola (pendientes.js, metas.js)
 function oqQuitar(id) {
   const q = oqLoad(), queda = q.filter(x => x.id !== id);
   if (queda.length === q.length) return;
@@ -87,6 +87,11 @@ async function syncOfflineQueue() {
       console.error('syncOfflineQueue item failed:', e);
       // Un pendiente que Firebase no acepta (la otra persona lo borró) no se arregla reintentando
       if (e.code === 'PERMISSION_DENIED' && item.path.endsWith('/pendientes')) { negados++; pendNegado(); }
+      else if (e.code === 'PERMISSION_DENIED' && item.modulo === 'metas') {
+        // La meta ya no existe. Lo que cambió del gasto se guarda igual (metas.js)
+        if (!item.respaldo) { negados++; metaNegada(); }
+        else await db.ref(item.path).update(item.respaldo).catch(() => failed.push({ ...item, data: item.respaldo, respaldo: null }));
+      }
       else failed.push(item);
     }
   }

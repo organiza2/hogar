@@ -2,7 +2,8 @@
 // Responsabilidad: registro de gastos diarios — tab Hoy.
 // Depende de: config.js (db), utils.js (DAILY_ITEMS, ICONS, fmt),
 //             offline.js, firebase-paths.js,
-//             finanzas.js (D, curY, curM, user, dailyTotals)
+//             finanzas.js (D, curY, curM, user, dailyTotals),
+//             metas.js (gastoYAporte, escribirMetas): un ahorro con `meta` cambia también en su meta (DA-49)
 // v2.0 — selector usa DAILY_ITEMS (categoría + ítem detallado)
 //        nota obligatoria cuando ítem = "Otros"
 
@@ -247,6 +248,7 @@ function renderDailyList(items) {
     const label   = item.item && item.item !== item.category
       ? item.item + (item.note ? ' — ' + item.note : '')
       : (item.note || item.category);
+    if (item.meta) return _filaDeMeta(item, icon, time);
     return `<div class="ditem" onclick="editDaily('${item.id}')">
       <div class="ditem-icon">${icon}</div>
       <div class="ditem-info">
@@ -256,6 +258,19 @@ function renderDailyList(items) {
       <div class="ditem-amt">${fmt(item.amount)}</div>
     </div>`;
   }).join('');
+}
+
+// Lo guardado en una meta (DA-49): se lee para qué es
+function _filaDeMeta(item, icon, time) {
+  const donde = item.item === 'Ahorro Programado' ? '' : ' · ' + escHtml(item.item);
+  return `<div class="ditem" onclick="editDaily('${item.id}')">
+      <div class="ditem-icon">${icon}</div>
+      <div class="ditem-info">
+        <div class="ditem-note">${escHtml(item.note || item.item)}</div>
+        <div class="ditem-cat">${item.category}${donde} · ${escHtml(item.who || '?')} · ${time}</div>
+      </div>
+      <div class="ditem-amt">${fmt(item.amount)}</div>
+    </div>`;
 }
 
 // ── EDITAR GASTO ──────────────────────────────────────────────────────────────
@@ -274,6 +289,10 @@ window.editDaily = function(id) {
   document.getElementById('deNote').value = item.note || '';
   ['deAmt', 'deNote'].forEach(c => errorCampo(c, ''));
   avisoVentana('dailyEditModal', '');
+  const deMeta = item.meta && metas[item.meta];
+  document.getElementById('deMeta').textContent = deMeta ? `Es de la meta «${deMeta.nombre}». Lo que cambies aquí cambia también allá.` : '';
+  document.getElementById('deMeta').classList.toggle('oculto', !deMeta);
+  if (item.meta) ocultarToast(); // el Deshacer de Guardar plata tapaba Guardar, y desharía lo que se está editando
 
   document.getElementById('dailyEditModal').classList.remove('oculto');
 };
@@ -354,8 +373,17 @@ window.guardarModalEditDaily = async function() {
 
   const updates = { amount: amt, category: cat, item: itemVal, note: note || '' };
   const path = dayKey(dailyDate) + '/' + editingDailyId;
+  const gasto = dailyItemsCache.find(i => i.id === editingDailyId);
 
   cerrarModalEditDaily();
+
+  if (gasto && gasto.meta) { // los dos lados en una sola escritura, con o sin conexión
+    const { id, ...datos } = gasto;
+    const { cambios, respaldo } = gastoYAporte(id, _pClave(dailyDate), { ...datos, ...updates }, gasto.meta);
+    toast(navigator.onLine ? '✓ Gasto actualizado' : GUARDADO_SIN_CONEXION);
+    escribirMetas(cambios, { respaldo });
+    return;
+  }
 
   if (!navigator.onLine) {
     oqAdd({ type:'update', path, data:updates });
@@ -384,14 +412,19 @@ window.borrarGastoEditado = async function() {
   const gasto = dailyItemsCache.find(i => i.id === editingDailyId);
   if (!gasto) return;
   const { id, ...datos } = gasto;
-  const path = dayKey(dailyDate) + '/' + id;
+  const path = dayKey(dailyDate) + '/' + id, fecha = _pClave(dailyDate);
   const ok = await guardarEnVentana('dailyEditModal', document.getElementById('deBorrar'), 'Borrando…',
-    () => db.ref(path).remove(), 'No se pudo borrar.');
+    () => datos.meta ? db.ref(hogarKey()).update(gastoYAporte(id, fecha, null, datos.meta).cambios) : db.ref(path).remove(), 'No se pudo borrar.');
   if (!ok) return;
   if (editingDailyId === id) cerrarModalEditDaily();
   refreshDaily();
   syncDailyMonth();
   toast('✓ Gasto borrado', async () => {
+    if (datos.meta) {
+      const { cambios, respaldo } = gastoYAporte(id, fecha, datos, datos.meta);
+      escribirMetas(cambios, { respaldo });
+      return;
+    }
     try {
       await conLimite(() => db.ref(path).set(datos));
     } catch(e) {

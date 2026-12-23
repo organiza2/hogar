@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/finanzas.css">
   <link rel="stylesheet" href="css/presupuesto.css">
   <link rel="stylesheet" href="css/pendientes.css">
+  <link rel="stylesheet" href="css/metas.css">
 </head>
 <body>
 
@@ -219,6 +220,7 @@
         <div class="subpestanas">
           <button class="subpestana on" id="hoyt-g" onclick="irHoy('g')"><span class="subpestana-ico">💸</span>Gastos</button>
           <button class="subpestana"    id="hoyt-p" onclick="irHoy('p')"><span class="subpestana-ico">📋</span><span id="hoyt-n">Pendientes</span></button>
+          <button class="subpestana"    id="hoyt-t" onclick="irHoy('t')"><span class="subpestana-ico">🎯</span>Metas</button>
         </div>
         <div id="hoy-g">
         <div class="day-nav">
@@ -268,6 +270,9 @@
           </div>
           <div class="seccion" id="pnLista"></div>
         </div>
+
+        <!-- Metas (DA-49): la pinta metas.js -->
+        <div id="hoy-t" class="oculto"></div>
       </div>
     </div>
 
@@ -522,6 +527,7 @@
           <input type="text" id="deNote" placeholder="Nota (opcional)" class="modal-text-input" />
           <div id="deNoteHint" class="ayuda pista-nota oculto">Agrega una nota para poder analizarlo después</div>
         </div>
+        <p id="deMeta" class="ayuda oculto"></p>
       </div>
       <div class="pie modal">
         <button class="btn btn-texto peligro" id="deBorrar" onclick="borrarGastoEditado()">Borrar gasto</button>
@@ -565,6 +571,22 @@
     </div>
   </div>
 
+  <!-- ── MODAL DE METAS: guardar plata, usarla, crear y editar (metas.js) ── -->
+  <div id="metaModal" class="velo oculto">
+    <div class="ventana modal" role="dialog" aria-labelledby="metaModalTit">
+      <div class="cfg-modal-hdr">
+        <span class="cfg-modal-title" id="metaModalTit"></span>
+        <button class="cfg-modal-close" aria-label="Cerrar" onclick="cerrarMeta()">✕</button>
+      </div>
+      <div class="cfg-modal-body campos" id="meCuerpo"></div>
+      <div class="pie modal">
+        <button class="btn btn-texto" id="meCancelar" onclick="cerrarMeta()">Cancelar</button>
+        <button class="btn btn-texto peligro oculto" id="meBorrar" onclick="borrarMeta()">Borrar meta</button>
+        <button class="btn btn-primario" onclick="guardarMeta()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" role="status"></div>
 
@@ -601,6 +623,7 @@
   <script src="js/revision.js"></script>
   <script src="js/daily.js"></script>
   <script src="js/pendientes.js"></script>
+  <script src="js/metas.js"></script>
   <script src="js/analisis.js"></script>
   <script src="js/reto.js"></script>
   <script src="js/ui.js"></script>

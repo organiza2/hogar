@@ -1,0 +1,35 @@
+/* css/metas.css
+   Responsabilidad: lo propio de Metas, el tercer módulo de Hoy (DA-49).
+   Depende de: css/base.css (variables), css/componentes.css y css/pendientes.css (.pend-fila, .pend-check, .pend-mas) */
+
+#hoy-t > .aviso { margin-bottom: var(--esp-3); }
+
+/* ── TARJETA ── */
+.meta { display: flex; flex-direction: column; gap: var(--esp-2); scroll-margin: calc(3 * var(--tactil)) 0 calc(2 * var(--tactil)); }
+.meta-cab { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-2); width: 100%; min-height: var(--tactil);
+  background: none; text-align: left; color: var(--color-texto); }
+.meta-cab b { min-width: 0; font-size: var(--texto-campo); font-weight: 600; overflow-wrap: anywhere; }
+.meta .barra.consumo { height: 8px; }
+.meta-fila { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--esp-2); font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.meta-fila b { font-family: var(--fuente-numeros); font-size: var(--texto-cuerpo); font-weight: 500; color: var(--color-accion); }
+.meta-txt { font-size: var(--texto-cuerpo); line-height: 1.4; overflow-wrap: anywhere; }
+.meta-n { font-family: var(--fuente-numeros); white-space: nowrap; }
+
+/* ── ABIERTA: pasos, usos y aportes ── */
+.meta-det { display: flex; flex-direction: column; margin-top: var(--esp-1); padding-top: var(--esp-3); border-top: 1px solid var(--color-linea); }
+.meta-paso { display: flex; gap: var(--esp-2); margin: var(--esp-2) 0 var(--esp-3); }
+.meta-paso input { flex: 1; min-width: 0; }
+.meta-paso .btn { flex-shrink: 0; }
+.meta-mov { display: flex; justify-content: space-between; gap: var(--esp-2); padding: var(--esp-2) 0; font-size: var(--texto-chico); color: var(--color-texto-suave); border-bottom: 1px solid var(--color-linea); }
+.meta-mov > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.meta-mov b { font-weight: 500; color: var(--color-texto); }
+.meta-mov + .etiqueta-seccion, .meta-mov + .btn { margin-top: var(--esp-3); }
+.meta-hechas { margin: var(--esp-3) 0 var(--esp-2); }
+
+/* ── VENTANA ── */
+.meta-cuando { display: flex; gap: var(--esp-2); }
+.meta-cuando select { flex: 1; min-width: 0; }
+.meta-imp { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); }
+.meta-imp b { display: block; font-size: var(--texto-cuerpo); font-weight: 600; }
+.meta-imp .segmento { flex-shrink: 0; }
+#meRitmo { min-height: 1.4em; color: var(--color-accion); font-weight: 500; }

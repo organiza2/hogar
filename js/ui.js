@@ -27,6 +27,7 @@ function go(tab) {
     if (typeof subDaily       === 'function') subDaily();
     pendNuevo = null;
     pintarPendientes();
+    pintarMetas();
   }
   if (tab === 'm') {
     olvidarMesesReto(); // un gasto de otro mes pudo cambiar desde la última vez
@@ -38,14 +39,15 @@ function go(tab) {
   }
 }
 
-// Los módulos de Hoy (DA-48): 'g' Gastos, 'p' Pendientes. Al salir de Hoy y volver, queda el que estaba
+// Los módulos de Hoy (DA-48): 'g' Gastos, 'p' Pendientes, 't' Metas (DA-49). Al salir de Hoy y volver, queda el que estaba
 function irHoy(sub) {
-  ['g', 'p'].forEach(s => {
+  ['g', 'p', 't'].forEach(s => {
     document.getElementById('hoy-' + s).classList.toggle('oculto', s !== sub);
     document.getElementById('hoyt-' + s).classList.toggle('on', s === sub);
   });
   pendNuevo = null;
   pintarPendientes();
+  pintarMetas();
 }
 
 // ── CONFIG, ENCIMA DE LA PESTAÑA (DA-48, Fase 110) ────────────────────────────
@@ -92,6 +94,7 @@ function cerrarConfig(conTeclado) {
     populateCatSel();
     if ([...item.options].some(o => o.value === antes)) { item.value = antes; onDailyItemChange(); }
     pintarPendientes(); // tú o ustedes, según el tipo de hogar
+    pintarMetas(); // y el ahorro planeado
   }
   if (curTab === 'm') { olvidarMesesReto(); renderResumen(); }
   if (curTab === 'x') renderAnalisis();

@@ -622,6 +622,7 @@ function renderAll() {
   renderMLabel();
   recalc();
   if (vista() === 'd' && typeof populateCatSel === 'function') populateCatSel();
+  if (vista() === 'd') pintarMetas(); // el ahorro planeado sale de D
   if (vista() === 'm' && typeof renderResumen   === 'function') renderResumen();
   if (vista() === 'c' && _cfgEsperaD) renderConfigPresupuesto();
   if (vista() === 'c' && typeof renderIngresosConfig === 'function') renderIngresosConfig();
