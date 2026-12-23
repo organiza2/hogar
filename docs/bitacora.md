@@ -4007,3 +4007,31 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 **Pendientes.** Los de la Fase 116. Metas pasa a la `v2-84`.
 
 ---
+
+## Fase 118 — Cierre de Pendientes y arranque de Metas (23 dic 2026)
+
+**Origen:** Jaime pidió el estado de la hoja de ruta. Solo documentación: el código sigue en `organiza2-v2-83`.
+
+**Decisión (Jaime, 23 dic):** Metas va ahora, en `v2-84`, sin esperar a que Pendientes lleve unos días en los dos celulares. Es la meta del año: lo que los motiva a ahorrar y a soñar. **Cambia** la condición de la Fase 114 y de DA-49. Sigue en su propia versión, así que si algo falla se sabe cuál fue.
+
+**La propuesta:** Metas lista antes de guardar la revisión de 2027. En enero, juntos y en la misma sentada, guardan el presupuesto del año y crean la primera meta.
+
+**Para arrancar la próxima sesión, solo Metas:**
+1. Canario: `organiza2-v2-83`.
+2. Leer DA-49, *Metas: diseño vigente* en `docs/propuestas/planeador.md` y el mockup `docs/mockups/metas-para-construir.html`. Reglas, sin publicar: `docs/propuestas/reglas-metas.json`.
+3. En el código: `js/pendientes.js`, como modelo de módulo de Hoy (`irHoy` en `ui.js`), y `js/daily.js`, donde se crean, editan y borran los gastos.
+4. **Lo primero que se prueba:** editar, borrar y deshacer desde Gastos un ahorro que es aporte de una meta cambia los dos lados a la vez, también sin conexión.
+5. **Lo que no puede cambiar:** en un hogar sin metas, Gastos, *Cómo vamos*, Análisis y Config dan lo mismo que en `v2-83`.
+6. **Por resolver:** con tres módulos en Hoy, que quepan a 330 px; y la pregunta abierta sobre *Fondo Emergencia*.
+7. Las reglas de `metas` se publican en la consola **antes** del push.
+
+**Cómo se probó Pendientes, por si sirve:** la app con el SDK real de Firebase, en Chrome, contra un servidor local que habla su protocolo y aplica `firebase-rules.json` con targaryen. El emulador oficial no se pudo descargar en el entorno de la IA. Ese servidor no está en el repo.
+
+**Pendientes de Jaime, mientras tanto:**
+- **La revisión de 2027 en el iPhone,** con `?revision` y sin tocar *Empezar 2027* (Fase 105). Es lo que tiene la fecha más cercana.
+- **Pendientes entre los dos:** Anny anota, cambia y borra algo sin ayuda; la hora; el modo avión; y ver en un celular lo que se anota en el otro.
+- **Confirmar o cambiar** las cinco decisiones tomadas al construir (Fase 115). La tercera ya no aplica: ese texto se retiró en la Fase 117.
+- **Conversar la meta de 2027.**
+- Siguen abiertos de antes: las deudas en campo (`v2-76`), unirse a un hogar con otra persona y los cinco gastos del 14 de mayo por menos de 1.000 pesos (Fase 100).
+
+---

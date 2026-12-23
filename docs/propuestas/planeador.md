@@ -4,7 +4,7 @@
 
 **Este documento es autónomo.** No requiere pegarse dentro de otro archivo ni fragmentarse — se agrega tal cual al repo.
 
-> **Estado al 21 dic 2026: es lo que sigue.** Finanzas quedó cerrada para enero y Jaime lo quiere listo para el año escolar. Lo que cambió desde agosto, y manda sobre el texto de abajo:
+> **Estado al 23 dic 2026: en construcción.** Pendientes ya está en la app (`v2-83`) y sigue Metas (`v2-84`). Jaime lo quiere listo para el año escolar. Lo que cambió desde agosto, y manda sobre el texto de abajo:
 >
 > - **La Regla de Validación ya no lo frena** (`producto.md` §9): construir y validar son decisiones distintas. La sección 0 queda como histórico.
 > - **Va en la app web, sin cuenta de Apple** (DA-47). Los avisos sí entran, como último paso, si la prueba en el iPhone funciona: reemplaza la fila *¿Notificaciones push?* de la sección 3.
@@ -21,8 +21,8 @@
 | Parte | Estado |
 |---|---|
 | Dónde va (DA-48) | ✅ Ratificado por Jaime. Config ya está en la barra superior (Fase 110, `v2-80`). Pendientes va como módulo dentro de Hoy (Fase 115) |
-| Textos, modelo de datos y reglas | ✅ Construidos (Fase 115, `v2-81`), por validar en campo |
-| Prueba con Anny | 🟡 Le gustó la idea, pero pide que sea más sencillo y rápido de usar. Falta que pruebe el mockup nuevo |
+| Textos, modelo de datos y reglas | ✅ En la app (Fases 115 a 117, `v2-83`), validados en parte. Con la lista vacía sale siempre *Sin pendientes para hoy ni mañana 🎉*, no el texto propuesto abajo |
+| Prueba con Anny | 🟡 Le gustó la idea, pero pide que sea más sencillo y rápido de usar. Falta que pruebe la app |
 | Fecha en que empieza el colegio | ✅ Lunes 18 de enero de 2027 |
 
 **Cambios del 21 dic, después de oír a Anny. Mandan sobre lo que sigue en esta sección.** Mockup: `docs/mockups/pendientes-con-hora.html` (reemplaza a `hoy-con-me-encargo.html`, `planeador-pendientes.html`, `planeador-sencillo.html` y, en Pendientes, a `hoy-con-modulos.html`).
@@ -35,7 +35,7 @@
   - Cuenta con *am* o *pm*, con dos puntos, con *de la mañana, tarde o noche*, *al mediodía*, o con *a las 3* si ahí termina la idea. *Recoger a las 2 niñas* y *3 cuadernos* no son horas.
   - Sin *am* ni *pm*, de 7 a 11 es de la mañana y de 12 a 6, de la tarde (*hipótesis*); al lado sale *Es a. m.* o *Es p. m.* para corregir con un toque.
   - En la lista, lo que tiene hora va primero y en orden.
-- **Metas:** diseñada y ratificada (DA-49). Se construye después de Pendientes. Ver *Metas: diseño vigente*.
+- **Metas:** diseñada y ratificada (DA-49). Se construye ahora, en `v2-84`. Ver *Metas: diseño vigente*.
 
 **Dónde va.** Pestaña propia, después de Hoy. Config pasa a la barra superior como ⚙️, a la derecha del nombre. Hoy gana una línea, *3 pendientes para hoy · Ver ›*. *Cómo vamos* no se toca (DA-46).
 
@@ -111,6 +111,8 @@ hogares/{codigoHogar}/pendientes/{id}/
 ## Metas: diseño vigente (21 dic 2026)
 
 **Manda sobre lo que las secciones 1 a 6 digan de Metas.** Decisión y razones: DA-49. Mockup: `docs/mockups/metas-para-construir.html` (reemplaza a `metas.html`).
+
+**Se construye ahora, en `v2-84`** (Fase 118): lista antes de guardar la revisión de 2027, para crear la meta del año en la misma sentada. Cómo arrancar: bitácora, Fase 118.
 
 **Modelo de datos propuesto, por confirmar al construir**
 
