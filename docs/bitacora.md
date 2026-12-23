@@ -4109,3 +4109,47 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 **El servidor de prueba entra al repo (Jaime, 23 dic):** carpeta `pruebas/`, para no armarlo de cero otra vez. Cubre el protocolo de Firebase, las reglas y dos teléfonos a la vez. Trae las comprobaciones de Metas y la comparación con una versión anterior; las de Pendientes (Fase 115) no están. No es parte de la app: no lleva bump, y sus librerías se instalan fuera del repo. Cómo se corre: `pruebas/LEEME.md`.
 
 ---
+
+## Fase 121 — Diseño de *Salir de una deuda* (23 dic 2026)
+
+**Origen:** el cierre de la Fase 120, *Deudas, lo que falta*. Solo diseño y mockup: la app sigue en `organiza2-v2-85`, igual en el repo y en la copia de trabajo al arrancar.
+
+**Decisión (DA-50):** salir de una deuda es un tipo de meta, y cada pago es un gasto normal de Deudas. Jaime ratificó las recomendaciones y aprobó el mockup: `docs/mockups/salir-de-una-deuda.html`.
+
+**Los puntos por resolver, con lo elegido:**
+1. **Cómo se anota un pago:** desde la meta o desde Gastos (B).
+2. **Qué parte baja la deuda:** toda, y se corrige con lo que diga el banco (A).
+3. **El aviso del mes:** aparte del ahorro, contra las cuotas planeadas (A).
+4. **Deudas apagada:** crear la deuda la prende (A).
+5. **Varias tarjetas:** una meta por deuda (A).
+6. **Reglas de `metas`:** se agrega la validación de los campos nuevos (A).
+
+**Dos que no estaban en la lista:** la tarjeta que se sigue usando contaría las compras dos veces, y se resuelve con una línea de ayuda; y la cuenta de la app llega a cero antes que la del banco, así que pide confirmar antes de cerrar la deuda.
+
+**Lo que la cuenta no dice:** $8.000.000 a 12 meses son $667.000 al mes. Con una tasa supuesta de 2 % mensual serían unos $756.000. Por eso el texto dice *sin contar intereses*.
+
+**Textos aprobados** (en Solo, de tú):
+- *Pagando $X al mes terminan en diciembre de 2027, sin contar intereses.* · *Último dato del banco: 23 de noviembre.*
+- *Para salir de sus deudas a tiempo hacen falta $X al mes, y planearon pagar $Y. Pueden mover la fecha o pagar un poco más.* · *Todavía no tienen cuotas planeadas: se ponen en ⚙️ Configuración.*
+- *Es normal que sea más de lo anotado: los intereses también suman.*
+- *Anoten lo que va para la deuda. Lo que compraron este mes con la tarjeta ya está en Gastos.*
+- *Si el ingreso que anotaron ya viene con este descuento, no anoten los pagos: solo actualicen cuánto deben.*
+- *Según lo anotado, ya no deben nada. Confírmenlo con el banco: puede quedar algo de intereses.* · *Ya quedó en cero* · *Todavía debemos algo* · *🎉 Salieron de esta deuda.*
+- *Al guardar se prende 💳 Deudas en Gastos y en ⚙️ Configuración, para anotar ahí los pagos.*
+- *Es de antes del último dato del banco (23 de noviembre): queda en Gastos y la deuda no cambia.*
+
+**Evidencia (simulada, no de campo):** el mockup corre el código de la `v2-85` con los cambios encima y datos de ejemplo. En Chrome, a 390 px: crear, pagar desde los dos lados, deshacer, corregir y borrar un dato del banco, sacar un pago cambiándole la categoría, dos deudas y llegar a cero. Los cuatro casos, sin desbordes a 330 px. *Límites:* ni Safari, ni Firebase real, ni dos teléfonos, ni sin conexión.
+
+**Sin respuesta de Jaime todavía:** cómo salió la `v2-85` en los iPhone; qué deudas quieren cerrar en 2027 y si alguna es libranza; cómo las pagan hoy (si es el mínimo, los intereses pesan más); y si Deudas ya está prendida en SNBDPA.
+
+**Para arrancar la próxima sesión:**
+1. Canario: `organiza2-v2-85`.
+2. La prueba de la `v2-85` en los dos iPhone. Los hallazgos se corrigen antes de abrir algo nuevo.
+3. Construir DA-50 con el mockup como referencia. Al construir, resolver:
+   - `gastoYAporte` solo reconoce Ahorro (confirmado en código): debe reconocer también Deudas.
+   - Que el otro celular vea Deudas prendida sin tener que recargar (*hipótesis*: hoy el perfil se lee al abrir).
+   - Un celular que siga en `v2-85` mostraría la deuda como una meta de ahorro, y *Guardar plata* la anotaría en Ahorro. Actualizar los dos antes de crear la primera.
+   - Publicar las reglas antes del push, y agregar la tarjeta de deuda a la guía (6.12).
+4. Siguen los pendientes de la Fase 120: los avisos por la web (DA-47) y, en enero, la revisión de 2027.
+
+---
