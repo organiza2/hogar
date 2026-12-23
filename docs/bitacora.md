@@ -4215,3 +4215,20 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - **Validar en campo:** ponerle dueño a cada tarjeta y mirar *¿Quién pagó?* en los dos celulares.
 
 ---
+
+## Fase 124 — Metas y deudas en *Cómo vamos* (`v2-88`) (23 dic 2026)
+
+**Origen (Jaime):** *en Cómo vamos, ¿deberíamos tener, aparte del reto, las metas?* Aprobó la opción B, una línea debajo del reto (DA-52), con el mismo mockup de la Fase 123.
+
+**Qué cambió:** `pintarLineaMetas` en `metas.js`, llamada desde `renderResumen` y cuando llegan metas; una línea en `index.html` y su clase. Las reglas no cambian.
+
+**Evidencia (simulada, no de campo):** 14 comprobaciones nuevas (`pruebas/linea-metas.js`): una y varias metas y deudas, lo cumplido, otro mes, un pago del otro celular sin salir de la pantalla, hogar de una persona y 330 px. Contra `v2-87`, 73: sin metas, *Cómo vamos* no cambia; con metas, solo suma la línea. Las 250 de Deudas y Metas, sin fallas. *Límites:* Chrome, no Safari, y no el Firebase real.
+
+**Pendientes.**
+- **Validar en campo,** en los dos iPhone: la línea, y lo de las Fases 122 y 123. Sigue sin respuesta la prueba de la `v2-85`.
+- **Poner las cuotas en ⚙️ Configuración.**
+- **En enero:** guardar la revisión de 2027 y crear la meta del año.
+
+**Para arrancar la próxima sesión:** canario `organiza2-v2-88`; primero, lo que salga de los iPhone; después, los avisos por la web (DA-47).
+
+---
