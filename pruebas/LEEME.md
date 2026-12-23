@@ -7,6 +7,7 @@ Un Firebase de mentira para probar la app con las reglas de `docs/firebase-rules
 | `servidor.js` | El Firebase de mentira |
 | `telefono.js` | Abre la app en un teléfono simulado, con datos de ejemplo |
 | `metas.js` · `metas-corregir.js` | Comprobaciones de Metas |
+| `deudas.js` | *Salir de una deuda*, con tres tarjetas: dos teléfonos, reglas y revisión de año |
 | `regresion.js` | Compara con una versión anterior: mismas pantallas y mismas escrituras |
 
 ## Cómo se corre
@@ -27,6 +28,7 @@ npx playwright install chromium
 $env:NODE_PATH = "$PWD/../pruebas-librerias/node_modules"
 node pruebas/metas.js
 node pruebas/metas-corregir.js
+node pruebas/deudas.js
 node pruebas/regresion.js <carpeta con la version anterior>
 ```
 
