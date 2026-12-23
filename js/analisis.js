@@ -1,6 +1,6 @@
 // js/analisis.js
 // Responsabilidad: tab Análisis — Semáforo, Tendencia, Hormiga, ¿Quién pagó?
-// Depende de: utils.js, firebase-paths.js, finanzas.js (D, curY, curM, dailyTotals)
+// Depende de: utils.js, firebase-paths.js, finanzas.js (D, curY, curM, dailyTotals), metas.js (metas: de quién es cada deuda)
 
 // Mes propio del tab Análisis — independiente del tab Resumen
 let curYx = new Date().getFullYear();
@@ -421,10 +421,18 @@ async function renderQuienPago(leer = lectorUnico()) {
     // Acumular totales y por categoría. La clave es el uid; si el nombre no es de un miembro, el nombre
     const totales = {};
     const porCat  = {};
+    const suyas   = {}; // deudas personales (DA-51): { uid: { total, de: { nombre de la deuda: pagado } } }
 
     snap.forEach(daySnap => daySnap.forEach(itemSnap => {
       const v   = itemSnap.val();
       if (!v.who || !v.amount) return;
+      // El pago de una deuda personal es de su dueño, lo anote quien lo anote, y no entra al balance del hogar
+      const deuda = metas[v.meta], duenio = (deuda || v).duenio; // sin la deuda vale lo que guardó el gasto
+      if (v.meta && duenio && personas[duenio]) {
+        const nom = (deuda && deuda.nombre) || v.note, d = suyas[duenio] = suyas[duenio] || { total: 0, de: {} };
+        d.total += v.amount; d.de[nom] = (d.de[nom] || 0) + v.amount;
+        return;
+      }
       const quien = _uidDeQuien(v.who, personas) || v.who;
       totales[quien] = (totales[quien] || 0) + v.amount;
       const rawCat = (v.category || 'Otros').replace(/^\S+\s/, '');
@@ -440,7 +448,8 @@ async function renderQuienPago(leer = lectorUnico()) {
     const miembros = todos.filter(q => totales[q]);
     const total    = Object.values(totales).reduce((s, v) => s + v, 0);
 
-    if (!miembros.length || !total) {
+    const hay = Object.keys(suyas).length > 0;
+    if ((!miembros.length || !total) && !hay) {
       el.innerHTML = `<div class="seccion an-vacio">
         <div class="an-vacio-ico">👥</div>
         <div class="an-vacio-tit">Sin gastos registrados este mes</div>
@@ -497,7 +506,7 @@ async function renderQuienPago(leer = lectorUnico()) {
       const parejos = Number(mayor.dif.toFixed(4)) <= QUIEN_MARGEN; // 65 % contra 60 % son 5 puntos justos
       const texto   = parejos
         ? 'Este mes van parejos con lo que le entra a cada uno.'
-        : `Este mes ${nombres[mayor.q]} anotó el ${pct(mayor.real)}% de los gastos. Según lo que le entra a cada uno, sería el ${pct(esperado[mayor.q])}%.`;
+        : `Este mes ${nombres[mayor.q]} anotó el ${pct(mayor.real)}% de los gastos${hay ? ' del hogar' : ''}. Según lo que le entra a cada uno, sería el ${pct(esperado[mayor.q])}%.`;
       esperadoHtml = `
         <div class="who-esperado">
           <span>Esperado según ingresos</span>
@@ -546,12 +555,28 @@ async function renderQuienPago(leer = lectorUnico()) {
       </div>`;
     }).join('');
 
+    const filasSuyas = orden.filter(q => suyas[q]).map(q => `
+        <div class="who-fila">
+          <div class="who-avatar ${colMap[q]}">${escHtml(Array.from(nombreMiembro(q)).slice(0, 2).join('').toUpperCase())}</div>
+          <div class="who-info">
+            <div class="who-cab"><span>${nombres[q]}</span><span>${fmt(suyas[q].total)}</span></div>
+            <div class="who-deudas">${Object.entries(suyas[q].de).map(([n, v]) => escHtml(n) + (Object.keys(suyas[q].de).length > 1 ? ' ' + fmt(v) : '')).join(' · ')}</div>
+          </div>
+        </div>`).join('');
+    const suyasHtml = !hay ? '' : `
+      <div class="seccion">
+        <div class="seccion-cab"><span class="etiqueta-seccion">Deudas personales</span></div>
+        ${filasSuyas}
+        <p class="ayuda">Cada uno paga la suya: no cuentan en el balance del hogar.</p>
+      </div>`;
+    if (!total) { el.innerHTML = suyasHtml; return; }
+
     el.innerHTML = `
       <div class="seccion">
-        <div class="seccion-cab"><span class="etiqueta-seccion">Balance del mes</span></div>
+        <div class="seccion-cab"><span class="etiqueta-seccion">${hay ? 'Lo del hogar' : 'Balance del mes'}</span></div>
         ${filasBalance}
         ${esperadoHtml}
-      </div>
+      </div>${suyasHtml}
       <div class="seccion">
         <div class="seccion-cab"><span class="etiqueta-seccion">Por categoría</span></div>
         <div class="who-leyenda">${leyenda}</div>

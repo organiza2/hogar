@@ -8,6 +8,7 @@
 //
 // hogares/{codigo}/metas/{id}: nombre, monto, ya, para «2027-06», por, en · imprevistos: true · cumplida: ms
 //   deuda: tipo: 'deuda', clase: tarjeta · credito · libranza, y saldos/{id}: { debe, fecha, por }, lo que dijo el banco
+//          duenio: uid, si es personal (DA-51). Manda sobre el que guarda el gasto, que solo vale si la deuda ya no existe
 //   aportes/{idGasto}: { monto, fecha, por } · usos/{id}: { monto, que, fecha, por, en } · pasos/{id}: { titulo, hecho }
 // ⚠️ metas/ está a una letra de meta/, que es la ficha del hogar.
 //
@@ -97,7 +98,7 @@ const _mDia = f => dayKey(_pFecha(f)).replace(hogarKey() + '/', ''); // «daily/
 function gastoYAporte(id, fecha, gasto, meta, era = gasto && gasto.category) {
   const enDaily  = `${_mDia(fecha)}/${id}`, enMeta = `metas/${meta}/aportes/${id}`;
   if (!gasto) return { cambios: { [enDaily]: null, [enMeta]: null } };
-  const { meta: _, ...suelto } = gasto;
+  const { meta: _, duenio: __, ...suelto } = gasto;
   // Si dejó de ser ahorro, o de ser un pago de deudas, sale de la meta
   if (!gasto.category.includes(metas[meta] ? _mCat(metas[meta]) : era.includes('Deudas') ? 'Deudas' : 'Ahorro')) return { cambios: { [enDaily]: suelto, [enMeta]: null } };
   // La meta se borró: el gasto sigue siendo de ese mes, pero ya no hay aporte que cambiar
@@ -246,7 +247,7 @@ function _mTarjetaDeuda(id, m) {
     <div class="barra consumo" role="img" aria-label="${pct} % pagado"><div class="barra-relleno" style="width:${pct}%"></div></div>
     <div class="meta-fila"><span>${_mTx('Debes', 'Deben')} <b>${fmt(debe)}</b></span><span>${_mTx('Empezaste', 'Empezaron')} en ${_mCifra(m.monto)}</span></div>
     <p class="meta-txt">${ritmo}</p>
-    ${fin ? '' : `<p class="meta-banco">Último dato del banco: ${_mFecha(b.fecha)}.</p>`}
+    ${fin ? (_mDeQuien(m) ? `<p class="meta-banco">${_mDeQuien(m)}.</p>` : '') : `<p class="meta-banco">${_mDeQuien(m) ? _mDeQuien(m) + ' · ' : ''}Último dato del banco: ${_mFecha(b.fecha)}.</p>`}
     ${fin ? '' : debe ? `<button class="btn btn-secundario ancho" onclick="abrirPago('${id}')">Anotar pago</button>`
       : `<button class="btn btn-secundario ancho" onclick="cumplirMeta('${id}', true)">Ya quedó en cero</button><button class="btn btn-texto" onclick="actualizarDeuda('${id}')">Todavía ${_mTx('debo', 'debemos')} algo</button>`}
     ${abierta ? _mDetalleDeuda(id, m, debe, fin) : ''}</div>`;
@@ -431,7 +432,7 @@ const _mAyudaPago = m => m.clase === 'tarjeta' ? `${_mTx('Anota', 'Anoten')} lo 
 function anotarPago(id, m, monto, fecha) {
   const gid = db.ref(metasKey()).push().key;
   const { cambios, respaldo } = gastoYAporte(gid, fecha, { amount: monto, category: '💳 Deudas', item: DEUDAS[m.clase][1],
-    note: m.nombre, who: user, ts: new Date().toISOString(), meta: id }, id);
+    note: m.nombre, who: user, ts: new Date().toISOString(), meta: id, ...(m.duenio ? { duenio: m.duenio } : {}) }, id);
   toast(navigator.onLine ? `✓ Pago anotado: ${fmt(monto)}` : GUARDADO_SIN_CONEXION, () => escribirMetas(gastoYAporte(gid, fecha, null, id).cambios));
   escribirMetas(cambios, { respaldo });
   if (typeof trackEvent === 'function') trackEvent('gasto_registrado'); // como Guardar plata
@@ -561,7 +562,7 @@ window.editarAporte = function(id, gid) {
 
 // ── CREAR, EDITAR Y BORRAR ────────────────────────────────────────────────────
 
-let _mImp = false, _mEdit = '', _mClase = '';
+let _mImp = false, _mEdit = '', _mClase = '', _mDuenio = '';
 
 const _mSeg = (id, ops, sel, fn) => `<div class="segmento meta-tipo" id="${id}" role="group" aria-labelledby="${id}Lbl" tabindex="-1">${ops.map(([v, t]) => `<button type="button" class="${v === sel ? 'sel' : ''}" aria-pressed="${v === sel}" onclick="${fn}('${v}')">${t}</button>`).join('')}</div>`;
 const _mSegTipo = sel => `<div class="campo"><label id="meTipoLbl">${_mTx('¿Qué quieres hacer?', '¿Qué quieren hacer?')}</label>${_mSeg('meTipo', [['', 'Guardar'], ['deuda', 'Salir de una deuda']], sel, 'tipoMeta')}</div>`;
@@ -579,11 +580,24 @@ window.claseDeuda = function(c) {
     : c === 'libranza' ? `Si el ingreso que ${_mTx('anotaste', 'anotaron')} ya viene con este descuento, no ${_mTx('anotes', 'anoten')} los pagos: solo ${_mTx('actualiza', 'actualicen')} cuánto ${_mTx('debes', 'deben')}.` : '';
 };
 
+// ¿De quién es? (DA-51) Sin dueño es del hogar. Solo se pregunta si hay dos personas o más
+const _mMiembros = () => Object.keys(window.HOGAR.miembros || {}).sort((a, b) => (window.HOGAR.miembros[b].rol === 'propietario') - (window.HOGAR.miembros[a].rol === 'propietario'));
+const _mComun    = () => _mMiembros().length > 2 ? 'Del hogar' : 'De los dos';
+const _mDeQuien  = m => _mMiembros().length < 2 ? '' : m.duenio ? 'De ' + escHtml(_pQuien(m.duenio)) : _mComun();
+window.duenioDeuda = function(u) {
+  const el = document.getElementById('meDuenio');
+  if (!el) return;
+  _mDuenio = u;
+  el.outerHTML = _mSeg('meDuenio', [['', _mComun()], ..._mMiembros().map(x => [x, escHtml(_pQuien(x))])], u, 'duenioDeuda');
+  document.getElementById('meDuenioAy').textContent = u ? (_mMiembros().length > 2 ? 'La ven todos' : 'La ven los dos') + ' y suma en los gastos del hogar. En «¿Quién pagó?» sus pagos salen aparte.' : '';
+};
+
 function _mEditarDeuda(id, m, cuando) {
   const prende = !getPerfilFlags().tieneDeudas;
   _mAbrir(id ? 'Editar deuda' : 'Nueva meta', (id ? '' : _mSegTipo('deuda'))
-    + `<div class="campo"><label for="meNombre">¿Cuál deuda?</label><input type="text" id="meNombre" class="modal-text-input" maxlength="40" autocomplete="off" placeholder="Ej: tarjeta de Jaime" value="${escHtml(m.nombre)}"/></div>
+    + `<div class="campo"><label for="meNombre">¿Cuál deuda?</label><input type="text" id="meNombre" class="modal-text-input" maxlength="40" autocomplete="off" placeholder="Ej: tarjeta del banco" value="${escHtml(m.nombre)}"/></div>
       <div class="campo"><label id="meClaseLbl">¿Qué es?</label><div id="meClase"></div><p class="ayuda" id="meClaseAy" aria-live="polite"></p></div>`
+    + (_mMiembros().length > 1 ? `<div class="campo"><label id="meDuenioLbl">¿De quién es?</label><div id="meDuenio"></div><p class="ayuda" id="meDuenioAy" aria-live="polite"></p></div>` : '')
     + _mCampoMonto('meMonto', id ? _mTx('¿Cuánto debías al empezar?', '¿Cuánto debían al empezar?') : _mTx('¿Cuánto debes hoy?', '¿Cuánto deben hoy?'), m.monto,
         id ? `Lo que ${_mTx('debes', 'deben')} hoy se corrige con «Actualizar».` : 'Lo que diga el banco. Se puede corregir después.', 'ritmoMeta()')
     + cuando('¿Para cuándo ' + _mTx('quieres', 'quieren') + ' terminar?')
@@ -591,6 +605,8 @@ function _mEditarDeuda(id, m, cuando) {
     + (prende ? '<p class="aviso nota">Al guardar se prende <b>💳&nbsp;Deudas</b> en Gastos y en ⚙️&nbsp;Configuración, para anotar ahí los pagos.</p>' : ''),
     _mGuardarMeta, id ? _mBorrarMeta : null, 'Borrar deuda');
   claseDeuda(m.clase || '');
+  _mDuenio = m.duenio || ''; // aunque no se pregunte
+  duenioDeuda(_mDuenio);
   ritmoMeta();
 }
 
@@ -638,7 +654,7 @@ window.imprevistosMeta = function(si) {
 const _mLeer = () => {
   const x = { nombre: document.getElementById('meNombre').value.trim(), monto: _mMonto('meMonto'),
     para: document.getElementById('meAnio').value + '-' + String(+document.getElementById('meMes').value + 1).padStart(2, '0') };
-  return document.getElementById('meClase') ? { ...x, tipo: 'deuda', clase: _mClase } : { ...x, ya: _mMonto('meYa'), imprevistos: _mImp || null };
+  return document.getElementById('meClase') ? { ...x, tipo: 'deuda', clase: _mClase, duenio: _mDuenio || null } : { ...x, ya: _mMonto('meYa'), imprevistos: _mImp || null };
 };
 
 window.ritmoMeta = function() {
@@ -668,13 +684,20 @@ function _mGuardarMeta() {
   _mVer(id);
 }
 
+// Al borrar una deuda, cada pago se queda con su dueño: si no, uno personal pasaría a contar como del hogar (DA-51)
+function _mSinDeuda(id, m) {
+  const cambios = { ['metas/' + id]: null };
+  Object.entries(m.aportes || {}).forEach(([gid, a]) => { if (a.fecha) cambios[`${_mDia(a.fecha)}/${gid}/duenio`] = m.duenio || null; });
+  return cambios;
+}
+
 // Como los gastos (DA-41, D10): sin confirmar, con Deshacer; sin conexión no se borra.
 // Lo guardado no se borra: sigue siendo ahorro de esos meses.
 async function _mBorrarMeta() {
   const id = _mEdit, datos = metas[id];
   if (!datos) { cerrarMeta(); return; }
   const ok = await guardarEnVentana('metaModal', document.getElementById('meBorrar'), 'Borrando…',
-    () => db.ref(metasKey() + '/' + id).remove(), 'No se pudo borrar.');
+    () => _mEsDeuda(datos) ? db.ref(hogarKey()).update(_mSinDeuda(id, datos)) : db.ref(metasKey() + '/' + id).remove(), 'No se pudo borrar.');
   if (!ok) return;
   if (_mEdit === id) cerrarMeta();
   toast(_mEsDeuda(datos) ? '✓ Deuda borrada' : '✓ Meta borrada', () => escribirMetas({ ['metas/' + id]: datos }));

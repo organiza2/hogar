@@ -148,6 +148,7 @@ body { padding-bottom: 80px; }
 .who-info { flex: 1; }
 .who-cab { display: flex; justify-content: space-between; font-size: var(--texto-chico); font-weight: 500; color: var(--color-texto); margin-bottom: var(--esp-1); }
 .who-barra { height: 6px; }
+.who-deudas { font-size: var(--texto-chico); color: var(--color-texto-suave); overflow-wrap: anywhere; }
 .who-esperado { display: flex; justify-content: space-between; gap: var(--esp-3); font-size: var(--texto-mini); color: var(--color-texto-suave); padding-top: var(--esp-2); border-top: 1px solid var(--color-borde); margin-top: var(--esp-1); }
 .who-esperado span:last-child { text-align: right; }
 .aviso.who-aviso { margin-top: var(--esp-3); gap: 0; }
