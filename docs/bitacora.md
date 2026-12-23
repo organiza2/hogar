@@ -4289,6 +4289,21 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - A los hogares que ya usan la app también les salen, una vez.
 - Siguen los de la Fase 125.
 
-**Para arrancar la próxima sesión:** canario `organiza2-v2-90`; primero, lo que salga de los iPhone; después, los avisos por la web (DA-47).
+**Cierre de la sesión (23 dic):** `v2-86` a `v2-90` están en el repo y las reglas de la `v2-87` son las últimas publicadas. Del Planeador solo faltan los avisos al otro celular (DA-47).
+
+**Pendiente en campo, todo junto** (reemplaza las listas de las Fases 118 a 126):
+- **Los dos iPhone en build 90** antes de seguir con las deudas.
+- **Modo avión:** pagar una deuda y guardar en una meta sin conexión, y verlo llegar al otro celular. Nada de esto se ha visto fuera de la prueba simulada.
+- **Anny, sin explicación:** anotar un gasto, un pendiente y un pago. Lo que pregunte es lo que se corrige primero.
+- **La línea en *Cómo vamos*** y los globos, en Safari.
+- **Antes del 1 de enero:** todas las tarjetas creadas, con su dueño, y las cuotas en ⚙️ Configuración.
+- **En enero:** la revisión de 2027 y la meta del año, juntos. Después, quitar `?revision`.
+- **De antes:** unirse a un hogar con otra persona, y los cinco gastos del 14 de mayo por menos de 1.000 pesos (Fase 100), el aviso de carga de las cuotas (Fase 104) y las decisiones de Pendientes sin confirmar (Fase 115).
+
+**Para arrancar la próxima sesión:**
+1. Canario: `organiza2-v2-90`.
+2. Lo que salga de la prueba en los iPhone. Los hallazgos se corrigen antes de abrir algo nuevo.
+3. Avisos por la web (DA-47, punto 2): sigue siendo *hipótesis*. Primero, cuánto puede costar el plan Blaze y cómo ponerle una alerta de gasto; después, una prueba mínima en el iPhone de Jaime; solo si funciona, el diseño.
+4. Con fecha: la revisión, desde el 1 de enero, y el colegio, el lunes 18.
 
 ---

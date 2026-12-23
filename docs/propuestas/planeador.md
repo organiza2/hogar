@@ -4,7 +4,7 @@
 
 **Este documento es autónomo.** No requiere pegarse dentro de otro archivo ni fragmentarse — se agrega tal cual al repo.
 
-> **Estado al 23 dic 2026: en construcción.** Pendientes (`v2-83`), Metas (`v2-85`) y *Salir de una deuda* (`v2-86`) ya están en la app. Jaime lo quiere listo para el año escolar. Lo que cambió desde agosto, y manda sobre el texto de abajo:
+> **Estado al 23 dic 2026: en construcción.** Pendientes (`v2-83`), Metas (`v2-85`) y *Salir de una deuda* (`v2-86`) ya están en la app; faltan los avisos (DA-47). Jaime lo quiere listo para el año escolar. Lo que cambió desde agosto, y manda sobre el texto de abajo:
 >
 > - **La Regla de Validación ya no lo frena** (`producto.md` §9): construir y validar son decisiones distintas. La sección 0 queda como histórico.
 > - **Va en la app web, sin cuenta de Apple** (DA-47). Los avisos sí entran, como último paso, si la prueba en el iPhone funciona: reemplaza la fila *¿Notificaciones push?* de la sección 3.
@@ -36,7 +36,7 @@
   - Sin *am* ni *pm*, de 7 a 11 es de la mañana y de 12 a 6, de la tarde (*hipótesis*); al lado sale *Es a. m.* o *Es p. m.* para corregir con un toque.
   - En la lista, lo que tiene hora va primero y en orden.
 - **Metas:** en la app (DA-49, Fases 119 y 120, `v2-85`). Ver *Metas: diseño vigente*.
-- **Salir de una deuda:** en la app, como un tipo de meta (Fase 122, `v2-86`). Decisión y razones: DA-50. Mockup: `docs/mockups/salir-de-una-deuda.html`.
+- **Salir de una deuda:** en la app, como un tipo de meta (Fase 122, `v2-86`). Decisión y razones: DA-50. Mockup: `docs/mockups/salir-de-una-deuda.html`. Las personales: DA-51.
 
 **Dónde va.** Pestaña propia, después de Hoy. Config pasa a la barra superior como ⚙️, a la derecha del nombre. Hoy gana una línea, *3 pendientes para hoy · Ver ›*. *Cómo vamos* no se toca (DA-46).
 
