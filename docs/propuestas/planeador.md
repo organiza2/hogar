@@ -4,7 +4,7 @@
 
 **Este documento es autónomo.** No requiere pegarse dentro de otro archivo ni fragmentarse — se agrega tal cual al repo.
 
-> **Estado al 23 dic 2026: en construcción.** Pendientes (`v2-83`) y Metas (`v2-84`) ya están en la app. Jaime lo quiere listo para el año escolar. Lo que cambió desde agosto, y manda sobre el texto de abajo:
+> **Estado al 23 dic 2026: en construcción.** Pendientes (`v2-83`) y Metas (`v2-85`) ya están en la app. Jaime lo quiere listo para el año escolar. Lo que cambió desde agosto, y manda sobre el texto de abajo:
 >
 > - **La Regla de Validación ya no lo frena** (`producto.md` §9): construir y validar son decisiones distintas. La sección 0 queda como histórico.
 > - **Va en la app web, sin cuenta de Apple** (DA-47). Los avisos sí entran, como último paso, si la prueba en el iPhone funciona: reemplaza la fila *¿Notificaciones push?* de la sección 3.
@@ -112,7 +112,7 @@ hogares/{codigoHogar}/pendientes/{id}/
 
 **Manda sobre lo que las secciones 1 a 6 digan de Metas.** Decisión y razones: DA-49. Mockup: `docs/mockups/metas-para-construir.html` (reemplaza a `metas.html`).
 
-**Construida en `v2-84`** (bitácora, Fase 119), por validar en campo.
+**Construida en `v2-84`** (bitácora, Fase 119) y ajustada en `v2-85` (Fase 120; mockup `docs/mockups/metas-corregir.html`), por validar en campo.
 
 **Modelo de datos** (confirmado al construir)
 

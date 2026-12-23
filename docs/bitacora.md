@@ -4071,3 +4071,25 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - Siguen los de la Fase 118.
 
 ---
+
+## Fase 120 — Corregir una meta (`v2-85`) (23 dic 2026)
+
+**Origen:** lo que quedó abierto en la Fase 119: un uso mal anotado no se podía corregir. Mockup: `docs/mockups/metas-corregir.html`, aprobado por Jaime. Canario al arrancar: `organiza2-v2-84`, igual en el repo y en la copia de trabajo.
+
+**Decisiones (Jaime, 23 dic):**
+1. **Un uso y un paso** se cambian o se borran tocando la fila, como en Gastos y Pendientes.
+2. **Lo guardado** también: cambia la meta y Gastos a la vez, y no hay que devolverse día por día en Gastos.
+3. **Un ahorro que deja de ser ahorro** sale de la meta, y ahora la ventana avisa al cambiar la categoría: *Al guardar, sale de la meta «Paseo», porque ya no es ahorro.*
+
+**Se queda como estaba:** *Fondo Emergencia* no se suma solo; la persona escribe lo que ya tiene. La app sabe lo que guardaron ahí, pero no lo que gastaron de ese fondo. Es la recomendación de la IA; Jaime no la objetó. Las demás decisiones de la Fase 119 tampoco.
+
+**Reglas de la corrección:** no deja poner más de lo que hay en la meta; borrar va sin confirmar, con *Deshacer*, y no se puede sin conexión; corregir sí. Si la otra persona ya había borrado ese ahorro, no se guarda nada a medias y Metas avisa.
+
+**Evidencia (simulada, no de campo):** con el servidor de prueba de la Fase 119, sin fallas: 21 comprobaciones nuevas, con dos teléfonos, a 330 y 390 px; las 64 de la Fase 119; y las 57 de hogares sin metas, ahora contra `v2-84`. Una falla encontrada y corregida al probar: editar sin conexión un ahorro que la otra persona ya borró podía dejar la tarjeta sin pintar. *Límites:* Chrome, no Safari, y no el Firebase real. Las reglas no cambian.
+
+**Pendientes.**
+- **Validar en campo,** en los dos iPhone: lo de la Fase 119, y corregir un uso, un paso y algo guardado.
+- **En enero:** guardar la revisión de 2027 y crear la meta del año, en la misma sentada.
+- Siguen los de la Fase 118.
+
+---
