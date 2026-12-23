@@ -165,7 +165,7 @@ En un mes cerrado, la tarjeta dice cómo terminó; en uno que no ha empezado, cu
 
 ### Presupuesto Base — Onboarding 6 pantallas
 
-> **Construido (Fase 91, `v2-63`):** ingresos por persona con *¿Con cuánto cuentan cada mes?*, *Tu ingreso fijo* y *El de tu pareja* (DA-42). **Construido (Fase 95, `v2-67`):** la cuenta del mes en el resumen (DA-43). **Construida (Fase 99, `v2-71`):** la meta de ahorro sugerida, con su barra (DA-43). **Ratificado y sin construir (17 dic):** el interruptor *Deudas* (DA-44). Lo de abajo describe la app de hoy.
+> **Construido (Fase 91, `v2-63`):** ingresos por persona con *¿Con cuánto cuentan cada mes?*, *Tu ingreso fijo* y *El de tu pareja* (DA-42). **Construido (Fase 95, `v2-67`):** la cuenta del mes en el resumen (DA-43). **Construida (Fase 99, `v2-71`):** la meta de ahorro sugerida, con su barra (DA-43). **Construido (Fase 104, `v2-76`):** el interruptor *Deudas* (DA-44). Lo de abajo describe la app de hoy.
 
 Onboarding directo a los montos (DA-39, `v2-34`). Mockup: `docs/mockups/onboarding-montos.html`.
 

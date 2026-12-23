@@ -4097,8 +4097,14 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 **Para arrancar la próxima sesión:**
 1. Canario: `organiza2-v2-85`.
 2. Lo primero es lo que salga de la prueba en los dos iPhone. Los hallazgos se corrigen antes de abrir algo nuevo.
-3. Si no hay hallazgos, sigue la prueba de avisos por la web en el iPhone de Jaime (DA-47, punto 2). Es *hipótesis* hasta probarla, y necesita activar el plan Blaze.
-4. Con fecha: guardar la revisión de 2027 en enero, y el colegio, que empieza el lunes 18. Después de guardar la revisión se quita `?revision` del código.
+3. Diseño de *Salir de una deuda*, en sesión propia y sin código (abajo).
+4. Después, la prueba de avisos por la web en el iPhone de Jaime (DA-47, punto 2). Es *hipótesis* hasta probarla, y necesita activar el plan Blaze.
+5. Con fecha: guardar la revisión de 2027 en enero, y el colegio, que empieza el lunes 18. Después de guardar la revisión se quita `?revision` del código.
+
+**Deudas, lo que falta (Jaime, 23 dic):** la app ya tiene la categoría *Deudas* y el aviso de las cuotas (DA-44, Fase 104, sin prueba en campo), pero nada ayuda a salir de una deuda. Se eligió diseñar la opción B; no está ratificada.
+- **B, un tipo de meta, *Salir de una deuda*:** cuánto deben hoy y para cuándo quieren terminar. Cada pago va en Gastos, en *Deudas*, y la meta avanza. No pide tasa ni calcula intereses: el saldo se corrige a mano con lo que diga el banco.
+- **Descartadas:** A, dejarla como está; y C, un plan con tasas y qué deuda pagar primero, que sigue por fuera (DA-44, punto 3).
+- **Por resolver en el diseño:** un pago es gasto y no ahorro, así que no puede usar *Guardar plata* tal cual; qué parte de una cuota baja la deuda; si cuenta en el aviso de cuánto hace falta al mes; qué pasa si *Deudas* está apagada; una deuda con varias tarjetas; y si cambia las reglas de `metas`.
 
 **El servidor de prueba entra al repo (Jaime, 23 dic):** carpeta `pruebas/`, para no armarlo de cero otra vez. Cubre el protocolo de Firebase, las reglas y dos teléfonos a la vez. Trae las comprobaciones de Metas y la comparación con una versión anterior; las de Pendientes (Fase 115) no están. No es parte de la app: no lleva bump, y sus librerías se instalan fuera del repo. Cómo se corre: `pruebas/LEEME.md`.
 
