@@ -71,6 +71,7 @@ organiza2/hogar/
 │   ├── login.css             → lo propio del login y de la entrada al hogar
 │   ├── finanzas.css          → lo propio de Hoy, Cómo vamos y Análisis
 │   └── presupuesto.css       → lo propio del onboarding, del banner del segundo miembro y de Config
+├── pruebas/                 → Firebase de mentira y comprobaciones. No es parte de la app ni va en sw.js; cómo se corre: pruebas/LEEME.md
 └── docs/
     ├── REGLAS_IA.md          → reglas para cualquier IA que trabaje en el proyecto
     ├── producto.md

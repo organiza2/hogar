@@ -4100,6 +4100,6 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 3. Si no hay hallazgos, sigue la prueba de avisos por la web en el iPhone de Jaime (DA-47, punto 2). Es *hipótesis* hasta probarla, y necesita activar el plan Blaze.
 4. Con fecha: guardar la revisión de 2027 en enero, y el colegio, que empieza el lunes 18. Después de guardar la revisión se quita `?revision` del código.
 
-**Por decidir (Jaime):** si el servidor de prueba entra al repo. En las Fases 115 y 119 se armó de cero. Cubre el protocolo de Firebase, las reglas y dos teléfonos a la vez.
+**El servidor de prueba entra al repo (Jaime, 23 dic):** carpeta `pruebas/`, para no armarlo de cero otra vez. Cubre el protocolo de Firebase, las reglas y dos teléfonos a la vez. Trae las comprobaciones de Metas y la comparación con una versión anterior; las de Pendientes (Fase 115) no están. No es parte de la app: no lleva bump, y sus librerías se instalan fuera del repo. Cómo se corre: `pruebas/LEEME.md`.
 
 ---
