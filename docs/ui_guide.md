@@ -46,7 +46,7 @@ Después viene la Regla de Mockup (`REGLAS_IA.md`): mockup → iterar → aproba
 
 Todos salen de la pregunta rectora: **la carga mental se mide en lo que el hogar tiene que entender y recordar, no en lo que la app puede mostrar.**
 
-1. **Lo que va bien se calla.** La pantalla muestra lo que pide atención y resume el resto en una línea tranquila. *Cómo vamos* enseña el reto y su paso de hoy; el detalle por categoría se abre en Semáforo (DA-46).
+1. **Lo que va bien se calla.** La pantalla muestra lo que pide atención y resume el resto en una línea tranquila. *Cómo vamos* enseña el reto y su paso de hoy; el detalle por categoría se abre en Semáforo (DA-46). Excepción: cuando la persona acaba de poner una cifra, sí se le dice que alcanza (las cuotas de las deudas, en el cierre de la revisión).
 2. **Color antes que cifra, y nunca color solo.** *Una mamá mira colores, no números* (`contexto_maestro.md`). El color responde *¿cómo vamos?* de un vistazo, y siempre va con una palabra que dice lo mismo (*de más*, *quedan*, *✓ cumplido*). Ningún estado depende solo del color.
 3. **Una pregunta y una acción principal por pantalla.** Es el invariante de `REGLAS_IA.md` llevado a la interfaz: a la vista hay un solo botón primario. Si aparecen dos, falta jerarquía.
 4. **El botón principal siempre se ve.** En una ventana, el pie queda fijo y lo que hace scroll es el cuerpo (DA-40). Nada obliga a buscar cómo seguir.
@@ -77,6 +77,7 @@ El **login** es la única excepción: es página completa con una tarjeta (logo 
 - **Medida:** una sola para todas las ventanas de recorrido: `--ventana-ancho` × `--ventana-alto`, que descuenta las barras del navegador del teléfono (DA-40). Los modales de Config usan el mismo ancho y **alto según el contenido**, con tope en `--ventana-alto`.
 - **Cabecera** (fija; puede faltar): la barra de progreso con *n de m* en un recorrido; el rótulo *Crear hogar · 2 de 3* en la entrada; o el título del modal con ✕ en Config.
 - **Cuerpo** (con scroll): ícono o logo → título → subtítulo → contenido. Si el cuerpo es corto y va centrado, se centra con márgenes automáticos, no con `justify-content: center`: así, si no cabe, el scroll todavía llega arriba (Fase 67).
+- **Cierre que invita** (Fase 125, al guardar la revisión de año): sale cuando lo importante ya quedó guardado, y ofrece un solo paso siguiente. Cuerpo centrado, 🎉, qué quedó listo y la pregunta; los avisos, alineados a la izquierda. Pie apilado: el primario hace el paso y *Ahora no* cierra. Reemplaza al toast, no se le suma, y sale una vez.
 - **Pie** (fijo, con una línea encima): ver §3.3.
 - **Al repintar** la misma pantalla se conserva el scroll; una pantalla nueva arranca arriba (Fase 67).
 - **Cerrar:** la ✕ y *Cancelar* cierran. Tocar el velo cierra solo si no hay nada escrito.
@@ -102,7 +103,7 @@ Un pie cabe en una sola línea a 330 px, sin partir el texto de un botón. Por e
 
 ### 3.5 Capas
 
-Cada capa es un token `--capa-*`, nunca un número suelto. De abajo hacia arriba: pestañas · barra superior · panel de Configuración · entrada al hogar · onboarding · modales de Config · toast. El toast queda siempre encima de todo.
+Cada capa es un token `--capa-*`, nunca un número suelto. De abajo hacia arriba: globo de ayuda · pestañas · barra superior · panel de Configuración · entrada al hogar · onboarding · modales de Config · toast. El toast queda siempre encima de todo.
 
 ---
 
@@ -364,7 +365,8 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 | Aviso | Familia | Dónde | Anatomía |
 |---|---|---|---|
 | **Nota** | neutro | Dentro de un cuerpo (diagnóstico del resumen) | Fondo `--color-superficie-suave`, texto suave, `--radio-tarjeta` |
-| **Lo esperado** | neutro; bien si van parejos | *¿Quién pagó?*, dentro de *Balance del mes* | Una frase en porcentajes y una línea chica con lo que cuenta. Nunca en atención: no hay nada que corregir (Fase 93) |
+| **Lo esperado** | neutro; bien si van parejos | *¿Quién pagó?*, dentro de *Balance del mes* (*Lo del hogar*, si hay pagos de deudas personales) | Una frase en porcentajes y una línea chica con lo que cuenta. Nunca en atención: no hay nada que corregir (Fase 93) |
+| **Deudas: lo que piden al mes** | atención si las cuotas no alcanzan; bien, solo en el cierre de la revisión | Arriba de Metas y en el cierre de la revisión | Cuánto hace falta, cuánto planearon y qué se puede mover. Aparte del aviso del ahorro, y siempre *a tiempo*, sin regaño (DA-50) |
 | **Línea de valor** | bien | Resumen del onboarding completo (DA-40) | Acento lateral `--color-marca`, fondo `--color-marca-suave`, ícono y texto |
 | **Recordatorio** | bien | Franja bajo la barra superior (*Aún no tienen presupuesto*, DA-37) | Tinte verde, raya inferior de marca, título, frase y dos botones chicos |
 | **Año nuevo** | bien | Franja, solo en enero (*Empieza 2027*, DA-45) | Igual al recordatorio. *Después* la guarda una semana en ese teléfono; al guardar la revisión se quita para todo el hogar |
@@ -384,7 +386,7 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 - **Texto:** ✓ y qué se guardó, sin otros emojis delante.
 - Los textos aprobados están en la bitácora (sesión "Sistema de diseño" y Fase 89).
 
-**Globo de ayuda** (`.globo`, DA-53): la única caja oscura además del toast. Sale una vez por pantalla, debajo de lo que explica, con la flecha hacia su botón; flota y no mueve nada. Título en `--texto-campo` que dice **para qué sirve** la pantalla, texto que dice **qué tocar**, con el nombre del botón en negrita, y *Entendido*. Lo que hace la persona va de tú (*escribe*, *toca*) y lo del hogar, de ustedes (*gastaron*); en Solo, todo de tú. No se usa para avisar errores ni novedades: para eso están los avisos (§6.9). Textos aprobados: bitácora, Fase 126.
+**Globo de ayuda** (`.globo`, DA-53): la única caja oscura además del toast. Sale una vez por pantalla, debajo de lo que explica, con la flecha hacia su botón; flota y no mueve nada. Título en `--texto-campo` que dice **para qué sirve** la pantalla, texto que dice **qué tocar**, con el nombre del botón en negrita, y *Entendido*. Lo que hace la persona va de tú (*escribe*, *toca*) y lo del hogar, de ustedes (*gastaron*); en Solo, todo de tú. No se usa para avisar errores ni novedades: para eso están los avisos (§6.9). Textos aprobados: bitácora, Fase 126. *Deuda:* su `:hover` está fuera de `@media (hover: hover)` (§9; confirmado en código). No se nota, porque al tocar *Entendido* el globo se va; se corrige con la próxima versión que toque CSS.
 
 ### 6.11 Insignias y chips
 
@@ -429,7 +431,7 @@ Barra fija, sobre `--color-crema` con línea inferior: ícono oficial y *Organiz
 
 ## 8. Tono de los textos en pantalla
 
-1. **Tú o ustedes según el tipo de hogar.** Solo habla de tú (*¿Con cuánto cuentas?*); En pareja y Familia, de ustedes (*¿Con cuánto cuentan?*). Nunca *usted*. Todo texto que cambia se escribe en las dos formas (`_tx`, `_txNuevo`).
+1. **Tú o ustedes según el tipo de hogar.** Solo habla de tú (*¿Con cuánto cuentas?*); En pareja y Familia, de ustedes (*¿Con cuánto cuentan?*). Nunca *usted*. **Lo que hace quien tiene el teléfono en la mano va siempre de tú** (*escribe*, *toca*, *elige*), porque lo hace una sola persona; lo del hogar, de ustedes (*gastaron*, *planean*). Todo texto que cambia se escribe en las dos formas (`_tx`, `_txNuevo`).
 2. **Se nombra a las personas y al hogar.** *Reto que eligió Ana*, *Ya eres parte de «Ibarra Masso»*. Con quién se comparte el código: *tu pareja* (En pareja) o *quien organiza el hogar contigo* (Familia); en Solo, ni código ni invitación (DA-37).
 3. **Palabras de la casa, no de contador.** *Ingresan*, *Primero ahorran*, *Para gastar*, *Se van*, *Les queda*, *disponible*, *la plata del mes*; en Config, *Ingresos fijos del hogar*, *Adicionales del mes*, *Adicionales del año*, *Total mes*, *Total año*. No *egresos*, *saldo*, *rubro*, *partida*, *Otros ingresos*, *Ingreso principal* (DA-42, DA-43).
 4. **Sin reproche y sin urgencia.** Se dice lo que hay y qué se puede hacer (*Pusieron ahorro en cero — configúrenlo aunque sea con poco para crear el hábito*). No *Error*, *Atención*, *Debe*, *Obligatorio*.
@@ -480,5 +482,6 @@ Barra fija, sobre `--color-crema` con línea inferior: ícono oficial y *Organiz
 - **Componentes:** ¿se reutilizó lo de §6? ¿Alguna clase nueva duplica una existente?
 - **Estados:** ¿están dibujados el vacío, el error, sin conexión y *trabajando*?
 - **Texto:** ¿tú/ustedes en los tres tipos de hogar? ¿Las salidas sin culpa? ¿Los textos aprobados quedaron en la bitácora?
+- **Ayuda:** si es una pantalla nueva, ¿tiene su globo en `AYUDAS` (`ayudas.js`), con un título que diga para qué sirve?
 - **Teléfono:** ¿se vio en 330 × 600 y en 390 × 780? ¿Todo lo tocable mide `--tactil`?
 - **Prueba final:** ¿esta pantalla podría ser de una app de bancos? Si sí, revisar el tono y la jerarquía.
