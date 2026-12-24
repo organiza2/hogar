@@ -1,6 +1,6 @@
 # 📋 Organiza2 — Documento de Producto v2.3
 
-> Junio 2026 — Actualizado con Fases 25–41 · Piloto activo
+> Diciembre 2026 — Actualizado hasta la Fase 127 · Piloto cerrado (§11)
 
 ---
 
@@ -49,7 +49,61 @@ La sensación de: saber cómo va el hogar, no olvidar lo importante, tomar decis
 | 3 | **"Nuestro hogar", no "mi presupuesto"** | Transparencia compartida, coordinación real, visión conjunta. |
 | 4 | **Todo conectado** | Los eventos originan gastos. El colegio genera recordatorios. La empleada genera prestaciones. |
 
+### Panorama Competitivo — Diciembre 2026
+
+> Revisión hecha el 20 y 23 de diciembre de 2026, a partir de anuncios que Jaime vio en Instagram. Fuentes: los posts, las webs de cada app, sus fichas en App Store y Google Play y una nota de prensa por app cuando la había. **Ninguna app se probó por dentro:** todo lo de esta sección es *hipótesis* sobre lo que dicen de sí mismas, salvo donde se marca *confirmado en código* (lo nuestro). Las cifras son las de la fecha de la revisión y caducan.
+
+**Hallazgo central:** el hueco de agosto se está llenando por los dos lados. Varias apps ya juntan plata y hogar en una sola pantalla, y registrar gastos sin esfuerzo (WhatsApp, voz, Apple Pay) se volvió lo mínimo esperado. Lo que no apareció en ninguna es la *conexión* entre las dos cosas: que la cita traiga su gasto, que la deuda sea un plan mensual, que el año del hogar colombiano venga pensado.
+
+**Organizan el hogar (contra el Planeador)**
+
+| App | Origen | Tamaño visible | Qué hace | Cercanía |
+|---|---|---|---|---|
+| **FamilyWall** | Francia | Más de 5M de descargas en Android | Calendario, listas, tareas; el presupuesto es de pago | Alta |
+| **FamilyLog** | Japón | Más de 10 mil descargas en Android | Agenda, tareas y gastos del hogar para parejas; $15.900 COP/mes en el App Store de Colombia; eventos que se repiten | Alta |
+| **FamilyApp** (`appfamily.es`) | España | Más de 100 descargas; sin app para iPhone | Tareas, calendario, compras, finanzas, perfiles de hijos, puntos y recompensas | Media |
+| **Habit+ Family** | — | Sin dato | Calendario, rutinas, presupuesto y listas; maneja varios hogares (padres separados) | Media |
+| **Fambot** | EE. UU., 3,5M USD de inversión | Más de 1.000 familias en prueba | Lee correo, calendario y WhatsApp y los vuelve eventos y tareas; resumen diario; asigna tareas. Solo inglés | Baja por ahora |
+
+**Registran gastos (contra Finanzas)**
+
+| App | Origen | Tamaño visible | Qué hace | Cercanía |
+|---|---|---|---|---|
+| **MonAi** | — | Más de 50 mil descargas en Android | Voz, texto, Apple Pay; listas compartidas en tiempo real; anuncios con gastos de Colombia | Alta |
+| **AI Money** | Colombia (CuentaTe) | Más de 10 mil descargas en Android; dice 25 mil activos | WhatsApp, voz, foto, Apple Pay; plan de pareja y espacios compartidos | Alta |
+| **Monnif** | Brasil | Sin dato | Cuenta del hogar, cada uno registra por su WhatsApp; cuenta personal que el otro no ve; avisos antes del vencimiento | Media (portugués) |
+| **Monairo** | — | Muy nueva | Registro compartido del hogar, distinto a dividir cuentas. Solo inglés | Media |
+| **Aikestar** | Argentina | Proyectaba 5.000 usuarios en 2026 | ERP para pymes con finanzas personales y de pareja; WhatsApp; desde 11 USD/mes | Baja |
+| **Kelo** | España, una persona | Solo iPhone | Avisa antes de cada cobro; anota pagos con Apple Pay con la app cerrada | Baja (individual) |
+| **Monediez** y otras de WhatsApp | México y otros | Pequeñas | Monetia, Monedita, Monely, Moneda: registrar por WhatsApp con IA | Baja una por una; como grupo muestran que WhatsApp ya no diferencia |
+
+Revisadas y descartadas como competencia: HelloHabit (hábitos personales), Family App: Family Organizer (sin versión desde 2022), Structura (no se encontró en las tiendas).
+
+**Cómo leer el tamaño.** La única cifra que no pone la empresa es el rango de descargas de Google Play, y es mundial, de instalaciones y sin iPhone. Lo que cada app dice de sí misma (usuarios activos, familias) es publicidad hasta verificarlo. Ninguna publica la cifra que importa para Organiza2: **cuántas parejas siguen usándola los dos después de un mes**. Esa sí se puede medir en nuestros hogares (§10.5).
+
+**Lo que sigue siendo nuestro** *(confirmado en código, v2-90)*
+- El año real del hogar colombiano: prima, cesantías, SOAT en su mes, matrículas, frecuencias bimestral a anual (DA-8).
+- Servicio doméstico con salario, prestaciones y primas.
+- Parte de un plan, no de una lista: onboarding que arma el presupuesto, reto, revisión anual y meta del año (DA-43, DA-45, DA-46).
+- Deudas como meta con plan mensual, de los dos o personales, sin volverlas cobro entre la pareja (DA-50, DA-51).
+- Pendientes con hora sacada del texto, semanal y *Me encargo* (voluntario, no asignado).
+- Guía de uso en globos (DA-53): responde a la queja de *no le entiendo* que aparece en los comentarios de MonAi. Que funcione es *hipótesis* hasta que alguien nuevo entre sin explicación.
+
+**Lo que ya no es diferencial, aunque lo diga la tabla de agosto**
+- *"Todo en un solo lugar"*: lo dicen FamilyWall, FamilyLog, FamilyApp y Habit+ Family.
+- *Sin conexión bancaria*: casi todas funcionan así.
+- *PWA sin descarga*: en el piloto, instalar fue la barrera, no la ventaja (§11).
+- *Ingresos por quincena*: es un vacío del mercado, pero Organiza2 tampoco lo cubre (*confirmado en código*).
+
+**Dónde estamos por debajo:** registro rápido (voz, WhatsApp, Apple Pay), presencia en tiendas, avisos al celular (DA-47 pendiente) y repetición mensual o anual en Pendientes.
+
+**Ventaja fuera de la app** *(hipótesis)*: el canal de consultores (Saúl y Xiomy). Una pareja que llega por su asesor no está comparando apps en la tienda, y el asesor acompaña el hábito de los dos. Ninguna de las revisadas mostró algo así.
+
+**Implicación:** la regla de posicionamiento de agosto sigue en pie y se afina. No se compite en registrar gastos ni en "todo en uno"; se compite en **el plan del año del hogar en pareja, conectado con lo que pasa en la casa**. Los candidatos que salen de esta revisión están en §10.5 y entran por la misma puerta que los demás: mockup y ratificación, nunca por copiar.
+
 ### Panorama Competitivo — Agosto 2026
+
+> **Histórico.** Lo que manda es *Diciembre 2026*, arriba. Se conserva porque las cifras de Cozi y TimeTree y la regla de posicionamiento siguen sirviendo.
 
 > Análisis realizado tras identificar FamilyWall como competidor directo. Fuente: revisión de mercado agosto 2026.
 
@@ -316,6 +370,28 @@ Ideas surgidas del piloto, no ratificadas como DA ni pasadas por Regla de Mockup
 - Deuda por transacción entre personas estilo Splitwise (saldo cruzado, porcentajes). *No confundir con las deudas con bancos y entidades de DA-44, que sí entran.* — Splitwise está catalogado en §3 como competidor de "Bloque B — Finanzas compartidas", con la debilidad *"organizan dinero, no organizan el hogar"*. Construirla tal cual replica esa debilidad.
 
 Detalle completo del razonamiento de cada hallazgo: `docs/bitacora.md`, sesión "Feedback de piloto: presupuesto por tipo, ahorro sugerido, responsable por ítem y agenda .ics" (Septiembre 2026).
+
+### Candidatos de la revisión de competencia (Dic 2026)
+
+> Salen de §3, *Panorama Competitivo — Diciembre 2026*. Ninguno está ratificado. La fuente es lo que otras apps dicen de sí mismas, no una familia que lo pidió, así que la condición de la segunda familia no aplica tal cual: cada uno dice qué lo haría avanzar. Orden: primero lo que depende de piezas ya decididas.
+
+| Candidato | Módulo | Visto en | Condición para avanzar |
+|---|---|---|---|
+| **Aviso antes de un cobro** (cuota de tarjeta, SOAT, matrícula), días antes | Finanzas · Planeador | Kelo, Monnif | Depende de los avisos de DA-47 (punto 2). Exige un campo nuevo: hoy deudas y cuotas no guardan el día de pago, y los gastos con mes no guardan el día (*confirmado en código*). Se diseña en mockup junto con el resumen diario |
+| **Resumen diario**: un solo aviso con lo de mañana | Planeador | Fambot | Misma pieza de servidor que el anterior (una tarea programada). Decidir si reemplaza o acompaña el aviso en vivo; con los dos, cuidar que no sume ruido |
+| **Repetición mensual y anual** en Pendientes (hoy solo semanal) | Planeador | FamilyWall, FamilyLog | Que en el uso de enero aparezca algo que haya que crear cada mes a mano. Toca el modelo (`dias`) |
+| **Indicador "los dos activos"** en `admin.html`: hogares con ambos miembros registrando, a 30 días | Admin | Ninguna lo publica | Sin condición de campo: es la métrica que confirma o tumba el diferencial de pareja. Resolver antes la doble definición de "hogar" en `admin.html` |
+| **Pegar un mensaje** (del colegio, de WhatsApp) y que salgan título, fecha y hora | Planeador | Fambot, en versión sin IA | La hora ya se saca del texto (`horaDe`, v2-81). Avanza si Jaime y Anny copian a mano mensajes del colegio en enero |
+| **Nota corta** en un pendiente (*qué llevar*) | Planeador | Fambot | Que en enero un pendiente necesite más que el título |
+| **Anotar un gasto sin abrir la app** (Atajos de iOS abriendo la app con el gasto prellenado; Apple Pay) | Finanzas | Kelo, MonAi | *Hipótesis técnica* sin probar en la PWA. Antes, medir qué parte de los gastos del hogar se pagan con el iPhone; en Colombia algunos bancos no pasan el monto |
+
+**Descartado, con motivo — no reabrir sin evidencia nueva:**
+- **Registrar por WhatsApp con IA:** lo hacen al menos ocho apps; exige servidor, costo por mensaje y permisos, y ya no diferencia. Va después de los avisos, si va.
+- **Leer correo y grupos de WhatsApp de la familia** (Fambot): privacidad de otras familias en los grupos, IA y servidor. Contradice el stack y la confianza.
+- **Asignar tareas** en lugar de *Me encargo*: el hogar es el responsable; ofrecerse resta carga, asignar la suma.
+- **Puntos, retos y recompensas** (FamilyApp, HabitAt): más para entender y recordar; falla la pregunta rectora.
+- **Cuenta personal que el otro no ve** (Monnif): choca con *"Nuestro hogar", no "mi presupuesto"*. Lo personal ya tiene su lugar sin ocultarse (DA-51).
+- **Asistente de IA que responde preguntas financieras** (AI Money, Aikestar): empuja hacia app financiera (invariante).
 
 ### Asesoría por reto — diseñada y ratificada (DA-43, 17 dic 2026)
 
