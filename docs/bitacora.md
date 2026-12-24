@@ -4307,3 +4307,35 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 4. Con fecha: la revisión, desde el 1 de enero, y el colegio, el lunes 18.
 
 ---
+
+## Fase 127 — Revisión de competencia y oportunidades (20 a 24 dic 2026)
+
+**Origen (Jaime):** anuncios de apps parecidas que le salieron en Instagram, uno por uno, y la pregunta de en qué se diferencia Organiza2 y qué ventajas tendría. Sesión de investigación: **no produce código.**
+
+**Qué se hizo:** se revisaron más de quince apps a partir de sus posts, webs, fichas en App Store y Google Play y notas de prensa. Ninguna se probó por dentro. El resultado vive en `docs/producto.md` §3 (*Panorama Competitivo — Diciembre 2026*) y los candidatos en §10.5. El panorama de agosto queda marcado como histórico.
+
+**Hallazgos** (*hipótesis*, salvo lo marcado):
+- Registrar gastos sin esfuerzo (WhatsApp, voz, Apple Pay) ya es lo mínimo esperado: al menos ocho apps lo hacen por WhatsApp.
+- "Todo en un solo lugar" ya no diferencia: FamilyWall, FamilyLog, FamilyApp y Habit+ Family lo dicen.
+- Ninguna mostró la conexión entre plata y casa: el evento con su gasto, la deuda como plan mensual, el año colombiano.
+- Ninguna publica cuántas parejas siguen activas los dos. Es la cifra que Organiza2 puede medir.
+- *Confirmado en código:* ingresos por quincena no existe en Organiza2, aunque estaba en la tabla de agosto como vacío del mercado; deudas y cuotas no guardan día de pago.
+
+**Corrección durante la sesión:** el asistente afirmó primero que las apps de la competencia tratan a la pareja solo como deudas entre dos, y después que el espacio de Organiza2 era "unir la plata con la vida de la casa". Monairo y FamilyApp contradijeron las dos cosas; quedó afinado en §3.
+
+**Mientras tanto:** en otras sesiones del 21 y 22 se diseñaron y construyeron la hora y lo semanal de Pendientes (Fase 115, `v2-81`), dos de los huecos que marcó esta revisión. Queda la repetición mensual y anual.
+
+**Avisos (consulta del 23):** los dos que salen de la revisión, al otro celular y antes de un cobro, usan la misma pieza: Cloud Functions con Firebase Cloud Messaging, en plan Blaze, a la PWA instalada en iOS 16.4 o posterior. Sigue lo de la Fase 126: costo de Blaze y alerta de gasto, luego prueba mínima en el iPhone de Jaime, y solo si funciona, el diseño. Riesgos anotados: Anny tiene que tener la app instalada; el permiso en iOS se pide una sola vez; en iOS el registro puede perderse solo; Cloud Functions trae Node y npm, en carpeta aparte (DA-30).
+
+**Documentación puesta al día (24 dic)**, contrastada con el código de `v2-90`:
+- `REGLAS_IA.md`: el invariante de pantallas nombraba *Tab Resumen*, que ya no existe; ahora dice Hoy, *Cómo vamos*, Análisis y el panel ⚙️. El de stack aclara que npm queda fuera de la app, no fuera del repo: las pruebas ya usan Node y las funciones de DA-30 lo usarían. **Hay que volver a pegar la Parte II entera en claude.ai.**
+- `SKILL.md`: el Planeador ya no "viene después"; *Perfil del hogar* hablaba de cuatro flags en P1.5, que DA-39 reemplazó; el Semáforo ya no es lo que responde *cómo vamos* (DA-46). Vocabulario nuevo: Reto, *Cómo vamos*, Pendientes, *Me encargo*, Metas, Revisión del año. Se suma `pruebas/`. **Si el skill está subido a claude.ai, hay que subirlo de nuevo.**
+- `README.md`: la estructura no tenía los archivos de Pendientes, Metas, reto, revisión y ayudas, ni `pruebas/`; `admin.html` ya no es del piloto (DA-33).
+- `contexto_maestro.md`: una frase decía que el Planeador venía después.
+- `producto.md`: cabecera, que seguía en junio y con el piloto activo.
+
+**Pendientes:**
+- Nada nuevo antes de la prueba en los dos iPhone (Fase 126).
+- Indicador *los dos activos* en `admin.html`, candidato en §10.5.
+
+---
