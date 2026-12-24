@@ -67,13 +67,16 @@ HTML + CSS + JS Vanilla · Firebase Realtime Database · Firebase Auth (Google) 
 
 ```
 ├── index.html          → shell de la app
-├── admin.html          → dashboard del piloto (standalone)
+├── admin.html          → panel de uso de los hogares (standalone, DA-33)
 ├── sw.js               → Service Worker
 ├── manifest.json
-├── css/                → base · login · finanzas · presupuesto
+├── css/                → base · componentes · login · finanzas · presupuesto
+│                         pendientes · metas
 ├── js/                 → config · utils · offline · firebase-paths · auth
-│                         telemetria · hogar · finanzas · presupuesto
-│                         daily · analisis · ui · app
+│                         telemetria · hogar · finanzas · presupuesto · reto
+│                         revision · daily · pendientes · metas · ayudas
+│                         analisis · ui · app
+├── pruebas/            → Firebase simulado para probar (no es parte de la app)
 └── docs/
 ```
 

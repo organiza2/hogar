@@ -25,8 +25,8 @@
 - **Organiza2 no es una aplicación financiera.** Es una plataforma para organizar la vida en pareja y familia en Latinoamérica; Finanzas es **uno** de sus módulos. Que sea el primero es un accidente de orden, no una definición. Todo lo que se sienta a software contable o a ERP doméstico falla aquí.
 - **El Hogar es la entidad principal.** Todo dato vive bajo `hogares/[codigoHogar]/`, nunca en un nodo personal de usuario. El usuario existe para autenticarse; el hogar existe para organizar la vida.
 - **Construir un módulo y validarlo son decisiones distintas.** Un módulo se construye cuando un hogar real lo necesita; abrir el producto al público y monetizar esperan la validación con familias. Las condiciones y los criterios viven en `docs/producto.md` §9; aquí no se repiten para que no puedan quedar viejos.
-- **Tab Resumen es solo lectura. Tab Config es solo configuración** — no muestra gastos reales del mes. Ninguna pantalla pregunta dos cosas a la vez.
-- **Stack cerrado:** HTML + CSS + JS vanilla, Firebase Realtime Database + Auth (Google), GitHub Pages, PWA. **No usar** React, Vue, Angular, npm, webpack ni ningún build tool.
+- **Hoy es donde se registra; *Cómo vamos* y Análisis son solo lectura; Config (el panel ⚙️) es solo configuración** — no muestra gastos reales del mes. Ninguna pantalla pregunta dos cosas a la vez.
+- **Stack cerrado:** HTML + CSS + JS vanilla, Firebase Realtime Database + Auth (Google), GitHub Pages, PWA. **No usar** React, Vue, Angular, npm, webpack ni ningún build tool en la app. Las herramientas que viven fuera de ella —las pruebas de `pruebas/` y, si se construyen, las funciones del servidor de DA-30— pueden usar Node, en carpeta aparte, sin entrar en `sw.js` ni en lo que se descarga.
 
 Las decisiones ratificadas y su razonamiento viven en `docs/arquitectura.md` (DA-0 en adelante). **Ese documento manda sobre esta lista** — si algo de aquí lo contradice, gana la DA.
 

@@ -16,7 +16,7 @@ Nació como una app financiera. En uso real apareció algo más grande: el probl
 
 El Hogar es la entidad responsable, no el individuo. El usuario existe para autenticarse; el hogar existe para organizar la vida.
 
-Finanzas es **un** módulo. Planeador y Alimentación vienen después, uno a la vez, cuando un hogar real los necesita.
+Finanzas es **un** módulo; el Planeador es el segundo. Los módulos llegan uno a la vez, cuando un hogar real los necesita.
 
 ---
 
