@@ -4334,8 +4334,11 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - `contexto_maestro.md`: una frase decía que el Planeador venía después.
 - `producto.md`: cabecera, que seguía en junio y con el piloto activo.
 
+**Hoja de ruta (24 dic):**
+- La fila de v2.4 había crecido a más de cuarenta hitos en una celda, con la historia que ya está en la bitácora. Quedó en lo hecho por DA, lo que falta validar en campo y lo que falta construir. Pasa a *En pausa mientras va v3.0*.
+- El indicador *los dos activos* sale de §10.5 y entra como fila propia, *Al terminar v3.0*, antes de TestFlight (Jaime eligió esa opción entre tres: dentro de v3.0 o dejarlo en v3.2). Antes de construirlo, resolver la doble definición de "hogar" en `admin.html`.
+
 **Pendientes:**
 - Nada nuevo antes de la prueba en los dos iPhone (Fase 126).
-- Indicador *los dos activos* en `admin.html`, candidato en §10.5.
 
 ---
