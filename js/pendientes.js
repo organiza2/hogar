@@ -395,7 +395,8 @@ function pintarPendientes() {
   const g = gruposPend(), solo = esHogarSolo();
   document.getElementById('pnForm').classList.toggle('oculto', pendEstado === 'error' || !_pAbierto);
   document.getElementById('pnMas').classList.toggle('oculto', pendEstado === 'error' || _pAbierto);
-  const el = document.getElementById('pnLista');
+  const el = document.getElementById('pnLista'), aparte = document.getElementById('pnAparte');
+  aparte.classList.add('oculto');
   if (pendEstado === 'error') {
     el.innerHTML = `<div class="aviso alerta" role="alert"><span>No pudimos traer los pendientes. Revisa tu conexión.</span>
       <div class="aviso-botones"><button class="btn btn-primario chico" onclick="conectarPendientes()">Reintentar</button></div></div>`;
@@ -409,13 +410,15 @@ function pintarPendientes() {
   const vacio = !Object.keys(pend).length
     ? ['Aquí ves lo que viene en la semana.', solo ? 'Anota lo que tienes que hacer y los pagos de cada mes.' : 'Anoten lo que hay que hacer y los pagos de cada mes.']
     : ['Semana tranquila.', solo ? 'No tienes nada para los próximos 7 días.' : 'No hay nada para ti en los próximos 7 días.'];
-  el.innerHTML = aviso + '<h2 class="pend-semana">Tu semana</h2>'
+  el.innerHTML = aviso + '<h2 class="pend-semana">🗓️ Tu semana</h2>'
     + _pBloque(solo ? 'Te quedó pendiente' : 'Quedó pendiente', g.antes, 'antes')
     + porDia(g.semana)
-    + (g.semana.length || g.antes.length ? '' : `<div class="dia-vacio"><b>${vacio[0]}</b><br>${vacio[1]}</div>`)
-    + Object.entries(g.otros).map(([u, xs]) => plegado('o-' + u, `${escHtml(_pQuien(u))} se encarga de ${xs.length} ${xs.length === 1 ? 'cosa' : 'cosas'}`, xs, pendOtros[u], porDia)).join('')
+    + (g.semana.length || g.antes.length ? '' : `<div class="dia-vacio"><b>${vacio[0]}</b><br>${vacio[1]}</div>`);
+  // Lo que no es de esta semana de uno va en su propia caja, más callada
+  aparte.innerHTML = Object.entries(g.otros).map(([u, xs]) => plegado('o-' + u, `${escHtml(_pQuien(u))} se encarga de ${xs.length} ${xs.length === 1 ? 'cosa' : 'cosas'}`, xs, pendOtros[u], porDia)).join('')
     + plegado('luego', 'Más adelante · ' + g.luego.length, g.luego, pendLuego, porDia)
     + plegado('listo', 'Ya está · ' + g.hechos.length, g.hechos, pendListo, _pFilas);
+  aparte.classList.toggle('oculto', !aparte.innerHTML);
 }
 
 // cual: 'luego', 'listo' o 'o-' y el uid de quien se encarga

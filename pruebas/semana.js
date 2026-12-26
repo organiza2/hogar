@@ -8,7 +8,7 @@ const P={a:{titulo:'Devolver el libro',por:'an',en,fecha:F+'25'},b:{titulo:'Reco
  e:{titulo:'Llevar la cartulina',por:'an',en,fecha:F+'27',encargos:{[F+'27']:'an'}},v:{titulo:'Pagar el agua',por:'an',en,fecha:F+'24',encargos:{[F+'24']:'an'}},g:{titulo:'Natación',por:'ja',en,dias:'lu,mi',hora:'16:00'},
  j:{titulo:'Pagar energía',por:'ja',en,mes:29,siempre:'ja',hechos:{'2026-11-29':{por:'ja',en}}},k:{titulo:'Pagar ruta',por:'an',en,mes:31,hechos:{'2026-11-30':{por:'an',en}}},z:{titulo:'Revisión del gas',por:'ja',en,fecha:'2027-01-20'}};
 const datos=(x=P,...h)=>{const d=L.datos(...h);if(x)d.hogares.AAAAAA.pendientes=JSON.parse(JSON.stringify(x));return d};
-const N=s=>s.data.hogares.AAAAAA.pendientes||{};const T=async p=>{await W(120);return(await p.innerText('#pnLista')).replace(/\u00a0/g,' ').replace(/\s*\n\s*/g,' | ')};
+const N=s=>s.data.hogares.AAAAAA.pendientes||{};const T=async p=>{await W(120);return(await p.innerText('#pnLista')+'\n'+(await p.isVisible('#pnAparte')?await p.innerText('#pnAparte'):'')).replace(/\u00a0/g,' ').replace(/\s*\n\s*/g,' | ').replace(/^🗓️ | \| $/g,'')};
 const en_=p=>p.evaluate(()=>['p','g','t'].find(s=>!document.getElementById('hoy-'+s).classList.contains('oculto')));
 const fila=(p,t)=>p.locator('.pend-fila',{hasText:t}).first();
 const mesA=async(p,t,dia)=>{await fila(p,t).locator('.pend-info').click();if(!await p.locator('#peMes').count()){await p.click('#peCuando >> text=Se repite');await p.click('#peExtra >> text=Cada mes')}await p.selectOption('#peMes',String(dia));await p.click('#pendModal .btn-primario');await W(200)};
@@ -16,7 +16,7 @@ const mesA=async(p,t,dia)=>{await fila(p,t).locator('.pend-info').click();if(!aw
  // la semana de cada uno
  C('abre en Pendientes',await en_(j)==='p'&&await en_(a)==='p');let t=await T(j);
  C('títulos y orden',/^Tu semana \| QUEDÓ PENDIENTE \| Devolver el libro.*HOY \|.*Recoger.*Comprar pilas \| Tuyo.*LUNES 28.*Natación.*MARTES 29.*Pagar energía.*MIÉRCOLES 30.*Natación.*JUEVES 31.*Pagar ruta/i.test(t),t);
- C('lo de Anny, en una línea, y su atraso no se avisa',/ANNY se encarga de 2 cosas/i.test(t)&&!/cartulina|agua/.test(t),t);C('más adelante',/Más adelante · 1/.test(t)&&!/gas/.test(t));
+ C('lo de Anny, en una línea, y su atraso no se avisa',/ANNY se encarga de 2 cosas/i.test(t)&&!/cartulina|agua/.test(t),t);C('lo demás va en su caja',await j.evaluate(()=>!pnLista.querySelector('.pend-mas')&&pnAparte.querySelectorAll('.pend-mas').length===2));C('más adelante',/Más adelante · 1/.test(t)&&!/gas/.test(t));
  await j.click('.pend-mas >> nth=0');t=await T(j);C('al tocarla se ve',/agua.*cartulina/.test(t),t);await j.click('.pend-mas >> nth=0');
  t=await T(a);C('la de Anny',/QUEDÓ PENDIENTE \| Pagar el agua.*Tuyo.*cartulina \| Tuyo.*Jaime se encarga de 2 cosas/i.test(t)&&!/pilas|energía/.test(t),t);
  C('módulos: orden, sin número',(await j.innerText('#pd .subpestanas')).replace(/[^\wáéí ]+/g,' ').trim().replace(/\s+/g,' ')==='Pendientes Gastos Metas');C('Inicio',/Inicio/.test(await j.innerText('#tab-d')));

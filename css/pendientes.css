@@ -34,7 +34,14 @@
 #pnExtra .segmento, #peExtra .segmento { margin-bottom: var(--esp-1); }
 
 /* ── LISTA ── */
-.pend-semana { margin-bottom: var(--esp-3); font-size: var(--texto-titulo); font-weight: 700; }
+/* La franja del título, como la del reto (guía, 6.8). Con lo de los demás, lo que viene y lo hecho en su caja aparte */
+.pend-semana { margin: calc(-1 * var(--esp-4)) calc(-1 * var(--esp-4)) var(--esp-4); padding: var(--esp-3) var(--esp-4);
+  background: var(--color-marca-tinte); color: var(--color-marca-texto); font-size: var(--texto-titulo); font-weight: 700; }
+#pnLista { overflow: hidden; }
+.pend-aparte { background: none; border: 1px solid var(--color-borde); padding: 0 var(--esp-4); }
+.pend-aparte .pend-mas { margin: 0; min-height: 48px; }
+.pend-aparte .pend-mas + .pend-mas, .pend-aparte .pend-fila + .pend-mas { border-top: 1px solid var(--color-linea); }
+.pend-aparte .pend-dia:first-of-type { margin-top: 0; }
 .pend-tuyo { flex-shrink: 0; padding-right: var(--esp-1); font-size: var(--texto-chico); color: var(--color-texto-suave); }
 .pend-que { font-size: var(--texto-cuerpo); line-height: 1.45; }
 .pend-dia { margin: var(--esp-3) 0 0; }
