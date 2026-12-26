@@ -38,9 +38,9 @@ El desarrollo completo -- que es, que NO es, ADN -- vive en `docs/contexto_maest
 | **Reto** | Lo que el hogar quiere lograr; se elige al crearlo (DA-40) |
 | **Como vamos** | La pantalla del reto: una meta, un paso para hoy y los meses logrados (DA-46). Solo lectura |
 | **Semaforo** | En Analisis: lo gastado contra lo planeado por categoria, en color. Ahi vive el detalle del mes (DA-46) |
-| **Pendientes** | Lo que hay que hacer, para un dia (con hora si la tiene) o cada semana. Modulo del Planeador dentro de Hoy |
+| **Pendientes** | Lo que hay que hacer, para un dia (con hora si la tiene), cada semana o cada mes. Primer modulo de Inicio: abre con la semana de cada uno (DA-55) |
 | **Me encargo** | Un miembro se ofrece a hacer un pendiente. Se ofrece, no se asigna |
-| **Metas** | Ahorrar para algo o salir de una deuda (DA-49, DA-50). Modulo dentro de Hoy |
+| **Metas** | Ahorrar para algo o salir de una deuda (DA-49, DA-50). Modulo dentro de Inicio |
 | **Revision del ano** | En enero el presupuesto se hereda y el hogar lo revisa junto (DA-45); al cerrar, invita a crear la meta del ano |
 | **Piloto** | La validacion con familias reales. Decide si el producto se abre al publico, no si se construye un modulo |
 | **DA-###** | Decision de arquitectura ratificada. Viven en `docs/arquitectura.md` |
