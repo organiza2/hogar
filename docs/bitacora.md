@@ -4342,3 +4342,89 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - Nada nuevo antes de la prueba en los dos iPhone (Fase 126).
 
 ---
+
+## Fase 128 — Diseño de los avisos (25 dic 2026)
+
+**Origen (Jaime):** cerrar el diseño de los dos avisos de la Fase 127, al otro celular y antes de un cobro. Solo diseño: la app sigue en `organiza2-v2-90`, igual en el repo y en la copia de trabajo al arrancar.
+
+**En qué punto va el orden de la Fase 126:** la prueba mínima en el iPhone **no se ha hecho**: ninguna fase la registra y el código no tiene nada de avisos (*confirmado en código*). Si Blaze está activo no se ve desde el repo. El diseño se adelantó por pedido de Jaime; no se construye nada sin la prueba.
+
+**Hallazgo que cambia el orden:** lo incierto se puede probar sin Blaze y sin Node. La consola de Firebase manda mensajes de prueba a un celular (*según documentación*). La prueba queda en dos: **A**, si llega al iPhone, sin costo y antes de ratificar; **B**, si el servidor lo manda solo, con Blaze.
+
+**Propuesta (DA-54), sin ratificar:** `docs/propuestas/avisos.md`, con ocho decisiones en A/B/C, los textos, los datos, las reglas y el orden de construcción. Mockup por aprobar: `docs/mockups/avisos.html`. En corto:
+1. Al momento, solo un pendiente nuevo para hoy o mañana, y *Me encargo* a quien lo anotó.
+2. Un resumen a las 7 p. m. con lo de mañana. Sin nada, no llega.
+3. El día de pago se pone en la tarjeta de la deuda. El SOAT y los demás gastos con mes no ganan un campo: la app pregunta el día al acabar el mes anterior y queda como pendiente.
+4. El permiso se pide en Pendientes, y primero pregunta la app.
+5. Sin horario silencioso.
+6. Textos sin montos.
+7. `celulares/`, `avisados/` y `dia` en la deuda.
+8. El servidor en un repo propio, publicado con GitHub Actions.
+
+**Otros hallazgos:**
+- *Confirmado en código:* *Deshacer* después de borrar crea de nuevo el pendiente con el mismo id, y avisaría dos veces; por eso `avisados/`. `mergeItem` solo conserva los campos que conoce, así que un *día* en el presupuesto se podría perder. Las reglas de hoy aceptan un `dia` cualquiera en una meta, sin validarlo.
+- *Según documentación:* FCM está cambiando los tokens por el FID, que pide un SDK más nuevo que el 9.23 de la app (DA-4). La alerta de presupuesto no frena el gasto, pero Firebase ya tiene un tope que pausa Cloud Functions.
+- *Reportado por otros, sin probar:* hay iPhone que dejan de recibir avisos sin que nadie los apague.
+- **Choque entre documentos:** DA-30 pone las funciones en el repo del empaque nativo, que no existe, y `REGLAS_IA.md` dice *en carpeta aparte*. Lo resuelve la decisión 8.
+
+**Evidencia (simulada, no de campo):** el mockup corre el código de la `v2-90` con los cambios encima. En Chrome, los siete casos sin errores y sin desbordes a 330 px, también en un hogar de una persona. Reglas: 29 comprobaciones sin fallas en targaryen. *Límites:* ni Safari, ni Firebase real, ni un solo aviso de verdad.
+
+**Pendientes:**
+- **Prueba A en el iPhone de Jaime.** Qué necesita y cómo se hace: `docs/propuestas/avisos.md` §1.
+- Jaime: aprobar el mockup y los textos, y ratificar las ocho decisiones o cambiarlas.
+- Al ratificar: pasar la DA-54 a `arquitectura.md`, ajustar DA-30 y §1, y actualizar los dos candidatos de `producto.md` §10.5. Hoy no se tocaron.
+- Sigue la prueba en los dos iPhone de la Fase 126, antes de construir algo nuevo.
+
+---
+
+## Fase 129 — Avisos: la Prueba A en el iPhone, y los pagos cambian de lugar (26 dic 2026)
+
+**Origen (Jaime):** hacer la prueba mínima que faltaba en la Fase 128. Sin código de la app: sigue en `organiza2-v2-90`.
+
+**Cómo se hizo:** una página aparte, en el repo nuevo `organiza2/prueba-avisos`, con la clave pública de *Certificados push web*. Los avisos salieron de la consola de Firebase con *Send test message*. Ni Blaze ni Node.
+
+**Resultado, *confirmado en campo*** (iPhone de Jaime, 4G, modo de bajo consumo):
+- Llega usando otra app y con el celular bloqueado.
+- Llega después de reiniciar, sin abrir la app.
+- Al tocarlo abre la app instalada, no Safari.
+- Dos envíos, dos llegadas.
+
+**Falta:** el domingo 27 y el martes 29, sin abrir la página ni tocar los avisos. Hasta entonces la Prueba A **no está aprobada**: lo que otros reportan es que el registro se pierde con los días.
+
+**Aprendido:** el iPhone agrega solo el nombre de la app debajo del título, así que no va en los textos. La consola acepta el token de hoy y el FID nuevo.
+
+**Cambia la decisión 3 de la DA-54.** Jaime dudó de que avisar deudas diera paz mental. Lo que quita carga es saber que algo vence, no recordar que se debe. Los pagos pasan a ser pendientes de cada mes, para cualquier pago, y la deuda no gana ningún campo. Quedó en `docs/propuestas/avisos.md`, y el caso del día de pago salió del mockup `docs/mockups/avisos.html`.
+
+**Cambia el orden:** los avisos van después de la semana (Fase 130).
+
+**Pendientes:**
+- Jaime: enviar los avisos del 27 y del 29, y anotar el resultado en `avisos.md` §1.
+- Con la Prueba A aprobada: ratificar la DA-54.
+
+---
+
+## Fase 130 — Con qué abre la app: la semana de cada uno (26 dic 2026)
+
+**Origen (Jaime):** *la portada de cada miembro del hogar sería el resumen de la semana*. Salió de la conversación de los pagos. Solo diseño.
+
+**Se separa en dos propuestas,** por pedido de Jaime: los avisos (`docs/propuestas/avisos.md`, DA-54) y la semana (`docs/propuestas/semana.md`, DA-55). Cada una sigue en su propio chat.
+
+**Propuesta (DA-55), sin ratificar.** Mockup: `docs/mockups/semana.html`. En corto:
+1. La app abre en *Semana*: los próximos 7 días, con lo de uno y lo que nadie ha tomado. Lo del otro, en una línea plegada.
+2. *+ Gasto* arriba, a un toque. Sin nada anotado, sigue abriendo en Gastos.
+3. La pestaña *Hoy* pasa a *Inicio*, y *Pendientes* a *Semana*.
+4. Algo se puede repetir **cada mes**, y saltarse un mes.
+5. *Me encargo* pregunta si es solo esta vez o siempre.
+
+**Lo que mostró el mockup:** *+ Gasto* flotando abajo tapaba los *Me encargo*; pasó arriba. *Te encargas tú* en cada fila sobraba; quedó *Tuyo*.
+
+**Hallazgos, *confirmado en código*:** las reglas de hoy rechazan un pendiente de cada mes, porque exigen `fecha` o `dias`: las nuevas se publican antes que la app. Una app sin actualizar no lo muestra, pero no se daña.
+
+**Evidencia (simulada, no de campo):** los seis casos en Chrome, sin errores ni desbordes a 330 px, vistos como Jaime, como Anny y en un hogar de una persona. Reglas: 32 comprobaciones sin fallas en targaryen. *Límites:* ni Safari, ni Firebase real.
+
+**Pendientes:**
+- Que Anny vea el mockup sin explicación, y decidir con ella qué pasa con un atraso del otro.
+- Jaime: ratificar la DA-55 y los textos, o cambiarlos.
+- Al ratificar: pasar la DA-55 a `arquitectura.md`, anotar el cambio en DA-48 y construir en dos entregas, antes del lunes 18 de enero (`semana.md` §6).
+
+---
