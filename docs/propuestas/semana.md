@@ -1,8 +1,8 @@
 # La semana: con qué abre la app (26 dic 2026)
 
-> **Estado: propuesta, sin ratificar y sin código.** Este documento es dueño de la pantalla de entrada y de los pagos de cada mes mientras se decide. Al ratificar, la DA-55 de la sección 5 pasa a `docs/arquitectura.md` y manda sobre este texto. Mockup: `docs/mockups/semana.html`.
+> **Estado: ratificada por Jaime (26 dic 2026), sin código.** Manda la DA-55 de `docs/arquitectura.md`. Este documento conserva el detalle para construir: modelo, reglas, textos y orden. Mockup: `docs/mockups/semana.html`.
 >
-> **Ajustada el mismo 26 dic con Jaime, sobre el mockup:** el módulo se sigue llamando *Pendientes*, sin número y sin botón *+ Gasto*; la pantalla no se mueve sola al abrir; y cambiar algo a *Cada mes* no lo deja atrasado. Falta Anny.
+> **Ajustada el mismo 26 dic con Jaime, sobre el mockup:** el módulo se sigue llamando *Pendientes*, sin número y sin botón *+ Gasto*; la pantalla no se mueve sola al abrir; y cambiar algo a *Cada mes* no lo deja atrasado. Falta confirmar con Anny el atraso del otro (sección 7).
 >
 > Los avisos al celular son otra propuesta: `docs/propuestas/avisos.md` (DA-54). Van después.
 
@@ -105,7 +105,7 @@ Al cambiar el día de algo de cada mes, `hechos`, `encargos` y `saltos` de ese m
 
 ---
 
-## 4. Textos (por aprobar)
+## 4. Textos (aprobados por Jaime, 26 dic)
 
 - **Inicio** · **Pendientes** · **Tu semana** · Hoy · Mañana · Lunes 28 · Quedó pendiente (en Solo: *Te quedó pendiente*)
 - *Tuyo* · *Me encargo* · Anny se encarga de 3 cosas
@@ -118,15 +118,13 @@ Al cambiar el día de algo de cada mes, `hechos`, `encargos` y `saltos` de ese m
 
 ---
 
-## 5. DA-55, redactada para ratificar
+## 5. DA-55
 
-> Al ratificar, se pega como fila en `arquitectura.md` §9, con la fecha, y se anota en DA-48 lo que cambia.
-
-| DA-55 | **La app abre en la semana de cada uno, y un pago que se repite es un pendiente de cada mes.** 🔲 **Propuesta (26 dic 2026), por ratificar**, con el mockup `docs/mockups/semana.html`. **Origen (Jaime):** que la portada de cada miembro sea el resumen de su semana. **(1) Portada:** Pendientes pasa a ser el primer módulo y muestra *Tu semana*: los próximos 7 días, por día, con lo de uno y lo que nadie ha tomado. Lo que tomó otra persona queda en una línea plegada; si algo suyo se atrasa, no se avisa (**por confirmar con Anny**). **(2) Solo entra lo que alguien tiene que hacer, con fecha:** ni saldos, ni presupuesto, ni metas, ni un botón para anotar gastos. **(3) En qué abre:** el teléfono recuerda si el hogar ya anotó algo; si no, abre en Gastos. La pantalla no se mueve sola cuando llegan los datos. **(4) Nombres:** la pestaña *Hoy* pasa a *Inicio*; el módulo sigue siendo *Pendientes*, sin número. **(5) Cada mes:** `mes`, del 1 al 31; si el mes no tiene ese día, vale el último. Sin marcar, sale una sola vez como pendiente; no se acumula. *Este mes no toca* guarda `saltos/[fecha]`. Al pasar algo a cada mes o corregirle el día, cuenta desde la próxima vez, y lo ya hecho sigue hecho. **(6) Me encargo siempre:** `siempre`, solo en lo que se repite; cada uno se ofrece, no se asigna. **Ajusta DA-48:** el nombre de la pestaña, el orden de los módulos, que abre en Gastos y el número en el módulo, que se retira. **Descartadas:** una pantalla de inicio aparte, porque serían dos listas parecidas; la semana de lunes a domingo, porque el domingo saldría vacía; mostrar siempre lo del otro, porque se vuelve supervisión; llamar al módulo *Semana* o *Planeador*, porque el primero se queda corto y el segundo ya nombra toda la v3.0; *+ Gasto* en esta pantalla, porque la pone a hacer dos cosas; el día de pago dentro de la deuda, porque solo sirve para deudas; crear los pagos solos desde el presupuesto, porque llenaría la lista de lo que quizá va por débito automático. **Costo aceptado:** hay que marcar el pago y registrar el gasto aparte, y anotar un gasto pide un toque más. | 🔲 Propuesta, por ratificar |
+Ratificada el 26 dic 2026. Vive en `docs/arquitectura.md` §9; aquí no se copia, para que no queden dos versiones.
 
 ---
 
-## 6. Orden de construcción, si se ratifica
+## 6. Orden de construcción
 
 Meta: antes de que empiece el colegio, el lunes 18 de enero. Dos entregas, cada una con su versión y su prueba en los dos iPhone:
 
@@ -147,7 +145,6 @@ Luego, dos semanas de uso con los pagos reales de la casa. Después, los avisos.
 
 - **Anny no lo ha visto.** Mostrárselo sin explicarle y mirar qué toca primero. La prueba: si entiende sola *Jaime se encarga de 4 cosas*.
 - **Un atraso del otro queda escondido** en su línea plegada. Jaime está de acuerdo en dejarlo así, para no vigilar; falta confirmarlo con ella. Si prefiere enterarse, la línea lo dice: *Jaime se encarga de 3 cosas · 1 atrasada*.
-- **Los textos de la sección 4,** por aprobar.
 - **Si solo uno anota,** la semana se vuelve la lista que uno le pone al otro. No lo resuelve el diseño: se mira en el uso.
 - Si el toque de más para anotar un gasto molesta: se mira en el uso.
 - Unir *marcar el pago* con *registrar el gasto*: mejora para después.

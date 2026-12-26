@@ -2,7 +2,7 @@
 
 > **Estado: propuesta, sin ratificar y sin código.** Este documento es dueño del diseño de los avisos mientras se decide. Al ratificar, la DA-54 de la sección 3 pasa a `docs/arquitectura.md` y manda sobre este texto. Mockup: `docs/mockups/avisos.html`.
 >
-> **Va después de la semana.** La pantalla de entrada y los pagos de cada mes se separaron el 26 dic: su dueño es `docs/propuestas/semana.md` (DA-55). Se construyen primero, porque no necesitan servidor y son lo que los avisos van a avisar. Donde este documento dice *Pendientes*, será *Semana* si se ratifica la DA-55.
+> **Va después de la semana.** La pantalla de entrada y los pagos de cada mes se separaron el 26 dic: su dueño es `docs/propuestas/semana.md` (DA-55). Se construyen primero, porque no necesitan servidor y son lo que los avisos van a avisar. La DA-55 se ratificó el 26 dic: el módulo se sigue llamando *Pendientes*.
 >
 > **Condición:** nada de esto se construye si la prueba mínima en el iPhone falla (sección 1). Si falla, por DA-47 los avisos esperan a la app nativa, y sirven igual las decisiones 1 a 6.
 

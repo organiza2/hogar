@@ -4428,3 +4428,30 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - Al ratificar: pasar la DA-55 a `arquitectura.md`, anotar el cambio en DA-48 y construir en dos entregas, antes del lunes 18 de enero (`semana.md` §6).
 
 ---
+
+## Fase 131 — La DA-55, ratificada (26 dic 2026)
+
+**Jaime ratificó la DA-55** con el mockup ajustado, `docs/mockups/semana.html`, y los textos de `semana.md` §4. Solo diseño: la app sigue en `organiza2-v2-90`, igual en el repo y en la copia de trabajo.
+
+**Lo que cambió frente a la Fase 130:**
+1. **El módulo se sigue llamando Pendientes** y *Tu semana* es el título adentro. Jaime dudó del nombre *Semana*: ahí también están *Más adelante* y *Ya está*. *Planeador* se descartó porque ya nombra toda la v3.0.
+2. **Sin número en el módulo y sin *+ Gasto*,** por pedido de Jaime. Anotar un gasto queda a un toque más que hoy.
+3. **La pantalla no se mueve sola al abrir.** El teléfono recuerda si el hogar ya anotó algo.
+4. **Pasar algo a *Cada mes*, o corregirle el día, cuenta desde la próxima vez,** y lo ya hecho sigue hecho.
+5. **Un atraso del otro** queda escondido en su línea. Jaime de acuerdo; falta Anny.
+
+**Hallazgos, *confirmado en el mockup* (versión de la Fase 130):**
+- Abría en Gastos y saltaba a la semana al llegar los datos: con internet lento, sacaba a la persona con el gasto a medio escribir.
+- Pasar algo viejo a *cada mes, el 24*, un día 26, lo mostraba atrasado de una vez. Y correrle el día a un pago ya hecho lo volvía a pedir.
+
+***Confirmado en código*:** `analisis.js` y el globo de *¿Quién pagó?* en `ayudas.js` también dicen *en Hoy*. No estaban en la lista de lo que se toca.
+
+**Evidencia (simulada, no de campo):** los ocho casos del mockup en Chromium, a 330 px, sin errores ni desbordes; y escribir un gasto mientras llegan los datos. *Límites:* ni Safari, ni Firebase real. Las 32 comprobaciones de las reglas son anteriores al punto 4: que acepten mover `hechos`, `encargos` y `saltos` en una sola escritura es *hipótesis*.
+
+**Pendientes:**
+- Que Anny vea el mockup sin explicación, y si quiere enterarse de un atraso de Jaime. Si quiere, la línea lo dice y se ajusta la DA-55.
+- Construir la primera entrega, la semana: sin datos ni reglas nuevas (`semana.md` §6).
+- Antes de la segunda, probar las reglas con el punto 4 y publicarlas antes que la app.
+- `REGLAS_IA.md` y `ui_guide.md` cambian al construir, no antes: hoy la app todavía dice *Hoy*.
+
+---
