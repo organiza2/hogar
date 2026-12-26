@@ -40,7 +40,8 @@ function go(tab) {
   pintarAyuda();
 }
 
-// Los módulos de Hoy (DA-48): 'g' Gastos, 'p' Pendientes, 't' Metas (DA-49). Al salir de Hoy y volver, queda el que estaba
+// Los módulos de Inicio (DA-48, DA-55): 'p' Pendientes, 'g' Gastos, 't' Metas (DA-49). Al salir de Inicio y volver, queda el que
+// estaba. En cuál abre la app lo decide subPendientes (pendientes.js)
 function irHoy(sub) {
   ['g', 'p', 't'].forEach(s => {
     document.getElementById('hoy-' + s).classList.toggle('oculto', s !== sub);

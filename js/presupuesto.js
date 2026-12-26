@@ -585,8 +585,8 @@ function _tplResumen() {
   // Línea de valor (DA-40): igual para todos los retos; también si saltaron los números (D2 de la Fase 68).
   const valorHtml = !completo ? '' : `
     <div class="aviso valor"><span class="aviso-ico">📲</span><span>${_tx(
-      'Desde hoy: anota cada gasto en <b>Hoy</b> y mira en <b>Cómo vamos</b> si el mes va como lo planeaste.',
-      'Desde hoy: anoten cada gasto en <b>Hoy</b> y vean en <b>Cómo vamos</b> si el mes va como lo planearon.')}</span></div>`;
+      'Desde hoy: anota cada gasto en <b>Inicio</b> y mira en <b>Cómo vamos</b> si el mes va como lo planeaste.',
+      'Desde hoy: anoten cada gasto en <b>Inicio</b> y vean en <b>Cómo vamos</b> si el mes va como lo planearon.')}</span></div>`;
 
   // Invitación solo si hay un miembro y el hogar no es de una persona (DA-37)
   const miembros = Object.keys((window.HOGAR && window.HOGAR.miembros) || {}).length;

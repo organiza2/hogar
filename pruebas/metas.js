@@ -84,7 +84,7 @@ const sube=async p=>{await p.waitForFunction(()=>oqSize()===0,null,{timeout:7000
  // desbordes y táctil
  for(const[p,n]of[[a,330],[j2,390]]){for(const t of['g','p','t']){await p.click('#hoyt-'+t);C('desborde '+n+t,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
   const ch=await p.evaluate(()=>[...document.querySelectorAll('#hoy-t button,#hoy-t input')].filter(e=>e.offsetParent&&e.offsetHeight<44).map(e=>e.className));C('44px '+n,!ch.length,ch);}
- await a.evaluate(()=>{document.getElementById('hoyt-n').textContent='Pendientes · 12'});C('módulos en 330',await a.evaluate(()=>[...document.querySelectorAll('#pd .subpestana')].every(e=>e.scrollWidth<=e.clientWidth&&e.offsetHeight<60)&&new Set([...document.querySelectorAll('#pd .subpestana')].map(e=>e.offsetHeight)).size===1),await a.evaluate(()=>[...document.querySelectorAll('#pd .subpestana')].map(e=>[e.scrollWidth,e.clientWidth,e.offsetHeight])));
+ C('módulos en 330',await a.evaluate(()=>[...document.querySelectorAll('#pd .subpestana')].every(e=>e.scrollWidth<=e.clientWidth&&e.offsetHeight<60)&&new Set([...document.querySelectorAll('#pd .subpestana')].map(e=>e.offsetHeight)).size===1),await a.evaluate(()=>[...document.querySelectorAll('#pd .subpestana')].map(e=>[e.scrollWidth,e.clientWidth,e.offsetHeight])));
  await a.evaluate(()=>scrollTo(0,0));
  const e=[...j.errs,...j2.errs,...a.errs].filter(x=>!/guardar|escribirMetas|syncOffline|dailyEditModal|conLimite|loadDailyPath/.test(x));C('sin errores',!e.length,e);
  console.log(ok,'bien',mal,'mal');await b.close();process.exit()})().catch(e=>{console.log(ok,mal,e);process.exit(1)});

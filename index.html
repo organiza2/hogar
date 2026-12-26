@@ -208,7 +208,7 @@
 
     <!-- Tabs -->
     <div class="pestanas" id="tabBar">
-      <button class="pestana on"  id="tab-d" onclick="go('d')">✏️ Hoy</button>
+      <button class="pestana on"  id="tab-d" onclick="go('d')">🏠 Inicio</button>
       <button class="pestana"     id="tab-m" onclick="go('m')">📊 Cómo vamos</button>
       <button class="pestana"     id="tab-x" onclick="go('x')">📈 Análisis</button>
     </div>
@@ -216,10 +216,10 @@
     <!-- ═══ TAB HOY ═══ -->
     <div id="pd" class="pg on">
       <div class="pg-inner">
-        <!-- Los módulos de Hoy (DA-48) -->
+        <!-- Los módulos de Inicio (DA-48, DA-55) -->
         <div class="subpestanas">
+          <button class="subpestana"    id="hoyt-p" onclick="irHoy('p')"><span class="subpestana-ico">📋</span>Pendientes</button>
           <button class="subpestana on" id="hoyt-g" onclick="irHoy('g')"><span class="subpestana-ico">💸</span>Gastos</button>
-          <button class="subpestana"    id="hoyt-p" onclick="irHoy('p')"><span class="subpestana-ico">📋</span><span id="hoyt-n">Pendientes</span></button>
           <button class="subpestana"    id="hoyt-t" onclick="irHoy('t')"><span class="subpestana-ico">🎯</span>Metas</button>
         </div>
         <div id="hoy-g">
@@ -256,8 +256,10 @@
 
         <!-- Pendientes: el formulario no se repinta, para no cortar lo que se escribe; la lista sí (pendientes.js) -->
         <div id="hoy-p" class="oculto">
-          <div class="seccion pend-crear" id="pnForm">
-            <label for="pnTit">¿Qué hay que hacer?</label>
+          <button class="pend-abrir" id="pnMas" onclick="abrirFormPend(true)">+ ¿Qué hay que hacer?</button>
+          <div class="seccion pend-crear oculto" id="pnForm">
+            <div class="pend-cab"><label for="pnTit">¿Qué hay que hacer?</label>
+              <button class="btn btn-texto chico" onclick="abrirFormPend(false)">Cancelar</button></div>
             <input id="pnTit" type="text" class="modal-text-input" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Ej: llevar la lonchera"
               oninput="pintarHoraPend()" onkeydown="if(event.key==='Enter') this.blur()"/>
             <div id="pnHora" aria-live="polite"></div>
@@ -265,7 +267,7 @@
               <button class="btn btn-secundario" onclick="crearPend(0)">Hoy</button>
               <button class="btn btn-secundario" onclick="crearPend(1)">Mañana</button>
               <button class="btn btn-secundario" id="pnOtro" onclick="masPend('dia')">Otro día</button>
-              <button class="btn btn-secundario" id="pnSemanal" onclick="masPend('sem')">Semanal</button>
+              <button class="btn btn-secundario" id="pnSemanal" onclick="masPend('sem')">Se repite</button>
             </div>
             <div id="pnExtra"></div>
             <p id="pnAyuda" class="ayuda" aria-live="polite"></p>
@@ -543,6 +545,21 @@
     </div>
   </div>
 
+  <!-- Me encargo, en algo que se repite (DA-55) -->
+  <div id="encModal" class="velo oculto">
+    <div class="ventana modal" role="dialog" aria-labelledby="encModalTit">
+      <div class="cfg-modal-hdr">
+        <span class="cfg-modal-title" id="encModalTit">¿Solo esta vez o siempre?</span>
+        <button class="cfg-modal-close" aria-label="Cerrar" onclick="cerrarEncargo()">✕</button>
+      </div>
+      <div class="cfg-modal-body"><p class="pend-que" id="encQue"></p></div>
+      <div class="pie modal">
+        <button class="btn btn-texto" onclick="tomarPend(false)">Solo esta vez</button>
+        <button class="btn btn-primario" onclick="tomarPend(true)">Siempre</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ── MODAL EDITAR PENDIENTE ── -->
   <div id="pendModal" class="velo oculto">
     <div class="ventana modal" role="dialog" aria-labelledby="pendModalTit">
@@ -570,6 +587,7 @@
         </div>
         <p id="peAnoto" class="ayuda"></p>
         <button type="button" class="btn btn-secundario" id="peSoltar" onclick="soltarPend()">Ya no me encargo</button>
+        <button type="button" class="btn btn-secundario" id="peSaltar" onclick="saltarPend()">Este mes no toca</button>
       </div>
       <div class="pie modal">
         <button class="btn btn-texto peligro" id="peBorrar" onclick="borrarPend()">Borrar pendiente</button>

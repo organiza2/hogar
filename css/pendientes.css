@@ -1,8 +1,13 @@
 /* css/pendientes.css
-   Responsabilidad: lo propio de Pendientes, el segundo módulo de Hoy (DA-48).
+   Responsabilidad: lo propio de Pendientes, el primer módulo de Inicio (DA-48, DA-55).
    Depende de: css/base.css (variables) y css/componentes.css */
 
-/* ── CREAR: el campo siempre a la vista; Hoy y Mañana guardan de una vez ── */
+/* ── CREAR: plegado en una línea; Hoy y Mañana guardan de una vez ── */
+.pend-abrir { display: block; width: 100%; min-height: 48px; margin-bottom: var(--esp-3); padding: 0 var(--esp-4); text-align: left;
+  background: var(--color-superficie); border: 1px dashed var(--color-apagado); border-radius: var(--radio-tarjeta);
+  font-size: var(--texto-cuerpo); color: var(--color-texto-suave); }
+.pend-cab { display: flex; align-items: center; justify-content: space-between; }
+.pend-cab .btn { margin: calc(-1 * var(--esp-2)) calc(-1 * var(--esp-2)) calc(-1 * var(--esp-2)) 0; }
 .pend-crear { display: flex; flex-direction: column; gap: var(--esp-2); }
 .pend-crear label { font-size: var(--texto-cuerpo); font-weight: 600; }
 #pnExtra { display: flex; flex-direction: column; gap: var(--esp-2); }
@@ -26,7 +31,12 @@
 .pend-dias { flex-wrap: wrap; }
 .pend-dias button { flex: 0 0 calc((100% - 4 * var(--esp-1)) / 5); min-width: var(--tactil); padding: 0 var(--esp-1); }
 
+#pnExtra .segmento, #peExtra .segmento { margin-bottom: var(--esp-1); }
+
 /* ── LISTA ── */
+.pend-semana { margin-bottom: var(--esp-3); font-size: var(--texto-titulo); font-weight: 700; }
+.pend-tuyo { flex-shrink: 0; padding-right: var(--esp-1); font-size: var(--texto-chico); color: var(--color-texto-suave); }
+.pend-que { font-size: var(--texto-cuerpo); line-height: 1.45; }
 .pend-dia { margin: var(--esp-3) 0 0; }
 .pend-dia:first-child { margin-top: 0; }
 .pend-dia.antes { color: var(--color-atencion-texto); }

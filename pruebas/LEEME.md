@@ -11,6 +11,7 @@ Un Firebase de mentira para probar la app con las reglas de `docs/firebase-rules
 | `deudas-personales.js` | *¿De quién es?* y su aparte en *¿Quién pagó?* |
 | `linea-metas.js` | La línea de metas y deudas en *Cómo vamos* |
 | `revision-cierre.js` | El cierre de la revisión de año, con el reloj en enero |
+| `semana.js` | La semana al abrir, los pagos de cada mes, *Me encargo siempre* y sus reglas, con el reloj fijo |
 | `ayudas.js` | Los globos de la primera vez. Las demás pruebas los dan por vistos |
 | `regresion.js` | Compara con una versión anterior: mismas pantallas y mismas escrituras |
 
@@ -36,6 +37,7 @@ node pruebas/deudas.js
 node pruebas/deudas-personales.js
 node pruebas/linea-metas.js
 node pruebas/revision-cierre.js
+node pruebas/semana.js
 node pruebas/ayudas.js
 node pruebas/regresion.js <carpeta con la version anterior>
 ```

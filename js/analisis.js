@@ -453,7 +453,7 @@ async function renderQuienPago(leer = lectorUnico()) {
       el.innerHTML = `<div class="seccion an-vacio">
         <div class="an-vacio-ico">👥</div>
         <div class="an-vacio-tit">Sin gastos registrados este mes</div>
-        <div class="an-vacio-sub">Los gastos del Tab Hoy aparecerán aquí</div>
+        <div class="an-vacio-sub">Los gastos anotados en Inicio aparecerán aquí</div>
       </div>`;
       return;
     }
@@ -514,7 +514,7 @@ async function renderQuienPago(leer = lectorUnico()) {
         </div>
         <div class="aviso ${parejos ? 'bien' : 'nota'} who-aviso">
           <div>${texto}</div>
-          <div class="who-aviso-pie">Cuenta lo que cada uno anotó en Hoy.</div>
+          <div class="who-aviso-pie">Cuenta lo que cada uno anotó en Inicio.</div>
         </div>`;
     }
 
