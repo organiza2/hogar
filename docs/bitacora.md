@@ -4455,3 +4455,32 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - `REGLAS_IA.md` y `ui_guide.md` cambian al construir, no antes: hoy la app todavía dice *Hoy*.
 
 ---
+
+## Fase 132 — La semana al abrir y los pagos de cada mes, en código (`v2-91`) (26 dic 2026)
+
+**Origen (Jaime):** *deberíamos dejar lista la app con estos cambios para probar en el celular*. La DA-55 se construyó completa, en una sola versión y no en las dos entregas de `semana.md` §6. Canario al arrancar: `organiza2-v2-90`, igual en el repo y en la copia de trabajo.
+
+**Qué cambió:** `js/pendientes.js`, `css/pendientes.css`, `index.html`, `docs/firebase-rules.json`; un globo en `js/ayudas.js`, y *Hoy* por *Inicio* en los textos de `analisis.js`, `ayudas.js` y `presupuesto.js`.
+
+**Las reglas se publican antes que la app.** Con las de la `v2-87`, guardar algo de cada mes o *Siempre* dice *No se pudo guardar el último cambio*; lo demás funciona. Las nuevas aceptan todo lo que ya había.
+
+**Lo que se agregó al construir, sin estar en el mockup:**
+- **El globo de Pendientes** ahora empieza con *Toca + ¿Qué hay que hacer?*, porque el formulario está plegado.
+- **Saltarse un mes que no es este lo nombra:** *En enero no toca*. Desde *Más adelante*, *Este mes no toca* mentía.
+- **Lo recién guardado queda a la vista** también si es de otra persona: se abre su línea.
+- Un texto más con *Hoy*: el de *¿Quién pagó?* vacío. Ahora dice *Los gastos anotados en Inicio aparecerán aquí*.
+
+**Evidencia (simulada, no de campo):** `pruebas/semana.js`, nueva, 80 comprobaciones con el reloj fijo: dos teléfonos, qué ve cada uno, cada mes en febrero y en cambio de año, atrasos, cambiar el día, sin conexión, en qué abre, un hogar de una persona, reglas viejas y reglas nuevas. Mover `hechos`, `encargos` y `saltos` en una sola escritura, que era *hipótesis*, pasa las reglas en targaryen. Las demás de `pruebas/`, sin fallas, y la regresión contra la `v2-90` también. *Límites:* ni Safari, ni Firebase real.
+
+**En las pruebas:** `regresion.js` ya no compara Pendientes, que cambió entera; `ayudas.js` fallaba en *Metas: se va y abre la ventana* también en la `v2-90`, por no esperar a que el globo se quitara, y ahora espera.
+
+**Pendiente en campo:**
+- Publicar las reglas, y después el push. Los dos iPhone en build 91.
+- **La primera vez, cada celular abre en Gastos;** desde la segunda, en Pendientes.
+- Anny, sin explicación: si entiende *Jaime se encarga de…* y si quiere enterarse de un atraso.
+- Anotar los pagos reales de la casa y tomar cada uno los suyos con *Siempre*.
+- Si molesta el toque de más para anotar un gasto.
+- **Volver a pegar la Parte II** (`REGLAS_IA.md`) en claude.ai: cambió *Hoy* por *Inicio*.
+- Avisos (DA-54): la Prueba A del 27 y del 29.
+
+---

@@ -1,6 +1,6 @@
 # 📋 Organiza2 — Documento de Producto v2.3
 
-> Diciembre 2026 — Actualizado hasta la Fase 131 · Piloto cerrado (§11)
+> Diciembre 2026 — Actualizado hasta la Fase 132 · Piloto cerrado (§11)
 
 ---
 
@@ -187,7 +187,7 @@ El mercado está **validado, no ganado**: 80M+ de usuarios repartidos y seis com
 
 | Tab | Propósito | Tipo |
 |-----|-----------|------|
-| ✏️ Hoy | Registrar gastos del día, anotar pendientes (DA-48) guardar para las metas (DA-49) y pagar deudas (DA-50) | Escritura |
+| 🏠 Inicio | Ver la semana de cada uno y anotar pendientes (DA-48, DA-55), registrar gastos del día, guardar para las metas (DA-49) y pagar deudas (DA-50) | Escritura |
 | 📊 Cómo vamos | El reto del hogar: meta, paso de hoy y meses logrados | Solo lectura |
 | 📈 Análisis | Semáforo histórico, tendencia, hormiga, balance por miembro | Solo lectura |
 | ⚙️ Config (en la barra superior, DA-48) | Info hogar + Presupuesto Base | Configuración |
@@ -202,10 +202,10 @@ El mercado está **validado, no ganado**: 80M+ de usuarios repartidos y seis com
 | 👥 ¿Quién pagó? | Cuánto anotó cada persona y, si se puede comparar, lo esperado según ingresos |
 
 **¿Quién pagó? — diseño:**
-- Balance del mes con barras de porcentaje por persona: cuánto **anotó** cada una en Hoy, que no siempre es quién pagó
+- Balance del mes con barras de porcentaje por persona: cuánto **anotó** cada una en Inicio, que no siempre es quién pagó
 - *Esperado según ingresos*, desde los ingresos fijos con dueño del mes (DA-42), sin adicionales. Un mes sin presupuesto guardado los hereda, como en *Cómo vamos*
 - Se compara solo si quienes anotaron son los mismos que tienen ingreso fijo, y son dos o más. Con un solo ingreso, si anotó una sola persona o con un ingreso sin dueño, solo las barras: quien no tiene ingreso gasta plata del hogar, no la suya (Jaime, 20 y 21 dic)
-- Veredicto en porcentajes, sin pesos (no son saldos entre personas, §10.5): *Este mes van parejos con lo que le entra a cada uno.* / *Este mes Ana anotó el 80% de los gastos. Según lo que le entra a cada uno, sería el 60%.* Debajo: *Cuenta lo que cada uno anotó en Hoy.*
+- Veredicto en porcentajes, sin pesos (no son saldos entre personas, §10.5): *Este mes van parejos con lo que le entra a cada uno.* / *Este mes Ana anotó el 80% de los gastos. Según lo que le entra a cada uno, sería el 60%.* Debajo: *Cuenta lo que cada uno anotó en Inicio.*
 - Desglose por categoría con barras dobles por miembro
 
 ### Tab Cómo vamos — el reto del hogar (DA-46)
@@ -233,7 +233,7 @@ Onboarding directo a los montos (DA-39, `v2-34`). Mockup: `docs/mockups/onboardi
 | 6 · Lo que se puede ajustar | Toggles que abren su monto: Entretenimiento y salidas, Regalos y celebraciones, Vestuario | Sí |
 | Resumen | La cuenta del mes (*Ingresan · Primero ahorran · Para gastar · Se van · Les queda*, DA-43) + insight, calculado desde el presupuesto (DA-36). Si el ahorro es lo que hace pasarse, *Ajustar el ahorro* vuelve a la barra | — |
 
-Todo lo opcional arranca apagado en un hogar nuevo, también Educación en Familia. Apagado = la categoría no aparece en Hoy, Cómo vamos ni Config. En hogares existentes, los cinco flags nuevos sin el campo dejan la categoría visible. *Reconfigurar* va de Ingresos al Resumen (barra *1 de 5*) con los toggles como el hogar los ve hoy; *Actualizar nuestro hogar* es P1 (¿Cómo es su hogar?) y la lista de toggles sin montos.
+Todo lo opcional arranca apagado en un hogar nuevo, también Educación en Familia. Apagado = la categoría no aparece en Inicio, Cómo vamos ni Config. En hogares existentes, los cinco flags nuevos sin el campo dejan la categoría visible. *Reconfigurar* va de Ingresos al Resumen (barra *1 de 5*) con los toggles como el hogar los ve hoy; *Actualizar nuestro hogar* es P1 (¿Cómo es su hogar?) y la lista de toggles sin montos.
 
 Lenguaje conversacional, no financiero. *"Lo esencial"* en lugar de *"Gastos fijos"*.
 
@@ -340,7 +340,7 @@ El piloto con 5–10 familias debe confirmar: onboarding sin fricción, modelo d
 | **v2.2** | Presupuesto Base · Onboarding · Resumen rediseñado · Login con logo | ✅ |
 | **v2.3** | Piloto 5–10 familias · Feedback real | ✅ Cerrado (Dic 2026) sin cumplir criterios — ver §11 |
 | **v2.4** | Afinar Finanzas. **Hecho** (Fases 65 a 105, `v2-35` a `v2-77`; el detalle de cada paso y su validación está en la bitácora): entrada al hogar y onboarding directo a los montos (DA-37 a DA-40) · guía de UX/UI y sistema de diseño, pasos 1 a 8 (DA-41) · ingresos por persona (DA-42) · la cuenta del mes con el ahorro primero (DA-43) · deudas como cuotas (DA-44) · revisión del año (DA-45) · la tarjeta del reto en *Cómo vamos* (DA-46) · *¿Quién pagó?* con los ingresos con dueño. **Por validar en campo:** las deudas (Fase 104); la revisión de año con el ahorro, las deudas y el reto (Fase 105; el guardado, en enero); *Lo esencial* en el paso 7b de DA-41 (Fase 86); el recorrido de quien se une a un hogar, incluido el código malo (Fase 92). **Falta, en este orden,** después del Planeador (Jaime, 20 y 21 dic: primero cerrar el código, lo de interfaz al final): el colchón para imprevistos (DA-43) → retiro del código heredado → íconos propios en lugar de los emojis y revisión del logo, con mockup y DA propia (Jaime, 18 dic) → transiciones, capas, opacidad y `prefers-reduced-motion` de DA-41, sin cambios a la vista | 🟡 En pausa mientras va v3.0 (`v2-77`) |
-| **v3.0** | **Planeador en la app web** (DA-47), listo para el año escolar: dónde va en la app, ratificado (DA-48); diseño en `docs/propuestas/planeador.md` → ~~Config a la barra superior~~ (Fases 108 a 110, `v2-80`, por validar en campo) → Pendientes (Fases 115 a 117, `v2-83`), en la app; falta la prueba con Anny → **Metas (DA-49, Fases 119 y 120, `v2-85`)**, en la app, por validar en campo: antes de guardar la revisión de 2027 (Fase 118) → **Salir de una deuda (DA-50, Fases 121 y 122, `v2-86`)**, un tipo de meta: en la app, por validar en campo → **Deudas personales (DA-51, Fase 123, `v2-87`)**, probadas por Jaime en campo, y **la línea de metas en *Cómo vamos* (DA-52, Fase 124, `v2-88`)**, por validar en campo → **la guía de uso, en globos (DA-53, Fase 126, `v2-90`)**, por validar con alguien nuevo → **la semana al abrir y los pagos de cada mes (DA-55, Fase 131)**, ratificados, por construir antes del 18 de enero → avisos al otro celular por la web, si la prueba en el iPhone funciona. El responsable por categoría (§10.5) no lo bloquea | 🟡 Sigue ahora |
+| **v3.0** | **Planeador en la app web** (DA-47), listo para el año escolar: dónde va en la app, ratificado (DA-48); diseño en `docs/propuestas/planeador.md` → ~~Config a la barra superior~~ (Fases 108 a 110, `v2-80`, por validar en campo) → Pendientes (Fases 115 a 117, `v2-83`), en la app; falta la prueba con Anny → **Metas (DA-49, Fases 119 y 120, `v2-85`)**, en la app, por validar en campo: antes de guardar la revisión de 2027 (Fase 118) → **Salir de una deuda (DA-50, Fases 121 y 122, `v2-86`)**, un tipo de meta: en la app, por validar en campo → **Deudas personales (DA-51, Fase 123, `v2-87`)**, probadas por Jaime en campo, y **la línea de metas en *Cómo vamos* (DA-52, Fase 124, `v2-88`)**, por validar en campo → **la guía de uso, en globos (DA-53, Fase 126, `v2-90`)**, por validar con alguien nuevo → **la semana al abrir y los pagos de cada mes (DA-55, Fases 131 y 132, `v2-91`)**, en la app, por validar en campo → avisos al otro celular por la web, si la prueba en el iPhone funciona. El responsable por categoría (§10.5) no lo bloquea | 🟡 Sigue ahora |
 | **En enero** | SNBDPA guarda la revisión de 2027 con *Empezar 2027* y crea su meta del año, en la misma sentada: el cierre lleva a crearla (Fase 125, `v2-89`). La invitación sale sola del 1 al 31 de enero; después se quita `?revision`, que es solo para verla antes | 🔲 |
 | **Al terminar v3.0** | Indicador *los dos activos* en `admin.html` (§10.5; Jaime, 24 dic): hogares con los dos miembros registrando en los últimos 30 días. Antes, resolver la doble definición de "hogar" en `admin.html`. Mide si SNBDPA sigue con los dos desde febrero | 🔲 |
 | **Después de v3.0** | App nativa iOS por TestFlight (DA-29). Antes: inscripción en Apple Developer como persona natural | 🔲 |
@@ -380,7 +380,7 @@ Detalle completo del razonamiento de cada hallazgo: `docs/bitacora.md`, sesión 
 |---|---|---|---|
 | **Aviso antes de un cobro** (cuota de tarjeta, SOAT, matrícula), días antes | Finanzas · Planeador | Kelo, Monnif | Depende de los avisos de DA-47 (punto 2). Exige un campo nuevo: hoy deudas y cuotas no guardan el día de pago, y los gastos con mes no guardan el día (*confirmado en código*). Se diseña en mockup junto con el resumen diario. **Diseñado (26 dic 2026), por ratificar:** no hace falta el campo en deudas; el pago es un pendiente de cada mes (`propuestas/avisos.md`) |
 | **Resumen diario**: un solo aviso con lo de mañana | Planeador | Fambot | Misma pieza de servidor que el anterior (una tarea programada). Decidir si reemplaza o acompaña el aviso en vivo; con los dos, cuidar que no sume ruido. **Diseñado (26 dic 2026), por ratificar:** los dos (`propuestas/avisos.md`) |
-| **Repetición mensual y anual** en Pendientes (hoy solo semanal) | Planeador | FamilyWall, FamilyLog | Que en el uso de enero aparezca algo que haya que crear cada mes a mano. Toca el modelo (`dias`). **Ratificada la mensual (DA-55, 26 dic 2026), por construir,** por los pagos del hogar (`propuestas/semana.md`). La anual sigue aquí |
+| **Repetición mensual y anual** en Pendientes (hoy semanal y mensual) | Planeador | FamilyWall, FamilyLog | Que en el uso de enero aparezca algo que haya que crear cada mes a mano. Toca el modelo (`dias`). **La mensual ya está en la app (DA-55, `v2-91`),** por los pagos del hogar (`propuestas/semana.md`). La anual sigue aquí |
 | **Indicador "los dos activos"** en `admin.html`: hogares con ambos miembros registrando, a 30 días | Admin | Ninguna lo publica | **En la hoja de ruta** (Jaime, 24 dic): fila *Al terminar v3.0*, antes de TestFlight. Es la métrica que confirma o tumba el diferencial de pareja |
 | **Pegar un mensaje** (del colegio, de WhatsApp) y que salgan título, fecha y hora | Planeador | Fambot, en versión sin IA | La hora ya se saca del texto (`horaDe`, v2-81). Avanza si Jaime y Anny copian a mano mensajes del colegio en enero |
 | **Nota corta** en un pendiente (*qué llevar*) | Planeador | Fambot | Que en enero un pendiente necesite más que el título |

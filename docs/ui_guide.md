@@ -54,7 +54,7 @@ Todos salen de la pregunta rectora: **la carga mental se mide en lo que el hogar
 6. **Siempre hay una salida sin culpa.** *Saltar por ahora*, *Lo hago después*, *Prefiero no decir*. Dejar algo para después no se castiga ni se recuerda con reproche.
 7. **La app le habla al hogar, no a un usuario.** El texto cambia según el tipo de hogar y nombra a las personas (§8).
 8. **Calma, no urgencia.** El verde es el color de la casa. El rojo dice que algo se pasó; no es decoración ni alarma. El aviso de versión dice *Hay una versión nueva lista*, no *Tu versión está desactualizada* (Fase 48).
-9. **Registrar en segundos.** Lo diario (Hoy) se hace en menos de 10 segundos y con el mínimo de campos (`producto.md` §5). Lo que se configura una vez puede pedir más, pero va por partes.
+9. **Registrar en segundos.** Lo diario (Inicio) se hace en menos de 10 segundos y con el mínimo de campos (`producto.md` §5). Lo que se configura una vez puede pedir más, pero va por partes.
 
 ---
 
@@ -64,7 +64,7 @@ Todos salen de la pregunta rectora: **la carga mental se mide en lo que el hogar
 
 | Marco | Cuándo | Anatomía |
 |---|---|---|
-| **Página de la app** | Las tres pestañas (Hoy, Cómo vamos, Análisis) | Barra superior fija → avisos de franja (recordatorio, segundo miembro, sin conexión) → pestañas fijas → cuerpo de una sola columna con ancho máximo `--pagina-ancho`, que hace scroll con la página |
+| **Página de la app** | Las tres pestañas (Inicio, Cómo vamos, Análisis) | Barra superior fija → avisos de franja (recordatorio, segundo miembro, sin conexión) → pestañas fijas → cuerpo de una sola columna con ancho máximo `--pagina-ancho`, que hace scroll con la página |
 | **Panel** (`.panel`) | Configuración | Pantalla completa, encima de la pestaña: cabecera fija con el título y la ✕ → cuerpo de una columna con su propio scroll. Entra desde la derecha y se va hacia la derecha (§6.13) |
 | **Ventana** | Entrada al hogar, onboarding, Reconfigurar, Actualizar, Cambiar el reto y los modales de Config | Velo sobre la app → ventana centrada de `--ventana-ancho` → **cabecera fija · cuerpo con scroll · pie fijo** (DA-40) |
 
@@ -97,9 +97,9 @@ Un pie cabe en una sola línea a 330 px, sin partir el texto de un botón. Por e
 
 ### 3.4 Pestañas
 
-- **Pestañas de la app:** tres (Hoy, Cómo vamos, Análisis), fijas bajo la barra superior, con ícono y palabra. Son para lo de todos los días: Config no es una pestaña, se abre desde la barra superior (§6.13, DA-48). La actual lleva el texto en `--color-accion` y la raya inferior en `--color-marca`. Son navegación; no esconden algo a medio escribir.
+- **Pestañas de la app:** tres (Inicio, Cómo vamos, Análisis), fijas bajo la barra superior, con ícono y palabra. Son para lo de todos los días: Config no es una pestaña, se abre desde la barra superior (§6.13, DA-48). La actual lleva el texto en `--color-accion` y la raya inferior en `--color-marca`. Son navegación; no esconden algo a medio escribir.
 - **Sub-pestañas de Análisis:** botones de igual ancho, con el ícono en su propia línea; *¿Quién pagó?* va siempre en dos líneas. La elegida se rellena con `--color-accion`. Se usan solo para vistas hermanas de la misma pregunta.
-- **Módulos de Hoy** (DA-48): las mismas sub-pestañas, para *Gastos*, *Pendientes* y *Metas*. *Pendientes · 3* lleva el número de lo de hoy y lo atrasado; sin nada, solo la palabra. La app abre en Gastos.
+- **Módulos de Inicio** (DA-48, DA-55): las mismas sub-pestañas, para *Pendientes*, *Gastos* y *Metas*, solo con la palabra, sin número. La app abre en Pendientes; en Gastos, mientras el hogar no haya anotado nada. **Al abrir, la pantalla no se mueve sola** cuando llegan los datos: alguien puede estar escribiendo.
 
 ### 3.5 Capas
 
@@ -197,7 +197,7 @@ Cada uno con `-tinte` (la franja del título) y `-texto` (el título). La base p
 | `--texto-cuerpo` | Texto corriente: filas, subtítulos, botones de texto, avisos |
 | `--texto-campo` | Lo que se escribe en un campo y el botón primario. No baja de este tamaño: en el iPhone, un campo más chico hace zoom al tocarlo (con este tamaño no lo hace, confirmado en campo, Fase 83) |
 | `--texto-titulo` | Título de pantalla o de ventana |
-| `--texto-destacado` | *¡Tu hogar está listo!*, el código del hogar y el monto al registrar un gasto en Hoy |
+| `--texto-destacado` | *¡Tu hogar está listo!*, el código del hogar y el monto al registrar un gasto en Inicio |
 
 **Pesos:** 400 texto, 500 cifras, 600 botones, etiquetas y nombres, 700 títulos.
 
@@ -391,13 +391,13 @@ Las **franjas** (bajo la barra superior) llevan su fondo de lado a lado, y su co
 ### 6.11 Insignias y chips
 
 - **Insignia** (`.insignia`): `--texto-mini`, `--radio-pildora`, tinte y texto de su familia (*opcional*, *Jun*, *fijo*, *extra*, el porcentaje en Análisis). Sin familia es neutra, sobre `--color-superficie-suave`. Encima de un fondo de su mismo tinte lleva `.sobre`: en bien, el fondo es el `-borde` de la familia (*✓ cumplido* en el ahorro); en alerta, blanco (*2 pendientes*), porque sobre el `-borde` el texto no llega al contraste mínimo. Nunca sustituye a una frase: si hace falta explicar, es ayuda (§6.2), `.ayuda`.
-- **Chip de usuario:** píldora en `--color-accion` con el nombre, en la barra superior y en *¿Quién?* de Hoy.
+- **Chip de usuario:** píldora en `--color-accion` con el nombre, en la barra superior y en *¿Quién?* de Gastos.
 
 ### 6.12 Filas
 
 - **Fila de dato** (gasto del día, ítem de Config): ícono · texto con ellipsis · cifra en `--fuente-numeros` a la derecha. Separador `--color-linea`; la última fila sin separador. Puede llevar una segunda línea en `--texto-chico`, suave (de quién es, *Lo escribió Jaime · 16 dic*). Estado **marcada**: fondo `--color-marca-suave` y acento lateral de marca, cuando se llega a la fila desde una acción (*Tengo un ajuste*), en lugar de un toast (G3, DA-42).
 - **Fila de acción** (Config → *Configuración del hogar*): texto y › a la derecha; toda la fila es el toque. Las que reinician algo van en peligro.
-- **Fila de pendiente** (`.pend-fila`, Fase 115): círculo para marcar (el dibujo mide 24 px y el área, `--tactil`) · título y segunda línea, que abren la edición · *Me encargo*, como botón de texto en `--color-accion`, si nadie lo ha tomado. Sin ✏️ ni ›: se toca la fila para cambiar o borrar, igual que un gasto (Fase 116). Lo atrasado lleva su título de grupo en `--color-atencion-texto`, no en rojo: todavía se puede hacer.
+- **Fila de pendiente** (`.pend-fila`, Fase 115): círculo para marcar (el dibujo mide 24 px y el área, `--tactil`) · título y segunda línea, que abren la edición · *Me encargo*, como botón de texto en `--color-accion`, si nadie lo ha tomado; si es de uno, *Tuyo*, en `--color-texto-suave`. Lo que tomó otra persona va plegado en una línea: *Anny se encarga de 3 cosas* (DA-55). Sin ✏️ ni ›: se toca la fila para cambiar o borrar, igual que un gasto (Fase 116). Lo atrasado lleva su título de grupo en `--color-atencion-texto`, no en rojo: todavía se puede hacer.
 - **Tarjeta de meta** (`.meta`, Fase 119): nombre y ▾ / ▸ · barra de consumo de 8 px, siempre verde · lo que llevan y de cuánto · cuánto guardar al mes · un botón secundario. Abierta: los pasos, en qué la han usado, lo que han guardado y *Editar meta*; cada fila se toca para cambiarla o borrarla, sin señal, como en Gastos (Fase 120). Las cajas de monto de Metas ponen el punto de miles al escribir.
 - **Tarjeta de deuda** (DA-50, Fase 122): la de meta, con 💳 antes del nombre. La barra es lo ya pagado, verde: avanzar es bueno, y deber no va en rojo. Debajo: cuánto deben y en cuánto empezaron · cuánto pagar al mes, siempre con *sin contar intereses* · de quién es (*De Jaime*, *De los dos*; nada en un hogar de una persona) y *Último dato del banco*, en `.meta-banco` · *Anotar pago*, secundario. En cero no se felicita todavía: pide confirmar con el banco y ofrece *Ya quedó en cero* y *Todavía debemos algo*. Abierta: *Actualizar cuánto debemos*, los pasos, lo que han pagado, lo que dijo el banco y *Editar deuda*; cada fila se toca, menos *Al empezar*, que se corrige en *Editar deuda*. En *Nueva meta*, *¿Qué quieren hacer?*, *¿Qué es?* y *¿De quién es?* son segmentos (`.segmento.meta-tipo`) que pasan a otra línea si no caben. En Gastos, *¿De cuál deuda?* toma el lugar del ítem y la nota.
 - **Deudas personales** en *¿Quién pagó?* (DA-51, Fase 123): su propia tarjeta, entre el balance y *Por categoría*. Avatar y color de cada persona, lo que pagó de las suyas y, debajo, cuáles (`.who-deudas`). Sin barra ni porcentaje: no se comparan. Con ella, *Balance del mes* pasa a llamarse *Lo del hogar*; sin pagos personales, la pantalla no cambia.

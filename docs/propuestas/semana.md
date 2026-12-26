@@ -1,6 +1,6 @@
 # La semana: con qué abre la app (26 dic 2026)
 
-> **Estado: ratificada por Jaime (26 dic 2026), sin código.** Manda la DA-55 de `docs/arquitectura.md`. Este documento conserva el detalle para construir: modelo, reglas, textos y orden. Mockup: `docs/mockups/semana.html`.
+> **Estado: ratificada por Jaime (26 dic 2026) y construida en la `v2-91` (Fase 132), por validar en campo.** Manda la DA-55 de `docs/arquitectura.md`. Este documento conserva el detalle del diseño. Las reglas vigentes son las de `docs/firebase-rules.json`. Mockup: `docs/mockups/semana.html`.
 >
 > **Ajustada el mismo 26 dic con Jaime, sobre el mockup:** el módulo se sigue llamando *Pendientes*, sin número y sin botón *+ Gasto*; la pantalla no se mueve sola al abrir; y cambiar algo a *Cada mes* no lo deja atrasado. Falta confirmar con Anny el atraso del otro (sección 7).
 >
@@ -80,7 +80,7 @@ Al cambiar el día de algo de cada mes, `hechos`, `encargos` y `saltos` de ese m
 
 `encargos/{fecha}` y `hechos/{fecha}` no cambian: cada vez tiene su fecha. Si hay un encargo para esa fecha, gana sobre `siempre`.
 
-**Las reglas se publican antes que la app** (*confirmado en código*): las de hoy exigen `fecha` o `dias`, así que Firebase rechazaría un pendiente de cada mes. La vista de semana sola no necesita reglas nuevas. *Hipótesis:* que las reglas de abajo acepten mover `hechos`, `encargos` y `saltos` en una sola escritura; esas 32 comprobaciones son anteriores a ese cambio.
+**Las reglas se publican antes que la app** (*confirmado en código*): las de hoy exigen `fecha` o `dias`, así que Firebase rechazaría un pendiente de cada mes. La vista de semana sola no necesita reglas nuevas.
 
 **Una app sin actualizar** no muestra lo de cada mes, pero no se daña: la lista se salta lo que no tiene `fecha` ni `dias` (*confirmado en código*).
 
@@ -125,6 +125,8 @@ Ratificada el 26 dic 2026. Vive en `docs/arquitectura.md` §9; aquí no se copia
 ---
 
 ## 6. Orden de construcción
+
+> **Ya construido, en una sola entrega** (Fase 132): Jaime pidió dejar todo listo para probar de una vez. Lo que sigue es el plan original.
 
 Meta: antes de que empiece el colegio, el lunes 18 de enero. Dos entregas, cada una con su versión y su prueba en los dos iPhone:
 
