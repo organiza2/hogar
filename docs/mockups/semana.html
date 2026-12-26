@@ -1218,7 +1218,6 @@ button.meta-mov { align-items: center; width: 100%; min-height: var(--tactil); b
 .sem-tit { font-size: var(--texto-titulo); font-weight: 700; margin-bottom: var(--esp-3); }
 .sem-acciones { display: flex; gap: var(--esp-2); margin-bottom: var(--esp-3); }
 .sem-acciones.oculto { display: none; }
-#btnGasto { flex-shrink: 0; min-height: 48px; padding: 0 var(--esp-4); }
 #pnAbrir { flex: 1; min-width: 0; min-height: 48px; padding: 0 var(--esp-4); text-align: left; background: var(--color-superficie, #fff); border: 1px dashed var(--color-apagado); border-radius: var(--radio-tarjeta, 12px); font-size: var(--texto-cuerpo); color: var(--color-texto-suave); }
 .pend-cab { display: flex; align-items: center; justify-content: space-between; } .pend-cab .btn { margin: calc(-1 * var(--esp-2)) calc(-1 * var(--esp-2)) calc(-1 * var(--esp-2)) 0; }
 #pnExtra .segmento, #peExtra .segmento { margin-bottom: var(--esp-1); }
@@ -1297,7 +1296,7 @@ button.meta-mov { align-items: center; width: 100%; min-height: var(--tactil); b
       <div class="pg-inner">
         <!-- Los módulos de Hoy (DA-48) -->
         <div class="subpestanas">
-          <button class="subpestana"    id="hoyt-p" onclick="irHoy('p')"><span class="subpestana-ico">🗓️</span><span id="hoyt-n">Semana</span></button>
+          <button class="subpestana"    id="hoyt-p" onclick="irHoy('p')"><span class="subpestana-ico">📋</span><span id="hoyt-n">Pendientes</span></button>
 <button class="subpestana on" id="hoyt-g" onclick="irHoy('g')"><span class="subpestana-ico">💸</span>Gastos</button>
           <button class="subpestana"    id="hoyt-t" onclick="irHoy('t')"><span class="subpestana-ico">🎯</span>Metas</button>
         </div>
@@ -1335,7 +1334,7 @@ button.meta-mov { align-items: center; width: 100%; min-height: var(--tactil); b
 
         <!-- Pendientes: el formulario no se repinta, para no cortar lo que se escribe; la lista sí (pendientes.js) -->
         <div id="hoy-p" class="oculto">
-          <div class="sem-acciones" id="semAcc"><button id="pnAbrir" onclick="abrirFormPend(true)">+ ¿Qué hay que hacer?</button><button id="btnGasto" class="btn btn-primario" onclick="nuevoGasto()">+ Gasto</button></div>
+          <div class="sem-acciones" id="semAcc"><button id="pnAbrir" onclick="abrirFormPend(true)">+ ¿Qué hay que hacer?</button></div>
           <div class="seccion pend-crear oculto" id="pnForm">
             <div class="pend-cab"><label for="pnTit">¿Qué hay que hacer?</label><button class="btn btn-texto chico" onclick="abrirFormPend(false)">Cancelar</button></div>
             <input id="pnTit" type="text" class="modal-text-input" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Ej: llevar la lonchera"
@@ -1700,7 +1699,7 @@ button.meta-mov { align-items: center; width: 100%; min-height: var(--tactil); b
   const foto = (v, key) => ({ key, val: () => cop(v), exists: () => v != null, child: p => foto(ks(p).reduce((o, k) => o == null ? null : o[k], v), p), forEach: f => { Object.keys(v || {}).sort().forEach(k => { f(foto(v[k], k)); }); } });
   const avisa = () => oyen.slice().forEach(o => { const j = JSON.stringify(lee(o.p)); if (j !== o.j) { o.j = j; o.f(foto(lee(o.p))); } });
   const ref = p => ({ key: ks(p || '').pop(), 
-    on: (_, f) => { const o = { p, f, j: JSON.stringify(lee(p)) }; oyen.push(o); setTimeout(() => { if (oyen.includes(o)) f(foto(lee(p))); }); return f; },
+    on: (_, f) => { const o = { p, f, j: JSON.stringify(lee(p)) }; oyen.push(o); setTimeout(() => { if (oyen.includes(o)) f(foto(lee(p))); }, p.endsWith('/pendientes') ? window.LENTO || 0 : 0); return f; },
     off: (_, f) => { oyen = oyen.filter(o => !(o.p === p && o.f === f)); }, once: async () => foto(lee(p)),
     set: async v => { pon(p, v); avisa(); }, remove: async () => { pon(p, null); avisa(); },
     update: async c => { Object.keys(c).forEach(k => pon(p + '/' + k, c[k])); avisa(); },
@@ -1717,7 +1716,11 @@ button.meta-mov { align-items: center; width: 100%; min-height: var(--tactil); b
     const p = (id, titulo, por, x) => { P[id] = { titulo, por, en: +d(-6), ...x }; };
     const de = (u, k) => solo ? {} : { encargos: { [f(k)]: u } }, fijo = u => solo ? {} : { siempre: u };
     if (esc === 'tranquila') p('z', 'Revisión del gas', 'ja', { fecha: f(20) });
-    else if (esc !== 'nuevo') {
+    else if (esc === 'cambiar') {
+      p('q', 'Pagar internet', 'ja', { fecha: f(1), ...de('ja', 1) });
+      p('r', 'Pagar energía', 'ja', { mes: d(2).getDate(), ...fijo('ja'), hechos: { [f(2)]: { por: 'ja', en: Date.now() - 36e5 } } });
+      p('s', 'Pagar ruta escolar', otro, { mes: d(5).getDate() });
+    } else if (esc !== 'nuevo') {
       p('a', 'Devolver el libro del colegio', otro, { fecha: f(-1) });
       p('b', 'Recoger a la niña', otro, { fecha: f(0), hora: '15:00' });
       p('c', 'Comprar pilas', 'ja', { fecha: f(0), ...de('ja', 0) });
@@ -1737,7 +1740,7 @@ button.meta-mov { align-items: center; width: 100%; min-height: var(--tactil); b
       miembros: { ja: { nombre: 'Jaime', rol: 'propietario' }, ...(solo ? {} : { an: { nombre: 'Anny', rol: 'miembro' } }) },
       pl: { [y]: { [me]: { income: [{ label: 'Ingreso fijo', value: 8000000, fixed: true, duenio: 'ja' }], categories: cats } } }, pendientes: P } } };
     window.UID = 'ja'; window.CURRENT_USER = { nombre: 'Jaime' };
-    try { const v = {}; ['g','p','t','m','sem','ten','hor','who','c'].forEach(k => { v[k] = 1; }); ['ja','an'].forEach(u => localStorage.setItem('ayudas_EJEMPL_' + u, JSON.stringify(v))); localStorage.removeItem('fp_offline_queue'); } catch(e) {}
+    try { const v = {}; ['g','p','t','m','sem','ten','hor','who','c'].forEach(k => { v[k] = 1; }); ['ja','an'].forEach(u => localStorage.setItem('ayudas_EJEMPL_' + u, JSON.stringify(v))); localStorage.removeItem('fp_offline_queue'); if (esc === 'nuevo') localStorage.removeItem('semana_EJEMPL'); else localStorage.setItem('semana_EJEMPL', '1'); } catch(e) {}
     window.HOGAR = { codigoHogar: 'EJEMPL', ...lee('hogares/EJEMPL') };
   };
 })();
@@ -4274,8 +4277,8 @@ function _tplResumen() {
   // Línea de valor (DA-40): igual para todos los retos; también si saltaron los números (D2 de la Fase 68).
   const valorHtml = !completo ? '' : `
     <div class="aviso valor"><span class="aviso-ico">📲</span><span>${_tx(
-      'Desde hoy: anota cada gasto en <b>Hoy</b> y mira en <b>Cómo vamos</b> si el mes va como lo planeaste.',
-      'Desde hoy: anoten cada gasto en <b>Hoy</b> y vean en <b>Cómo vamos</b> si el mes va como lo planearon.')}</span></div>`;
+      'Desde hoy: anota cada gasto en <b>Inicio</b> y mira en <b>Cómo vamos</b> si el mes va como lo planeaste.',
+      'Desde hoy: anoten cada gasto en <b>Inicio</b> y vean en <b>Cómo vamos</b> si el mes va como lo planearon.')}</span></div>`;
 
   // Invitación solo si hay un miembro y el hogar no es de una persona (DA-37)
   const miembros = Object.keys((window.HOGAR && window.HOGAR.miembros) || {}).length;
@@ -6235,6 +6238,26 @@ function _pAtrasado(p) {
   for (let k = 0; k < 2; k++) { const f = _pDelMes(p.mes, h.getFullYear(), h.getMonth() - k); if (f < _pK(0)) return f >= _pClave(new Date(p.en)) && !_pHecho(p, f) && !_pSalta(p, f) ? f : ''; }
   return '';
 }
+// Al pasar a cada mes, o al corregirle el día: lo hecho, lo saltado y quién lo tomó ese mes pasan al día nuevo,
+// y el día que ya pasó no nace atrasado. Lo que ya estaba atrasado sigue atrasado
+function _pCambiosMes(id, p, mes) {
+  const c = {}, q = { ...p, fecha: null, dias: null, mes }, h = new Date();
+  const deMes = f => _pDelMes(mes, +f.slice(0, 4), +f.slice(5, 7) - 1);
+  const antes = p.mes ? [-1, 0, 1, 2, 3].map(k => _pDelMes(p.mes, h.getFullYear(), h.getMonth() + k)) : p.fecha ? [p.fecha] : [];
+  ['hechos', 'saltos', 'encargos'].forEach(n => {
+    q[n] = { ...(p[n] || {}) };
+    antes.forEach(f => {
+      const a = deMes(f), v = (p[n] || {})[f];
+      if (!v || a === f) return;
+      delete q[n][f]; q[n][a] = v;
+      c[`${id}/${n}/${f}`] = null; c[`${id}/${n}/${a}`] = v;
+    });
+  });
+  const debia = p.mes ? _pAtrasado(p) : p.fecha && p.fecha < _pK(0) && !_pHecho(p, p.fecha) ? p.fecha : '';
+  const debe = _pAtrasado(q);
+  if (debe && !(debia && debe.slice(0, 7) >= debia.slice(0, 7))) { q.saltos[debe] = true; c[`${id}/saltos/${debe}`] = true; }
+  return { c, q };
+}
 const _pToca  = (p, f) => p.fecha ? p.fecha === f : p.mes ? !_pSalta(p, f) && _pDelMes(p.mes, +f.slice(0, 4), +f.slice(5, 7) - 1) === f : String(p.dias).split(',').includes(PEND_SIGLAS[_pFecha(f).getDay()]);
 const _pHecho = (p, f) => p.hechos && p.hechos[f];
 const _pLejos = p => { const f = _pProx({ ...p, dias: p.fecha || p.mes ? null : p.dias }); return !!f && f > _pK(6); };
@@ -6295,7 +6318,11 @@ let pendEstado = 'cargando';  // 'cargando' · 'ok' · 'error'
 let pendAviso  = '';          // algo que no se pudo guardar
 let pendNuevo  = null;        // el recién guardado, marcado en la lista
 let pendLuego = false, pendListo = false; // Más adelante y Ya está, desplegados
-let pendEntro = false;        // ya se decidió en qué módulo abre
+// En qué abre: el teléfono recuerda si el hogar ya anotó algo. Se decide una vez, al abrir; cuando llegan los datos,
+// la pantalla no se mueve: la persona puede estar escribiendo un gasto
+const _pSemKey  = () => 'semana_' + window.HOGAR.codigoHogar;
+const _pRecuerda = () => { try { return !!localStorage.getItem(_pSemKey()); } catch(e) { return false; } };
+const _pRecordar = si => { try { if (si) localStorage.setItem(_pSemKey(), '1'); else localStorage.removeItem(_pSemKey()); } catch(e) { /* abre en Gastos */ } };
 let pendDia = '';             // el día en que se pintó: si cambia, se repinta
 let _pTipo = 'sem', _pMes = 0, _pAbierto = false;
 let _pExtra = '', _pDias = [], _pHoraNo = '', _pHoraOtra = ''; // el formulario
@@ -6306,7 +6333,7 @@ function subPendientes() {
   pend = {}; pendEstado = 'cargando'; pendAviso = ''; pendNuevo = null; pendLuego = pendListo = false;
   _pLimpiarForm();
   document.getElementById('pnTit').value = '';
-  irHoy('g'); pendEntro = false;
+  irHoy(_pRecuerda() ? 'p' : 'g');
   conectarPendientes();
 }
 
@@ -6326,8 +6353,7 @@ window.conectarPendientes = function() {
     if (ref !== pendRef) return;
     pend = snap.val() || {};
     pendEstado = 'ok';
-    // La app abre en la semana; en Gastos mientras el hogar no haya anotado nada
-    if (!pendEntro) { pendEntro = true; if (Object.keys(pend).length) irHoy('p'); }
+    _pRecordar(Object.keys(pend).length > 0);
     pintarPendientes();
   }, falla);
   conLimite(() => ref.once('value')).catch(falla); // on() espera para siempre sin avisar
@@ -6532,9 +6558,7 @@ const _pBloque = (tit, xs, cl) => xs.length ? `<p class="etiqueta-seccion pend-d
 
 function pintarPendientes() {
   pendDia = _pK(0);
-  const g = gruposPend(), n = g.antes.length + g.semana.filter(x => x.f === pendDia).length, solo = esHogarSolo();
-  // El número es lo de hoy y lo atrasado: así se ve sin entrar
-  document.getElementById('hoyt-n').textContent = 'Semana' + (n ? ' · ' + n : '');
+  const g = gruposPend(), solo = esHogarSolo();
   document.getElementById('pnForm').classList.toggle('oculto', pendEstado === 'error' || !_pAbierto);
   const el = document.getElementById('pnLista');
   if (pendEstado === 'error') {
@@ -6658,6 +6682,9 @@ window.guardarPend = function() {
   // Campo por campo: no pisa lo que la otra persona marque mientras tanto
   const cambios = {};
   Object.keys(nuevo).forEach(c => { cambios[`${id}/${c}`] = nuevo[c]; });
+  const alMes = nuevo.mes && nuevo.mes !== p.mes ? _pCambiosMes(id, p, nuevo.mes) : null;
+  if (alMes) Object.assign(cambios, alMes.c);
+  if (nuevo.dias && p.saltos) cambios[`${id}/saltos`] = null; // saltarse un mes solo existe en lo de cada mes
   // Lo de siempre solo existe en lo que se repite; al dejar de repetirse, quien lo tenía sigue con esa fecha
   if (nuevo.fecha && (p.siempre || p.saltos)) { cambios[`${id}/siempre`] = null; cambios[`${id}/saltos`] = null; if (p.siempre) cambios[`${id}/encargos/${nuevo.fecha}`] = p.siempre; }
   // Si solo cambió de día, quien se encargaba sigue encargado
@@ -6665,7 +6692,7 @@ window.guardarPend = function() {
   if (encargado) { cambios[`${id}/encargos/${p.fecha}`] = null; cambios[`${id}/encargos/${nuevo.fecha}`] = encargado; }
 
   cerrarPend();
-  _pMostrar(id, nuevo);
+  _pMostrar(id, alMes ? alMes.q : { ...p, ...nuevo });
   toast(!navigator.onLine ? GUARDADO_SIN_CONEXION : `✓ Guardado${nuevo.dias || nuevo.mes ? ', ' + _pRep(nuevo) : ' para ' + _pCuando(nuevo.fecha)}`);
   escribirPend(cambios);
   _pIrAlNuevo();
@@ -7924,7 +7951,7 @@ async function renderQuienPago(leer = lectorUnico()) {
         </div>
         <div class="aviso ${parejos ? 'bien' : 'nota'} who-aviso">
           <div>${texto}</div>
-          <div class="who-aviso-pie">Cuenta lo que cada uno anotó en Hoy.</div>
+          <div class="who-aviso-pie">Cuenta lo que cada uno anotó en Inicio.</div>
         </div>`;
     }
 
@@ -8350,7 +8377,7 @@ const AYUDAS = {
   sem: { globo: '#px .subpestanas', flecha: 12, tit: () => 'En qué se va la plata', txt: () => `Compara lo que ${_ayTx('gastaste', 'gastaron')} con lo que ${_ayTx('planeaste', 'planearon')} en cada categoría. En rojo está lo que ya se pasó.` },
   ten: { globo: '#px .subpestanas', flecha: 37, tit: () => _ayTx('¿Gastas más o menos que antes?', '¿Gastan más o menos que antes?'), txt: () => `Muestra cuánto ${_ayTx('gastaste', 'gastaron')} en cada uno de los últimos seis meses. En rojo están los meses en que salió más de lo que entró.` },
   hor: { globo: '#px .subpestanas', flecha: 63, tit: () => 'Los gastos pequeños, sumados', txt: () => `Junta los de menos de ${fmt(HORMIGA_UMBRAL)}, como el café o el parqueadero. Uno solo no se nota; todos juntos, sí.` },
-  who: { globo: '#px .subpestanas', flecha: 88, tit: () => _ayTx('Lo que has anotado', 'Qué parte pagó cada uno'), txt: () => _ayTx('Muestra tus gastos del mes, por categoría.', 'Sale de lo que cada uno anota en Hoy. No es para cobrarse: es para ver si van parejos con lo que le entra a cada uno.') },
+  who: { globo: '#px .subpestanas', flecha: 88, tit: () => _ayTx('Lo que has anotado', 'Qué parte pagó cada uno'), txt: () => _ayTx('Muestra tus gastos del mes, por categoría.', 'Sale de lo que cada uno anota en Inicio. No es para cobrarse: es para ver si van parejos con lo que le entra a cada uno.') },
   c: { globo: '#cfg-sec-hogar', tit: () => _ayTx('Tu presupuesto y tus datos', 'El presupuesto y los datos del hogar'), txt: () => `Aquí se cambia lo que entra, el ahorro y cuánto ${_ayTx('planeas', 'planean')} gastar.${esHogarSolo() ? '' : _ayQuienes(() => ' Lo que cambies lo ven los dos.', ' Lo que cambies lo ven todos.', ' Con el código de <b>Mi hogar</b> se une la otra persona.')}` }
 };
 
@@ -8988,9 +9015,8 @@ function appLista() {
 </script>
 <script>
 const $ = id => document.getElementById(id);
-// ── PROPUESTO en ui.js: la app abre en la semana, y + Gasto queda a un toque ──
+// ── PROPUESTO en ui.js: la app abre en la semana ──
 const _irHoy = irHoy; irHoy = function(s) { _irHoy(s); if (s !== 'p' && _pAbierto) abrirFormPend(false); };
-function nuevoGasto() { irHoy('g'); $('telScroll').scrollTop = 0; $('dAmt').focus({ preventScroll: true }); }
 
 // ── MARCO DEL MOCKUP ──
 let mkEsc = 'semana', mkSolo = false, quien = 'ja';
@@ -9013,14 +9039,18 @@ function noche() {
   porque('A cada quien, lo suyo.', 'La administración es siempre de Anny y la energía de Jaime. Lo que nadie ha tomado les llega a los dos. Si marcas un pago como hecho y repites, ya no sale.');
 }
 const MK = {
-  semana: ['1. Tu semana', ['Así abre la app: los próximos 7 días, solo lo tuyo y lo que nadie ha tomado.', 'Lo de Anny queda en una línea. Tócala, y luego prueba <b>Ver como Anny</b>.', 'Toca <b>+ Gasto</b>: abre Gastos con el cursor en el monto.'], []],
+  semana: ['1. Tu semana', ['Así abre la app: los próximos 7 días, solo lo tuyo y lo que nadie ha tomado.', 'Lo de Anny queda en una línea. Tócala, y luego prueba <b>Ver como Anny</b>.', 'Para anotar un gasto, toca <b>Gastos</b>.'], []],
   mes: ['2. Pagos de cada mes', ['Toca <b>+ ¿Qué hay que hacer?</b>, escribe <i>Pagar internet</i> → <b>Se repite</b> → <b>Cada mes</b> → el día.', 'Marca <b>Pagar energía</b> como hecha: el próximo mes vuelve sola, en <b>Más adelante</b>.', 'Toca el nombre <b>Pagar ruta escolar</b> → <b>Este mes no toca</b>, para las vacaciones.'], []],
   siempre: ['3. Me encargo siempre', ['En <b>Pagar ruta escolar</b> toca <b>Me encargo</b> → <b>Siempre</b>.', 'Pasa a <b>Ver como Anny</b>: a ella ya no le sale en su semana, sino en la línea de Jaime.', 'Para soltarlo: toca el nombre → <b>Ya no me encargo siempre</b>.'], []],
   aviso: ['4. El aviso de las 7', ['Toca <b>Son las 7:00 p. m.</b> y compara los dos celulares. Los pagos avisan 3 días antes.', 'Marca <b>Pagar energía</b> como hecha en la app y repite.'], [['Son las 7:00 p. m.', 'noche()']]],
   tranquila: ['5. Semana tranquila', ['Cuando no hay nada en 7 días.'], []],
-  nuevo: ['6. Hogar nuevo', ['Mientras el hogar no haya anotado nada, la app sigue abriendo en Gastos.', 'Toca <b>Semana</b> para ver cómo se presenta vacía.'], []]
+  nuevo: ['6. Hogar nuevo', ['Mientras el hogar no haya anotado nada, la app sigue abriendo en Gastos.', 'Toca <b>Pendientes</b> para ver cómo se presenta vacía.'], []],
+  lento: ['7. Internet lento', ['La app abre de una vez en la semana, con <i>Cargando...</i>. Los datos llegan a los 6 segundos.', 'Toca <b>Abrir otra vez</b> y enseguida <b>Gastos</b>. Escribe el monto y espera: ya no te saca de Gastos.', '<b>Abrir en un celular nuevo</b>: como no sabe si hay algo anotado, abre en Gastos y se queda ahí. La próxima vez abre en la semana.'], [['Abrir otra vez', 'reabrir()'], ['Abrir en un celular nuevo', 'reabrir(true)']]],
+  cambiar: ['8. Cambiar a cada mes', [`Toca el nombre <b>Pagar internet</b> → <b>Se repite</b> → <b>Cada mes</b> → <b>El ${_pDia(-2).getDate()}</b>, un día que ya pasó. No sale atrasado: queda para la próxima vez.`, `Abre <b>Ya está</b> y toca el nombre <b>Pagar energía</b>, que ya se pagó. Cámbiala al <b>${_pDia(3).getDate()}</b>: sigue hecha y no la vuelve a pedir este mes.`], []]
 };
+function reabrir(nuevo) { if (nuevo) _pRecordar(false); ocultarToast(); if (cfgAbierta) cerrarConfig(); document.querySelectorAll('.velo').forEach(v => v.classList.add('oculto')); $('dAmt').value = ''; abrirFormPend(false); pendOtros = {}; subPendientes(); $('telScroll').scrollTop = 0; }
 function empezar() {
+  window.LENTO = mkEsc === 'lento' ? 6000 : 0;
   const e = MK[mkEsc], av = mkEsc === 'aviso';
   $('mkEsc').innerHTML = Object.entries(MK).map(([k, v]) => `<button aria-pressed="${k === mkEsc}" onclick="mkEsc='${k}';empezar()">${v[0]}</button>`).join('');
   $('mkPasos').innerHTML = '<ol>' + e[1].map(x => `<li>${x}</li>`).join('') + '</ol>';
