@@ -1215,7 +1215,14 @@ button.meta-mov { align-items: center; width: 100%; min-height: var(--tactil); b
 #dDeudaCaja .ayuda { margin-top: var(--esp-1); }
 
 /* ── PROPUESTO: lo único nuevo sobre el CSS de la app ── */
-.sem-tit { font-size: var(--texto-titulo); font-weight: 700; margin-bottom: var(--esp-3); }
+/* La franja del título, como la del reto (guía, 6.8). Con lo de los demás, lo que viene y lo hecho en su caja aparte */
+.sem-tit { margin: calc(-1 * var(--esp-4)) calc(-1 * var(--esp-4)) var(--esp-4); padding: var(--esp-3) var(--esp-4);
+  background: var(--color-marca-tinte); color: var(--color-marca-texto); font-size: var(--texto-titulo); font-weight: 700; }
+#pnLista { overflow: hidden; }
+.pend-aparte { background: none; border: 1px solid var(--color-borde); padding: 0 var(--esp-4); }
+.pend-aparte .pend-mas { margin: 0; min-height: 48px; }
+.pend-aparte .pend-mas + .pend-mas, .pend-aparte .pend-fila + .pend-mas { border-top: 1px solid var(--color-linea); }
+.pend-aparte .pend-dia:first-of-type { margin-top: 0; }
 .sem-acciones { display: flex; gap: var(--esp-2); margin-bottom: var(--esp-3); }
 .sem-acciones.oculto { display: none; }
 #pnAbrir { flex: 1; min-width: 0; min-height: 48px; padding: 0 var(--esp-4); text-align: left; background: var(--color-superficie, #fff); border: 1px dashed var(--color-apagado); border-radius: var(--radio-tarjeta, 12px); font-size: var(--texto-cuerpo); color: var(--color-texto-suave); }
@@ -1349,7 +1356,7 @@ button.meta-mov { align-items: center; width: 100%; min-height: var(--tactil); b
             <div id="pnExtra"></div>
             <p id="pnAyuda" class="ayuda" aria-live="polite"></p>
           </div>
-          <div class="seccion" id="pnLista"></div>
+          <div class="seccion" id="pnLista"></div><div class="seccion pend-aparte oculto" id="pnAparte"></div>
         </div>
 
         <!-- Metas (DA-49): la pinta metas.js -->
@@ -6567,6 +6574,7 @@ function pintarPendientes() {
     return;
   }
   const aviso = pendAviso ? avisoError(pendAviso, 'Míralo en la lista e intenta de nuevo.') : '';
+  document.getElementById('pnAparte').classList.add('oculto');
   if (pendEstado === 'cargando') { el.innerHTML = aviso + '<p class="pend-nada">Cargando...</p>'; return; }
 
   const may = t => t[0].toUpperCase() + t.slice(1);
@@ -6575,12 +6583,14 @@ function pintarPendientes() {
   const plegado = (cual, tit, abierto, cuerpo) => `<button class="pend-mas" aria-expanded="${abierto}" onclick="alternarPend('${cual}')"><span>${tit}</span><span class="chevron${abierto ? '' : ' cerrado'}"></span></button>${abierto ? cuerpo : ''}`;
   const nada = !Object.keys(pend).length ? ['Aquí ves lo que viene en la semana.', solo ? 'Anota lo que tienes que hacer y los pagos de cada mes.' : 'Anoten lo que hay que hacer y los pagos de cada mes.']
     : ['Semana tranquila.', solo ? 'No tienes nada para los próximos 7 días.' : 'No hay nada para ti en los próximos 7 días.'];
-  el.innerHTML = aviso + `<h2 class="sem-tit">Tu semana</h2>`
+  el.innerHTML = aviso + `<h2 class="sem-tit">🗓️ Tu semana</h2>`
     + _pBloque(solo ? 'Te quedó pendiente' : 'Quedó pendiente', g.antes, 'antes')
-    + (g.semana.length ? porDia(g.semana) : g.antes.length ? '' : `<div class="dia-vacio"><b>${nada[0]}</b><br>${nada[1]}</div>`)
-    + Object.entries(g.otros).map(([u, l]) => plegado('o-' + u, `${escHtml(_pQuien(u))} se encarga de ${l.length} ${l.length === 1 ? 'cosa' : 'cosas'}`, pendOtros[u], porDia(l))).join('')
+    + (g.semana.length ? porDia(g.semana) : g.antes.length ? '' : `<div class="dia-vacio"><b>${nada[0]}</b><br>${nada[1]}</div>`);
+  const ap = document.getElementById('pnAparte');
+  ap.innerHTML = Object.entries(g.otros).map(([u, l]) => plegado('o-' + u, `${escHtml(_pQuien(u))} se encarga de ${l.length} ${l.length === 1 ? 'cosa' : 'cosas'}`, pendOtros[u], porDia(l))).join('')
     + (g.luego.length ? plegado('luego', 'Más adelante · ' + g.luego.length, pendLuego, porDia(g.luego)) : '')
     + (g.hechos.length ? plegado('listo', 'Ya está · ' + g.hechos.length, pendListo, _pFilas(g.hechos)) : '');
+  ap.classList.toggle('oculto', !ap.innerHTML);
 }
 let pendOtros = {};
 

@@ -4484,3 +4484,23 @@ Franja en enero y cuatro pantallas: ingresos, gastos, lo de una vez al año, y a
 - Avisos (DA-54): la Prueba A del 27 y del 29.
 
 ---
+
+## Fase 133 — *Tu semana* se distingue de lo demás (`v2-92`) (26 dic 2026)
+
+**Origen (Jaime, en su iPhone con la `v2-91`, *confirmado en campo*):** *siento que la semana se funde con todo lo demás*. Propuso darle color, como a los retos.
+
+**Diagnóstico:** el color era la mitad. En la misma tarjeta estaban la semana, lo de Anny, *Más adelante* y *Ya está*, con el mismo peso.
+
+**Decisión:** la franja del título, con ícono, como la del reto, y lo que no es la semana de uno en su propia caja, sin fondo. Mockup aprobado: `docs/mockups/semana.html`.
+
+**Descartadas, contra la guía de UI:** la franja en `--color-accion`, porque ese verde es del botón principal y de la sub-pestaña elegida, y parecería un botón; toda la caja en verde claro, porque ese fondo dice *va como se planeó* y quedaría detrás de *Quedó pendiente*; y un borde verde, porque dice *seleccionado*. El asistente recomendó la primera antes de leer la guía y se corrigió cuando Jaime preguntó qué decía.
+
+**Qué cambió:** `js/pendientes.js`, `css/pendientes.css` y una caja en `index.html`. No cambian los datos ni las reglas.
+
+**Evidencia (simulada, no de campo):** `pruebas/semana.js`, 81 comprobaciones, y las demás de `pruebas/`, sin fallas. *Límite:* no se vio en Safari.
+
+**También hoy:** las reglas de la Fase 132 están publicadas (lo dice Jaime; falta verlo guardando un pago de cada mes), y `SKILL.md` quedó al día.
+
+**Pendiente en campo:** build 92 en los dos iPhone y lo de la Fase 132. Además, con una semana llena, si lo de Anny queda demasiado abajo.
+
+---
